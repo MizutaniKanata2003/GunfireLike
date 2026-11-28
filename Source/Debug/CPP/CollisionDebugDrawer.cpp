@@ -177,8 +177,7 @@ void CollisionDebugDrawer::AddWorld(const CollisionWorld& world)
 
 //========= 描画関数=========
 // 色ごとのまとまりを順に、線描画Rendererへ渡す。
-void CollisionDebugDrawer::Draw(GraphicsSystem& graphicsSystem,DebugLineRenderer& lineRenderer,const XMMATRIX& viewMatrix,
-                                const XMMATRIX& projectionMatrix) const
+void CollisionDebugDrawer::Draw(GraphicsSystem& graphicsSystem,DebugLineRenderer& lineRenderer,const XMMATRIX& viewMatrix,const XMMATRIX& projectionMatrix) const
 {
   // 全てのまとまりに共通の、View行列とProjection行列を、1つの構造体にまとめる。
   const CAMERA_MATRICES camera{viewMatrix,projectionMatrix};
