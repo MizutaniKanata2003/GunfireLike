@@ -202,6 +202,7 @@ xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
     <ClCompile Include="External\imgui\imgui_tables.cpp" />
     <ClCompile Include="External\imgui\imgui_widgets.cpp" />
     <ClCompile Include="Source\Debug\CPP\CollisionDebugView.cpp" />
+    <ClCompile Include="Source\Debug\CPP\FreeCamera.cpp" />
     <ClCompile Include="Source\Debug\CPP\GameDebugController.cpp" />
     <ClCompile Include="Source\Debug\CPP\GameDebugUi.cpp" />
     <ClCompile Include="Source\Framework\2D\CPP\HudCanvas.cpp" />
@@ -284,6 +285,7 @@ xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
     <ClInclude Include="External\imgui\backends\imgui_impl_win32.h" />
     <ClInclude Include="External\imgui\imgui.h" />
     <ClInclude Include="Source\Debug\H\CollisionDebugView.h" />
+    <ClInclude Include="Source\Debug\H\FreeCamera.h" />
     <ClInclude Include="Source\Debug\H\GameDebugController.h" />
     <ClInclude Include="Source\Debug\H\GameDebugUi.h" />
     <ClInclude Include="Source\Framework\2D\H\HudCanvas.h" />
