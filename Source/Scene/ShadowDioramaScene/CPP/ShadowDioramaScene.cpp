@@ -1,12 +1,12 @@
 ﻿#include "../H/ShadowDioramaScene.h"
 
-// 影のジオラマの最小デモの、Resource生成・調整値の適用・更新・深度パス・本描画・終了を実装する。
+// 影のジオラマの最小デモの、Resource生成・調整値の適用・更新・深度パス・本描画・深度マップの表示・終了を実装する。
 
 //========= C++標準ライブラリ インクルード=========
 #include <array> // 光ごとのシャドウマップのSRVを、固定長の配列で渡す。
 
 //========= Windows インクルード=========
-#include <windows.h> // VK_F2・VK_TABの仮想キーコードを使用する。
+#include <windows.h> // VK_F2・VK_TAB・'H'の仮想キーコードを使用する。
 
 //========= Framework インクルード=========
 #include "Framework/3D/H/PrimitiveMeshFactory.h"
@@ -26,6 +26,14 @@ namespace
   constexpr unsigned int ns_SHADOW_MAP_RESOLUTION = 2048;
   // 調整値の、影の判定のバイアスの初期値。ImGuiで調整して、確定する。
   constexpr float ns_DEFAULT_DEPTH_BIAS = 0.0005f;
+
+  //========= 深度マップ表示の設定=========
+  // 深度マップを表示する正方形の1辺の長さ。単位はpixel。
+  constexpr float ns_DEPTH_VIEW_SIZE = 256.0f;
+  // 深度マップの表示と、描画領域の端との余白。単位はpixel。
+  constexpr float ns_DEPTH_VIEW_MARGIN = 16.0f;
+  // 深度マップの表示を切り替えるキー。
+  constexpr unsigned char ns_DEPTH_VIEW_KEY = 'H';
 
   //========= 光の設定=========
   // 光の位置。床の斜め上から、中央を照らす。
@@ -135,7 +143,7 @@ bool ShadowDioramaScene::Init()
   return true;
 }
 
-// 遷移・マウス操作の切替・調整値の適用・カメラの更新を行う。
+// 遷移・マウス操作と深度マップ表示の切替・調整値の適用・カメラの更新を行う。
 void ShadowDioramaScene::Update(float deltaTime)
 {
   // F2が押されたフレームで、タイトルへの遷移を予約し、このフレームの更新を終える。
@@ -149,6 +157,11 @@ void ShadowDioramaScene::Update(float deltaTime)
     m_inputSystem.SetMouseCaptureEnabled(!m_inputSystem.IsMouseCaptureEnabled());
   }
 
+  // Hが押されたフレームで、深度マップの表示を切り替える。
+  if(m_inputSystem.IsKeyTriggered(ns_DEPTH_VIEW_KEY)){
+    m_isDepthMapVisible = !m_isDepthMapVisible;
+  }
+
   // 前フレームまでにImGuiで編集された調整値を、光・カメラ・深度パスへ反映する。
   ApplyDebugSettings();
 
@@ -156,7 +169,7 @@ void ShadowDioramaScene::Update(float deltaTime)
   m_freeCamera.Update(m_inputSystem,deltaTime);
 }
 
-// 調整ウィンドウの表示と、深度パス・本描画を、この順に行う。
+// 調整ウィンドウの表示と、深度パス・本描画・深度マップの表示を、この順に行う。
 void ShadowDioramaScene::Draw()
 {
   // 調整ウィンドウを表示する。値の変更は、次のフレームのUpdateで反映する。
@@ -171,6 +184,11 @@ void ShadowDioramaScene::Draw()
   // 光から見た深度を描いてから、通常の描画先へ、影付きで描く。
   RenderShadowDepth(*context);
   RenderLit(*context,static_cast<float>(render_width) / static_cast<float>(render_height));
+
+  // 表示中なら、深度マップを、モデルの上へ重ねて描く。
+  if(m_isDepthMapVisible){
+    RenderDepthMapView(*context,render_width,render_height);
+  }
 }
 
 // 所有するResourceを、生成の逆順に解放する。
@@ -181,19 +199,20 @@ void ShadowDioramaScene::Finalize()
   m_pillar.Uninit();
   m_cube.Uninit();
   m_floor.Uninit();
+  m_depthViewer.Uninit();
   m_shadowPass.Uninit();
   m_shadowMap.Uninit();
   m_pipeline.Uninit();
 }
 
 //========= 生成の補助関数=========
-// Pipeline・シャドウマップ・深度パスを生成する。
+// Pipeline・シャドウマップ・深度パス・深度表示を生成する。
 bool ShadowDioramaScene::CreateShadowResources(ID3D11Device& device)
 {
   // 最初に失敗した時点で、falseを返す。深度パスのCullは、調整値の既定（背面）で作る。
   m_isFrontFaceCullApplied = m_debugSettings.isFrontFaceCull;
   return m_pipeline.Initialize(&device) && m_shadowMap.Initialize(device,ns_SHADOW_MAP_RESOLUTION)
-    && m_shadowPass.Initialize(device,GetDepthCullMode(m_isFrontFaceCullApplied));
+    && m_shadowPass.Initialize(device,GetDepthCullMode(m_isFrontFaceCullApplied)) && m_depthViewer.Initialize(&device);
 }
 
 // 床・箱2個・円柱を生成する。
@@ -284,6 +303,23 @@ void ShadowDioramaScene::RenderLit(ID3D11DeviceContext& context,float aspectRati
   // 全モデルを描いてから、シャドウマップのSRVを解除する。次の深度パスで、同じTextureを書き込めるようにする。
   DrawModels(context);
   ShadowPass::UnbindShadowMaps(context);
+}
+
+// シャドウマップを、描画領域の右下へ、濃淡の画像として描く。
+void ShadowDioramaScene::RenderDepthMapView(ID3D11DeviceContext& context,unsigned int renderWidth,unsigned int renderHeight)
+{
+  // 深度の比較・書込をしない、画面UIの設定へ切り替える。
+  m_graphicsSystem.SetRenderPass(e_RenderPass::e_SCREEN_UI);
+
+  // 描画領域の右下へ、余白を空けて置く。距離の範囲は、補正済みの光の近方Clip距離と射程を使う（Projectionの遠方Clipと同じ値）。
+  const SHADOW_LIGHT_SETTINGS& light_settings = m_light.GetSettings();
+  DEPTH_VIEW_PARAMS params{};
+  params.size = ns_DEPTH_VIEW_SIZE;
+  params.left = static_cast<float>(renderWidth) - ns_DEPTH_VIEW_SIZE - ns_DEPTH_VIEW_MARGIN;
+  params.top = static_cast<float>(renderHeight) - ns_DEPTH_VIEW_SIZE - ns_DEPTH_VIEW_MARGIN;
+  params.nearPlane = light_settings.nearPlane;
+  params.farPlane = light_settings.range;
+  m_depthViewer.Draw(context,m_shadowMap.GetShaderResourceView(),params);
 }
 
 // 4つのモデルを、それぞれの位置・色で描く。
