@@ -85,6 +85,10 @@
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
@@ -103,6 +107,10 @@
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
+    <PostBuildEvent>
+      <Command>
+      </Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -137,6 +145,8 @@ copy /Y "$(ProjectDir)Shaders\BasicColorVS.cso" "$(OutDir)Shaders\BasicColorVS.c
 copy /Y "$(ProjectDir)Shaders\BasicColorPS.cso" "$(OutDir)Shaders\BasicColorPS.cso"
 copy /Y "$(ProjectDir)Shaders\HudVS.cso" "$(OutDir)Shaders\HudVS.cso"
 copy /Y "$(ProjectDir)Shaders\HudPS.cso" "$(OutDir)Shaders\HudPS.cso"
+copy /Y "$(ProjectDir)Shaders\SkinnedVS.cso" "$(OutDir)Shaders\SkinnedVS.cso"
+copy /Y "$(ProjectDir)Shaders\SkinnedPS.cso" "$(OutDir)Shaders\SkinnedPS.cso"
 
 xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
     </PostBuildEvent>
@@ -178,6 +188,8 @@ copy /Y "$(ProjectDir)Shaders\BasicColorVS.cso" "$(OutDir)Shaders\BasicColorVS.c
 copy /Y "$(ProjectDir)Shaders\BasicColorPS.cso" "$(OutDir)Shaders\BasicColorPS.cso"
 copy /Y "$(ProjectDir)Shaders\HudVS.cso" "$(OutDir)Shaders\HudVS.cso"
 copy /Y "$(ProjectDir)Shaders\HudPS.cso" "$(OutDir)Shaders\HudPS.cso"
+copy /Y "$(ProjectDir)Shaders\SkinnedVS.cso" "$(OutDir)Shaders\SkinnedVS.cso"
+copy /Y "$(ProjectDir)Shaders\SkinnedPS.cso" "$(OutDir)Shaders\SkinnedPS.cso"
 
 xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
     </PostBuildEvent>
@@ -189,105 +201,206 @@ xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
     <ClCompile Include="External\imgui\imgui_draw.cpp" />
     <ClCompile Include="External\imgui\imgui_tables.cpp" />
     <ClCompile Include="External\imgui\imgui_widgets.cpp" />
+    <ClCompile Include="Source\Debug\CPP\CollisionDebugView.cpp" />
+    <ClCompile Include="Source\Debug\CPP\GameDebugController.cpp" />
+    <ClCompile Include="Source\Debug\CPP\GameDebugUi.cpp" />
     <ClCompile Include="Source\Framework\2D\CPP\HudCanvas.cpp" />
+    <ClCompile Include="Source\Framework\2D\CPP\HudSpriteRenderer.cpp" />
+    <ClCompile Include="Source\Framework\3D\CPP\BasicColorPipeline.cpp" />
+    <ClCompile Include="Source\Debug\CPP\DebugLineRenderer.cpp" />
+    <ClCompile Include="Source\Framework\3D\CPP\SkinnedAnimationLoader.cpp" />
+    <ClCompile Include="Source\Framework\3D\CPP\SkinnedAnimationPlayer.cpp" />
+    <ClCompile Include="Source\Framework\3D\CPP\SkinnedModelLoader.cpp" />
+    <ClCompile Include="Source\Framework\3D\CPP\SkinnedModelRenderer.cpp" />
     <ClCompile Include="Source\Framework\Audio\CPP\AudioSystem.cpp" />
+    <ClCompile Include="Source\Debug\CPP\CollisionDebugDrawer.cpp" />
+    <ClCompile Include="Source\Framework\Collision\CPP\CollisionMath.cpp" />
+    <ClCompile Include="Source\Framework\Collision\CPP\CollisionResolver.cpp" />
+    <ClCompile Include="Source\Framework\Collision\CPP\CollisionWorld.cpp" />
+    <ClCompile Include="Source\Framework\DirectX\CPP\GraphicsErrorLog.cpp" />
+    <ClCompile Include="Source\Framework\DirectX\CPP\MeshBuffers.cpp" />
+    <ClCompile Include="Source\Framework\DirectX\CPP\RenderStateSet.cpp" />
+    <ClCompile Include="Source\Framework\DirectX\CPP\SamplerFactory.cpp" />
     <ClCompile Include="Source\Framework\DirectX\CPP\ShaderBinaryLoader.cpp" />
     <ClCompile Include="Source\Framework\DirectX\CPP\TextureLoader.cpp" />
     <ClCompile Include="Source\Framework\Etc\CPP\GameTimer.cpp" />
     <ClCompile Include="Source\Framework\Etc\CPP\Logger.cpp" />
     <ClCompile Include="Source\Framework\Input\CPP\InputSystem.cpp" />
-    <ClCompile Include="Source\Framework\2D\CPP\FadeOverlay.cpp" />
+    <ClCompile Include="Source\Framework\SceneParts\CPP\FadeOverlay.cpp" />
     <ClCompile Include="Source\Framework\Imgui\CPP\ImGuiManager.cpp" />
-    <ClCompile Include="Source\Debug\CPP\DebugPlayer.cpp" />
     <ClCompile Include="Source\Framework\Input\CPP\FpsCamera.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\BasicMeshRenderer.cpp" />
     <ClCompile Include="Source\Framework\2D\CPP\HudRenderer.cpp" />
     <ClCompile Include="Source\Framework\2D\CPP\HudTextRenderer.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\ObjModelRenderer.cpp" />
-    <ClCompile Include="Source\Scene\Common\CPP\CombatSystem.cpp" />
-    <ClCompile Include="Source\Scene\Common\CPP\EnemyController.cpp" />
-    <ClCompile Include="Source\Scene\Common\CPP\EnemyHealthBar.cpp" />
-    <ClCompile Include="Source\Scene\Common\CPP\EnemyVisual.cpp" />
-    <ClCompile Include="Source\Scene\Common\CPP\GameHud.cpp" />
-    <ClCompile Include="Source\Scene\Common\CPP\GunViewModel.cpp" />
-    <ClCompile Include="Source\Scene\Common\CPP\PlayerCombatController.cpp" />
-    <ClCompile Include="Source\Scene\Common\CPP\PlayerHealthStateController.cpp" />
-    <ClCompile Include="Source\Scene\Common\CPP\ProjectileSystem.cpp" />
-    <ClCompile Include="Source\Scene\Common\CPP\SkyDome.cpp" />
-    <ClCompile Include="Source\Scene\Common\CPP\StageField.cpp" />
-    <ClCompile Include="Source\Scene\Common\CPP\StageGate.cpp" />
-    <ClCompile Include="Source\Scene\Common\CPP\StageGateController.cpp" />
-    <ClCompile Include="Source\Scene\Common\CPP\StageProgressController.cpp" />
-    <ClCompile Include="Source\Scene\Common\CPP\Transform.cpp" />
-    <ClCompile Include="Source\Scene\ResultScene\CPP\ResultScene.cpp" />
-    <ClCompile Include="Source\Scene\ShopScene\CPP\ShopGate.cpp" />
-    <ClCompile Include="Source\Scene\ShopScene\CPP\ShopScene.cpp" />
+    <ClCompile Include="Source\Framework\SceneParts\CPP\LoadingScreen.cpp" />
+    <ClCompile Include="Source\Scene\Common\Enemy\CPP\AreaTelegraph.cpp" />
+    <ClCompile Include="Source\Scene\Common\Enemy\CPP\BossController.cpp" />
+    <ClCompile Include="Source\Scene\Common\Enemy\CPP\EnemyCorpseFader.cpp" />
+    <ClCompile Include="Source\Scene\Common\Enemy\CPP\EnemyModelLibrary.cpp" />
+    <ClCompile Include="Source\Scene\Common\Player\CPP\PlayerSuite.cpp" />
+    <ClCompile Include="Source\Scene\Common\Stage\CPP\ExitDoor.cpp" />
+    <ClCompile Include="Source\Scene\Common\Stage\CPP\RoomController.cpp" />
+    <ClCompile Include="Source\Scene\Common\Camera\CPP\CameraFovController.cpp" />
+    <ClCompile Include="Source\Scene\Common\Combat\CPP\CombatResolver.cpp" />
+    <ClCompile Include="Source\Scene\Common\Combat\CPP\JustDodgeJudge.cpp" />
+    <ClCompile Include="Source\Scene\Common\Stage\CPP\StageController.cpp" />
+    <ClCompile Include="Source\Scene\Common\UI\CPP\ButtonMenuFlow.cpp" />
+    <ClCompile Include="Source\Scene\Common\UI\CPP\ButtonMenuView.cpp" />
+    <ClCompile Include="Source\Scene\Common\Weapon\CPP\ShotController.cpp" />
     <ClCompile Include="Source\Framework\DirectX\CPP\GraphicsSystem.cpp" />
     <ClCompile Include="Source\main.cpp" />
+    <ClCompile Include="Source\Scene\Common\Enemy\CPP\Enemy.cpp" />
+    <ClCompile Include="Source\Scene\Common\Enemy\CPP\EnemyController.cpp" />
+    <ClCompile Include="Source\Scene\Common\Enemy\CPP\EnemyProjectile.cpp" />
+    <ClCompile Include="Source\Scene\Common\Object\CPP\ModelRegistry.cpp" />
+    <ClCompile Include="Source\Scene\Common\Combat\CPP\TimeScaleController.cpp" />
+    <ClCompile Include="Source\Scene\Common\Object\CPP\Transform.cpp" />
+    <ClCompile Include="Source\Scene\Common\Combat\CPP\PlayerCombatController.cpp" />
+    <ClCompile Include="Source\Scene\Common\Player\CPP\PlayerController.cpp" />
+    <ClCompile Include="Source\Scene\Common\Core\CPP\SceneManager.cpp" />
+    <ClCompile Include="Source\Scene\Common\Object\CPP\SceneObject.cpp" />
+    <ClCompile Include="Source\Scene\Common\Object\CPP\SceneObjectFactory.cpp" />
+    <ClCompile Include="Source\Scene\Common\Stage\CPP\StageField.cpp" />
+    <ClCompile Include="Source\Scene\Common\Weapon\CPP\WeaponSystem.cpp" />
+    <ClCompile Include="Source\Scene\GameScene\CPP\EconomyController.cpp" />
+    <ClCompile Include="Source\Scene\GameScene\CPP\EffectController.cpp" />
+    <ClCompile Include="Source\Scene\Common\Enemy\CPP\EnemyModelPlayback.cpp" />
+    <ClCompile Include="Source\Scene\GameScene\CPP\GameHud.cpp" />
+    <ClCompile Include="Source\Scene\GameScene\CPP\GameHudScreenEffect.cpp" />
+    <ClCompile Include="Source\Scene\GameScene\CPP\GameHudShop.cpp" />
+    <ClCompile Include="Source\Scene\GameScene\CPP\GameRenderer.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\GameScene.cpp" />
-    <ClCompile Include="Source\Scene\Common\CPP\SceneManager.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
-    </ClCompile>
+    <ClCompile Include="Source\Scene\GameScene\CPP\GameSession.cpp" />
+    <ClCompile Include="Source\Scene\GameScene\CPP\SessionDamageFlow.cpp" />
+    <ClCompile Include="Source\Scene\GameScene\CPP\SessionEconomyFlow.cpp" />
+    <ClCompile Include="Source\Scene\GameScene\CPP\ShopFlow.cpp" />
+    <ClCompile Include="Source\Scene\GameScene\CPP\WeaponView.cpp" />
+    <ClCompile Include="Source\Scene\ResultScene\CPP\ResultScene.cpp" />
     <ClCompile Include="Source\Scene\TitleScene\CPP\TitleScene.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="External\imgui\backends\imgui_impl_dx11.h" />
     <ClInclude Include="External\imgui\backends\imgui_impl_win32.h" />
     <ClInclude Include="External\imgui\imgui.h" />
+    <ClInclude Include="Source\Debug\H\CollisionDebugView.h" />
+    <ClInclude Include="Source\Debug\H\GameDebugController.h" />
+    <ClInclude Include="Source\Debug\H\GameDebugUi.h" />
     <ClInclude Include="Source\Framework\2D\H\HudCanvas.h" />
+    <ClInclude Include="Source\Framework\2D\H\HudRect.h" />
+    <ClInclude Include="Source\Framework\2D\H\HudSpriteRenderer.h" />
+    <ClInclude Include="Source\Framework\3D\H\BasicColorPipeline.h" />
+    <ClInclude Include="Source\Debug\H\DebugLineRenderer.h" />
+    <ClInclude Include="Source\Framework\3D\H\CameraMatrices.h" />
+    <ClInclude Include="Source\Framework\3D\H\SkinnedAnimationData.h" />
+    <ClInclude Include="Source\Framework\3D\H\SkinnedAnimationLoader.h" />
+    <ClInclude Include="Source\Framework\3D\H\SkinnedAnimationPlayer.h" />
+    <ClInclude Include="Source\Framework\3D\H\SkinnedModelData.h" />
+    <ClInclude Include="Source\Framework\3D\H\SkinnedModelLoader.h" />
+    <ClInclude Include="Source\Framework\3D\H\SkinnedModelRenderer.h" />
     <ClInclude Include="Source\Framework\Audio\H\AudioSystem.h" />
-    <ClInclude Include="Source\Framework\2D\H\FadeOverlay.h" />
+    <ClInclude Include="Source\Framework\SceneParts\H\FadeOverlay.h" />
+    <ClInclude Include="Source\Debug\H\CollisionDebugDrawer.h" />
+    <ClInclude Include="Source\Framework\Collision\H\CollisionMath.h" />
+    <ClInclude Include="Source\Framework\Collision\H\CollisionResolver.h" />
+    <ClInclude Include="Source\Framework\Collision\H\CollisionShapes.h" />
+    <ClInclude Include="Source\Framework\Collision\H\CollisionWorld.h" />
     <ClInclude Include="Source\Framework\DirectX\H\ConstantBuffer.h" />
     <ClInclude Include="Source\Framework\DirectX\H\GraphicsConstants.h" />
+    <ClInclude Include="Source\Framework\DirectX\H\GraphicsErrorLog.h" />
+    <ClInclude Include="Source\Framework\DirectX\H\MeshBuffers.h" />
+    <ClInclude Include="Source\Framework\DirectX\H\RenderStateSet.h" />
+    <ClInclude Include="Source\Framework\DirectX\H\SamplerFactory.h" />
     <ClInclude Include="Source\Framework\DirectX\H\ShaderBinaryLoader.h" />
     <ClInclude Include="Source\Framework\DirectX\H\TextureLoader.h" />
     <ClInclude Include="Source\Framework\DirectX\H\VertexFormat.h" />
+    <ClInclude Include="Source\Framework\DirectX\H\ViewportArea.h" />
+    <ClInclude Include="Source\Framework\Etc\H\FrameMonitor.h" />
+    <ClInclude Include="Source\Framework\Etc\H\InitCheck.h" />
     <ClInclude Include="Source\Framework\Etc\H\Logger.h" />
     <ClInclude Include="Source\Framework\Etc\H\MathTypes.h" />
-    <ClInclude Include="Source\Scene\Common\H\CombatSystem.h" />
-    <ClInclude Include="Source\Scene\Common\H\EnemyController.h" />
-    <ClInclude Include="Source\Scene\Common\H\EnemyHealthBar.h" />
-    <ClInclude Include="Source\Scene\Common\H\EnemyVisual.h" />
-    <ClInclude Include="Source\Scene\Common\H\GameHud.h" />
-    <ClInclude Include="Source\Scene\Common\H\GameProgress.h">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
-    </ClInclude>
-    <ClInclude Include="Source\Scene\Common\H\GunViewModel.h" />
-    <ClInclude Include="Source\Scene\Common\H\PlayerCombatController.h" />
-    <ClInclude Include="Source\Scene\Common\H\PlayerHealth.h" />
     <ClInclude Include="Source\Framework\Etc\H\AppConfig.h" />
     <ClInclude Include="Source\Framework\Etc\H\GameTimer.h" />
     <ClInclude Include="Source\Framework\Input\H\InputSystem.h" />
     <ClInclude Include="Source\Framework\Imgui\H\ImGuiManager.h" />
-    <ClInclude Include="Source\Debug\H\DebugPlayer.h" />
     <ClInclude Include="Source\Framework\Input\H\FpsCamera.h" />
     <ClInclude Include="Source\Framework\Etc\H\GameObject.h" />
     <ClInclude Include="Source\Framework\3D\H\BasicMeshRenderer.h" />
     <ClInclude Include="Source\Framework\2D\H\HudRenderer.h" />
     <ClInclude Include="Source\Framework\2D\H\HudTextRenderer.h" />
     <ClInclude Include="Source\Framework\3D\H\ObjModelRenderer.h" />
-    <ClInclude Include="Source\Scene\Common\H\PlayerHealthStateController.h" />
-    <ClInclude Include="Source\Scene\Common\H\ProjectileSystem.h" />
-    <ClInclude Include="Source\Scene\Common\H\SkyDome.h" />
-    <ClInclude Include="Source\Scene\Common\H\StageField.h" />
-    <ClInclude Include="Source\Scene\Common\H\StageGate.h" />
-    <ClInclude Include="Source\Scene\Common\H\StageGateController.h" />
-    <ClInclude Include="Source\Scene\Common\H\StageProgressController.h" />
-    <ClInclude Include="Source\Scene\Common\H\Transform.h" />
-    <ClInclude Include="Source\Scene\ResultScene\H\ResultScene.h" />
-    <ClInclude Include="Source\Scene\ShopScene\H\ShopGate.h" />
-    <ClInclude Include="Source\Scene\ShopScene\H\ShopScene.h" />
-    <ClInclude Include="Source\Scene\Common\H\StageData.h" />
+    <ClInclude Include="Source\Framework\SceneParts\H\LoadingScreen.h" />
+    <ClInclude Include="Source\Scene\Common\Combat\H\FlinchJudge.h" />
+    <ClInclude Include="Source\Scene\Common\Enemy\H\AreaTelegraph.h" />
+    <ClInclude Include="Source\Scene\Common\Enemy\H\BossController.h" />
+    <ClInclude Include="Source\Scene\Common\Enemy\H\EnemyAnimationTable.h" />
+    <ClInclude Include="Source\Scene\Common\Enemy\H\EnemyCorpseFader.h" />
+    <ClInclude Include="Source\Scene\Common\Enemy\H\EnemyModelLibrary.h" />
+    <ClInclude Include="Source\Scene\Common\Player\H\PlayerSuite.h" />
+    <ClInclude Include="Source\Scene\Common\Player\H\Wallet.h" />
+    <ClInclude Include="Source\Scene\Common\Reward\H\RewardController.h" />
+    <ClInclude Include="Source\Scene\Common\Shop\H\ShopController.h" />
+    <ClInclude Include="Source\Scene\Common\UI\H\ButtonMenuFlow.h" />
+    <ClInclude Include="Source\Scene\Common\UI\H\ButtonMenuView.h" />
+    <ClInclude Include="Source\Scene\Common\UI\H\UiButton.h" />
+    <ClInclude Include="Source\Scene\Common\Stage\H\ExitDoor.h" />
+    <ClInclude Include="Source\Scene\Common\Object\H\ObjectConfig.h" />
+    <ClInclude Include="Source\Scene\Common\Camera\H\CameraFovController.h" />
+    <ClInclude Include="Source\Scene\Common\Combat\H\CombatResolver.h" />
+    <ClInclude Include="Source\Scene\Common\Combat\H\CombatTable.h" />
+    <ClInclude Include="Source\Scene\Common\Combat\H\JustDodgeJudge.h" />
+    <ClInclude Include="Source\Scene\Common\Stage\H\RoomController.h" />
+    <ClInclude Include="Source\Scene\Common\Stage\H\StageController.h" />
+    <ClInclude Include="Source\Scene\Common\Weapon\H\ShotController.h" />
+    <ClInclude Include="Source\Scene\Common\Enemy\H\Enemy.h" />
+    <ClInclude Include="Source\Scene\Common\Enemy\H\EnemyApproach.h" />
+    <ClInclude Include="Source\Scene\Common\Enemy\H\EnemyAreaBehavior.h" />
+    <ClInclude Include="Source\Scene\Common\Enemy\H\EnemyController.h" />
+    <ClInclude Include="Source\Scene\Common\Enemy\H\EnemyManager.h" />
+    <ClInclude Include="Source\Scene\Common\Enemy\H\EnemyProjectile.h" />
+    <ClInclude Include="Source\Scene\Common\Enemy\H\EnemyRangedBehavior.h" />
+    <ClInclude Include="Source\Scene\Common\Enemy\H\EnemyTable.h" />
+    <ClInclude Include="Source\Scene\Common\Enemy\H\EnemyWaveTable.h" />
+    <ClInclude Include="Source\Scene\Common\Object\H\ModelRegistry.h" />
+    <ClInclude Include="Source\Scene\Common\Combat\H\TimeScaleController.h" />
+    <ClInclude Include="Source\Scene\Common\Object\H\Transform.h" />
     <ClInclude Include="Source\Framework\DirectX\H\GraphicsSystem.h" />
+    <ClInclude Include="Source\Scene\Common\Player\H\HealItems.h" />
+    <ClInclude Include="Source\Scene\Common\Player\H\PlayerActionTable.h" />
+    <ClInclude Include="Source\Scene\Common\Combat\H\PlayerCombatController.h" />
+    <ClInclude Include="Source\Scene\Common\Player\H\PlayerController.h" />
+    <ClInclude Include="Source\Scene\Common\Player\H\PlayerHealth.h" />
+    <ClInclude Include="Source\Scene\Common\Core\H\IScene.h" />
+    <ClInclude Include="Source\Scene\Common\Core\H\SceneManager.h" />
+    <ClInclude Include="Source\Scene\Common\Object\H\SceneObject.h" />
+    <ClInclude Include="Source\Scene\Common\Object\H\SceneObjectFactory.h" />
+    <ClInclude Include="Source\Scene\Common\Stage\H\StageField.h" />
+    <ClInclude Include="Source\Scene\Common\Stage\H\StageLayout.h" />
+    <ClInclude Include="Source\Scene\Common\UI\H\UiLayout.h" />
+    <ClInclude Include="Source\Scene\Common\Weapon\H\WeaponInventory.h" />
+    <ClInclude Include="Source\Scene\Common\Weapon\H\WeaponSystem.h" />
+    <ClInclude Include="Source\Scene\Common\Weapon\H\WeaponTable.h" />
+    <ClInclude Include="Source\Scene\Common\Weapon\H\WeaponUpgrade.h" />
+    <ClInclude Include="Source\Scene\GameScene\H\EconomyController.h" />
+    <ClInclude Include="Source\Scene\GameScene\H\EffectController.h" />
+    <ClInclude Include="Source\Scene\Common\Enemy\H\EnemyModelPlayback.h" />
+    <ClInclude Include="Source\Scene\GameScene\H\GameHud.h" />
+    <ClInclude Include="Source\Scene\GameScene\H\GameHudScreenEffect.h" />
+    <ClInclude Include="Source\Scene\GameScene\H\GameHudStyle.h" />
+    <ClInclude Include="Source\Scene\GameScene\H\GameInputHelper.h" />
+    <ClInclude Include="Source\Scene\GameScene\H\GameRenderer.h" />
     <ClInclude Include="Source\Scene\GameScene\H\GameScene.h" />
-    <ClInclude Include="Source\Scene\Common\H\IScene.h" />
-    <ClInclude Include="Source\Scene\Common\H\SceneManager.h" />
+    <ClInclude Include="Source\Scene\GameScene\H\GameSession.h" />
+    <ClInclude Include="Source\Scene\GameScene\H\RunController.h" />
+    <ClInclude Include="Source\Scene\GameScene\H\SessionDamageFlow.h" />
+    <ClInclude Include="Source\Scene\GameScene\H\SessionEconomyFlow.h" />
+    <ClInclude Include="Source\Scene\GameScene\H\ShopFlow.h" />
+    <ClInclude Include="Source\Scene\GameScene\H\WeaponView.h" />
+    <ClInclude Include="Source\Scene\ResultScene\H\ResultScene.h" />
     <ClInclude Include="Source\Scene\TitleScene\H\TitleScene.h" />
   </ItemGroup>
   <ItemGroup>
-    <FxCompile Include="Source\Framework\Shaders\BasicColorVS.hlsl">
+    <FxCompile Include="Source\Framework\SceneParts\Shaders\BasicColorVS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <EntryPointName Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">main</EntryPointName>
@@ -296,8 +409,12 @@ xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
       <EntryPointName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">main</EntryPointName>
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)Shaders\BasicColorVS.cso</ObjectFileOutput>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Vertex</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">5.0</ShaderModel>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Vertex</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="Source\Framework\Shaders\BasicColorPS.hlsl">
+    <FxCompile Include="Source\Framework\SceneParts\Shaders\BasicColorPS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <EntryPointName Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">main</EntryPointName>
@@ -307,7 +424,7 @@ xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
       <EntryPointName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">main</EntryPointName>
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)Shaders\BasicColorPS.cso</ObjectFileOutput>
     </FxCompile>
-    <FxCompile Include="Source\Framework\Shaders\HudPS.hlsl">
+    <FxCompile Include="Source\Framework\SceneParts\Shaders\HudPS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
@@ -315,7 +432,7 @@ xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)Shaders\HudPS.cso</ObjectFileOutput>
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)Shaders\HudPS.cso</ObjectFileOutput>
     </FxCompile>
-    <FxCompile Include="Source\Framework\Shaders\HudVS.hlsl">
+    <FxCompile Include="Source\Framework\SceneParts\Shaders\HudVS.hlsl">
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)Shaders\HudVS.cso</ObjectFileOutput>
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)Shaders\HudVS.cso</ObjectFileOutput>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
@@ -323,12 +440,41 @@ xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
     </FxCompile>
-    <FxCompile Include="Source\Framework\Shaders\ShaderCommon.hlsl">
+    <FxCompile Include="Source\Framework\SceneParts\Shaders\ShaderCommon.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </FxCompile>
+    <FxCompile Include="Source\Framework\SceneParts\Shaders\SkinnedPS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)Shaders\SkinnedPS.cso</ObjectFileOutput>
+      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)Shaders\SkinnedPS.cso</ObjectFileOutput>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">5.0</ShaderModel>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">5.0</ShaderModel>
+      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(ProjectDir)Shaders\SkinnedPS.cso</ObjectFileOutput>
+      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(ProjectDir)Shaders\SkinnedPS.cso</ObjectFileOutput>
+    </FxCompile>
+    <FxCompile Include="Source\Framework\SceneParts\Shaders\SkinnedVS.hlsl">
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
+      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(ProjectDir)Shaders\SkinnedVS.cso</ObjectFileOutput>
+      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(ProjectDir)Shaders\SkinnedVS.cso</ObjectFileOutput>
+      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)Shaders\SkinnedVS.cso</ObjectFileOutput>
+      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)Shaders\SkinnedVS.cso</ObjectFileOutput>
+    </FxCompile>
   </ItemGroup>
   <ItemGroup>
+    <None Include="..\..\..\..\..\Downloads\D7以降_細分化タスク一覧_2026-11-18.md" />
     <None Include="packages.config" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
