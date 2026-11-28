@@ -1,0 +1,106 @@
+﻿#pragma once
+
+// 影のジオラマの最小デモ（床・箱2個・円柱・Spot光1灯）を描くSceneを担当する。ゲームの本編とは独立して、リアルタイムの深度バッファシャドウを確認するために使う。
+// 影の機能（ShadowMap・ShadowPass・ShadowLight・ShadowLitPipeline・ShadowModelRenderer）と、デバッグ用のFreeCameraを組み合わせる。
+// Scene切替とフェード進行はSceneManagerへ任せ、共有Systemは所有しない。操作: マウス=視線、W/A/S/D=移動、Q/E=下降・上昇、Shift=加速、Tab=マウス操作の切替、F2=タイトルへ戻る。
+
+//========= Scene インクルード=========
+#include "Scene/Common/Core/H/IScene.h"
+
+//========= Framework インクルード=========
+#include "Debug/H/FreeCamera.h"
+#include "Framework/3D/H/ShadowLitPipeline.h"
+#include "Framework/3D/H/ShadowModelRenderer.h"
+#include "Framework/DirectX/H/ShadowLight.h"
+#include "Framework/DirectX/H/ShadowMap.h"
+#include "Framework/DirectX/H/ShadowPass.h"
+
+//========= 前方宣言=========
+class AudioSystem;
+class GraphicsSystem;
+class InputSystem;
+class SceneManager;
+
+// 影のジオラマのSceneとして、深度パス→本描画の順で、影付きの静的モデルを描くクラス。
+class ShadowDioramaScene final: public IScene
+{
+public:
+  //========= 生成関数=========
+  // 使用するManagerとSystemへの非所有参照を登録する。Resource生成は行わない。
+  // sceneManager: タイトルへの遷移予約先。Sceneの使用期間中は有効であること。
+  // inputSystem: キー入力・マウス差分の取得先とマウスキャプチャ設定先。Sceneより長く生存すること。
+  // graphicsSystem: Resource生成・描画先サイズ取得・Render Pass設定先。Resource終了まで有効であること。
+  // 第4引数: AudioSystem。SceneManagerの生成の契約を満たすために受け取るが、このSceneでは音を扱わないため、使用しない。
+  ShadowDioramaScene(SceneManager& sceneManager,InputSystem& inputSystem,GraphicsSystem& graphicsSystem,AudioSystem&);
+
+  //========= Sceneライフサイクル関数=========
+  // Resource生成前の初期状態を準備する。このSceneの現行実装では処理を行わない。
+  void Initialize() override;
+  // 影のResource・モデルを生成し、光とカメラの初期値を設定して、マウスキャプチャを有効にする。
+  // 戻り値: 全て成功したらtrue。失敗した場合は、Finalize後にfalse。
+  bool Init() override;
+  // F2でタイトルへの遷移を予約し、Tabでマウス操作を切り替え、Capture中だけFreeCameraを更新する。
+  // deltaTime: 経過時間。単位は秒。カメラの移動量に使う。
+  void Update(float deltaTime) override;
+  // 深度パスで、光から見た深度を描いた後に、通常の描画先へ、影付きで描く。描画先の幅または高さが0なら何もしない。
+  void Draw() override;
+  // 所有するResourceを、生成の逆順に解放する。繰り返し呼出可能。CaptureやBGMの設定は変更しない。
+  void Finalize() override;
+
+private:
+  //========= 生成の補助関数=========
+  // 影付きの描画に必要な、Pipeline・シャドウマップ・深度パスを、この順に生成する。失敗はログへ記録される。
+  // device: 生成に使うDevice。
+  // 戻り値: 全て成功したらtrue。
+  [[nodiscard]] bool CreateShadowResources(ID3D11Device& device);
+  // 床・箱2個・円柱の、4つのモデルを、PrimitiveMeshFactoryのメッシュから生成する。失敗はログへ記録される。
+  // device: 生成に使うDevice。
+  // 戻り値: 全て成功したらtrue。
+  [[nodiscard]] bool CreateModels(ID3D11Device& device);
+  // Spot光の設定と、FreeCameraの初期の位置・向きを設定する。
+  void SetupLightAndCamera();
+
+  //========= 描画の補助関数=========
+  // 光から見た深度を、シャドウマップへ描く。開始できなければ、何も描かない。
+  // context: 描画に使う即時Context。
+  void RenderShadowDepth(ID3D11DeviceContext& context);
+  // 通常の描画先へ、シャドウマップを読みながら、影付きで描く。
+  // context: 描画に使う即時Context。
+  // aspectRatio: 描画領域の幅 / 高さ。透視投影に使う。
+  void RenderLit(ID3D11DeviceContext& context,float aspectRatio);
+  // 4つのモデルを、それぞれの位置・色で描く。深度パスと本描画の、両方で使う。PipelineのBegin系で、Shader・定数Bufferを設定済みであること。
+  // context: 描画に使う即時Context。
+  void DrawModels(ID3D11DeviceContext& context) const;
+
+  //========= System・Scene参照=========
+  // Scene遷移の予約先となる非所有参照。
+  SceneManager& m_sceneManager;
+  // 入力取得とCapture設定に使用する非所有参照。
+  InputSystem& m_inputSystem;
+  // Resource生成・描画先サイズ取得・Render Pass設定に使用する非所有参照。
+  GraphicsSystem& m_graphicsSystem;
+
+  //========= カメラ・光=========
+  // 自由に飛び回る視点。
+  FreeCamera m_freeCamera{};
+  // 影を落とすSpot光1灯。位置・向き・円錐は、SetupLightAndCameraが設定する。
+  ShadowLight m_light{};
+
+  //========= 影のResource=========
+  // 影付きの描画のShader・定数Buffer・Samplerを持つPipeline。全モデルで共用する。
+  ShadowLitPipeline m_pipeline{};
+  // 光0の深度Texture。
+  ShadowMap m_shadowMap{};
+  // 深度パスの開始・終了と、比較Samplerを持つ。
+  ShadowPass m_shadowPass{};
+
+  //========= モデル=========
+  // 床の板。
+  ShadowModelRenderer m_floor{};
+  // 中央の箱。
+  ShadowModelRenderer m_cube{};
+  // 背の高い柱（細長い箱）。
+  ShadowModelRenderer m_pillar{};
+  // 円柱。
+  ShadowModelRenderer m_cylinder{};
+};

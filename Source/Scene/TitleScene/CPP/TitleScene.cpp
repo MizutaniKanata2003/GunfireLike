@@ -1,11 +1,18 @@
 ﻿#include "../H/TitleScene.h"
 
-// タイトルのメニュー画面の初期化、開始ボタンのクリックまたはEnterによるGameSceneへの遷移予約、描画の呼出し、終了を実装する。
+// タイトルのメニュー画面の初期化、開始ボタンのクリックまたはEnterによるGameSceneへの遷移予約、デバッグキー（F2）による影のジオラマへの遷移予約、描画の呼出し、終了を実装する。
+
+//========= Windows インクルード=========
+#include <windows.h> // VK_F2の仮想キーコードを使用する。
+
+//========= Framework インクルード=========
+#include "Framework/Input/H/InputSystem.h"
 
 //========= Scene インクルード=========
 #include "Scene/Common/Core/H/SceneManager.h"
 #include "Scene/Common/UI/H/UiLayout.h"
 #include "Scene/GameScene/H/GameScene.h"
+#include "Scene/ShadowDioramaScene/H/ShadowDioramaScene.h"
 
 // 重複の例外（規約02の13.8）: このファイルとTitleScene・ResultSceneのもう一方の.cppは、構成表の内容と遷移先を除き、同じ構造（構成表・生成関数・Initialize・Init・Update・Draw・Finalize）になり、重複として検出されるが、例外とする。
 // 理由は、IScene実装の各関数を、各クラスが定義する必要があること（C++の規則）。処理の本体はButtonMenuFlowへ移し済みで、各関数は、ButtonMenuFlowを呼ぶだけになっている。
@@ -50,6 +57,12 @@ void TitleScene::Update(float deltaTime)
 {
   // タイトルに時間依存の更新はないため、共通インターフェースの引数を意図的に未使用とする。
   static_cast<void>(deltaTime);
+
+  // デバッグ用: F2が押されたフレームで、影のジオラマへの遷移を予約する。開始ボタンとEnterの動作には影響しない。
+  if(m_inputSystem.IsKeyTriggered(VK_F2)){
+    m_sceneManager.RequestSceneChange<ShadowDioramaScene>();
+    return;
+  }
 
   // 開始ボタンのクリック、またはEnterが押されたフレームで遷移を予約し、フェードと実際の切替はSceneManagerへ任せる。
   if(m_menuFlow.Update(m_inputSystem,m_graphicsSystem)){
