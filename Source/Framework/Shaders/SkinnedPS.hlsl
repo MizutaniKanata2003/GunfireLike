@@ -27,10 +27,10 @@ cbuffer LightConstants: register(b3)
 // 4x4のBayer配列。値は、0〜15の順位で、(順位 + 0.5) / 16 を閾値にする。Alphaが閾値以下の画素を捨てる。Alphaが0.5の時は、市松状に半分の画素が残る。
 static const float ditherMatrix[16] =
 {
-   0.0f,  8.0f,  2.0f, 10.0f,
-  12.0f,  4.0f, 14.0f,  6.0f,
-   3.0f, 11.0f,  1.0f,  9.0f,
-  15.0f,  7.0f, 13.0f,  5.0f
+  0.0f,8.0f,2.0f,10.0f,
+  12.0f,4.0f,14.0f,6.0f,
+   3.0f,11.0f,1.0f,9.0f,
+  15.0f,7.0f,13.0f,5.0f
 };
 
 //========= Texture・Sampler=========
