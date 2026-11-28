@@ -1,6 +1,6 @@
 ﻿#include "../H/ShadowDioramaScene.h"
 
-// 影のジオラマの最小デモの、Resource生成・更新・深度パス・本描画・終了を実装する。
+// 影のジオラマの最小デモの、Resource生成・調整値の適用・更新・深度パス・本描画・終了を実装する。
 
 //========= C++標準ライブラリ インクルード=========
 #include <array> // 光ごとのシャドウマップのSRVを、固定長の配列で渡す。
@@ -24,8 +24,8 @@ namespace
   //========= 影の設定=========
   // シャドウマップの解像度。pixel単位。2048で、床の影の輪郭が見える。
   constexpr unsigned int ns_SHADOW_MAP_RESOLUTION = 2048;
-  // 影の判定で、画素の深度から引くバイアス。S11でUIから調整して、確定する。
-  constexpr float ns_DEPTH_BIAS = 0.0005f;
+  // 調整値の、影の判定のバイアスの初期値。ImGuiで調整して、確定する。
+  constexpr float ns_DEFAULT_DEPTH_BIAS = 0.0005f;
 
   //========= 光の設定=========
   // 光の位置。床の斜め上から、中央を照らす。
@@ -90,6 +90,13 @@ namespace
     params.color = color;
     return params;
   }
+
+  // 前面Cullの設定を、深度パスのCull Modeへ変換する。
+  // isFrontFaceCull: trueなら前面を切り捨てる。
+  D3D11_CULL_MODE GetDepthCullMode(bool isFrontFaceCull)
+  {
+    return isFrontFaceCull ? D3D11_CULL_FRONT : D3D11_CULL_BACK;
+  }
 }
 
 //========= 生成関数=========
@@ -105,7 +112,7 @@ void ShadowDioramaScene::Initialize()
   // 初期化処理の共通呼出順を維持し、Resource生成はInitで行う。
 }
 
-// 影のResourceとモデルを生成し、光・カメラ・マウスキャプチャを設定する。
+// 影のResourceとモデルを生成し、調整値・光・カメラ・マウスキャプチャを設定する。
 bool ShadowDioramaScene::Init()
 {
   // Deviceがなければ、Resourceを生成できない。
@@ -122,13 +129,13 @@ bool ShadowDioramaScene::Init()
     return false;
   }
 
-  // 光とカメラの初期値を設定し、マウス操作を有効にする。解除は、遷移先のSceneが行う。
+  // 調整値・光・カメラの初期値を設定し、マウス操作を有効にする。解除は、遷移先のSceneが行う。
   SetupLightAndCamera();
   m_inputSystem.SetMouseCaptureEnabled(true);
   return true;
 }
 
-// 遷移・マウス操作の切替・カメラの更新を行う。
+// 遷移・マウス操作の切替・調整値の適用・カメラの更新を行う。
 void ShadowDioramaScene::Update(float deltaTime)
 {
   // F2が押されたフレームで、タイトルへの遷移を予約し、このフレームの更新を終える。
@@ -142,14 +149,20 @@ void ShadowDioramaScene::Update(float deltaTime)
     m_inputSystem.SetMouseCaptureEnabled(!m_inputSystem.IsMouseCaptureEnabled());
   }
 
+  // 前フレームまでにImGuiで編集された調整値を、光・カメラ・深度パスへ反映する。
+  ApplyDebugSettings();
+
   // Capture中だけ、FreeCameraが向きと位置を更新する。
   m_freeCamera.Update(m_inputSystem,deltaTime);
 }
 
-// 深度パスと本描画を、この順に行う。
+// 調整ウィンドウの表示と、深度パス・本描画を、この順に行う。
 void ShadowDioramaScene::Draw()
 {
-  // Contextがない、または描画領域が0なら、描かない。
+  // 調整ウィンドウを表示する。値の変更は、次のフレームのUpdateで反映する。
+  ShadowDioramaDebugUi::Draw(m_debugSettings,m_freeCamera.GetPosition(),m_inputSystem.IsMouseCaptureEnabled());
+
+  // Contextがない、または描画領域が0なら、モデルは描かない。
   ID3D11DeviceContext* context = m_graphicsSystem.GetContext();
   const unsigned int render_width = m_graphicsSystem.GetRenderWidth();
   const unsigned int render_height = m_graphicsSystem.GetRenderHeight();
@@ -177,8 +190,10 @@ void ShadowDioramaScene::Finalize()
 // Pipeline・シャドウマップ・深度パスを生成する。
 bool ShadowDioramaScene::CreateShadowResources(ID3D11Device& device)
 {
-  // 最初に失敗した時点で、falseを返す。深度パスは、背面を切り捨てる設定で作る（Peter Panningが出る場合は、前面へ変えて比較する）。
-  return m_pipeline.Initialize(&device) && m_shadowMap.Initialize(device,ns_SHADOW_MAP_RESOLUTION) && m_shadowPass.Initialize(device,D3D11_CULL_BACK);
+  // 最初に失敗した時点で、falseを返す。深度パスのCullは、調整値の既定（背面）で作る。
+  m_isFrontFaceCullApplied = m_debugSettings.isFrontFaceCull;
+  return m_pipeline.Initialize(&device) && m_shadowMap.Initialize(device,ns_SHADOW_MAP_RESOLUTION)
+    && m_shadowPass.Initialize(device,GetDepthCullMode(m_isFrontFaceCullApplied));
 }
 
 // 床・箱2個・円柱を生成する。
@@ -191,23 +206,43 @@ bool ShadowDioramaScene::CreateModels(ID3D11Device& device)
     && m_cylinder.Initialize(&device,PrimitiveMeshFactory::CreateCylinder(ns_CYLINDER_RADIUS,ns_CYLINDER_HEIGHT,ns_CYLINDER_SEGMENT_COUNT));
 }
 
-// 光とカメラの初期値を設定する。
+// 調整値の初期値と、カメラの初期値を設定する。
 void ShadowDioramaScene::SetupLightAndCamera()
 {
-  // Spot光の位置・向き・円錐・射程・色・強さを設定する。範囲外の値は、ShadowLightが補正する。
-  SHADOW_LIGHT_SETTINGS settings{};
-  settings.position = ns_LIGHT_POSITION;
-  settings.direction = ns_LIGHT_DIRECTION;
-  settings.innerConeDegrees = ns_LIGHT_INNER_CONE_DEGREES;
-  settings.outerConeDegrees = ns_LIGHT_OUTER_CONE_DEGREES;
-  settings.range = ns_LIGHT_RANGE;
-  settings.color = ns_LIGHT_COLOR;
-  settings.intensity = ns_LIGHT_INTENSITY;
-  m_light.SetSettings(settings);
+  // Spot光の位置・向き・円錐・射程・色・強さを、調整値へ入れる。範囲外の値は、ShadowLightが補正する。
+  SHADOW_LIGHT_SETTINGS& light_settings = m_debugSettings.light;
+  light_settings.position = ns_LIGHT_POSITION;
+  light_settings.direction = ns_LIGHT_DIRECTION;
+  light_settings.innerConeDegrees = ns_LIGHT_INNER_CONE_DEGREES;
+  light_settings.outerConeDegrees = ns_LIGHT_OUTER_CONE_DEGREES;
+  light_settings.range = ns_LIGHT_RANGE;
+  light_settings.color = ns_LIGHT_COLOR;
+  light_settings.intensity = ns_LIGHT_INTENSITY;
+  m_debugSettings.depthBias = ns_DEFAULT_DEPTH_BIAS;
 
-  // カメラは、床の手前の上から、中央を見る。
+  // カメラは、床の手前の上から、中央を見る。調整値を、光とカメラへ反映する。
   m_freeCamera.SetPosition(ns_CAMERA_POSITION);
   m_freeCamera.SetRotation(0.0f,ns_CAMERA_PITCH_RADIANS);
+  ApplyDebugSettings();
+}
+
+//========= 更新の補助関数=========
+// 調整値を、光・FreeCamera・深度パスのCullへ反映する。
+void ShadowDioramaScene::ApplyDebugSettings()
+{
+  // 光の設定と、カメラの移動速度を反映する。
+  m_light.SetSettings(m_debugSettings.light);
+  m_freeCamera.SetMoveSpeed(m_debugSettings.cameraMoveSpeed);
+
+  // 前面Cullの設定が、適用済みと同じなら、深度パスは作り直さない。
+  if(m_debugSettings.isFrontFaceCull == m_isFrontFaceCullApplied)return;
+
+  // 深度パスを、新しいCullで作り直す。失敗時は、ログに残り、深度パスを開始できなくなる。同じ失敗の繰り返しを避けるため、適用済みの値は更新する。
+  m_isFrontFaceCullApplied = m_debugSettings.isFrontFaceCull;
+  ID3D11Device* device = m_graphicsSystem.GetDevice();
+  if(device != nullptr && !m_shadowPass.Initialize(*device,GetDepthCullMode(m_isFrontFaceCullApplied))){
+    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_GRAPHICS,L"ShadowDioramaSceneの深度パスの作り直しに失敗しました。");
+  }
 }
 
 //========= 描画の補助関数=========
@@ -234,9 +269,10 @@ void ShadowDioramaScene::RenderLit(ID3D11DeviceContext& context,float aspectRati
   const CAMERA_MATRICES camera{m_freeCamera.GetViewMatrix(),
     XMMatrixPerspectiveFovLH(XMConvertToRadians(ns_FIELD_OF_VIEW_DEGREES),aspectRatio,ns_NEAR_PLANE,ns_FAR_PLANE)};
 
-  // 光0の定数を、光の配列の先頭へ入れる。光の数は1。
+  // 光0の定数と環境光を入れる。PCFの間隔は、シャドウマップの1画素の大きさへ、調整値の倍率を掛ける。光の数は1。
   SHADOW_SCENE_CONSTANTS scene{};
-  scene.lights[0] = m_light.MakeConstants(ns_DEPTH_BIAS,m_shadowMap.GetTexelSize(),true);
+  scene.lights[0] = m_light.MakeConstants(m_debugSettings.depthBias,m_shadowMap.GetTexelSize() * m_debugSettings.pcfSpread,m_debugSettings.isShadowEnabled);
+  scene.ambientColor = m_debugSettings.ambientColor;
   scene.lightCount = 1;
 
   // 影付きの描画の設定をして、光0のシャドウマップと比較Samplerを接続する。光1・2は、使わない。

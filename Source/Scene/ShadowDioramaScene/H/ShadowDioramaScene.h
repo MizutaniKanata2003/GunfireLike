@@ -2,10 +2,12 @@
 
 // 影のジオラマの最小デモ（床・箱2個・円柱・Spot光1灯）を描くSceneを担当する。ゲームの本編とは独立して、リアルタイムの深度バッファシャドウを確認するために使う。
 // 影の機能（ShadowMap・ShadowPass・ShadowLight・ShadowLitPipeline・ShadowModelRenderer）と、デバッグ用のFreeCameraを組み合わせる。
+// 影・光・カメラの調整値は、ImGuiの調整ウィンドウ（ShadowDioramaDebugUi）で編集し、このSceneが毎フレーム適用する。
 // Scene切替とフェード進行はSceneManagerへ任せ、共有Systemは所有しない。操作: マウス=視線、W/A/S/D=移動、Q/E=下降・上昇、Shift=加速、Tab=マウス操作の切替、F2=タイトルへ戻る。
 
 //========= Scene インクルード=========
 #include "Scene/Common/Core/H/IScene.h"
+#include "Scene/ShadowDioramaScene/H/ShadowDioramaDebugUi.h"
 
 //========= Framework インクルード=========
 #include "Debug/H/FreeCamera.h"
@@ -36,13 +38,13 @@ public:
   //========= Sceneライフサイクル関数=========
   // Resource生成前の初期状態を準備する。このSceneの現行実装では処理を行わない。
   void Initialize() override;
-  // 影のResource・モデルを生成し、光とカメラの初期値を設定して、マウスキャプチャを有効にする。
+  // 影のResource・モデルを生成し、調整値・光・カメラの初期値を設定して、マウスキャプチャを有効にする。
   // 戻り値: 全て成功したらtrue。失敗した場合は、Finalize後にfalse。
   bool Init() override;
-  // F2でタイトルへの遷移を予約し、Tabでマウス操作を切り替え、Capture中だけFreeCameraを更新する。
+  // F2でタイトルへの遷移を予約し、Tabでマウス操作を切り替え、調整値を適用して、Capture中だけFreeCameraを更新する。
   // deltaTime: 経過時間。単位は秒。カメラの移動量に使う。
   void Update(float deltaTime) override;
-  // 深度パスで、光から見た深度を描いた後に、通常の描画先へ、影付きで描く。描画先の幅または高さが0なら何もしない。
+  // 調整ウィンドウを表示し、深度パスで、光から見た深度を描いた後に、通常の描画先へ、影付きで描く。描画先の幅または高さが0なら、モデルは描かない。
   void Draw() override;
   // 所有するResourceを、生成の逆順に解放する。繰り返し呼出可能。CaptureやBGMの設定は変更しない。
   void Finalize() override;
@@ -57,8 +59,12 @@ private:
   // device: 生成に使うDevice。
   // 戻り値: 全て成功したらtrue。
   [[nodiscard]] bool CreateModels(ID3D11Device& device);
-  // Spot光の設定と、FreeCameraの初期の位置・向きを設定する。
+  // 調整値の初期値（光・カメラの移動速度）と、FreeCameraの初期の位置・向きを設定し、光へ反映する。
   void SetupLightAndCamera();
+
+  //========= 更新の補助関数=========
+  // 調整値を、光・FreeCamera・深度パスのCullへ反映する。Cullの設定が変わった場合は、深度パスを作り直す。
+  void ApplyDebugSettings();
 
   //========= 描画の補助関数=========
   // 光から見た深度を、シャドウマップへ描く。開始できなければ、何も描かない。
@@ -83,8 +89,14 @@ private:
   //========= カメラ・光=========
   // 自由に飛び回る視点。
   FreeCamera m_freeCamera{};
-  // 影を落とすSpot光1灯。位置・向き・円錐は、SetupLightAndCameraが設定する。
+  // 影を落とすSpot光1灯。設定は、調整値から、毎フレーム反映する。
   ShadowLight m_light{};
+
+  //========= 調整値=========
+  // ImGuiで編集する調整値。Initで初期値を設定し、Updateで適用する。
+  SHADOW_DEBUG_SETTINGS m_debugSettings{};
+  // 現在の深度パスに適用済みの、前面Cullの設定。調整値との差で、深度パスの作り直しを判断する。
+  bool m_isFrontFaceCullApplied{};
 
   //========= 影のResource=========
   // 影付きの描画のShader・定数Buffer・Samplerを持つPipeline。全モデルで共用する。
