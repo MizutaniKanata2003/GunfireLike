@@ -223,6 +223,7 @@ xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
     <ClCompile Include="Source\Framework\DirectX\CPP\RenderStateSet.cpp" />
     <ClCompile Include="Source\Framework\DirectX\CPP\SamplerFactory.cpp" />
     <ClCompile Include="Source\Framework\DirectX\CPP\ShaderBinaryLoader.cpp" />
+    <ClCompile Include="Source\Framework\DirectX\CPP\ShadowMap.cpp" />
     <ClCompile Include="Source\Framework\DirectX\CPP\TextureLoader.cpp" />
     <ClCompile Include="Source\Framework\Etc\CPP\GameTimer.cpp" />
     <ClCompile Include="Source\Framework\Etc\CPP\Logger.cpp" />
@@ -302,6 +303,7 @@ xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
     <ClInclude Include="Source\Framework\3D\H\SkinnedModelRenderer.h" />
     <ClInclude Include="Source\Framework\Audio\H\AudioSystem.h" />
     <ClInclude Include="Source\Framework\DirectX\H\ShadowConstants.h" />
+    <ClInclude Include="Source\Framework\DirectX\H\ShadowMap.h" />
     <ClInclude Include="Source\Framework\SceneParts\H\FadeOverlay.h" />
     <ClInclude Include="Source\Debug\H\CollisionDebugDrawer.h" />
     <ClInclude Include="Source\Framework\Collision\H\CollisionMath.h" />
