@@ -301,6 +301,7 @@ xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
     <ClInclude Include="Source\Framework\3D\H\SkinnedModelLoader.h" />
     <ClInclude Include="Source\Framework\3D\H\SkinnedModelRenderer.h" />
     <ClInclude Include="Source\Framework\Audio\H\AudioSystem.h" />
+    <ClInclude Include="Source\Framework\DirectX\H\ShadowConstants.h" />
     <ClInclude Include="Source\Framework\SceneParts\H\FadeOverlay.h" />
     <ClInclude Include="Source\Debug\H\CollisionDebugDrawer.h" />
     <ClInclude Include="Source\Framework\Collision\H\CollisionMath.h" />
