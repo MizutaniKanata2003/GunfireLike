@@ -223,6 +223,7 @@ xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
     <ClCompile Include="Source\Framework\3D\CPP\SkinnedAnimationPlayer.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\SkinnedModelLoader.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\SkinnedModelRenderer.cpp" />
+    <ClCompile Include="Source\Framework\3D\CPP\StaticModelLoader.cpp" />
     <ClCompile Include="Source\Framework\Audio\CPP\AudioSystem.cpp" />
     <ClCompile Include="Source\Debug\CPP\CollisionDebugDrawer.cpp" />
     <ClCompile Include="Source\Framework\Collision\CPP\CollisionMath.cpp" />
@@ -320,6 +321,8 @@ xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
     <ClInclude Include="Source\Framework\3D\H\SkinnedModelLoader.h" />
     <ClInclude Include="Source\Framework\3D\H\SkinnedModelRenderer.h" />
     <ClInclude Include="Source\Framework\3D\H\StaticMeshData.h" />
+    <ClInclude Include="Source\Framework\3D\H\StaticModelData.h" />
+    <ClInclude Include="Source\Framework\3D\H\StaticModelLoader.h" />
     <ClInclude Include="Source\Framework\Audio\H\AudioSystem.h" />
     <ClInclude Include="Source\Framework\DirectX\H\ShadowConstants.h" />
     <ClInclude Include="Source\Framework\DirectX\H\ShadowLight.h" />
