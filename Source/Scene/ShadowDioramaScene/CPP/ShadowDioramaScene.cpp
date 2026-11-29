@@ -1,8 +1,9 @@
 ﻿#include "../H/ShadowDioramaScene.h"
 
-// 影のジオラマの最小デモの、Resource生成・調整値の適用・更新・深度パス・本描画・深度マップの表示・終了を実装する。
+// 影のジオラマの最小デモの、Resource生成・静的モデルの読込と配置・調整値の適用・更新・深度パス・本描画・深度マップの表示・終了を実装する。
 
 //========= C++標準ライブラリ インクルード=========
+#include <algorithm> // std::maxで、モデルの最大の辺を求める。
 #include <array> // 光ごとのシャドウマップのSRVを、固定長の配列で渡す。
 
 //========= Windows インクルード=========
@@ -10,6 +11,7 @@
 
 //========= Framework インクルード=========
 #include "Framework/3D/H/PrimitiveMeshFactory.h"
+#include "Framework/3D/H/StaticModelLoader.h"
 #include "Framework/DirectX/H/GraphicsSystem.h"
 #include "Framework/Etc/H/Logger.h"
 #include "Framework/Input/H/InputSystem.h"
@@ -60,7 +62,7 @@ namespace
   constexpr float ns_NEAR_PLANE = 0.1f;
   constexpr float ns_FAR_PLANE = 100.0f;
 
-  //========= モデルの寸法=========
+  //========= プリミティブの寸法=========
   // 床の板の、X方向とZ方向の長さ。
   const XMFLOAT2 ns_FLOOR_SIZE{12.0f,12.0f};
   // 床のUVの繰り返し回数。画像は使わないが、板の標準値として、1にする。
@@ -74,7 +76,7 @@ namespace
   constexpr float ns_CYLINDER_HEIGHT = 1.2f;
   constexpr unsigned int ns_CYLINDER_SEGMENT_COUNT = 32;
 
-  //========= モデルの配置・色=========
+  //========= プリミティブの配置・色=========
   // 中央の箱の位置と、Y軸の回転角（ラジアン）。斜めに置いて、影の形を分かりやすくする。
   const XMFLOAT3 ns_CUBE_POSITION{0.0f,0.5f,0.0f};
   constexpr float ns_CUBE_YAW_RADIANS = 0.6f;
@@ -87,6 +89,26 @@ namespace
   const XMFLOAT4 ns_CUBE_COLOR{0.8f,0.3f,0.2f,1.0f};
   const XMFLOAT4 ns_PILLAR_COLOR{0.3f,0.5f,0.8f,1.0f};
   const XMFLOAT4 ns_CYLINDER_COLOR{0.4f,0.75f,0.4f,1.0f};
+
+  //========= 静的モデルの設定=========
+  // 読み込む静的モデルのファイル。机・モニター・キーボード・マウス・PC・ライトの順。作業ディレクトリ基準。
+  const wchar_t* const ns_STATIC_MODEL_PATHS[ShadowDioramaScene::ns_STATIC_MODEL_COUNT]
+  {
+    L"Assets/Models/ShadowDiorama/Desk/desk.obj",
+    L"Assets/Models/ShadowDiorama/Monitor/computerScreen.obj",
+    L"Assets/Models/ShadowDiorama/Keyboard/computerKeyboard.obj",
+    L"Assets/Models/ShadowDiorama/Mouse/Mouse.obj",
+    L"Assets/Models/ShadowDiorama/PC/Case.obj",
+    L"Assets/Models/ShadowDiorama/Light/Model/lamp.fbx"
+  };
+  // 並べた時の、各モデルの最大の辺の長さ。縮尺の違いを問わず、同じ大きさに見えるよう揃える。実際の大きさは、読込のログで確認する。
+  constexpr float ns_LINEUP_MODEL_SIZE = 1.5f;
+  // 並べた時の、モデルの中心どうしの間隔。
+  constexpr float ns_LINEUP_SPACING = 1.8f;
+  // 並べた列の、Z座標。床の手前側。
+  constexpr float ns_LINEUP_Z = -2.5f;
+  // 静的モデルへ掛ける乗算色。白で、モデルの材質の色のまま描く。
+  const XMFLOAT4 ns_STATIC_MODEL_COLOR{1.0f,1.0f,1.0f,1.0f};
 
   // 変換行列と色から、画像・自発光を使わない、描画パラメーターを作る。
   // worldMatrix: モデルの空間から、ワールドへの変換行列。
@@ -104,6 +126,24 @@ namespace
   D3D11_CULL_MODE GetDepthCullMode(bool isFrontFaceCull)
   {
     return isFrontFaceCull ? D3D11_CULL_FRONT : D3D11_CULL_BACK;
+  }
+
+  // 静的モデルを、最大の辺を揃え、底面を床に合わせて、横一列の指定の位置へ置く変換行列を作る。
+  // model: 境界の箱を持つモデル。
+  // index: 並べる順番。0〜ns_STATIC_MODEL_COUNT-1。列の中央が、X=0になる。
+  XMMATRIX MakeLineupWorld(const ShadowModel& model,std::size_t index)
+  {
+    // 境界の箱の大きさから、最大の辺が、揃えた長さになる倍率を求める。大きさが0なら、倍率は1。
+    const XMFLOAT3& minimum = model.GetBoundsMin();
+    const XMFLOAT3& maximum = model.GetBoundsMax();
+    const float largest_side = std::max({maximum.x - minimum.x,maximum.y - minimum.y,maximum.z - minimum.z});
+    const float scale = largest_side > 0.0f ? ns_LINEUP_MODEL_SIZE / largest_side : 1.0f;
+
+    // 底面（最小Y）を床に合わせ、XとZの中心を、並べる位置へ置く。行ベクトルの順で、拡大の後に移動する。
+    const float center_x = (minimum.x + maximum.x) * 0.5f;
+    const float center_z = (minimum.z + maximum.z) * 0.5f;
+    const float lineup_x = (static_cast<float>(index) - static_cast<float>(ShadowDioramaScene::ns_STATIC_MODEL_COUNT - 1) * 0.5f) * ns_LINEUP_SPACING;
+    return XMMatrixScaling(scale,scale,scale) * XMMatrixTranslation(lineup_x - center_x * scale,-minimum.y * scale,ns_LINEUP_Z - center_z * scale);
   }
 }
 
@@ -130,12 +170,15 @@ bool ShadowDioramaScene::Init()
     return false;
   }
 
-  // 影のResourceとモデルを生成する。失敗した対象のログは、各生成が記録する。部分Resourceを解放して、管理側へ失敗を返す。
+  // 影のResourceとプリミティブを生成する。失敗した対象のログは、各生成が記録する。部分Resourceを解放して、管理側へ失敗を返す。
   if(!CreateShadowResources(*device) || !CreateModels(*device)){
     Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_GRAPHICS,L"ShadowDioramaSceneの初期化に失敗しました。");
     Finalize();
     return false;
   }
+
+  // 静的モデルを読み込む。失敗したモデルは、描かないだけで、Sceneは続ける。
+  LoadStaticModels(*device);
 
   // 調整値・光・カメラの初期値を設定し、マウス操作を有効にする。解除は、遷移先のSceneが行う。
   SetupLightAndCamera();
@@ -195,6 +238,9 @@ void ShadowDioramaScene::Draw()
 void ShadowDioramaScene::Finalize()
 {
   // 共有SystemのCapture・BGMは、遷移先が設定するため、変更しない。
+  for(ShadowModel& model : m_staticModels){
+    model.Uninit();
+  }
   m_cylinder.Uninit();
   m_pillar.Uninit();
   m_cube.Uninit();
@@ -223,6 +269,20 @@ bool ShadowDioramaScene::CreateModels(ID3D11Device& device)
     && m_cube.Initialize(&device,PrimitiveMeshFactory::CreateBox(ns_CUBE_SIZE))
     && m_pillar.Initialize(&device,PrimitiveMeshFactory::CreateBox(ns_PILLAR_SIZE))
     && m_cylinder.Initialize(&device,PrimitiveMeshFactory::CreateCylinder(ns_CYLINDER_RADIUS,ns_CYLINDER_HEIGHT,ns_CYLINDER_SEGMENT_COUNT));
+}
+
+// 6つの静的モデルを、読み込み、並べる配置を求める。
+void ShadowDioramaScene::LoadStaticModels(ID3D11Device& device)
+{
+  const StaticModelLoader loader{};
+
+  // モデルごとに、読込とBufferの生成を行い、成功したモデルだけ、並べる配置を求める。失敗の理由は、各処理がログへ記録する。
+  for(std::size_t index = 0; index < ns_STATIC_MODEL_COUNT; ++index){
+    STATIC_MODEL_DATA data{};
+    if(!loader.Load(ns_STATIC_MODEL_PATHS[index],data) || !m_staticModels[index].Initialize(&device,data))continue;
+
+    XMStoreFloat4x4(&m_staticModelWorlds[index],MakeLineupWorld(m_staticModels[index],index));
+  }
 }
 
 // 調整値の初期値と、カメラの初期値を設定する。
@@ -322,7 +382,7 @@ void ShadowDioramaScene::RenderDepthMapView(ID3D11DeviceContext& context,unsigne
   m_depthViewer.Draw(context,m_shadowMap.GetShaderResourceView(),params);
 }
 
-// 4つのモデルを、それぞれの位置・色で描く。
+// 床・箱・円柱と、読み込んだ静的モデルを、それぞれの位置・色で描く。
 void ShadowDioramaScene::DrawModels(ID3D11DeviceContext& context) const
 {
   // 床は、原点に置く。
@@ -336,4 +396,11 @@ void ShadowDioramaScene::DrawModels(ID3D11DeviceContext& context) const
   // 柱と円柱は、回転なしで、位置だけ指定する。
   m_pillar.Draw(context,m_pipeline,MakeDrawParams(XMMatrixTranslation(ns_PILLAR_POSITION.x,ns_PILLAR_POSITION.y,ns_PILLAR_POSITION.z),ns_PILLAR_COLOR));
   m_cylinder.Draw(context,m_pipeline,MakeDrawParams(XMMatrixTranslation(ns_CYLINDER_POSITION.x,ns_CYLINDER_POSITION.y,ns_CYLINDER_POSITION.z),ns_CYLINDER_COLOR));
+
+  // 読み込んだ静的モデルを、並べた位置へ描く。読込に失敗したモデルは、描かない。色は、モデルの材質のまま。
+  for(std::size_t index = 0; index < ns_STATIC_MODEL_COUNT; ++index){
+    if(!m_staticModels[index].IsValid())continue;
+
+    m_staticModels[index].Draw(context,m_pipeline,MakeDrawParams(XMLoadFloat4x4(&m_staticModelWorlds[index]),ns_STATIC_MODEL_COLOR));
+  }
 }

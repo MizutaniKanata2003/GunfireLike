@@ -218,6 +218,7 @@ xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
     <ClCompile Include="Source\Debug\CPP\DebugLineRenderer.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\PrimitiveMeshFactory.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\ShadowLitPipeline.cpp" />
+    <ClCompile Include="Source\Framework\3D\CPP\ShadowModel.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\ShadowModelRenderer.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\SkinnedAnimationLoader.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\SkinnedAnimationPlayer.cpp" />
@@ -313,6 +314,7 @@ xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
     <ClInclude Include="Source\Framework\3D\H\CameraMatrices.h" />
     <ClInclude Include="Source\Framework\3D\H\PrimitiveMeshFactory.h" />
     <ClInclude Include="Source\Framework\3D\H\ShadowLitPipeline.h" />
+    <ClInclude Include="Source\Framework\3D\H\ShadowModel.h" />
     <ClInclude Include="Source\Framework\3D\H\ShadowModelRenderer.h" />
     <ClInclude Include="Source\Framework\3D\H\SkinnedAnimationData.h" />
     <ClInclude Include="Source\Framework\3D\H\SkinnedAnimationLoader.h" />
