@@ -3,8 +3,10 @@
 // 部屋の光（天井の白いLEDの光・天井の常夜灯の光・窓から差す夜空の光）の、設定値の型と、光の設定を求める関数と、切り替え時の補間を提供する。
 // 部屋の光は、影を落とすSpot光1灯として扱い、ON/OFF・種類（白いLED・常夜灯・夜空）を切り替えられる。明るさ（100%・50%・30%）を変えられるのは、白いLEDだけ。常夜灯と夜空は、明るさ固定。
 // 光の強さの関係は、次の順で固定する: 白いLED100% > 白いLED50% > 白いLED30% > デスクライト > モニター（PCの光） > 常夜灯 > 夜空。
-// 切り替えると、光の位置・向き・色・強さが、一定の時間をかけて、滑らかに変わる（ROOM_LIGHT_BLEND）。変わっている間は、IsBlendingがtrueになり、呼出側は、次の切替を受け付けない。
-// 部屋の光が強いほど、部屋の壁・床・机で光が回り込み、他の光の影が薄くなる。この回り込みの量も、ここで求める（CalculateBounce）。
+// 光が弱いほど、光の届く範囲（射程と円錐）も狭くなる。白いLED100%は、部屋全体と壁の上まで届き、30%は、床と壁の下のほうまで届く。
+// 切り替えは、時間をかけて滑らかに変わる（ROOM_LIGHT_BLEND）。明るさ・ON/OFFの切替は、同じ光の強さと範囲が、変わる。種類の切替は、今の光が消えてから、新しい光が点く（2段階）。強さは、見た目の変化が一定になるよう、明るさの平方根で補間する。
+// 変わっている間は、IsBlendingがtrueになり、呼出側は、次の切替を受け付けない。
+// 部屋の光が強いほど、部屋の壁・床・机で光が回り込み、他の光の影が薄くなる。この回り込みの量（CalculateBounce）と、モニターの光を弱める倍率（CalculateMonitorScale）も、ここで求める。
 // 値から、光の設定を計算して返すだけで、光への反映・影のResource・描画・入力は担当しない。状態は、呼出側が持つROOM_LIGHT_BLENDだけ。
 
 //========= Framework インクルード=========
@@ -37,10 +39,14 @@ struct ROOM_LIGHT_BLEND
   SHADOW_LIGHT_SETTINGS from{};
   // 補間の目標の設定。
   SHADOW_LIGHT_SETTINGS to{};
-  // 今の設定。fromとtoの間を、滑らかに補間した値。ShadowLightへ渡す。
+  // 今の設定。fromとtoの間を、補間した値。ShadowLightへ渡す。
   SHADOW_LIGHT_SETTINGS current{};
   // 補間の進み具合。0〜1。1で、補間が終わり、currentはtoと同じ。
   float progress{1.0f};
+  // 今の（または目標の）光の種類。種類が変わる切替かの判断に使う。
+  e_ROOM_LIGHT_MODE mode{e_ROOM_LIGHT_MODE::e_WHITE_LED};
+  // 2段階の補間か。trueなら、前半で今の光を消し、後半で新しい光を点ける。種類が変わる切替の時だけ、true。
+  bool isTwoPhase{};
 };
 
 // 部屋の光の設定から、光の設定を求める静的関数と、補間の関数。
@@ -48,7 +54,7 @@ class ShadowDioramaRoomLight final
 {
 public:
   //========= 計算関数=========
-  // 部屋の光の設定から、ShadowLightへ渡す設定を求める。強さは、種類（白いLEDは、明るさの段）ごとに決まった値。OFFなら、強さは0。
+  // 部屋の光の設定から、ShadowLightへ渡す設定を求める。強さ・射程・円錐は、種類（白いLEDは、明るさの段）ごとに決まった値。OFFなら、強さは0。
   // settings: 部屋の光の設定。
   // 戻り値: 光の設定。位置・向き・円錐・射程・色・強さを、全て埋めた値。
   [[nodiscard]] static SHADOW_LIGHT_SETTINGS Calculate(const ROOM_LIGHT_SETTINGS& settings);
@@ -56,6 +62,10 @@ public:
   // roomLight: ShadowLightへ渡している、部屋の光の設定（補間中なら、補間の途中の値）。
   // 戻り値: 環境光へ足す、RGBの色。
   [[nodiscard]] static XMFLOAT3 CalculateBounce(const SHADOW_LIGHT_SETTINGS& roomLight);
+  // 部屋の光の強さに応じた、モニターの光へ掛ける倍率（0〜1）を求める。部屋の光が弱い間は1（そのまま）で、白いLED30%程度で、少し弱め、50%以上で、ほとんど壁を照らさない値になる。
+  // roomIntensity: 部屋の光の今の強さ（補間中なら、途中の値）。
+  // 戻り値: モニターの光の強さへ掛ける倍率。
+  [[nodiscard]] static float CalculateMonitorScale(float roomIntensity);
   // 明るさの割合を、100→50→30→100の順に、1つ進めた値を返す。キー操作で切り替える時に使う。
   // brightnessPercent: 今の割合。100・50以外の値は、100として扱う。
   [[nodiscard]] static int GetNextBrightnessPercent(int brightnessPercent);
@@ -68,7 +78,7 @@ public:
   // blend: 更新する補間の状態。
   // settings: 設定する、部屋の光の設定。
   static void Reset(ROOM_LIGHT_BLEND& blend,const ROOM_LIGHT_SETTINGS& settings);
-  // 今の設定から、新しい目標へ、補間を始める。進み具合は0へ戻る。
+  // 今の設定から、新しい目標へ、補間を始める。進み具合は0へ戻る。種類が変わる場合は、2段階の補間になる。
   // blend: 更新する補間の状態。
   // target: 目標の、部屋の光の設定。
   static void Start(ROOM_LIGHT_BLEND& blend,const ROOM_LIGHT_SETTINGS& target);

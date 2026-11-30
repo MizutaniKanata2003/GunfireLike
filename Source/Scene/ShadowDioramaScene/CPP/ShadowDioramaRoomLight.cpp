@@ -1,44 +1,61 @@
 ﻿#include "../H/ShadowDioramaRoomLight.h"
 
-// 部屋の光の、種類ごとの設定値と、回り込みの計算と、明るさの割合・種類の切替と、設定の補間を実装する。
+// 部屋の光の、種類ごとの設定値と、回り込み・モニターの倍率の計算と、明るさの割合・種類の切替と、設定の補間を実装する。
 
 //========= C++標準ライブラリ インクルード=========
-#include <algorithm> // std::minで、補間の進み具合を、1までに収める。
+#include <algorithm> // std::min・std::clampで、補間の進み具合と、倍率を、範囲内へ収める。
+#include <cmath> // std::sqrtで、強さを、明るさの平方根へ変換して補間する。
 
 // 部屋の光の種類ごとの設定値をまとめる。
 namespace
 {
-  //========= 光の強さの関係=========
+  //========= 光の強さと範囲の関係=========
+  // 天井の光1つ分の、強さ・円錐・射程。弱い光ほど、円錐が狭く、射程が短い（遠くまで届かない）。
+  struct CEILING_LEVEL
+  {
+    // 光の強さ。
+    float intensity{};
+    // 円錐の内側と外側の半角。単位は度。
+    float innerConeDegrees{};
+    float outerConeDegrees{};
+    // 光の射程。単位はワールド距離。
+    float range{};
+  };
+
   // 光の強さは、次の順で固定する。値を変える時も、この順を守ること。
-  // 白いLED100%(3.4) > 白いLED50%(2.4) > 白いLED30%(1.7) > デスクライト(1.5。ShadowDioramaScene) > モニター(0.5。ShadowDioramaLayout) > 常夜灯(0.3) > 夜空(0.2)。
-  constexpr float ns_WHITE_LED_100_INTENSITY = 2.1f;
-  constexpr float ns_WHITE_LED_50_INTENSITY = 1.6f;
-  constexpr float ns_WHITE_LED_30_INTENSITY = 1.7f;
-  constexpr float ns_NIGHT_LAMP_INTENSITY = 0.3f;
-  constexpr float ns_NIGHT_SKY_INTENSITY = 0.2f;
+  // 白いLED100%(3.4) > 白いLED50%(2.1) > 白いLED30%(1.6) > デスクライト(1.5。ShadowDioramaScene) > モニター(0.5。ShadowDioramaLayout) > 常夜灯(0.3) > 夜空(0.2)。
+  // 100%は、部屋全体と壁の上まで、届く。50%は、床と壁の中ほどまで。30%は、床と壁の下のほうまで届き、光から遠いほど、暗くなる。
+  const CEILING_LEVEL ns_WHITE_LED_100_LEVEL{3.4f,35.0f,70.0f,24.0f};
+  const CEILING_LEVEL ns_WHITE_LED_50_LEVEL{2.1f,30.0f,62.0f,20.0f};
+  const CEILING_LEVEL ns_WHITE_LED_30_LEVEL{1.6f,25.0f,55.0f,17.0f};
+  // 常夜灯は、暗く、近くの床と机だけを、うっすら照らす。
+  const CEILING_LEVEL ns_NIGHT_LAMP_LEVEL{0.3f,20.0f,50.0f,12.0f};
   // 白いLEDの明るさの段の、境目。単位は百分率。この値以下は、その段。
   constexpr int ns_BRIGHTNESS_MAX_PERCENT = 100;
   constexpr int ns_BRIGHTNESS_MEDIUM_PERCENT = 50;
   constexpr int ns_BRIGHTNESS_LOW_PERCENT = 30;
 
-  //========= 回り込みの設定=========
+  //========= 回り込み・モニターの倍率の設定=========
   // 部屋の光の、色×強さへ掛ける、回り込みの割合。大きいほど、部屋の光が強い時に、影の中が明るくなり、他の光の影が薄くなる。
   constexpr float ns_BOUNCE_RATIO = 0.22f;
+  // モニターの光を弱め始める部屋の光の強さと、最も弱める強さ。この範囲で、倍率が、1から最小の倍率へ、滑らかに下がる。白いLED30%（1.6）は、中ほど。
+  constexpr float ns_MONITOR_DIM_START_INTENSITY = 0.8f;
+  constexpr float ns_MONITOR_DIM_END_INTENSITY = 2.1f;
+  // モニターの光の倍率の最小。部屋の光が、終わりの強さ以上の時の値。
+  constexpr float ns_MONITOR_MINIMUM_SCALE = 0.1f;
 
   //========= 補間の設定=========
-  // 切り替えにかかる時間。単位は秒。
+  // 明るさ・ON/OFFの切り替えにかかる時間と、種類の切り替え（消えてから点く）にかかる時間。単位は秒。
   constexpr float ns_BLEND_SECONDS = 4.0f;
+  constexpr float ns_MODE_BLEND_SECONDS = 6.0f;
+  // 2段階の補間で、前半（消える）と後半（点く）の境目。進み具合の、この値まで、前半。
+  constexpr float ns_PHASE_BOUNDARY = 0.5f;
 
   //========= 天井の光の設定（白いLED・常夜灯で共通）=========
   // 光の位置。部屋の中心の、天井の少し下。部屋の高さは、ShadowDioramaSceneの設定（8）で、そのすぐ下に置く。
   const XMFLOAT3 ns_CEILING_POSITION{0.0f,7.8f,0.0f};
   // 光の向き。ほぼ真下。真下に近い向きの計算が不安定にならないよう、わずかに傾ける。
   const XMFLOAT3 ns_CEILING_DIRECTION{0.0f,-1.0f,0.05f};
-  // 円錐の内側と外側の半角。単位は度。部屋全体の床と机を、広く照らす。
-  constexpr float ns_CEILING_INNER_CONE_DEGREES = 30.0f;
-  constexpr float ns_CEILING_OUTER_CONE_DEGREES = 65.0f;
-  // 光の射程。単位はワールド距離。
-  constexpr float ns_CEILING_RANGE = 20.0f;
   // 白いLEDの色。昼白色〜昼光色のLED。わずかに青みのある白。
   const XMFLOAT3 ns_WHITE_LED_COLOR{0.96f,0.98f,1.0f};
   // 常夜灯の色。寝る時に点ける、橙色の、暗い光。
@@ -54,31 +71,32 @@ namespace
   constexpr float ns_NIGHT_OUTER_CONE_DEGREES = 45.0f;
   // 光の射程。単位はワールド距離。
   constexpr float ns_NIGHT_RANGE = 20.0f;
-  // 光の色。青白い、月明かり。
+  // 光の強さ（固定）と、色。青白い、月明かり。
+  constexpr float ns_NIGHT_SKY_INTENSITY = 0.2f;
   const XMFLOAT3 ns_NIGHT_COLOR{0.55f,0.68f,1.0f};
 
-  // 白いLEDの、明るさの段に対応する強さを返す。
+  // 白いLEDの、明るさの段に対応する、強さと範囲を返す。
   // brightnessPercent: 明るさの割合。30以下は30%の段、50以下は50%の段、それ以外は100%の段。
-  float GetWhiteLedIntensity(int brightnessPercent)
+  const CEILING_LEVEL& GetWhiteLedLevel(int brightnessPercent)
   {
-    if(brightnessPercent <= ns_BRIGHTNESS_LOW_PERCENT)return ns_WHITE_LED_30_INTENSITY;
-    if(brightnessPercent <= ns_BRIGHTNESS_MEDIUM_PERCENT)return ns_WHITE_LED_50_INTENSITY;
-    return ns_WHITE_LED_100_INTENSITY;
+    if(brightnessPercent <= ns_BRIGHTNESS_LOW_PERCENT)return ns_WHITE_LED_30_LEVEL;
+    if(brightnessPercent <= ns_BRIGHTNESS_MEDIUM_PERCENT)return ns_WHITE_LED_50_LEVEL;
+    return ns_WHITE_LED_100_LEVEL;
   }
 
   // 天井の光（白いLED・常夜灯）の設定を作る。
   // color: 光の色。
-  // intensity: 光の強さ。
-  SHADOW_LIGHT_SETTINGS MakeCeilingLight(const XMFLOAT3& color,float intensity)
+  // level: 光の強さ・円錐・射程。
+  SHADOW_LIGHT_SETTINGS MakeCeilingLight(const XMFLOAT3& color,const CEILING_LEVEL& level)
   {
     SHADOW_LIGHT_SETTINGS light{};
     light.position = ns_CEILING_POSITION;
     light.direction = ns_CEILING_DIRECTION;
-    light.innerConeDegrees = ns_CEILING_INNER_CONE_DEGREES;
-    light.outerConeDegrees = ns_CEILING_OUTER_CONE_DEGREES;
-    light.range = ns_CEILING_RANGE;
+    light.innerConeDegrees = level.innerConeDegrees;
+    light.outerConeDegrees = level.outerConeDegrees;
+    light.range = level.range;
     light.color = color;
-    light.intensity = intensity;
+    light.intensity = level.intensity;
     return light;
   }
 
@@ -111,6 +129,23 @@ namespace
     return XMFLOAT3{Lerp(from.x,to.x,ratio),Lerp(from.y,to.y,ratio),Lerp(from.z,to.z,ratio)};
   }
 
+  // 光の強さを、見た目の変化が一定になるよう、明るさの平方根で補間する。直接、強さを補間すると、明るい間は変化が分かりにくく、暗い所で急に変わって見えるため。
+  // from: 割合0の強さ。
+  // to: 割合1の強さ。
+  // ratio: 割合。0〜1。
+  float LerpIntensity(float from,float to,float ratio)
+  {
+    const float root = Lerp(std::sqrt(from),std::sqrt(to),ratio);
+    return root * root;
+  }
+
+  // 補間の進み具合を、始まりと終わりをゆるやかにした割合へ変える（smoothstep）。
+  // progress: 進み具合。0〜1。
+  float Ease(float progress)
+  {
+    return progress * progress * (3.0f - 2.0f * progress);
+  }
+
   // 2つの光の設定を、割合で補間する。位置・向き・円錐・射程・色・強さを、それぞれ補間する。向きは、補間後に、ShadowLightが正規化する。近方Clip距離は、目標の値。
   // from: 割合0の設定。
   // to: 割合1の設定。
@@ -124,7 +159,7 @@ namespace
     light.outerConeDegrees = Lerp(from.outerConeDegrees,to.outerConeDegrees,ratio);
     light.range = Lerp(from.range,to.range,ratio);
     light.color = LerpVector(from.color,to.color,ratio);
-    light.intensity = Lerp(from.intensity,to.intensity,ratio);
+    light.intensity = LerpIntensity(from.intensity,to.intensity,ratio);
     return light;
   }
 }
@@ -133,17 +168,17 @@ namespace
 // 部屋の光の設定から、光の設定を求める。
 SHADOW_LIGHT_SETTINGS ShadowDioramaRoomLight::Calculate(const ROOM_LIGHT_SETTINGS& settings)
 {
-  // 種類ごとの設定を求める。常夜灯と夜空は、強さ固定。白いLEDは、明るさの段で、強さが決まる。
+  // 種類ごとの設定を求める。常夜灯と夜空は、固定。白いLEDは、明るさの段で、強さと範囲が決まる。
   SHADOW_LIGHT_SETTINGS light{};
   switch(settings.mode){
   case e_ROOM_LIGHT_MODE::e_WARM:
-  light = MakeCeilingLight(ns_NIGHT_LAMP_COLOR,ns_NIGHT_LAMP_INTENSITY);
+  light = MakeCeilingLight(ns_NIGHT_LAMP_COLOR,ns_NIGHT_LAMP_LEVEL);
   break;
   case e_ROOM_LIGHT_MODE::e_NIGHT_SKY:
   light = MakeNightSkyLight();
   break;
   default:
-  light = MakeCeilingLight(ns_WHITE_LED_COLOR,GetWhiteLedIntensity(settings.brightnessPercent));
+  light = MakeCeilingLight(ns_WHITE_LED_COLOR,GetWhiteLedLevel(settings.brightnessPercent));
   break;
   }
 
@@ -159,6 +194,14 @@ XMFLOAT3 ShadowDioramaRoomLight::CalculateBounce(const SHADOW_LIGHT_SETTINGS& ro
 {
   const float scale = roomLight.intensity * ns_BOUNCE_RATIO;
   return XMFLOAT3{roomLight.color.x * scale,roomLight.color.y * scale,roomLight.color.z * scale};
+}
+
+// 部屋の光の強さに応じた、モニターの光の倍率を求める。
+float ShadowDioramaRoomLight::CalculateMonitorScale(float roomIntensity)
+{
+  // 範囲の中の位置を、滑らかな割合にして、1から最小の倍率まで、下げる。
+  const float ratio = std::clamp((roomIntensity - ns_MONITOR_DIM_START_INTENSITY) / (ns_MONITOR_DIM_END_INTENSITY - ns_MONITOR_DIM_START_INTENSITY),0.0f,1.0f);
+  return Lerp(1.0f,ns_MONITOR_MINIMUM_SCALE,Ease(ratio));
 }
 
 // 明るさの割合を、100→50→30→100の順に、1つ進める。
@@ -185,14 +228,19 @@ void ShadowDioramaRoomLight::Reset(ROOM_LIGHT_BLEND& blend,const ROOM_LIGHT_SETT
   blend.from = blend.to;
   blend.current = blend.to;
   blend.progress = 1.0f;
+  blend.mode = settings.mode;
+  blend.isTwoPhase = false;
 }
 
 // 今の設定から、新しい目標へ、補間を始める。
 void ShadowDioramaRoomLight::Start(ROOM_LIGHT_BLEND& blend,const ROOM_LIGHT_SETTINGS& target)
 {
+  // 種類が変わる切替は、今の光が消えてから、新しい光が点く、2段階にする。
   blend.from = blend.current;
   blend.to = Calculate(target);
   blend.progress = 0.0f;
+  blend.isTwoPhase = target.mode != blend.mode;
+  blend.mode = target.mode;
 }
 
 // 補間を進め、今の設定を求める。
@@ -200,10 +248,23 @@ void ShadowDioramaRoomLight::Advance(ROOM_LIGHT_BLEND& blend,float deltaTime)
 {
   if(!IsBlending(blend))return;
 
-  // 進み具合を、経過時間の分だけ進め、1までに収める。補間の割合は、始まりと終わりをゆるやかにする（smoothstep）。
-  blend.progress = std::min(blend.progress + deltaTime / ns_BLEND_SECONDS,1.0f);
-  const float ratio = blend.progress * blend.progress * (3.0f - 2.0f * blend.progress);
-  blend.current = LerpLight(blend.from,blend.to,ratio);
+  // 進み具合を、経過時間の分だけ進め、1までに収める。
+  blend.progress = std::min(blend.progress + deltaTime / (blend.isTwoPhase ? ns_MODE_BLEND_SECONDS : ns_BLEND_SECONDS),1.0f);
+
+  // 1段階: 位置・向き・色・範囲・強さを、今の設定から目標へ、同時に補間する。
+  if(!blend.isTwoPhase){
+    blend.current = LerpLight(blend.from,blend.to,Ease(blend.progress));
+    return;
+  }
+
+  // 2段階の前半: 今の設定のまま、強さだけを、0へ下げる。後半: 新しい設定へ入れ替え、強さを、0から目標へ上げる。
+  if(blend.progress < ns_PHASE_BOUNDARY){
+    blend.current = blend.from;
+    blend.current.intensity = LerpIntensity(blend.from.intensity,0.0f,Ease(blend.progress / ns_PHASE_BOUNDARY));
+    return;
+  }
+  blend.current = blend.to;
+  blend.current.intensity = LerpIntensity(0.0f,blend.to.intensity,Ease((blend.progress - ns_PHASE_BOUNDARY) / (1.0f - ns_PHASE_BOUNDARY)));
 }
 
 // 補間の途中かを返す。

@@ -31,22 +31,19 @@ namespace
   constexpr float ns_DEFAULT_DEPTH_BIAS = 0.0005f;
   // 環境光の色。暗い青。影の中にも加わる、全体の明るさ。
   const XMFLOAT3 ns_AMBIENT_COLOR{0.025f,0.035f,0.08f};
+  // 深度マップを表示する正方形の1辺の長さと、描画領域の端との余白。単位はpixel。
+  constexpr float ns_DEPTH_VIEW_SIZE = 256.0f;
+  constexpr float ns_DEPTH_VIEW_MARGIN = 16.0f;
 
   //========= キー操作の設定=========
   // 深度マップの表示、デスクライトのON/OFF、モニターのON/OFFを切り替えるキー。
   constexpr unsigned char ns_DEPTH_VIEW_KEY = 'H';
   constexpr unsigned char ns_LAMP_TOGGLE_KEY = 'L';
   constexpr unsigned char ns_MONITOR_TOGGLE_KEY = 'M';
-  // 部屋の光の、ON/OFF・明るさ（100→50→30%）・種類（白いLED・暖色・夜空）を切り替えるキー。
+  // 部屋の光の、ON/OFF・明るさ（100→50→30%）・種類（白いLED・常夜灯・夜空）を切り替えるキー。
   constexpr unsigned char ns_ROOM_LIGHT_TOGGLE_KEY = 'R';
   constexpr unsigned char ns_ROOM_LIGHT_BRIGHTNESS_KEY = 'B';
   constexpr unsigned char ns_ROOM_LIGHT_MODE_KEY = 'N';
-
-  //========= 深度マップ表示の設定=========
-  // 深度マップを表示する正方形の1辺の長さ。単位はpixel。
-  constexpr float ns_DEPTH_VIEW_SIZE = 256.0f;
-  // 深度マップの表示と、描画領域の端との余白。単位はpixel。
-  constexpr float ns_DEPTH_VIEW_MARGIN = 16.0f;
 
   //========= 光0の設定=========
   // 光0の仮の位置と向き。ライトのモデルを読み込めなかった時だけ使う。部屋の中の、机の手前の斜め上から、机の上の中央を向く。正規化は、ShadowLightが行う。
@@ -104,13 +101,6 @@ namespace
     return isFrontFaceCull ? D3D11_CULL_FRONT : D3D11_CULL_BACK;
   }
 
-  // 部屋の生成に使う設定を作る。フィールドの順は、SHADOW_ROOM_PARAMSの宣言順（大きさ・床と壁の画像1枚の大きさ・画像のパス・色）。
-  SHADOW_ROOM_PARAMS MakeRoomParams()
-  {
-    return SHADOW_ROOM_PARAMS{XMFLOAT3{ns_ROOM_WIDTH,ns_ROOM_HEIGHT,ns_ROOM_DEPTH},ns_FLOOR_TILE_SIZE,ns_WALL_TILE_SIZE,
-      ns_FLOOR_TEXTURE_PATH,ns_WALL_TEXTURE_PATH,ns_ROOM_COLOR,ns_ROOM_COLOR};
-  }
-
   // デスクライトの明るさ（0〜1）を、経過時間から求める。普段は1で、ときどき、速い震えを伴って、下がる。
   // seconds: Sceneの経過時間。単位は秒。
   float CalculateLampBrightness(float seconds)
@@ -132,11 +122,9 @@ ShadowDioramaScene::ShadowDioramaScene(SceneManager& sceneManager,InputSystem& i
 {}
 
 //========= Sceneライフサイクル関数=========
-// Resource生成前に初期化すべき状態がないため、現行実装では何もしない。
+// Resource生成前に初期化すべき状態がないため、現行実装では何もしない。初期化処理の共通呼出順を維持し、Resource生成はInitで行う。
 void ShadowDioramaScene::Initialize()
-{
-  // 初期化処理の共通呼出順を維持し、Resource生成はInitで行う。
-}
+{}
 
 // 影のResourceと部屋を生成し、調整値を設定してから、静的モデルを配置し、光を移す。
 bool ShadowDioramaScene::Init()
@@ -158,9 +146,10 @@ bool ShadowDioramaScene::Init()
   // 静的モデルを読み込む。失敗したモデルは、描かないだけで、Sceneは続ける。
   LoadStaticModels(*device);
 
-  // 調整値・光0・カメラの初期値を設定してから、モデルを配置し、光の基準を、デスクライトの頭とモニターの画面へ置く。最後に、最初の光の設定を、光へ反映する。
+  // 調整値・光0・カメラの初期値を設定してから、モデルを配置し、光の基準を、デスクライトの頭とモニターの画面へ置く。部屋の光は、補間なしで、最初の設定にする。最後に、最初の光の設定を、光へ反映する。
   SetupLightAndCamera();
   PlaceStaticModels();
+  ShadowDioramaRoomLight::Reset(m_roomLightBlend,m_roomLight);
   AnimateLights();
 
   // マウス操作を有効にする。解除は、遷移先のSceneが行う。
@@ -178,40 +167,25 @@ void ShadowDioramaScene::Update(float deltaTime)
   }
 
   // Tabが押されたフレームで、マウス操作を切り替える。解除中は、カーソルが使え、カメラは動かない。
-  if(m_inputSystem.IsKeyTriggered(VK_TAB))m_inputSystem.SetMouseCaptureEnabled(!m_inputSystem.IsMouseCaptureEnabled());
+  if(m_inputSystem.IsKeyTriggered(VK_TAB)){
+    m_inputSystem.SetMouseCaptureEnabled(!m_inputSystem.IsMouseCaptureEnabled());
+  }
 
   // Hで深度マップの表示を、Lでデスクライトを、Mでモニターを、それぞれ切り替える。
-  if(m_inputSystem.IsKeyTriggered(ns_DEPTH_VIEW_KEY))m_isDepthMapVisible = !m_isDepthMapVisible;
-
-  if(m_inputSystem.IsKeyTriggered(ns_LAMP_TOGGLE_KEY))m_isLampOn = !m_isLampOn;
-
-  if(m_inputSystem.IsKeyTriggered(ns_MONITOR_TOGGLE_KEY))m_isMonitorOn = !m_isMonitorOn;
-
-  // 部屋の光は、補間が終わるまで、切り替えられない。Rで部屋の光のON/OFFを、Bで明るさ（100→50→30%）を、Nで種類（白いLED・常夜灯・夜空）を、切り替える。切り替えると、徐々に変わる。
-  if(!ShadowDioramaRoomLight::IsBlending(m_roomLightBlend)){
-    bool is_changed = false;
-    if(m_inputSystem.IsKeyTriggered(ns_ROOM_LIGHT_TOGGLE_KEY)){
-      m_roomLight.isOn = !m_roomLight.isOn;
-      is_changed = true;
-    }
-    if(m_inputSystem.IsKeyTriggered(ns_ROOM_LIGHT_BRIGHTNESS_KEY) && m_roomLight.mode == e_ROOM_LIGHT_MODE::e_WHITE_LED){
-      m_roomLight.brightnessPercent = ShadowDioramaRoomLight::GetNextBrightnessPercent(m_roomLight.brightnessPercent);
-      is_changed = true;
-    }
-    if(m_inputSystem.IsKeyTriggered(ns_ROOM_LIGHT_MODE_KEY)){
-      m_roomLight.mode = ShadowDioramaRoomLight::GetNextMode(m_roomLight.mode);
-      is_changed = true;
-    }
-    if(is_changed){
-      ShadowDioramaRoomLight::Start(m_roomLightBlend,m_roomLight);
-    }
+  if(m_inputSystem.IsKeyTriggered(ns_DEPTH_VIEW_KEY)){
+    m_isDepthMapVisible = !m_isDepthMapVisible;
   }
-  ShadowDioramaRoomLight::Advance(m_roomLightBlend,deltaTime);
+  if(m_inputSystem.IsKeyTriggered(ns_LAMP_TOGGLE_KEY)){
+    m_isLampOn = !m_isLampOn;
+  }
+  if(m_inputSystem.IsKeyTriggered(ns_MONITOR_TOGGLE_KEY)){
+    m_isMonitorOn = !m_isMonitorOn;
+  }
 
-  // 前フレームまでにImGuiで編集された調整値を反映し、時間を進めて、光を更新する。
+  // 前フレームまでにImGuiで編集された調整値を反映し、時間を進めて、部屋の光と、全ての光を更新する。
   ApplyDebugSettings();
   m_elapsedSeconds += deltaTime;
-  ShadowDioramaRoomLight::Reset(m_roomLightBlend,m_roomLight);
+  UpdateRoomLight(deltaTime);
   AnimateLights();
 
   // Capture中だけ、FreeCameraが向きと位置を更新する。
@@ -244,8 +218,8 @@ void ShadowDioramaScene::Draw()
 void ShadowDioramaScene::Finalize()
 {
   // 共有SystemのCapture・BGMは、遷移先が設定するため、変更しない。
-  m_ghost.Uninit();
   m_dust.Uninit();
+  m_ghost.Uninit();
   m_glow.Uninit();
   for(ShadowModel& model : m_staticModels){
     model.Uninit();
@@ -275,14 +249,17 @@ bool ShadowDioramaScene::CreateShadowResources(ID3D11Device& device)
   return m_shadowPass.Initialize(device,GetDepthCullMode(m_isFrontFaceCullApplied)) && m_depthViewer.Initialize(&device);
 }
 
-// 部屋（床と4枚の壁）と、光の演出と、人影を生成する。
+// 部屋（床と4枚の壁）と、光の演出と、ほこりと、人影を生成する。
 bool ShadowDioramaScene::CreateModels(ID3D11Device& device)
 {
-  // 光の演出と人影は、飾りのため、生成に失敗しても続ける（失敗のログは、生成が記録する）。部屋は、板のBufferを生成できなければ失敗。画像が読めなかった場合は、色だけで描く。
+  // 光の演出とほこりと人影は、飾りのため、生成に失敗しても続ける（失敗のログは、生成が記録する）。部屋は、板のBufferを生成できなければ失敗。画像が読めなかった場合は、色だけで描く。
   static_cast<void>(m_glow.Initialize(&device));
   static_cast<void>(m_ghost.Initialize(&device));
   static_cast<void>(m_dust.Initialize(&device));
-  return m_room.Initialize(&device,MakeRoomParams());
+
+  // 部屋の設定。フィールドの順は、SHADOW_ROOM_PARAMSの宣言順（大きさ・床と壁の画像1枚の大きさ・画像のパス・色）。
+  return m_room.Initialize(&device,SHADOW_ROOM_PARAMS{XMFLOAT3{ns_ROOM_WIDTH,ns_ROOM_HEIGHT,ns_ROOM_DEPTH},ns_FLOOR_TILE_SIZE,ns_WALL_TILE_SIZE,
+                           ns_FLOOR_TEXTURE_PATH,ns_WALL_TEXTURE_PATH,ns_ROOM_COLOR,ns_ROOM_COLOR});
 }
 
 // 6つの静的モデルを、読み込む。
@@ -362,6 +339,34 @@ void ShadowDioramaScene::ApplyDebugSettings()
   }
 }
 
+// 部屋の光の切替キーを処理し、補間を進める。
+void ShadowDioramaScene::UpdateRoomLight(float deltaTime)
+{
+  // 補間の途中は、切替を受け付けない。完全に切り替わってから、次の切替ができる。
+  if(!ShadowDioramaRoomLight::IsBlending(m_roomLightBlend)){
+    // Rで部屋の光のON/OFFを、Bで明るさ（白いLEDのみ。100→50→30%）を、Nで種類（白いLED・常夜灯・夜空）を、切り替える。
+    bool is_changed = false;
+    if(m_inputSystem.IsKeyTriggered(ns_ROOM_LIGHT_TOGGLE_KEY)){
+      m_roomLight.isOn = !m_roomLight.isOn;
+      is_changed = true;
+    }
+    if(m_inputSystem.IsKeyTriggered(ns_ROOM_LIGHT_BRIGHTNESS_KEY) && m_roomLight.mode == e_ROOM_LIGHT_MODE::e_WHITE_LED){
+      m_roomLight.brightnessPercent = ShadowDioramaRoomLight::GetNextBrightnessPercent(m_roomLight.brightnessPercent);
+      is_changed = true;
+    }
+    if(m_inputSystem.IsKeyTriggered(ns_ROOM_LIGHT_MODE_KEY)){
+      m_roomLight.mode = ShadowDioramaRoomLight::GetNextMode(m_roomLight.mode);
+      is_changed = true;
+    }
+
+    // 変更があれば、今の設定から、新しい目標への補間を始める。
+    if(is_changed){
+      ShadowDioramaRoomLight::Start(m_roomLightBlend,m_roomLight);
+    }
+  }
+  ShadowDioramaRoomLight::Advance(m_roomLightBlend,deltaTime);
+}
+
 // 経過時間と、ON/OFFの状態から、光ごとの今の設定を求めて、光へ反映する。
 void ShadowDioramaScene::AnimateLights()
 {
@@ -371,9 +376,11 @@ void ShadowDioramaScene::AnimateLights()
   lamp.intensity *= m_lampBrightness;
   m_lights[0].SetSettings(lamp);
 
-  // モニター: 基準の設定のまま。OFFなら、光の色を黒（0）にして、画面も黒にする。ONなら、画面の色は、光の色と同じ。部屋の光の手前までが、モニターの光。
+  // モニター: 基準の設定の強さへ、部屋の光の強さに応じた倍率を掛ける（部屋の光が強いほど、壁などへの影響が弱まる）。OFFなら、光の色を黒（0）にして、画面も黒にする。ONなら、画面の色は、光の色と同じ。部屋の光の手前までが、モニターの光。
+  const float monitor_scale = ShadowDioramaRoomLight::CalculateMonitorScale(m_roomLightBlend.current.intensity);
   for(std::size_t light_index = 1; light_index < m_roomLightIndex; ++light_index){
     SHADOW_LIGHT_SETTINGS monitor = m_monitorLightBases[light_index - 1];
+    monitor.intensity *= monitor_scale;
     if(!m_isMonitorOn){
       monitor.color = XMFLOAT3{};
     }
@@ -381,7 +388,7 @@ void ShadowDioramaScene::AnimateLights()
     m_monitorScreenColors[light_index - 1] = monitor.color;
   }
 
-  // 部屋の光: 部屋の光の設定（ON/OFF・明るさ・種類）から、求める。
+  // 部屋の光: 補間の今の設定。
   m_lights[m_roomLightIndex].SetSettings(m_roomLightBlend.current);
 }
 
@@ -420,6 +427,7 @@ void ShadowDioramaScene::RenderLit(ID3D11DeviceContext& context,float aspectRati
                                                                     m_shadowMaps[light_index].GetTexelSize() * m_debugSettings.pcfSpread,m_debugSettings.isShadowEnabled);
     shadow_views[light_index] = m_shadowMaps[light_index].GetShaderResourceView();
   }
+
   // 環境光は、調整値の色へ、部屋の光の回り込み（部屋の光が強いほど、影の中が明るくなる）を足す。
   const XMFLOAT3 bounce = ShadowDioramaRoomLight::CalculateBounce(m_lights[m_roomLightIndex].GetSettings());
   scene.ambientColor = XMFLOAT3{m_debugSettings.ambientColor.x + bounce.x,m_debugSettings.ambientColor.y + bounce.y,m_debugSettings.ambientColor.z + bounce.z};
@@ -434,14 +442,17 @@ void ShadowDioramaScene::RenderLit(ID3D11DeviceContext& context,float aspectRati
   DrawModels(context);
   SHADOW_LIGHT_SETTINGS bulb_light = m_lights[0].GetSettings();
   bulb_light.color = XMFLOAT3{bulb_light.color.x * m_lampBrightness,bulb_light.color.y * m_lampBrightness,bulb_light.color.z * m_lampBrightness};
-  if(m_isLampOn)m_glow.DrawBulb(context,m_pipeline,bulb_light);
+  if(m_isLampOn){
+    m_glow.DrawBulb(context,m_pipeline,bulb_light);
+  }
 
-  // 半透明の設定へ切り替えて、光0の光の筋を、最後に描く（光の筋は、シャドウマップを読むため、SRVの解除の前に描く）。
+  // 半透明の設定へ切り替えて、光0の光の筋と、ほこりを、最後に描く（どちらも、シャドウマップを読むため、SRVの解除の前に描く）。
   m_graphicsSystem.SetRenderPass(e_RenderPass::e_TRANSPARENT);
-  if(m_isLampOn)m_glow.DrawBeam(context,m_pipeline,m_lights[0].GetSettings());
-
-  // ほこりを、半透明のまま、最後に描く。光の当たる所だけ、粒が光って見える（シャドウマップを読むため、SRVの解除の前に描く）。
+  if(m_isLampOn){
+    m_glow.DrawBeam(context,m_pipeline,m_lights[0].GetSettings());
+  }
   m_dust.Draw(context,m_pipeline,m_freeCamera.GetViewMatrix(),m_elapsedSeconds);
+
   // シャドウマップのSRVを解除する。次の深度パスで、同じTextureを書き込めるようにする。
   ShadowPass::UnbindShadowMaps(context);
 }
@@ -453,13 +464,12 @@ void ShadowDioramaScene::RenderDepthMapView(ID3D11DeviceContext& context,unsigne
   m_graphicsSystem.SetRenderPass(e_RenderPass::e_SCREEN_UI);
 
   // 描画領域の右下へ、余白を空けて置く。距離の範囲は、補正済みの光0の近方Clip距離と射程を使う（Projectionの遠方Clipと同じ値）。
-  const SHADOW_LIGHT_SETTINGS& light_settings = m_lights[0].GetSettings();
   DEPTH_VIEW_PARAMS params{};
   params.size = ns_DEPTH_VIEW_SIZE;
   params.left = static_cast<float>(renderWidth) - ns_DEPTH_VIEW_SIZE - ns_DEPTH_VIEW_MARGIN;
   params.top = static_cast<float>(renderHeight) - ns_DEPTH_VIEW_SIZE - ns_DEPTH_VIEW_MARGIN;
-  params.nearPlane = light_settings.nearPlane;
-  params.farPlane = light_settings.range;
+  params.nearPlane = m_lights[0].GetSettings().nearPlane;
+  params.farPlane = m_lights[0].GetSettings().range;
   m_depthViewer.Draw(context,m_shadowMaps[0].GetShaderResourceView(),params);
 }
 
