@@ -1,9 +1,9 @@
 ﻿#pragma once
 
-// 影のジオラマの最小デモ（床・Spot光1灯・机の上に並べた静的モデル）を描くSceneを担当する。ゲームの本編とは独立して、リアルタイムの深度バッファシャドウを確認するために使う。
+// 影のジオラマの最小デモ（部屋・Spot光1灯・机の上に並べた静的モデル）を描くSceneを担当する。ゲームの本編とは独立して、リアルタイムの深度バッファシャドウを確認するために使う。
 // 影の機能（ShadowMap・ShadowPass・ShadowLight・ShadowLitPipeline・ShadowModelRenderer・ShadowModel）と、デバッグ用のFreeCameraを組み合わせる。
 // 影・光・カメラの調整値は、ImGuiの調整ウィンドウ（ShadowDioramaDebugUi）で編集し、このSceneが毎フレーム適用する。Hキーで、シャドウマップを画面の右下へ表示する（ShadowDepthViewer）。
-// 読み込んだ6つのモデル（机・モニター・キーボード・マウス・PC・ライト）は、実寸（1単位=1m）へ縮尺をそろえ、机の上と横に配置する。モニターは同じモデルを2回置く。
+// 部屋（床と4枚の壁。ShadowDioramaRoom）の中に、読み込んだ6つのモデル（机・モニター・キーボード・マウス・PC・ライト）を、実寸の2倍の大きさで置く。机とPCは、奥の壁へ背面を付ける。モニターは同じモデルを2回置く。
 // Scene切替とフェード進行はSceneManagerへ任せ、共有Systemは所有しない。操作: マウス=視線、W/A/S/D=移動、Q/E=下降・上昇、Shift=加速、Tab=マウス操作の切替、H=深度マップの表示、F2=タイトルへ戻る。
 
 //========= C++標準ライブラリ インクルード=========
@@ -13,13 +13,13 @@
 //========= Scene インクルード=========
 #include "Scene/Common/Core/H/IScene.h"
 #include "Scene/ShadowDioramaScene/H/ShadowDioramaDebugUi.h"
+#include "Scene/ShadowDioramaScene/H/ShadowDioramaRoom.h"
 
 //========= Framework インクルード=========
 #include "Debug/H/FreeCamera.h"
 #include "Debug/H/ShadowDepthViewer.h"
 #include "Framework/3D/H/ShadowLitPipeline.h"
 #include "Framework/3D/H/ShadowModel.h"
-#include "Framework/3D/H/ShadowModelRenderer.h"
 #include "Framework/DirectX/H/ShadowLight.h"
 #include "Framework/DirectX/H/ShadowMap.h"
 #include "Framework/DirectX/H/ShadowPass.h"
@@ -30,7 +30,7 @@ class GraphicsSystem;
 class InputSystem;
 class SceneManager;
 
-// 影のジオラマのSceneとして、深度パス→本描画の順で、影付きの静的モデルを描くクラス。
+// 影のジオラマのSceneとして、深度パス→本描画の順で、影付きの部屋と静的モデルを描くクラス。
 class ShadowDioramaScene final: public IScene
 {
 public:
@@ -51,8 +51,8 @@ public:
   //========= Sceneライフサイクル関数=========
   // Resource生成前の初期状態を準備する。このSceneの現行実装では処理を行わない。
   void Initialize() override;
-  // 影のResourceと床を生成し、静的モデルを読み込んで配置し、調整値・光・カメラの初期値を設定して、マウスキャプチャを有効にする。
-  // 戻り値: 影のResourceと床を生成できたらtrue。静的モデルの失敗は、ログに残し、そのモデルだけを描かず、全体の失敗にはしない。失敗した場合は、Finalize後にfalse。
+  // 影のResourceと部屋を生成し、静的モデルを読み込んで配置し、調整値・光・カメラの初期値を設定して、マウスキャプチャを有効にする。
+  // 戻り値: 影のResourceと部屋を生成できたらtrue。静的モデルの失敗は、ログに残し、そのモデルだけを描かず、全体の失敗にはしない。失敗した場合は、Finalize後にfalse。
   bool Init() override;
   // F2でタイトルへの遷移を予約し、Tabでマウス操作を、Hで深度マップの表示を切り替え、調整値を適用して、Capture中だけFreeCameraを更新する。
   // deltaTime: 経過時間。単位は秒。カメラの移動量に使う。
@@ -68,14 +68,14 @@ private:
   // device: 生成に使うDevice。
   // 戻り値: 全て成功したらtrue。
   [[nodiscard]] bool CreateShadowResources(ID3D11Device& device);
-  // 床の板を、PrimitiveMeshFactoryのメッシュから生成する。失敗はログへ記録される。
+  // 部屋（床と4枚の壁）を、生成する。画像が読めなかった場合も、色だけで描くため、成功とする。失敗はログへ記録される。
   // device: 生成に使うDevice。
   // 戻り値: 成功したらtrue。
   [[nodiscard]] bool CreateModels(ID3D11Device& device);
   // 6つの静的モデルを、ファイルから読み込む。読込または生成に失敗したモデルは、描かない。失敗はログへ記録される。
   // device: 生成に使うDevice。
   void LoadStaticModels(ID3D11Device& device);
-  // 読み込んだ静的モデルの、実寸の縮尺・向き・位置を決め、変換行列を求める。机の上の高さは、机の境界の箱から求める。読み込めなかったモデルは、飛ばす。
+  // 読み込んだ静的モデルの、倍率・向き・位置を決め、変換行列を求める。机の上の高さは、机の境界の箱から求め、机の位置は、背面が奥の壁へ付くように決める。読み込めなかったモデルは、飛ばす。
   void PlaceStaticModels();
   // 調整値の初期値（光・カメラの移動速度）と、FreeCameraの初期の位置・向きを設定し、光へ反映する。
   void SetupLightAndCamera();
@@ -97,7 +97,7 @@ private:
   // renderWidth: 描画領域の幅。単位はpixel。
   // renderHeight: 描画領域の高さ。単位はpixel。
   void RenderDepthMapView(ID3D11DeviceContext& context,unsigned int renderWidth,unsigned int renderHeight);
-  // 床と、配置した静的モデルを、それぞれの位置・色で描く。深度パスと本描画の、両方で使う。PipelineのBegin系で、Shader・定数Bufferを設定済みであること。
+  // 部屋と、配置した静的モデルを、それぞれの位置・色で描く。深度パスと本描画の、両方で使う。PipelineのBegin系で、Shader・定数Bufferを設定済みであること。
   // context: 描画に使う即時Context。
   void DrawModels(ID3D11DeviceContext& context) const;
 
@@ -134,8 +134,8 @@ private:
   ShadowDepthViewer m_depthViewer{};
 
   //========= モデル=========
-  // 床の板。
-  ShadowModelRenderer m_floor{};
+  // 部屋。床と4枚の壁。
+  ShadowDioramaRoom m_room{};
   // 読み込んだ静的モデル。机・モニター・キーボード・マウス・PC・ライトの順。読込に失敗したモデルは、未初期化のまま。
   std::array<ShadowModel,ns_STATIC_MODEL_COUNT> m_staticModels{};
   // 置く静的モデルごとの、モデルの空間からワールドへの変換行列。配置の表の順。

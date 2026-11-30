@@ -9,7 +9,6 @@
 #include <windows.h> // VK_F2・VK_TAB・'H'の仮想キーコードを使用する。
 
 //========= Framework インクルード=========
-#include "Framework/3D/H/PrimitiveMeshFactory.h"
 #include "Framework/3D/H/StaticModelLoader.h"
 #include "Framework/DirectX/H/GraphicsSystem.h"
 #include "Framework/Etc/H/Logger.h"
@@ -37,10 +36,10 @@ namespace
   constexpr unsigned char ns_DEPTH_VIEW_KEY = 'H';
 
   //========= 光の設定=========
-  // 光の位置。机の手前の斜め上から、机の上を照らす。デスクライトのモデルの位置への接続は、S15で行う。
-  const XMFLOAT3 ns_LIGHT_POSITION{0.8f,3.6f,1.4f};
+  // 光の位置。部屋の中の、机の手前の斜め上から、机の上を照らす。デスクライトのモデルの位置への接続は、S15で行う。
+  const XMFLOAT3 ns_LIGHT_POSITION{0.8f,3.0f,1.0f};
   // 光が進む向き。机の上の中央を向く。正規化は、ShadowLightが行う。
-  const XMFLOAT3 ns_LIGHT_DIRECTION{-0.8f,-2.14f,1.85f};
+  const XMFLOAT3 ns_LIGHT_DIRECTION{-0.8f,-1.54f,2.25f};
   // 円錐の内側と外側の半角。単位は度。
   constexpr float ns_LIGHT_INNER_CONE_DEGREES = 25.0f;
   constexpr float ns_LIGHT_OUTER_CONE_DEGREES = 42.0f;
@@ -51,8 +50,8 @@ namespace
   constexpr float ns_LIGHT_INTENSITY = 1.5f;
 
   //========= カメラの設定=========
-  // カメラの初期位置。机の手前で、机の上の高さより少し上。
-  const XMFLOAT3 ns_CAMERA_POSITION{0.0f,2.6f,-0.8f};
+  // カメラの初期位置。部屋の中の、机の手前で、机の上の高さより上。
+  const XMFLOAT3 ns_CAMERA_POSITION{0.0f,2.4f,-1.5f};
   // カメラの初期のPitch。単位はラジアン。負で、下向き。
   constexpr float ns_CAMERA_PITCH_RADIANS = -0.25f;
   // 垂直視野角。単位は度。
@@ -61,17 +60,21 @@ namespace
   constexpr float ns_NEAR_PLANE = 0.05f;
   constexpr float ns_FAR_PLANE = 100.0f;
 
-  //========= 床の設定=========
-  // 床の板の、X方向とZ方向の長さ。
-  const XMFLOAT2 ns_FLOOR_SIZE{12.0f,12.0f};
-  // 床のUVの繰り返し回数。画像は使わないが、板の標準値として、1にする。
-  const XMFLOAT2 ns_FLOOR_UV_REPEAT{1.0f,1.0f};
-  // 床の色。
-  const XMFLOAT4 ns_FLOOR_COLOR{0.6f,0.6f,0.6f,1.0f};
-
   //========= 部屋の設定=========
-  // 奥の壁のZ座標。机とPCの背面を、この壁へ付ける。壁の板は、S14で作る。
-  constexpr float ns_BACK_WALL_Z = 4.0f;
+  // 部屋の幅・高さ・奥行き。単位はワールド距離。原点が、床の中心。
+  constexpr float ns_ROOM_WIDTH = 8.0f;
+  constexpr float ns_ROOM_HEIGHT = 3.2f;
+  constexpr float ns_ROOM_DEPTH = 8.0f;
+  // 床の画像1枚の実際の大きさ（複合フローリング。板の幅が約0.2）と、壁の画像1枚の実際の大きさ（スタッコ仕上げ）。
+  constexpr float ns_FLOOR_TILE_SIZE = 1.6f;
+  constexpr float ns_WALL_TILE_SIZE = 2.0f;
+  // 床と壁の画像のファイル。作業ディレクトリ基準。
+  constexpr wchar_t ns_FLOOR_TEXTURE_PATH[] = L"Assets/Textures/Floor.png";
+  constexpr wchar_t ns_WALL_TEXTURE_PATH[] = L"Assets/Textures/Wall.png";
+  // 床と壁へ乗算する色。白で、画像の色のまま描く。
+  const XMFLOAT4 ns_ROOM_COLOR{1.0f,1.0f,1.0f,1.0f};
+  // 奥の壁のZ座標。机とPCの背面を、この壁へ付ける。
+  constexpr float ns_BACK_WALL_Z = ns_ROOM_DEPTH * 0.5f;
   // 机の中心の、ワールド座標のX。
   constexpr float ns_DESK_CENTER_X = 0.0f;
 
@@ -149,6 +152,20 @@ namespace
     return isFrontFaceCull ? D3D11_CULL_FRONT : D3D11_CULL_BACK;
   }
 
+  // 部屋の生成に使う設定を作る。
+  SHADOW_ROOM_PARAMS MakeRoomParams()
+  {
+    SHADOW_ROOM_PARAMS params{};
+    params.size = XMFLOAT3{ns_ROOM_WIDTH,ns_ROOM_HEIGHT,ns_ROOM_DEPTH};
+    params.floorTileSize = ns_FLOOR_TILE_SIZE;
+    params.wallTileSize = ns_WALL_TILE_SIZE;
+    params.floorTexturePath = ns_FLOOR_TEXTURE_PATH;
+    params.wallTexturePath = ns_WALL_TEXTURE_PATH;
+    params.floorColor = ns_ROOM_COLOR;
+    params.wallColor = ns_ROOM_COLOR;
+    return params;
+  }
+
   // 静的モデルを、底面の中心を原点へ合わせ、倍率と回転を掛けて、指定の位置へ置く変換行列を作る。
   // model: 境界の箱を持つモデル。
   // placement: 倍率・回転・机からの位置。
@@ -181,7 +198,7 @@ void ShadowDioramaScene::Initialize()
   // 初期化処理の共通呼出順を維持し、Resource生成はInitで行う。
 }
 
-// 影のResourceと床を生成し、静的モデルを配置して、調整値・光・カメラ・マウスキャプチャを設定する。
+// 影のResourceと部屋を生成し、静的モデルを配置して、調整値・光・カメラ・マウスキャプチャを設定する。
 bool ShadowDioramaScene::Init()
 {
   // Deviceがなければ、Resourceを生成できない。
@@ -191,7 +208,7 @@ bool ShadowDioramaScene::Init()
     return false;
   }
 
-  // 影のResourceと床を生成する。失敗した対象のログは、各生成が記録する。部分Resourceを解放して、管理側へ失敗を返す。
+  // 影のResourceと部屋を生成する。失敗した対象のログは、各生成が記録する。部分Resourceを解放して、管理側へ失敗を返す。
   if(!CreateShadowResources(*device) || !CreateModels(*device)){
     Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_GRAPHICS,L"ShadowDioramaSceneの初期化に失敗しました。");
     Finalize();
@@ -263,7 +280,7 @@ void ShadowDioramaScene::Finalize()
   for(ShadowModel& model : m_staticModels){
     model.Uninit();
   }
-  m_floor.Uninit();
+  m_room.Uninit();
   m_depthViewer.Uninit();
   m_shadowPass.Uninit();
   m_shadowMap.Uninit();
@@ -280,11 +297,11 @@ bool ShadowDioramaScene::CreateShadowResources(ID3D11Device& device)
     && m_shadowPass.Initialize(device,GetDepthCullMode(m_isFrontFaceCullApplied)) && m_depthViewer.Initialize(&device);
 }
 
-// 床の板を生成する。
+// 部屋（床と4枚の壁）を生成する。
 bool ShadowDioramaScene::CreateModels(ID3D11Device& device)
 {
-  // 床の板を、メッシュの生成と同時に作る。空のメッシュは、Renderer側が失敗として扱う。
-  return m_floor.Initialize(&device,PrimitiveMeshFactory::CreatePlane(ns_FLOOR_SIZE,ns_FLOOR_UV_REPEAT));
+  // 板のBufferを生成できなければ、失敗。画像が読めなかった場合は、色だけで描く。
+  return m_room.Initialize(&device,MakeRoomParams());
 }
 
 // 6つの静的モデルを、読み込む。
@@ -420,11 +437,11 @@ void ShadowDioramaScene::RenderDepthMapView(ID3D11DeviceContext& context,unsigne
   m_depthViewer.Draw(context,m_shadowMap.GetShaderResourceView(),params);
 }
 
-// 床と、配置した静的モデルを、それぞれの位置・色で描く。
+// 部屋と、配置した静的モデルを、それぞれの位置・色で描く。
 void ShadowDioramaScene::DrawModels(ID3D11DeviceContext& context) const
 {
-  // 床は、原点に置く。
-  m_floor.Draw(context,m_pipeline,MakeDrawParams(XMMatrixIdentity(),ns_FLOOR_COLOR));
+  // 床と4枚の壁を描く。
+  m_room.Draw(context,m_pipeline);
 
   // 配置の表の順に、静的モデルを描く。読込に失敗したモデルは、描かない。色は、モデルの材質のまま。
   for(std::size_t index = 0; index < ns_PLACEMENT_COUNT; ++index){
