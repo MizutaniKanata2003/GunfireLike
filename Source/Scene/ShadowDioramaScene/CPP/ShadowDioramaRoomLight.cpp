@@ -11,8 +11,8 @@ namespace
   //========= 光の強さの関係=========
   // 光の強さは、次の順で固定する。値を変える時も、この順を守ること。
   // 白いLED100%(3.4) > 白いLED50%(2.4) > 白いLED30%(1.7) > デスクライト(1.5。ShadowDioramaScene) > モニター(0.5。ShadowDioramaLayout) > 常夜灯(0.3) > 夜空(0.2)。
-  constexpr float ns_WHITE_LED_100_INTENSITY = 3.4f;
-  constexpr float ns_WHITE_LED_50_INTENSITY = 2.4f;
+  constexpr float ns_WHITE_LED_100_INTENSITY = 2.1f;
+  constexpr float ns_WHITE_LED_50_INTENSITY = 1.6f;
   constexpr float ns_WHITE_LED_30_INTENSITY = 1.7f;
   constexpr float ns_NIGHT_LAMP_INTENSITY = 0.3f;
   constexpr float ns_NIGHT_SKY_INTENSITY = 0.2f;
@@ -23,11 +23,11 @@ namespace
 
   //========= 回り込みの設定=========
   // 部屋の光の、色×強さへ掛ける、回り込みの割合。大きいほど、部屋の光が強い時に、影の中が明るくなり、他の光の影が薄くなる。
-  constexpr float ns_BOUNCE_RATIO = 0.12f;
+  constexpr float ns_BOUNCE_RATIO = 0.22f;
 
   //========= 補間の設定=========
   // 切り替えにかかる時間。単位は秒。
-  constexpr float ns_BLEND_SECONDS = 1.5f;
+  constexpr float ns_BLEND_SECONDS = 4.0f;
 
   //========= 天井の光の設定（白いLED・常夜灯で共通）=========
   // 光の位置。部屋の中心の、天井の少し下。部屋の高さは、ShadowDioramaSceneの設定（8）で、そのすぐ下に置く。

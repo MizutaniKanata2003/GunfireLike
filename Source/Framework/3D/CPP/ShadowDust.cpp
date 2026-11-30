@@ -20,9 +20,9 @@ namespace
 
   //========= 粒の数と分布の設定=========
   // 粒の総数。多いほど、光の筋の中が、にぎやかに見える。1粒ごとに描画を呼ぶため、増やしすぎない。
-  constexpr std::size_t ns_PARTICLE_COUNT = 400;
+  constexpr std::size_t ns_PARTICLE_COUNT = 500;
   // 机の周り（デスクライトとモニターの光が当たる範囲）に集める粒の割合。残りは、部屋全体に散らす。
-  constexpr float ns_DESK_ZONE_RATIO = 0.7f;
+  constexpr float ns_DESK_ZONE_RATIO = 0.85f;
   // 机の周りの範囲。最小の角と、最大の角。単位はワールド距離。
   const XMFLOAT3 ns_DESK_ZONE_MINIMUM{-2.8f,0.8f,0.0f};
   const XMFLOAT3 ns_DESK_ZONE_MAXIMUM{2.8f,4.5f,3.8f};
@@ -32,8 +32,8 @@ namespace
 
   //========= 粒の見た目と動きの設定=========
   // 粒の板の1辺の長さの、最小と最大。単位はワールド距離。実寸の2倍の世界で、数mm〜1cm程度の粒。
-  constexpr float ns_SIZE_MINIMUM = 0.025f;
-  constexpr float ns_SIZE_MAXIMUM = 0.05f;
+  constexpr float ns_SIZE_MINIMUM = 0.008f;
+  constexpr float ns_SIZE_MAXIMUM = 0.018f;
   // 漂いの振れ幅の、最小と最大。単位はワールド距離。
   constexpr float ns_DRIFT_AMPLITUDE_MINIMUM = 0.12f;
   constexpr float ns_DRIFT_AMPLITUDE_MAXIMUM = 0.30f;
