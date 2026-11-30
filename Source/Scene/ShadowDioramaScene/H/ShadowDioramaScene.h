@@ -1,9 +1,10 @@
 ﻿#pragma once
 
-// 影のジオラマの最小デモ（部屋・Spot光3灯・机の上に並べた静的モデル・デスクライトの光の演出）を描くSceneを担当する。ゲームの本編とは独立して、リアルタイムの深度バッファシャドウを確認するために使う。
+// 影のジオラマの最小デモ（部屋・Spot光3灯・机の上に並べた静的モデル・デスクライトの光の演出・影だけの人影）を描くSceneを担当する。ゲームの本編とは独立して、リアルタイムの深度バッファシャドウを確認するために使う。
 // 影の機能（ShadowMap・ShadowPass・ShadowLight・ShadowLitPipeline・ShadowModelRenderer・ShadowModel）と、デバッグ用のFreeCameraを組み合わせる。
 // 光は、デスクライトの頭から出る光（光0。ImGuiの調整値が基準）と、2つのモニターの画面から出る淡い光（光1・2）の3灯。光ごとに、シャドウマップを持ち、深度パスを繰り返す。
 // 光は、時間で動く。デスクライトは、首を振り、ときどき明滅する。モニターは、画面と光の色が、青・赤・緑の順にゆっくり変わり、少し明滅する。環境光は、暗い青。
+// 影だけの人影（ShadowDioramaGhost）は、深度パスだけに描く。本体は画面に出ず、人の形の影が、机の手前の床を、左右へ動く。
 // 部屋（床と4枚の壁。ShadowDioramaRoom）の中に、読み込んだ6つのモデル（机・モニター・キーボード・マウス・PC・ライト）を、置く。置き方と光の位置は、ShadowDioramaLayoutが決める。
 // ライトのモデルを読み込めない場合は、光0を、机の手前の斜め上の、仮の位置へ置く。光0の位置には、電球と光の筋（ShadowLampGlow）を描く。
 // Scene切替とフェード進行はSceneManagerへ任せ、共有Systemは所有しない。操作: マウス=視線、W/A/S/D=移動、Q/E=下降・上昇、Shift=加速、Tab=マウス操作の切替、H=光0の深度マップの表示、L=デスクライトのON/OFF、M=モニターのON/OFF、F2=タイトルへ戻る。
@@ -15,6 +16,7 @@
 //========= Scene インクルード=========
 #include "Scene/Common/Core/H/IScene.h"
 #include "Scene/ShadowDioramaScene/H/ShadowDioramaDebugUi.h"
+#include "Scene/ShadowDioramaScene/H/ShadowDioramaGhost.h"
 #include "Scene/ShadowDioramaScene/H/ShadowDioramaLayout.h"
 #include "Scene/ShadowDioramaScene/H/ShadowDioramaRoom.h"
 
@@ -49,8 +51,8 @@ public:
   //========= Sceneライフサイクル関数=========
   // Resource生成前の初期状態を準備する。このSceneの現行実装では処理を行わない。
   void Initialize() override;
-  // 影のResourceと部屋と光の演出を生成し、調整値・光・カメラの初期値を設定し、静的モデルを読み込んで配置して、光をデスクライトの頭とモニターの画面へ移し、マウスキャプチャを有効にする。
-  // 戻り値: 影のResourceと部屋を生成できたらtrue。静的モデルと光の演出の失敗は、ログに残し、そのモデル・演出だけを描かず、全体の失敗にはしない。失敗した場合は、Finalize後にfalse。
+  // 影のResourceと部屋と光の演出と人影を生成し、調整値・光・カメラの初期値を設定し、静的モデルを読み込んで配置して、光をデスクライトの頭とモニターの画面へ移し、マウスキャプチャを有効にする。
+  // 戻り値: 影のResourceと部屋を生成できたらtrue。静的モデル・光の演出・人影の失敗は、ログに残し、そのモデル・演出だけを描かず、全体の失敗にはしない。失敗した場合は、Finalize後にfalse。
   bool Init() override;
   // F2でタイトルへの遷移を予約し、Tabでマウス操作を、Hで深度マップの表示を、LとMで光のON/OFFを切り替え、時間を進めて光を動かし、調整値を適用して、Capture中だけFreeCameraを更新する。
   // deltaTime: 経過時間。単位は秒。光の動きと、カメラの移動量に使う。
@@ -70,7 +72,7 @@ private:
   // device: 生成に使うDevice。
   // 戻り値: 全て成功したらtrue。
   [[nodiscard]] bool CreateShadowResources(ID3D11Device& device);
-  // 部屋（床と4枚の壁）と、光の演出（電球・光の筋）を、生成する。部屋は、画像が読めなかった場合も、色だけで描くため、成功とする。光の演出の失敗は、ログへ記録して、無視する。
+  // 部屋（床と4枚の壁）と、光の演出（電球・光の筋）と、影だけの人影を、生成する。部屋は、画像が読めなかった場合も、色だけで描くため、成功とする。光の演出と人影の失敗は、ログへ記録して、無視する。
   // device: 生成に使うDevice。
   // 戻り値: 部屋を生成できたらtrue。
   [[nodiscard]] bool CreateModels(ID3D11Device& device);
@@ -89,10 +91,10 @@ private:
   void AnimateLights();
 
   //========= 描画の補助関数=========
-  // 光ごとに、光から見た深度を、その光のシャドウマップへ描く。開始できない光は、飛ばす。
+  // 光ごとに、光から見た深度を、その光のシャドウマップへ描く。モデルの後に、影だけの人影も描く。開始できない光は、飛ばす。
   // context: 描画に使う即時Context。
   void RenderShadowDepth(ID3D11DeviceContext& context);
-  // 通常の描画先へ、全ての光のシャドウマップを読みながら、影付きで描く。モデルを描いた後に、電球と、光の筋を描く（デスクライトがOFFの間は描かない）。
+  // 通常の描画先へ、全ての光のシャドウマップを読みながら、影付きで描く。モデルを描いた後に、電球と、光の筋を描く（デスクライトがOFFの間は描かない）。人影は描かない。
   // context: 描画に使う即時Context。
   // aspectRatio: 描画領域の幅 / 高さ。透視投影に使う。
   void RenderLit(ID3D11DeviceContext& context,float aspectRatio);
@@ -124,7 +126,7 @@ private:
   std::array<SHADOW_LIGHT_SETTINGS,2> m_monitorLightBases{};
 
   //========= 光の動き=========
-  // Sceneの経過時間。単位は秒。光の動きの基準。
+  // Sceneの経過時間。単位は秒。光と人影の動きの基準。
   float m_elapsedSeconds{};
   // デスクライトがONか。Lキーで切り替える。
   bool m_isLampOn{true};
@@ -162,4 +164,6 @@ private:
   ShadowDioramaLayout::WORLD_ARRAY m_placementWorlds{};
   // デスクライトの光の演出。電球と、光の筋。生成に失敗した場合は、描かない。
   ShadowLampGlow m_glow{};
+  // 影だけの人影。深度パスにだけ描く。生成に失敗した場合は、描かない。
+  ShadowDioramaGhost m_ghost{};
 };

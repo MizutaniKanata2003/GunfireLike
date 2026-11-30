@@ -6,7 +6,6 @@
 #include <algorithm> // std::clampで、光の動きの値を範囲内へ収める。
 #include <array> // 光ごとのシャドウマップのSRVを、固定長の配列で渡す。
 #include <cmath> // std::sin・std::fmod・std::floorで、光の動きを求める。
-#include <string> // 光の位置を、ログの文字列へ変換する。
 
 //========= Windows インクルード=========
 #include <windows.h> // VK_F2・VK_TAB・'H'・'L'・'M'の仮想キーコードを使用する。
@@ -62,7 +61,7 @@ namespace
   // デスクライトの首振り。光の向きを、鉛直軸（Y軸）の回りに、振る。振れ幅（ラジアン）と、速さ（ラジアン毎秒）。
   constexpr float ns_LAMP_SWING_AMPLITUDE = 0.2f;
   constexpr float ns_LAMP_SWING_SPEED = 0.9f;
-  // デスクライトの明滅。ゆっくり変わる2つの波の積が、しきい値を超えた時に、明るさが下がる。下がる深さ（0〜1）と、下がっている間の細かい震えの速さ（ラジアン毎秒）。
+  // デスクライトの明滅。ゆっくり変わる2つの波の積が、しきい値を超えた時に、明るさが下がる。下がる深さ（0〜1）と、しきい値と、下がっている間の細かい震えの速さ（ラジアン毎秒）。
   constexpr float ns_LAMP_FLICKER_DEPTH = 0.6f;
   constexpr float ns_LAMP_FLICKER_THRESHOLD = 0.5f;
   constexpr float ns_LAMP_FLICKER_JITTER_SPEED = 60.0f;
@@ -256,6 +255,7 @@ void ShadowDioramaScene::Draw()
 void ShadowDioramaScene::Finalize()
 {
   // 共有SystemのCapture・BGMは、遷移先が設定するため、変更しない。
+  m_ghost.Uninit();
   m_glow.Uninit();
   for(ShadowModel& model : m_staticModels){
     model.Uninit();
@@ -285,11 +285,12 @@ bool ShadowDioramaScene::CreateShadowResources(ID3D11Device& device)
   return m_shadowPass.Initialize(device,GetDepthCullMode(m_isFrontFaceCullApplied)) && m_depthViewer.Initialize(&device);
 }
 
-// 部屋（床と4枚の壁）と、光の演出を生成する。
+// 部屋（床と4枚の壁）と、光の演出と、人影を生成する。
 bool ShadowDioramaScene::CreateModels(ID3D11Device& device)
 {
-  // 光の演出は、飾りのため、生成に失敗しても続ける（失敗のログは、生成が記録する）。部屋は、板のBufferを生成できなければ失敗。画像が読めなかった場合は、色だけで描く。
+  // 光の演出と人影は、飾りのため、生成に失敗しても続ける（失敗のログは、生成が記録する）。部屋は、板のBufferを生成できなければ失敗。画像が読めなかった場合は、色だけで描く。
   static_cast<void>(m_glow.Initialize(&device));
+  static_cast<void>(m_ghost.Initialize(&device));
   return m_room.Initialize(&device,MakeRoomParams());
 }
 
@@ -314,12 +315,8 @@ void ShadowDioramaScene::PlaceStaticModels()
   XMFLOAT3 lamp_target{};
   ShadowDioramaLayout::CalculateWorlds(m_staticModels,m_placementWorlds,lamp_target);
 
-  // 光0の基準を、デスクライトの頭へ移す。ライトを置けなければ、仮の位置のまま。位置は、ログへ出して、確認できるようにする。
-  SHADOW_LIGHT_SETTINGS& lamp_light = m_debugSettings.light;
-  if(ShadowDioramaLayout::CalculateLampLight(m_staticModels,m_placementWorlds,lamp_target,lamp_light)){
-    Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_GRAPHICS,L"光0を、デスクライトの頭へ移しました: " + std::to_wstring(lamp_light.position.x)
-                  + L", " + std::to_wstring(lamp_light.position.y) + L", " + std::to_wstring(lamp_light.position.z));
-  }
+  // 光0の基準を、デスクライトの頭へ移す。ライトを置けなければ、仮の位置のまま。
+  static_cast<void>(ShadowDioramaLayout::CalculateLampLight(m_staticModels,m_placementWorlds,lamp_target,m_debugSettings.light));
 
   // モニターを置けた分だけ、光1・2の基準を、画面の位置へ置く。置けなかったモニターの光は、使わない（光の数を、詰める）。
   m_lightCount = 1;
@@ -403,10 +400,11 @@ void ShadowDioramaScene::RenderShadowDepth(ID3D11DeviceContext& context)
     // 深度パスを開始できなければ、この光は飛ばす。開始時に、描画先・Viewport・Stateを保存し、深度をClearする。
     if(!m_shadowPass.Begin(context,m_shadowMaps[light_index]))continue;
 
-    // この光のView・Projectionを使って、全モデルを描く。描き終えたら、保存した描画先とStateへ戻す。
+    // この光のView・Projectionを使って、全モデルと、影だけの人影を描く。描き終えたら、保存した描画先とStateへ戻す。
     const CAMERA_MATRICES light_camera{m_lights[light_index].GetViewMatrix(),m_lights[light_index].GetProjectionMatrix()};
     m_pipeline.BeginDepthPass(context,light_camera);
     DrawModels(context);
+    m_ghost.DrawDepth(context,m_pipeline,m_elapsedSeconds);
     m_shadowPass.End(context);
   }
 }
@@ -437,7 +435,7 @@ void ShadowDioramaScene::RenderLit(ID3D11DeviceContext& context,float aspectRati
   m_pipeline.BindShadowMaps(context,shadow_views);
   m_shadowPass.BindComparisonSampler(context);
 
-  // 全モデルを描いた後に、デスクライトがONなら、電球を、今の明るさで描く。
+  // 全モデルを描いた後に、デスクライトがONなら、電球を、今の明るさで描く。人影は、描かない。
   DrawModels(context);
   SHADOW_LIGHT_SETTINGS bulb_light = m_lights[0].GetSettings();
   bulb_light.color = XMFLOAT3{bulb_light.color.x * m_lampBrightness,bulb_light.color.y * m_lampBrightness,bulb_light.color.z * m_lampBrightness};
