@@ -8,7 +8,7 @@
 #include <cmath> // std::sinで、デスクライトの明滅を求める。
 
 //========= Windows インクルード=========
-#include <windows.h> // VK_F2・VK_TAB・'H'・'L'・'M'の仮想キーコードを使用する。
+#include <windows.h> // VK_F2・VK_TAB・'H'・'L'・'M'・'R'・'B'・'N'の仮想キーコードを使用する。
 
 //========= Framework インクルード=========
 #include "Framework/3D/H/StaticModelLoader.h"
@@ -24,7 +24,7 @@
 namespace
 {
   //========= 影の設定=========
-  // 光0（デスクライト）と、光1・2（モニター）の、シャドウマップの解像度。pixel単位。デスクライトは、広い範囲を照らすため、高くする。
+  // 光0（デスクライト）と、他の光（モニター・部屋）の、シャドウマップの解像度。pixel単位。デスクライトは、広い範囲を照らすため、高くする。
   constexpr unsigned int ns_SHADOW_MAP_RESOLUTION = 2048;
   constexpr unsigned int ns_MONITOR_SHADOW_MAP_RESOLUTION = 1024;
   // 調整値の、影の判定のバイアスの初期値。ImGuiで調整して、確定する。
@@ -37,6 +37,10 @@ namespace
   constexpr unsigned char ns_DEPTH_VIEW_KEY = 'H';
   constexpr unsigned char ns_LAMP_TOGGLE_KEY = 'L';
   constexpr unsigned char ns_MONITOR_TOGGLE_KEY = 'M';
+  // 部屋の光の、ON/OFF・明るさ（100→50→30%）・種類（白いLED・暖色・夜空）を切り替えるキー。
+  constexpr unsigned char ns_ROOM_LIGHT_TOGGLE_KEY = 'R';
+  constexpr unsigned char ns_ROOM_LIGHT_BRIGHTNESS_KEY = 'B';
+  constexpr unsigned char ns_ROOM_LIGHT_MODE_KEY = 'N';
 
   //========= 深度マップ表示の設定=========
   // 深度マップを表示する正方形の1辺の長さ。単位はpixel。
@@ -174,20 +178,21 @@ void ShadowDioramaScene::Update(float deltaTime)
   }
 
   // Tabが押されたフレームで、マウス操作を切り替える。解除中は、カーソルが使え、カメラは動かない。
-  if(m_inputSystem.IsKeyTriggered(VK_TAB)){
-    m_inputSystem.SetMouseCaptureEnabled(!m_inputSystem.IsMouseCaptureEnabled());
-  }
+  if(m_inputSystem.IsKeyTriggered(VK_TAB))m_inputSystem.SetMouseCaptureEnabled(!m_inputSystem.IsMouseCaptureEnabled());
 
   // Hで深度マップの表示を、Lでデスクライトを、Mでモニターを、それぞれ切り替える。
-  if(m_inputSystem.IsKeyTriggered(ns_DEPTH_VIEW_KEY)){
-    m_isDepthMapVisible = !m_isDepthMapVisible;
-  }
-  if(m_inputSystem.IsKeyTriggered(ns_LAMP_TOGGLE_KEY)){
-    m_isLampOn = !m_isLampOn;
-  }
-  if(m_inputSystem.IsKeyTriggered(ns_MONITOR_TOGGLE_KEY)){
-    m_isMonitorOn = !m_isMonitorOn;
-  }
+  if(m_inputSystem.IsKeyTriggered(ns_DEPTH_VIEW_KEY))m_isDepthMapVisible = !m_isDepthMapVisible;
+
+  if(m_inputSystem.IsKeyTriggered(ns_LAMP_TOGGLE_KEY))m_isLampOn = !m_isLampOn;
+
+  if(m_inputSystem.IsKeyTriggered(ns_MONITOR_TOGGLE_KEY))m_isMonitorOn = !m_isMonitorOn;
+
+  // Rで部屋の光のON/OFFを、Bで明るさ（100→50→30%）を、Nで種類（白いLED・暖色・夜空）を、切り替える。
+  if(m_inputSystem.IsKeyTriggered(ns_ROOM_LIGHT_TOGGLE_KEY))m_roomLight.isOn = !m_roomLight.isOn;
+
+  if(m_inputSystem.IsKeyTriggered(ns_ROOM_LIGHT_BRIGHTNESS_KEY))m_roomLight.brightnessPercent = ShadowDioramaRoomLight::GetNextBrightnessPercent(m_roomLight.brightnessPercent);
+
+  if(m_inputSystem.IsKeyTriggered(ns_ROOM_LIGHT_MODE_KEY))m_roomLight.mode = ShadowDioramaRoomLight::GetNextMode(m_roomLight.mode);
 
   // 前フレームまでにImGuiで編集された調整値を反映し、時間を進めて、光を更新する。
   ApplyDebugSettings();
@@ -246,7 +251,7 @@ bool ShadowDioramaScene::CreateShadowResources(ID3D11Device& device)
   m_isFrontFaceCullApplied = m_debugSettings.isFrontFaceCull;
   if(!m_pipeline.Initialize(&device))return false;
 
-  // 光0は高い解像度、光1・2（モニター）は低い解像度で、シャドウマップを作る。
+  // 光0は高い解像度、他の光（モニター・部屋）は低い解像度で、シャドウマップを作る。
   for(std::size_t light_index = 0; light_index < m_shadowMaps.size(); ++light_index){
     const unsigned int resolution = light_index == 0 ? ns_SHADOW_MAP_RESOLUTION : ns_MONITOR_SHADOW_MAP_RESOLUTION;
     if(!m_shadowMaps[light_index].Initialize(device,resolution))return false;
@@ -277,7 +282,7 @@ void ShadowDioramaScene::LoadStaticModels(ID3D11Device& device)
   }
 }
 
-// 静的モデルの変換行列を求め、光の基準の設定を、デスクライトの頭と、モニターの画面へ置く。
+// 静的モデルの変換行列を求め、光の基準の設定を、デスクライトの頭と、モニターの画面へ置き、最後に、部屋の光を加える。
 void ShadowDioramaScene::PlaceStaticModels()
 {
   // 変換行列を求める。デスクライトの光を向ける位置も、同時に求まる。
@@ -295,6 +300,10 @@ void ShadowDioramaScene::PlaceStaticModels()
 
     ++m_lightCount;
   }
+
+  // 部屋の光は、モニターの光の後ろの、最後の光にする。設定は、AnimateLightsが、毎フレーム入れる。
+  m_roomLightIndex = m_lightCount;
+  ++m_lightCount;
 }
 
 // 調整値の初期値と、カメラの初期値を設定する。
@@ -345,8 +354,8 @@ void ShadowDioramaScene::AnimateLights()
   lamp.intensity *= m_lampBrightness;
   m_lights[0].SetSettings(lamp);
 
-  // モニター: 基準の設定のまま。OFFなら、光の色を黒（0）にして、画面も黒にする。ONなら、画面の色は、光の色と同じ。
-  for(unsigned int light_index = 1; light_index < m_lightCount; ++light_index){
+  // モニター: 基準の設定のまま。OFFなら、光の色を黒（0）にして、画面も黒にする。ONなら、画面の色は、光の色と同じ。部屋の光の手前までが、モニターの光。
+  for(std::size_t light_index = 1; light_index < m_roomLightIndex; ++light_index){
     SHADOW_LIGHT_SETTINGS monitor = m_monitorLightBases[light_index - 1];
     if(!m_isMonitorOn){
       monitor.color = XMFLOAT3{};
@@ -354,6 +363,9 @@ void ShadowDioramaScene::AnimateLights()
     m_lights[light_index].SetSettings(monitor);
     m_monitorScreenColors[light_index - 1] = monitor.color;
   }
+
+  // 部屋の光: 部屋の光の設定（ON/OFF・明るさ・種類）から、求める。
+  m_lights[m_roomLightIndex].SetSettings(ShadowDioramaRoomLight::Calculate(m_roomLight));
 }
 
 //========= 描画の補助関数=========

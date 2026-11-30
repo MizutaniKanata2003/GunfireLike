@@ -1,0 +1,49 @@
+﻿#pragma once
+
+// 部屋の光（天井の白いLEDの光・天井の暖色の光・窓から差す夜空の光）の、設定値の型と、光の設定を求める関数を提供する。
+// 部屋の光は、影を落とすSpot光1灯として扱い、ON/OFF・明るさ（100%・50%・30%）・種類（白いLED・暖色・夜空）を切り替えられる。
+// 値から、光の位置・向き・円錐・射程・色・強さを計算して返すだけで、光への反映・影のResource・描画・入力は担当しない。状態を持たない。
+
+//========= Framework インクルード=========
+#include "Framework/DirectX/H/ShadowLight.h"
+
+// 部屋の光の種類。
+enum class e_ROOM_LIGHT_MODE
+{
+  e_WHITE_LED, // 部屋の中心の天井から、真下へ広がる、白いLEDの光。既定。
+  e_WARM,      // 同じ天井の位置から、日本の家庭の部屋で使われる、電球色（橙がかった暖色）の光。寝る時に点ける、やわらかい光。
+  e_NIGHT_SKY  // 入口側（カメラの後ろ側）の壁の窓から、机へ向かって差す、青白い夜空の光。
+};
+
+// 部屋の光の、切り替えられる設定。
+struct ROOM_LIGHT_SETTINGS
+{
+  // 光がONか。falseなら、部屋の光は何も照らさない。既定はOFF（暗い部屋を基準にするため）。
+  bool isOn{};
+  // 光の種類。
+  e_ROOM_LIGHT_MODE mode{e_ROOM_LIGHT_MODE::e_WHITE_LED};
+  // 明るさの割合。単位は百分率。100・50・30のいずれか。範囲外の値は、0〜100へ補正される。
+  int brightnessPercent{100};
+};
+
+// 部屋の光の設定から、光の設定を求める静的関数。
+class ShadowDioramaRoomLight final
+{
+public:
+  //========= 計算関数=========
+  // 部屋の光の設定から、ShadowLightへ渡す設定を求める。強さは、種類ごとの基準の強さへ、明るさの割合を掛けた値。OFFなら、強さは0。
+  // settings: 部屋の光の設定。
+  // 戻り値: 光の設定。位置・向き・円錐・射程・色・強さを、全て埋めた値。
+  [[nodiscard]] static SHADOW_LIGHT_SETTINGS Calculate(const ROOM_LIGHT_SETTINGS& settings);
+  // 明るさの割合を、100→50→30→100の順に、1つ進めた値を返す。キー操作で切り替える時に使う。
+  // brightnessPercent: 今の割合。100・50以外の値は、100として扱う。
+  [[nodiscard]] static int GetNextBrightnessPercent(int brightnessPercent);
+  // 光の種類を、白いLED→暖色→夜空→白いLEDの順に、1つ進めた種類を返す。キー操作で切り替える時に使う。
+  // mode: 今の種類。
+  [[nodiscard]] static e_ROOM_LIGHT_MODE GetNextMode(e_ROOM_LIGHT_MODE mode);
+
+private:
+  //========= 生成禁止関数=========
+  // 状態を持たず、静的関数だけを使用するため構築を禁止する。
+  ShadowDioramaRoomLight() = delete;
+};
