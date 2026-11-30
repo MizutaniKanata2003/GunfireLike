@@ -85,16 +85,16 @@ namespace
   constexpr float ns_MONITOR_SCREEN_HEIGHT_RATIO = 0.58f;
   // 光の位置を、画面の手前へ離す距離。単位はワールド距離。画面自身が、光を遮らないようにする。
   constexpr float ns_MONITOR_LIGHT_FRONT_OFFSET = 0.12f;
-  // 光の向きを、画面の向きから、下へ傾ける量。画面の向き（水平な単位ベクトル）のYへ加える値。机の上のキーボードの方へ向ける。
-  constexpr float ns_MONITOR_LIGHT_TILT = 0.35f;
-  // 円錐の内側と外側の半角。単位は度。広く、淡く照らす。
-  constexpr float ns_MONITOR_LIGHT_INNER_CONE_DEGREES = 20.0f;
-  constexpr float ns_MONITOR_LIGHT_OUTER_CONE_DEGREES = 50.0f;
-  // 光の射程。単位はワールド距離。
-  constexpr float ns_MONITOR_LIGHT_RANGE = 6.0f;
-  // 光の色と強さ。青白い淡い光。デスクライトの強さ（1.5）より、かなり弱い。
-  const XMFLOAT3 ns_MONITOR_LIGHT_COLOR{0.45f,0.62f,1.0f};
-  constexpr float ns_MONITOR_LIGHT_INTENSITY = 0.35f;
+  // 光の向きを、画面の向きから、下へ傾ける量。画面の向き（水平な単位ベクトル）のYへ加える値。ほぼ水平にして、机・壁・床へ、広く光を届かせる。
+  constexpr float ns_MONITOR_LIGHT_TILT = 0.1f;
+  // 円錐の内側と外側の半角。単位は度。画面の前の部屋を、広く、やわらかく照らす。
+  constexpr float ns_MONITOR_LIGHT_INNER_CONE_DEGREES = 35.0f;
+  constexpr float ns_MONITOR_LIGHT_OUTER_CONE_DEGREES = 80.0f;
+  // 光の射程。単位はワールド距離。部屋の壁・床まで届く長さ。
+  constexpr float ns_MONITOR_LIGHT_RANGE = 12.0f;
+  // 光の色と強さ。画面と同じ、わずかに青い白。デスクライトの強さ（1.5）より、弱い。この色が、画面の色にもなる。
+  const XMFLOAT3 ns_MONITOR_LIGHT_COLOR{0.75f,0.85f,1.0f};
+  constexpr float ns_MONITOR_LIGHT_INTENSITY = 0.8f;
 
   // 静的モデルを、底面の中心を原点へ合わせ、倍率と回転を掛けて、指定の位置へ置く変換行列を作る。
   // model: 境界の箱を持つモデル。
@@ -182,14 +182,14 @@ bool ShadowDioramaLayout::CalculateLampLight(const MODEL_ARRAY& models,const WOR
   return true;
 }
 
-// モニターの画面から、手前へ向ける淡い光の設定を求める。
+// モニターの画面から、手前へ向ける、広くやわらかい光の設定を求める。
 bool ShadowDioramaLayout::CalculateMonitorLight(const MODEL_ARRAY& models,const WORLD_ARRAY& worlds,std::size_t monitorNumber,SHADOW_LIGHT_SETTINGS& light)
 {
   const ShadowModel& monitor = models[ns_MODEL_MONITOR];
   const std::size_t placement_index = ns_FIRST_MONITOR_PLACEMENT + monitorNumber;
   if(!monitor.IsValid() || monitorNumber > 1)return false;
 
-  // 画面の中央の位置（モデルの空間）と、画面の向き（モデルの+Z）を、ワールドへ変換する。画面の向きは、水平な単位ベクトルにして、位置を手前へ離し、向きを下へ傾ける。
+  // 画面の中央の位置（モデルの空間）と、画面の向き（モデルの+Z）を、ワールドへ変換する。画面の向きは、水平な単位ベクトルにして、位置を手前へ離し、向きを少し下へ傾ける。
   const XMMATRIX world = XMLoadFloat4x4(&worlds[placement_index]);
   const XMFLOAT3& minimum = monitor.GetBoundsMin();
   const XMFLOAT3& maximum = monitor.GetBoundsMax();

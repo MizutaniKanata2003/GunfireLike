@@ -1,11 +1,11 @@
 ﻿#include "../H/ShadowDioramaScene.h"
 
-// 影のジオラマの最小デモの、Resource生成・静的モデルの読込と配置・光の動き・調整値の適用・更新・光ごとの深度パス・本描画・光の演出・深度マップの表示・終了を実装する。
+// 影のジオラマの最小デモの、Resource生成・静的モデルの読込と配置・光の更新・調整値の適用・更新・光ごとの深度パス・本描画・光の演出・深度マップの表示・終了を実装する。
 
 //========= C++標準ライブラリ インクルード=========
-#include <algorithm> // std::clampで、光の動きの値を範囲内へ収める。
+#include <algorithm> // std::clampで、光の明るさを範囲内へ収める。
 #include <array> // 光ごとのシャドウマップのSRVを、固定長の配列で渡す。
-#include <cmath> // std::sin・std::fmod・std::floorで、光の動きを求める。
+#include <cmath> // std::sinで、デスクライトの明滅を求める。
 
 //========= Windows インクルード=========
 #include <windows.h> // VK_F2・VK_TAB・'H'・'L'・'M'の仮想キーコードを使用する。
@@ -20,7 +20,7 @@
 #include "Scene/Common/Core/H/SceneManager.h"
 #include "Scene/TitleScene/H/TitleScene.h"
 
-// 場面の寸法・色・光・カメラ・光の動きの値と、描画パラメーターの組立てをまとめる。
+// 場面の寸法・色・光・カメラの値と、描画パラメーターの組立てをまとめる。
 namespace
 {
   //========= 影の設定=========
@@ -57,26 +57,11 @@ namespace
   const XMFLOAT3 ns_LIGHT_COLOR{1.0f,0.85f,0.65f};
   constexpr float ns_LIGHT_INTENSITY = 1.5f;
 
-  //========= 光の動きの設定=========
-  // デスクライトの首振り。光の向きを、鉛直軸（Y軸）の回りに、振る。振れ幅（ラジアン）と、速さ（ラジアン毎秒）。
-  constexpr float ns_LAMP_SWING_AMPLITUDE = 0.2f;
-  constexpr float ns_LAMP_SWING_SPEED = 0.9f;
-  // デスクライトの明滅。ゆっくり変わる2つの波の積が、しきい値を超えた時に、明るさが下がる。下がる深さ（0〜1）と、しきい値と、下がっている間の細かい震えの速さ（ラジアン毎秒）。
+  //========= デスクライトの明滅の設定=========
+  // ゆっくり変わる2つの波の積が、しきい値を超えた時に、明るさが下がる。下がる深さ（0〜1）と、しきい値と、下がっている間の細かい震えの速さ（ラジアン毎秒）。
   constexpr float ns_LAMP_FLICKER_DEPTH = 0.6f;
   constexpr float ns_LAMP_FLICKER_THRESHOLD = 0.5f;
   constexpr float ns_LAMP_FLICKER_JITTER_SPEED = 60.0f;
-  // モニターの画面と光の色の、見本（青・赤・緑）。この順に、ゆっくり変わる。
-  constexpr std::size_t ns_SCREEN_COLOR_COUNT = 3;
-  const XMFLOAT3 ns_SCREEN_COLORS[ns_SCREEN_COLOR_COUNT]{XMFLOAT3{0.45f,0.65f,0.95f},XMFLOAT3{0.95f,0.35f,0.30f},XMFLOAT3{0.35f,0.90f,0.50f}};
-  // 色が1周する時間（秒）。色ごとに、この時間の3分の1。
-  constexpr float ns_SCREEN_COLOR_PERIOD = 18.0f;
-  // 1つの色の時間のうち、色を保つ割合。残りの時間で、次の色へ変わる。
-  constexpr float ns_SCREEN_COLOR_HOLD_RATIO = 0.6f;
-  // 2枚目のモニターの色の変化を、1枚目より遅らせる時間（秒）。
-  constexpr float ns_SCREEN_COLOR_OFFSET = 4.0f;
-  // モニターの光の明滅の、深さ（強さに対する割合）と、速さ（ラジアン毎秒）。
-  constexpr float ns_MONITOR_PULSE_DEPTH = 0.12f;
-  constexpr float ns_MONITOR_PULSE_SPEED = 5.0f;
   // 配置の順（机・モニター2つ・…）の中の、最初のモニターの番号と、モニターの数。ShadowDioramaLayoutの置く順と同じ。
   constexpr std::size_t ns_FIRST_MONITOR_PLACEMENT = 1;
   constexpr std::size_t ns_MONITOR_COUNT = 2;
@@ -134,22 +119,6 @@ namespace
     const float jitter = 0.6f + 0.4f * std::sin(seconds * ns_LAMP_FLICKER_JITTER_SPEED);
     return 1.0f - ns_LAMP_FLICKER_DEPTH * dip * dip * jitter;
   }
-
-  // モニターの画面と光の色を、経過時間から求める。青→赤→緑の順に、1つの色を保ってから、次の色へ滑らかに変わる。
-  // seconds: 色の変化の経過時間。単位は秒。
-  XMFLOAT3 CalculateScreenColor(float seconds)
-  {
-    // 1周を色の数で分けた位置から、今の色と次の色と、その間の割合を求める。割合は、保つ時間の後だけ増える。
-    const float position = std::fmod(seconds / ns_SCREEN_COLOR_PERIOD,1.0f) * static_cast<float>(ns_SCREEN_COLOR_COUNT);
-    const std::size_t from = static_cast<std::size_t>(position) % ns_SCREEN_COLOR_COUNT;
-    const std::size_t to = (from + 1) % ns_SCREEN_COLOR_COUNT;
-    const float ratio = std::clamp((position - std::floor(position) - ns_SCREEN_COLOR_HOLD_RATIO) / (1.0f - ns_SCREEN_COLOR_HOLD_RATIO),0.0f,1.0f);
-
-    // 割合を、滑らかにして、2色の間を補間する。
-    XMFLOAT3 color{};
-    XMStoreFloat3(&color,XMVectorLerp(XMLoadFloat3(&ns_SCREEN_COLORS[from]),XMLoadFloat3(&ns_SCREEN_COLORS[to]),ratio * ratio * (3.0f - 2.0f * ratio)));
-    return color;
-  }
 }
 
 //========= 生成関数=========
@@ -195,7 +164,7 @@ bool ShadowDioramaScene::Init()
   return true;
 }
 
-// 遷移・マウス操作と、表示・光のON/OFFの切替・光の動き・調整値の適用・カメラの更新を行う。
+// 遷移・マウス操作と、表示・光のON/OFFの切替・光の更新・調整値の適用・カメラの更新を行う。
 void ShadowDioramaScene::Update(float deltaTime)
 {
   // F2が押されたフレームで、タイトルへの遷移を予約し、このフレームの更新を終える。
@@ -220,7 +189,7 @@ void ShadowDioramaScene::Update(float deltaTime)
     m_isMonitorOn = !m_isMonitorOn;
   }
 
-  // 前フレームまでにImGuiで編集された調整値を反映し、時間を進めて、光を動かす。
+  // 前フレームまでにImGuiで編集された調整値を反映し、時間を進めて、光を更新する。
   ApplyDebugSettings();
   m_elapsedSeconds += deltaTime;
   AnimateLights();
@@ -367,28 +336,23 @@ void ShadowDioramaScene::ApplyDebugSettings()
   }
 }
 
-// 経過時間から、光ごとの今の設定を求めて、光へ反映する。
+// 経過時間と、ON/OFFの状態から、光ごとの今の設定を求めて、光へ反映する。
 void ShadowDioramaScene::AnimateLights()
 {
-  // デスクライト: 調整値の設定を基準に、向きを鉛直軸の回りに振り、強さへ、明滅の明るさを掛ける。OFFなら、明るさ0。
+  // デスクライト: 調整値の設定を基準に、向きは変えず、強さへ、明滅の明るさを掛ける。OFFなら、明るさ0。
   SHADOW_LIGHT_SETTINGS lamp = m_debugSettings.light;
   m_lampBrightness = m_isLampOn ? CalculateLampBrightness(m_elapsedSeconds) : 0.0f;
-  const float swing = ns_LAMP_SWING_AMPLITUDE * std::sin(m_elapsedSeconds * ns_LAMP_SWING_SPEED);
-  XMStoreFloat3(&lamp.direction,XMVector3TransformNormal(XMLoadFloat3(&lamp.direction),XMMatrixRotationY(swing)));
   lamp.intensity *= m_lampBrightness;
   m_lights[0].SetSettings(lamp);
 
-  // モニター: 基準の設定に、画面の色（2枚目は、遅らせる）と、強さの明滅を加える。OFFなら、画面も光も黒（光の色が0）。
+  // モニター: 基準の設定のまま。OFFなら、光の色を黒（0）にして、画面も黒にする。ONなら、画面の色は、光の色と同じ。
   for(unsigned int light_index = 1; light_index < m_lightCount; ++light_index){
-    const std::size_t monitor_index = light_index - 1;
-    const float monitor_seconds = m_elapsedSeconds + ns_SCREEN_COLOR_OFFSET * static_cast<float>(monitor_index);
-    const XMFLOAT3 screen_color = m_isMonitorOn ? CalculateScreenColor(monitor_seconds) : XMFLOAT3{};
-
-    SHADOW_LIGHT_SETTINGS monitor = m_monitorLightBases[monitor_index];
-    monitor.color = screen_color;
-    monitor.intensity *= 1.0f + ns_MONITOR_PULSE_DEPTH * std::sin(monitor_seconds * ns_MONITOR_PULSE_SPEED);
+    SHADOW_LIGHT_SETTINGS monitor = m_monitorLightBases[light_index - 1];
+    if(!m_isMonitorOn){
+      monitor.color = XMFLOAT3{};
+    }
     m_lights[light_index].SetSettings(monitor);
-    m_monitorScreenColors[monitor_index] = screen_color;
+    m_monitorScreenColors[light_index - 1] = monitor.color;
   }
 }
 
