@@ -121,49 +121,46 @@ float SamplePcf( Texture2D<float> shadowMap, float2 uv, float depth, float texel
 }
 
 // 指定した光について、画素に光が当たる割合（0〜1）を返す。1は影なし、0は完全な影。
+// 戻り値は、1箇所の変数へ集めて、最後に1回だけ返す（途中のreturnが、未初期化の警告X4000の原因になるため）。
 // lightIndex: 光の番号（0〜3）。Texture slotの選択に使うため、呼出側でループを展開して、定数として渡すこと。
 // worldPosition: 画素のワールド座標。
 float CalcShadowFactor( int lightIndex, float3 worldPosition )
 {
-  // この光が影を落とさない設定なら、影なしとして1を返す。
+  // 既定は、影なし（1）。影を落とさない光、光の後ろ、シャドウマップの範囲外、光の遠方クリップより奥の画素は、影を判定できないため、このまま返す。
   const ShadowLightData light = lights[lightIndex];
-  if ( light.isShadowEnabled == 0 )
-  {
-    return 1.0f;
-  }
+  float shadowFactor = 1.0f;
 
-  // 光から見たClip座標へ変換する。光の後ろ（w <= 0）にある画素は、投影できないため、影なしとして1を返す。
-  const float4 lightClip = mul( float4( worldPosition, 1.0f ), light.lightViewProjectionMatrix );
-  if ( lightClip.w <= 0.0f )
+  // 影を落とす光だけ、光から見たClip座標へ変換する。同次座標をwで割り、NDCにする。UVは、Xを0〜1へ、Yを上下反転して0〜1へ変換する。深度は、バイアスを引いて、影の縞を抑える。
+  if ( light.isShadowEnabled != 0 )
   {
-    return 1.0f;
-  }
+    const float4 lightClip = mul( float4( worldPosition, 1.0f ), light.lightViewProjectionMatrix );
+    const float3 ndc = lightClip.xyz / lightClip.w;
+    const float2 shadowUv = float2( ndc.x * 0.5f + 0.5f, -ndc.y * 0.5f + 0.5f );
+    const float depth = ndc.z - light.depthBias;
+    const bool isInsideMap = lightClip.w > 0.0f && shadowUv.x >= 0.0f && shadowUv.x <= 1.0f && shadowUv.y >= 0.0f && shadowUv.y <= 1.0f && depth <= 1.0f;
 
-  // 同次座標をwで割り、NDCにする。UVは、Xを0〜1へ、Yを上下反転して0〜1へ変換する。深度は、バイアスを引いて、影の縞を抑える。
-  const float3 ndc = lightClip.xyz / lightClip.w;
-  const float2 shadowUv = float2( ndc.x * 0.5f + 0.5f, -ndc.y * 0.5f + 0.5f );
-  const float depth = ndc.z - light.depthBias;
-
-  // シャドウマップの範囲外、または光の遠方クリップより奥の画素は、影を判定できないため、影なしとして1を返す。
-  if ( shadowUv.x < 0.0f || shadowUv.x > 1.0f || shadowUv.y < 0.0f || shadowUv.y > 1.0f || depth > 1.0f )
-  {
-    return 1.0f;
+    // シャドウマップの範囲内なら、光の番号に対応するシャドウマップを選び、3x3のPCFで、光が当たる割合を求める。
+    if ( isInsideMap )
+    {
+      if ( lightIndex == 0 )
+      {
+        shadowFactor = SamplePcf( shadowMap0, shadowUv, depth, light.shadowTexelSize );
+      }
+      else if ( lightIndex == 1 )
+      {
+        shadowFactor = SamplePcf( shadowMap1, shadowUv, depth, light.shadowTexelSize );
+      }
+      else if ( lightIndex == 2 )
+      {
+        shadowFactor = SamplePcf( shadowMap2, shadowUv, depth, light.shadowTexelSize );
+      }
+      else
+      {
+        shadowFactor = SamplePcf( shadowMap3, shadowUv, depth, light.shadowTexelSize );
+      }
+    }
   }
-
-  // 光の番号に対応するシャドウマップを選び、3x3のPCFで、光が当たる割合を求める。
-  if ( lightIndex == 0 )
-  {
-    return SamplePcf( shadowMap0, shadowUv, depth, light.shadowTexelSize );
-  }
-  else if ( lightIndex == 1 )
-  {
-    return SamplePcf( shadowMap1, shadowUv, depth, light.shadowTexelSize );
-  }
-  else if ( lightIndex == 2 )
-  {
-    return SamplePcf( shadowMap2, shadowUv, depth, light.shadowTexelSize );
-  }
-  return SamplePcf( shadowMap3, shadowUv, depth, light.shadowTexelSize );
+  return shadowFactor;
 }
 
 #endif
