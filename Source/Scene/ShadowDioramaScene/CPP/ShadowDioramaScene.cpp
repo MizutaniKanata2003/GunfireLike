@@ -231,6 +231,7 @@ void ShadowDioramaScene::Finalize()
 {
   // 共有SystemのCapture・BGMは、遷移先が設定するため、変更しない。
   m_ghost.Uninit();
+  m_dust.Uninit();
   m_glow.Uninit();
   for(ShadowModel& model : m_staticModels){
     model.Uninit();
@@ -266,6 +267,7 @@ bool ShadowDioramaScene::CreateModels(ID3D11Device& device)
   // 光の演出と人影は、飾りのため、生成に失敗しても続ける（失敗のログは、生成が記録する）。部屋は、板のBufferを生成できなければ失敗。画像が読めなかった場合は、色だけで描く。
   static_cast<void>(m_glow.Initialize(&device));
   static_cast<void>(m_ghost.Initialize(&device));
+  static_cast<void>(m_dust.Initialize(&device));
   return m_room.Initialize(&device,MakeRoomParams());
 }
 
@@ -422,6 +424,8 @@ void ShadowDioramaScene::RenderLit(ID3D11DeviceContext& context,float aspectRati
   m_graphicsSystem.SetRenderPass(e_RenderPass::e_TRANSPARENT);
   if(m_isLampOn)m_glow.DrawBeam(context,m_pipeline,m_lights[0].GetSettings());
 
+  // ほこりを、半透明のまま、最後に描く。光の当たる所だけ、粒が光って見える（シャドウマップを読むため、SRVの解除の前に描く）。
+  m_dust.Draw(context,m_pipeline,m_freeCamera.GetViewMatrix(),m_elapsedSeconds);
   // シャドウマップのSRVを解除する。次の深度パスで、同じTextureを書き込めるようにする。
   ShadowPass::UnbindShadowMaps(context);
 }

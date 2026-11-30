@@ -25,6 +25,7 @@
 //========= Framework インクルード=========
 #include "Debug/H/FreeCamera.h"
 #include "Debug/H/ShadowDepthViewer.h"
+#include "Framework/3D/H/ShadowDust.h"
 #include "Framework/3D/H/ShadowLampGlow.h"
 #include "Framework/3D/H/ShadowLitPipeline.h"
 #include "Framework/3D/H/ShadowModel.h"
@@ -170,6 +171,8 @@ private:
   ShadowDioramaLayout::WORLD_ARRAY m_placementWorlds{};
   // デスクライトの光の演出。電球と、光の筋。生成に失敗した場合は、描かない。
   ShadowLampGlow m_glow{};
+  // 漂うほこり。光の当たる所だけ、光って見える。生成に失敗した場合は、描かない。
+  ShadowDust m_dust{};
   // 影だけの人影。深度パスにだけ描く。生成に失敗した場合は、描かない。
   ShadowDioramaGhost m_ghost{};
 };
