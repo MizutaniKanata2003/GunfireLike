@@ -25,11 +25,11 @@ namespace
   // 光の強さは、次の順で固定する。値を変える時も、この順を守ること。
   // 白いLED100%(3.4) > 白いLED50%(2.1) > 白いLED30%(1.6) > デスクライト(1.5。ShadowDioramaScene) > モニター(0.5。ShadowDioramaLayout) > 常夜灯(0.3) > 夜空(0.2)。
   // 100%は、部屋全体と壁の上まで、届く。50%は、床と壁の中ほどまで。30%は、床と壁の下のほうまで届き、光から遠いほど、暗くなる。
-  const CEILING_LEVEL ns_WHITE_LED_100_LEVEL{3.4f,35.0f,70.0f,24.0f};
-  const CEILING_LEVEL ns_WHITE_LED_50_LEVEL{2.1f,30.0f,62.0f,20.0f};
-  const CEILING_LEVEL ns_WHITE_LED_30_LEVEL{1.6f,25.0f,55.0f,17.0f};
-  // 常夜灯は、暗く、近くの床と机だけを、うっすら照らす。
-  const CEILING_LEVEL ns_NIGHT_LAMP_LEVEL{0.3f,20.0f,50.0f,12.0f};
+  const CEILING_LEVEL ns_WHITE_LED_100_LEVEL{2.1f,30.0f,62.0f,20.0f};
+  const CEILING_LEVEL ns_WHITE_LED_50_LEVEL{1.6f,25.0f,55.0f,17.0f};
+  const CEILING_LEVEL ns_WHITE_LED_30_LEVEL{1.2f,20.0f,48.0f,15.0f};
+  //常夜灯は、円錐と射程は、LED 50%と同じ広さで、光の強さが、とても低い。
+  const CEILING_LEVEL ns_NIGHT_LAMP_LEVEL{0.3f,30.0f,62.0f,20.0f};
   // 白いLEDの明るさの段の、境目。単位は百分率。この値以下は、その段。
   constexpr int ns_BRIGHTNESS_MAX_PERCENT = 100;
   constexpr int ns_BRIGHTNESS_MEDIUM_PERCENT = 50;
@@ -59,7 +59,7 @@ namespace
   // 白いLEDの色。昼白色〜昼光色のLED。わずかに青みのある白。
   const XMFLOAT3 ns_WHITE_LED_COLOR{0.96f,0.98f,1.0f};
   // 常夜灯の色。寝る時に点ける、橙色の、暗い光。
-  const XMFLOAT3 ns_NIGHT_LAMP_COLOR{1.0f,0.55f,0.22f};
+  const XMFLOAT3 ns_NIGHT_LAMP_COLOR{1.0f,0.60f,0.28f};
 
   //========= 夜空の光の設定=========
   // 光の位置。入口側（カメラの後ろ側）の壁の、高い位置にある窓の想定。部屋の奥行き（8）の半分より、少し内側。

@@ -1,8 +1,11 @@
 ﻿#pragma once
 
-// 影のジオラマの調整用のImGuiウィンドウを表示し、影・光・カメラの調整値を編集する。
+// 影のジオラマの調整用のImGuiウィンドウを表示し、影・光・カメラの調整値を編集する。部屋の光の今の状態（種類・LEDの明るさ・ON/OFF）も、表示する（編集はできない。切替はキー操作）。
 // 調整値はSHADOW_DEBUG_SETTINGSとして呼出側（ShadowDioramaScene）が所有し、このクラスは状態を持たない。値の適用（光・カメラ・Stateへの反映）は呼出側が行う。
 // 影の縞（Shadow acne）・影の浮き（Peter Panning）・縁のぼけを見ながら、値を確定するために使う。
+
+//========= Scene インクルード=========
+#include "Scene/ShadowDioramaScene/H/ShadowDioramaRoomLight.h"
 
 //========= Framework インクルード=========
 #include "Framework/DirectX/H/ShadowLight.h"
@@ -37,12 +40,13 @@ class ShadowDioramaDebugUi final
 {
 public:
   //========= 描画関数=========
-  // 調整用のウィンドウを開き、操作案内・状態・調整値の入力欄を表示する。ImGuiのフレーム開始後、描画データ確定前に呼ぶ。
+  // 調整用のウィンドウを開き、操作案内・状態・部屋の光の状態・調整値の入力欄を表示する。ImGuiのフレーム開始後、描画データ確定前に呼ぶ。
   // マウス操作が有効（Capture中）の間は、ウィンドウを操作できない。Tabでマウス操作を解除する。
   // settings: 編集する調整値。値の変更は、この引数へ直接反映される。参照は保持しない。
   // cameraPosition: 表示するカメラの位置。
   // isCaptureEnabled: マウス操作が有効か。表示と、案内の切替に使う。
-  static void Draw(SHADOW_DEBUG_SETTINGS& settings,const XMFLOAT3& cameraPosition,bool isCaptureEnabled);
+  // roomLight: 表示する、部屋の光の今の設定（目標）。種類・LEDの明るさ（%）・ON/OFFを表示する。編集はしない。
+  static void Draw(SHADOW_DEBUG_SETTINGS& settings,const XMFLOAT3& cameraPosition,bool isCaptureEnabled,const ROOM_LIGHT_SETTINGS& roomLight);
 
 private:
   //========= 生成禁止関数=========

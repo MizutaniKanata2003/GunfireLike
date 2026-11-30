@@ -1,6 +1,6 @@
 ﻿#include "../H/ShadowDioramaDebugUi.h"
 
-// 影のジオラマの調整用のImGuiウィンドウの表示と、調整値の編集を実装する。値の適用は、呼出側が行う。
+// 影のジオラマの調整用のImGuiウィンドウの表示と、調整値の編集と、部屋の光の状態の表示を実装する。値の適用は、呼出側が行う。
 
 //========= 外部ライブラリ インクルード=========
 #include "imgui.h"
@@ -33,6 +33,28 @@ namespace
     ImGui::TextUnformatted("Mouse: Look / WASD: Move / Q,E: Down,Up / Shift: Boost");
     ImGui::TextUnformatted("Tab: Mouse capture ON/OFF (OFF to use this window) / F2: Title");
     ImGui::Text("Camera: %.2f, %.2f, %.2f   Capture: %s",cameraPosition.x,cameraPosition.y,cameraPosition.z,isCaptureEnabled ? "ON" : "OFF");
+  }
+
+  // 部屋の光の今の状態を表示する。種類（LED・常夜灯・夜空）と、ON/OFFを表示し、LEDの時だけ、明るさ（%）も表示する。表示だけで、編集はできない。
+  // roomLight: 表示する、部屋の光の設定。
+  void DrawRoomLightStatus(const ROOM_LIGHT_SETTINGS& roomLight)
+  {
+    ImGui::Separator();
+    ImGui::TextUnformatted("Room light (R: ON/OFF, N: mode, B: LED brightness)");
+
+    // 種類の名前を選んで表示する。LEDの時だけ、明るさを、百分率で表示する。
+    const char* mode_name = "LED";
+    if(roomLight.mode == e_ROOM_LIGHT_MODE::e_WARM){
+      mode_name = "Night lamp (warm)";
+    }
+    else if(roomLight.mode == e_ROOM_LIGHT_MODE::e_NIGHT_SKY){
+      mode_name = "Night sky";
+    }
+    ImGui::Text("Power: %s",roomLight.isOn ? "ON" : "OFF");
+    ImGui::Text("Mode: %s",mode_name);
+    if(roomLight.mode == e_ROOM_LIGHT_MODE::e_WHITE_LED){
+      ImGui::Text("LED brightness: %d%%",roomLight.brightnessPercent);
+    }
   }
 
   // 影の判定の調整値（有効・バイアス・PCFの間隔・前面Cull）を入力する。
@@ -70,10 +92,11 @@ namespace
 
 //========= 描画関数=========
 // 調整用のウィンドウを開き、各区画を表示する。
-void ShadowDioramaDebugUi::Draw(SHADOW_DEBUG_SETTINGS& settings,const XMFLOAT3& cameraPosition,bool isCaptureEnabled)
+void ShadowDioramaDebugUi::Draw(SHADOW_DEBUG_SETTINGS& settings,const XMFLOAT3& cameraPosition,bool isCaptureEnabled,const ROOM_LIGHT_SETTINGS& roomLight)
 {
   ImGui::Begin("Shadow Diorama");
   DrawStatus(cameraPosition,isCaptureEnabled);
+  DrawRoomLightStatus(roomLight);
   DrawShadowControls(settings);
   DrawLightControls(settings.light);
 

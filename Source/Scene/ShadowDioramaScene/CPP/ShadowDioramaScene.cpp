@@ -196,8 +196,7 @@ void ShadowDioramaScene::Update(float deltaTime)
 void ShadowDioramaScene::Draw()
 {
   // 調整ウィンドウを表示する。値の変更は、次のフレームのUpdateで反映する。
-  ShadowDioramaDebugUi::Draw(m_debugSettings,m_freeCamera.GetPosition(),m_inputSystem.IsMouseCaptureEnabled());
-
+  ShadowDioramaDebugUi::Draw(m_debugSettings,m_freeCamera.GetPosition(),m_inputSystem.IsMouseCaptureEnabled(),m_roomLight);
   // Contextがない、または描画領域が0なら、モデルは描かない。
   ID3D11DeviceContext* context = m_graphicsSystem.GetContext();
   const unsigned int render_width = m_graphicsSystem.GetRenderWidth();
