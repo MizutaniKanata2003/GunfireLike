@@ -1,16 +1,21 @@
 ﻿#include "../H/ShadowModel.h"
 
-// 静的モデルの、部品ごとのBufferと、材質ごとの画像の生成・解放と、全部品の描画を実装する。
+// 静的モデルの、部品ごとのBufferと、材質ごとの画像の生成・解放と、接地面の範囲の計算と、全部品の描画を実装する。
 
 //========= C++標準ライブラリ インクルード=========
+#include <algorithm> // std::min・std::maxで、接地面の範囲を更新する。
 #include <string> // 画像の名前を、ログ用の文字列へ変換する。
+#include <utility> // std::moveで、部品を、配列へ移す。
 
 //========= Framework インクルード=========
 #include "Framework/DirectX/H/TextureLoader.h"
 
-// 材質ごとの画像の生成をまとめる。
+// 材質ごとの画像の生成と、接地面の計算をまとめる。
 namespace
 {
+  // 接地面とみなす、底面からの高さ。モデルの高さに対する割合。底面（最小Y）からこの高さまでの頂点を、接地面とする。
+  constexpr float ns_FOOTPRINT_HEIGHT_RATIO = 0.02f;
+
   // 全ての材質の画像を、1材質につき1回だけ生成する。同じ材質を使う部品は、同じSRVを共有する。
   // device: 生成に使うDevice。
   // data: 材質を持つモデル。
@@ -30,6 +35,48 @@ namespace
       static_cast<void>(TextureLoader::LoadWicTextureFromMemory(&device,image,textures[material_index]));
     }
     return textures;
+  }
+
+  // 1つの軸の、範囲の外へはみ出した分を戻す移動量を求める。両端がはみ出す場合は、下限を優先する。
+  // low: 接地面の最小の位置。
+  // high: 接地面の最大の位置。
+  // limitLow: 範囲の最小の位置。
+  // limitHigh: 範囲の最大の位置。
+  float CalculateAxisShift(float low,float high,float limitLow,float limitHigh)
+  {
+    if(low < limitLow)return limitLow - low;
+    if(high > limitHigh)return limitHigh - high;
+    return 0.0f;
+  }
+
+  // 接地面（底面に近い頂点）の、XZの範囲を求める。底面からの高さは、モデルの高さの一定の割合まで。該当する頂点がなければ、境界の箱のXZの範囲にする。
+  // data: 頂点と境界の箱を持つモデル。
+  // minimum: XZの最小の角の出力先。X=x、Y=z。
+  // maximum: XZの最大の角の出力先。X=x、Y=z。
+  void CalculateFootprint(const STATIC_MODEL_DATA& data,XMFLOAT2& minimum,XMFLOAT2& maximum)
+  {
+    // 底面からの高さの上限を求め、範囲の初期値を、反転した最大値にする。
+    const float base_height = data.boundsMin.y;
+    const float limit_height = base_height + (data.boundsMax.y - data.boundsMin.y) * ns_FOOTPRINT_HEIGHT_RATIO;
+    minimum = XMFLOAT2{data.boundsMax.x,data.boundsMax.z};
+    maximum = XMFLOAT2{data.boundsMin.x,data.boundsMin.z};
+    bool is_found = false;
+
+    // 全ての頂点から、底面に近いものだけを選び、XZの範囲を広げる。
+    for(const STATIC_MODEL_PART& part : data.parts){
+      for(const STATIC_MESH_VERTEX& vertex : part.mesh.vertices){
+        if(vertex.position.y > limit_height)continue;
+
+        minimum = XMFLOAT2{std::min(minimum.x,vertex.position.x),std::min(minimum.y,vertex.position.z)};
+        maximum = XMFLOAT2{std::max(maximum.x,vertex.position.x),std::max(maximum.y,vertex.position.z)};
+        is_found = true;
+      }
+    }
+
+    // 該当する頂点がなければ、境界の箱のXZの範囲を使う。
+    if(is_found)return;
+    minimum = XMFLOAT2{data.boundsMin.x,data.boundsMin.z};
+    maximum = XMFLOAT2{data.boundsMax.x,data.boundsMax.z};
   }
 }
 
@@ -64,9 +111,10 @@ bool ShadowModel::Initialize(ID3D11Device* device,const STATIC_MODEL_DATA& data)
     m_parts.push_back(std::move(draw_part));
   }
 
-  // 全ての部品を生成できたら、境界の箱を保持する。
+  // 全ての部品を生成できたら、境界の箱と、接地面の範囲を保持する。
   m_boundsMin = data.boundsMin;
   m_boundsMax = data.boundsMax;
+  CalculateFootprint(data,m_footprintMin,m_footprintMax);
   return true;
 }
 
@@ -76,6 +124,27 @@ void ShadowModel::Uninit()
   m_parts.clear();
   m_boundsMin = XMFLOAT3{};
   m_boundsMax = XMFLOAT3{};
+  m_footprintMin = XMFLOAT2{};
+  m_footprintMax = XMFLOAT2{};
+}
+
+//========= 接地面の確認関数=========
+// 接地面を、範囲の内側へ入れるための、XZ方向の移動量を求める。
+XMFLOAT2 ShadowModel::CalculateFootprintShift(const XMMATRIX& world,const XMFLOAT2& limitMinimum,const XMFLOAT2& limitMaximum) const
+{
+  // 接地面の4つの角を、ワールドへ変換して、ワールドのXZの範囲を求める。
+  const XMFLOAT2 corners[4]{m_footprintMin,XMFLOAT2{m_footprintMax.x,m_footprintMin.y},m_footprintMax,XMFLOAT2{m_footprintMin.x,m_footprintMax.y}};
+  XMFLOAT2 world_min{};
+  XMFLOAT2 world_max{};
+  for(std::size_t corner_index = 0; corner_index < 4; ++corner_index){
+    XMFLOAT3 point{};
+    XMStoreFloat3(&point,XMVector3TransformCoord(XMVectorSet(corners[corner_index].x,m_boundsMin.y,corners[corner_index].y,1.0f),world));
+    world_min = corner_index == 0 ? XMFLOAT2{point.x,point.z} : XMFLOAT2{std::min(world_min.x,point.x),std::min(world_min.y,point.z)};
+    world_max = corner_index == 0 ? XMFLOAT2{point.x,point.z} : XMFLOAT2{std::max(world_max.x,point.x),std::max(world_max.y,point.z)};
+  }
+
+  // はみ出した分だけ、範囲の内側へ戻す。
+  return XMFLOAT2{CalculateAxisShift(world_min.x,world_max.x,limitMinimum.x,limitMaximum.x),CalculateAxisShift(world_min.y,world_max.y,limitMinimum.y,limitMaximum.y)};
 }
 
 //========= 描画関数=========

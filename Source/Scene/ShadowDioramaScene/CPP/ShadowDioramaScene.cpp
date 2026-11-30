@@ -61,9 +61,9 @@ namespace
   constexpr float ns_FAR_PLANE = 100.0f;
 
   //========= 部屋の設定=========
-  // 部屋の幅・高さ・奥行き。単位はワールド距離。原点が、床の中心。
+  // 部屋の幅・高さ・奥行き。単位はワールド距離。原点が、床の中心。高さは、天井を作らない前提で、机の約5倍の高い壁にする。
   constexpr float ns_ROOM_WIDTH = 8.0f;
-  constexpr float ns_ROOM_HEIGHT = 3.2f;
+  constexpr float ns_ROOM_HEIGHT = 8.0f;
   constexpr float ns_ROOM_DEPTH = 8.0f;
   // 床の画像1枚の実際の大きさ（複合フローリング。板の幅が約0.2）と、壁の画像1枚の実際の大きさ（スタッコ仕上げ）。
   constexpr float ns_FLOOR_TILE_SIZE = 1.6f;
@@ -103,7 +103,7 @@ namespace
   {
     // 使うモデルの添字。
     std::size_t modelIndex{};
-    // 机の中心からの位置。X=机の右（机に座った人から見て右）、Z=机の奥。単位はワールド距離。
+    // 机の中心からの位置。X=机の右（机に座った人から見て右）、Z=机の奥。単位はワールド距離。机の上に置くモデルは、接地面が天板の外へ出る場合、天板の内側へ寄せられる。
     XMFLOAT2 deskOffset{};
     // 机の上に置くか。trueなら、机の天板の高さに置く。falseなら、床に置く。
     bool isOnDesk{};
@@ -113,9 +113,12 @@ namespace
     float yawRadians{};
   };
 
-  // 机のモデルを読み込めなかった時に使う、机の天板の高さと、奥行き。
+  // 机のモデルを読み込めなかった時に使う、机の天板の高さ・幅・奥行き。
   constexpr float ns_FALLBACK_DESK_TOP = 1.46f;
+  constexpr float ns_FALLBACK_DESK_WIDTH = 2.8f;
   constexpr float ns_FALLBACK_DESK_DEPTH = 1.5f;
+  // 天板の縁から、接地面を内側へ離す距離。単位はワールド距離。
+  constexpr float ns_DESK_EDGE_MARGIN = 0.05f;
   // モデルの正面を、手前へ向ける回転角。180度。
   constexpr float ns_FACE_FRONT_YAW = 3.14159265f;
 
@@ -129,7 +132,7 @@ namespace
     {ns_MODEL_KEYBOARD,XMFLOAT2{-0.10f,-0.30f},true,3.12f,ns_FACE_FRONT_YAW},
     {ns_MODEL_MOUSE,XMFLOAT2{0.60f,-0.30f},true,0.066f,ns_FACE_FRONT_YAW},
     {ns_MODEL_PC,XMFLOAT2{1.96f,0.30f},false,1.44f,ns_FACE_FRONT_YAW},
-    {ns_MODEL_LIGHT,XMFLOAT2{-1.28f,0.55f},true,0.002f,ns_FACE_FRONT_YAW}
+    {ns_MODEL_LIGHT,XMFLOAT2{-1.30f,0.55f},true,0.002f,ns_FACE_FRONT_YAW}
   };
   // 静的モデルへ掛ける乗算色。白で、モデルの材質の色のまま描く。
   const XMFLOAT4 ns_STATIC_MODEL_COLOR{1.0f,1.0f,1.0f,1.0f};
@@ -321,22 +324,30 @@ void ShadowDioramaScene::LoadStaticModels(ID3D11Device& device)
 // 静的モデルの変換行列を、配置の表から求める。
 void ShadowDioramaScene::PlaceStaticModels()
 {
-  // 机の天板の高さと奥行きを、机の境界の箱と、机の倍率から求める。机を読み込めなかった場合は、既定の値を使う。
+  // 机の天板の高さ・幅・奥行きを、机の境界の箱と、机の倍率から求める。机を読み込めなかった場合は、既定の値を使う。
   const ShadowModel& desk = m_staticModels[ns_MODEL_DESK];
   const float desk_scale = ns_PLACEMENTS[0].scale;
   const float desk_top = desk.IsValid() ? desk.GetBoundsMax().y * desk_scale : ns_FALLBACK_DESK_TOP;
+  const float desk_width = desk.IsValid() ? (desk.GetBoundsMax().x - desk.GetBoundsMin().x) * desk_scale : ns_FALLBACK_DESK_WIDTH;
   const float desk_depth = desk.IsValid() ? (desk.GetBoundsMax().z - desk.GetBoundsMin().z) * desk_scale : ns_FALLBACK_DESK_DEPTH;
 
-  // 机の中心は、背面が奥の壁へ付く位置にする。
+  // 机の中心は、背面が奥の壁へ付く位置にする。天板の範囲は、机の中心から、縁の余白だけ内側にした範囲。
   const XMFLOAT2 desk_center{ns_DESK_CENTER_X,ns_BACK_WALL_Z - desk_depth * 0.5f};
+  const XMFLOAT2 top_minimum{desk_center.x - desk_width * 0.5f + ns_DESK_EDGE_MARGIN,desk_center.y - desk_depth * 0.5f + ns_DESK_EDGE_MARGIN};
+  const XMFLOAT2 top_maximum{desk_center.x + desk_width * 0.5f - ns_DESK_EDGE_MARGIN,desk_center.y + desk_depth * 0.5f - ns_DESK_EDGE_MARGIN};
 
-  // 表の順に、読み込めたモデルだけ、変換行列を求める。机の上に置くモデルは、天板の高さへ置き、それ以外は、床へ置く。
+  // 表の順に、読み込めたモデルだけ、変換行列を求める。机の上に置くモデルは、天板の高さへ置き、接地面を天板の内側へ寄せる。それ以外は、床へ置く。
   for(std::size_t index = 0; index < ns_PLACEMENT_COUNT; ++index){
     const STATIC_MODEL_PLACEMENT& placement = ns_PLACEMENTS[index];
     const ShadowModel& model = m_staticModels[placement.modelIndex];
     if(!model.IsValid())continue;
 
-    XMStoreFloat4x4(&m_placementWorlds[index],MakePlacementWorld(model,placement,desk_center,placement.isOnDesk ? desk_top : 0.0f));
+    XMMATRIX world = MakePlacementWorld(model,placement,desk_center,placement.isOnDesk ? desk_top : 0.0f);
+    if(placement.isOnDesk){
+      const XMFLOAT2 shift = model.CalculateFootprintShift(world,top_minimum,top_maximum);
+      world = world * XMMatrixTranslation(shift.x,0.0f,shift.y);
+    }
+    XMStoreFloat4x4(&m_placementWorlds[index],world);
   }
 }
 
