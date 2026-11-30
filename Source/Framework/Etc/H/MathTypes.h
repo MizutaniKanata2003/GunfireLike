@@ -138,3 +138,7 @@ using DirectX::XMMatrixPerspectiveFovLH;
 
 using DirectX::XMMatrixRotationX;
 using DirectX::XMMatrixRotationZ;
+using DirectX::XMVector3Dot;
+using DirectX::XMMatrixRotationAxis;
+using DirectX::XMVectorSubtract;
+using DirectX::XMVectorScale;

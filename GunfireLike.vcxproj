@@ -217,6 +217,7 @@ xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
     <ClCompile Include="Source\Framework\3D\CPP\BasicColorPipeline.cpp" />
     <ClCompile Include="Source\Debug\CPP\DebugLineRenderer.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\PrimitiveMeshFactory.cpp" />
+    <ClCompile Include="Source\Framework\3D\CPP\ShadowLampGlow.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\ShadowLitPipeline.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\ShadowModel.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\ShadowModelRenderer.cpp" />
@@ -314,6 +315,7 @@ xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
     <ClInclude Include="Source\Debug\H\DebugLineRenderer.h" />
     <ClInclude Include="Source\Framework\3D\H\CameraMatrices.h" />
     <ClInclude Include="Source\Framework\3D\H\PrimitiveMeshFactory.h" />
+    <ClInclude Include="Source\Framework\3D\H\ShadowLampGlow.h" />
     <ClInclude Include="Source\Framework\3D\H\ShadowLitPipeline.h" />
     <ClInclude Include="Source\Framework\3D\H\ShadowModel.h" />
     <ClInclude Include="Source\Framework\3D\H\ShadowModelRenderer.h" />
@@ -494,6 +496,20 @@ xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(ProjectDir)Shaders\HudVS.cso</ObjectFileOutput>
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)Shaders\HudVS.cso</ObjectFileOutput>
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)Shaders\HudVS.cso</ObjectFileOutput>
+    </FxCompile>
+    <FxCompile Include="Source\Framework\Shaders\ShadowBeamPS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">5.0</ShaderModel>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">5.0</ShaderModel>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
+      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(ProjectDir)Shaders\ShadowBeamPS.cso</ObjectFileOutput>
+      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(ProjectDir)Shaders\ShadowBeamPS.cso</ObjectFileOutput>
+      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)Shaders\ShadowBeamPS.cso</ObjectFileOutput>
+      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)Shaders\ShadowBeamPS.cso</ObjectFileOutput>
     </FxCompile>
     <FxCompile Include="Source\Framework\Shaders\ShadowDepthViewPS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>

@@ -1,6 +1,6 @@
 ﻿#include "../H/ShadowDioramaScene.h"
 
-// 影のジオラマの最小デモの、Resource生成・静的モデルの読込と配置・光の移動・調整値の適用・更新・深度パス・本描画・深度マップの表示・終了を実装する。
+// 影のジオラマの最小デモの、Resource生成・静的モデルの読込と配置・光の移動・調整値の適用・更新・深度パス・本描画・光の演出・深度マップの表示・終了を実装する。
 
 //========= C++標準ライブラリ インクルード=========
 #include <array> // 光ごとのシャドウマップのSRVを、固定長の配列で渡す。
@@ -162,18 +162,11 @@ namespace
     return isFrontFaceCull ? D3D11_CULL_FRONT : D3D11_CULL_BACK;
   }
 
-  // 部屋の生成に使う設定を作る。
+  // 部屋の生成に使う設定を作る。フィールドの順は、SHADOW_ROOM_PARAMSの宣言順（大きさ・床と壁の画像1枚の大きさ・画像のパス・色）。
   SHADOW_ROOM_PARAMS MakeRoomParams()
   {
-    SHADOW_ROOM_PARAMS params{};
-    params.size = XMFLOAT3{ns_ROOM_WIDTH,ns_ROOM_HEIGHT,ns_ROOM_DEPTH};
-    params.floorTileSize = ns_FLOOR_TILE_SIZE;
-    params.wallTileSize = ns_WALL_TILE_SIZE;
-    params.floorTexturePath = ns_FLOOR_TEXTURE_PATH;
-    params.wallTexturePath = ns_WALL_TEXTURE_PATH;
-    params.floorColor = ns_ROOM_COLOR;
-    params.wallColor = ns_ROOM_COLOR;
-    return params;
+    return SHADOW_ROOM_PARAMS{XMFLOAT3{ns_ROOM_WIDTH,ns_ROOM_HEIGHT,ns_ROOM_DEPTH},ns_FLOOR_TILE_SIZE,ns_WALL_TILE_SIZE,
+      ns_FLOOR_TEXTURE_PATH,ns_WALL_TEXTURE_PATH,ns_ROOM_COLOR,ns_ROOM_COLOR};
   }
 
   // 静的モデルを、底面の中心を原点へ合わせ、倍率と回転を掛けて、指定の位置へ置く変換行列を作る。
@@ -289,6 +282,7 @@ void ShadowDioramaScene::Draw()
 void ShadowDioramaScene::Finalize()
 {
   // 共有SystemのCapture・BGMは、遷移先が設定するため、変更しない。
+  m_glow.Uninit();
   for(ShadowModel& model : m_staticModels){
     model.Uninit();
   }
@@ -309,10 +303,11 @@ bool ShadowDioramaScene::CreateShadowResources(ID3D11Device& device)
     && m_shadowPass.Initialize(device,GetDepthCullMode(m_isFrontFaceCullApplied)) && m_depthViewer.Initialize(&device);
 }
 
-// 部屋（床と4枚の壁）を生成する。
+// 部屋（床と4枚の壁）と、光の演出を生成する。
 bool ShadowDioramaScene::CreateModels(ID3D11Device& device)
 {
-  // 板のBufferを生成できなければ、失敗。画像が読めなかった場合は、色だけで描く。
+  // 光の演出は、飾りのため、生成に失敗しても続ける（失敗のログは、生成が記録する）。部屋は、板のBufferを生成できなければ失敗。画像が読めなかった場合は、色だけで描く。
+  static_cast<void>(m_glow.Initialize(&device));
   return m_room.Initialize(&device,MakeRoomParams());
 }
 
@@ -460,8 +455,13 @@ void ShadowDioramaScene::RenderLit(ID3D11DeviceContext& context,float aspectRati
   m_pipeline.BindShadowMaps(context,shadow_views);
   m_shadowPass.BindComparisonSampler(context);
 
-  // 全モデルを描いてから、シャドウマップのSRVを解除する。次の深度パスで、同じTextureを書き込めるようにする。
+  // 全モデルを描いた後に、電球を描く。続けて、半透明の設定へ切り替えて、光の筋を、最後に描く（光の筋は、シャドウマップを読むため、SRVの解除の前に描く）。
   DrawModels(context);
+  m_glow.DrawBulb(context,m_pipeline,m_light.GetSettings());
+  m_graphicsSystem.SetRenderPass(e_RenderPass::e_TRANSPARENT);
+  m_glow.DrawBeam(context,m_pipeline,m_light.GetSettings());
+
+  // シャドウマップのSRVを解除する。次の深度パスで、同じTextureを書き込めるようにする。
   ShadowPass::UnbindShadowMaps(context);
 }
 

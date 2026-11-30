@@ -1,10 +1,10 @@
 ﻿#pragma once
 
-// 影のジオラマの最小デモ（部屋・Spot光1灯・机の上に並べた静的モデル）を描くSceneを担当する。ゲームの本編とは独立して、リアルタイムの深度バッファシャドウを確認するために使う。
+// 影のジオラマの最小デモ（部屋・Spot光1灯・机の上に並べた静的モデル・デスクライトの光の演出）を描くSceneを担当する。ゲームの本編とは独立して、リアルタイムの深度バッファシャドウを確認するために使う。
 // 影の機能（ShadowMap・ShadowPass・ShadowLight・ShadowLitPipeline・ShadowModelRenderer・ShadowModel）と、デバッグ用のFreeCameraを組み合わせる。
 // 影・光・カメラの調整値は、ImGuiの調整ウィンドウ（ShadowDioramaDebugUi）で編集し、このSceneが毎フレーム適用する。Hキーで、シャドウマップを画面の右下へ表示する（ShadowDepthViewer）。
 // 部屋（床と4枚の壁。ShadowDioramaRoom）の中に、読み込んだ6つのモデル（机・モニター・キーボード・マウス・PC・ライト）を、実寸の2倍の大きさで置く。机とPCは、奥の壁へ背面を付ける。モニターは同じモデルを2回置く。
-// Spot光1灯は、デスクライトのモデルの頭の位置から、机の上へ向ける。ライトのモデルを読み込めない場合は、机の手前の斜め上の、仮の位置を使う。
+// Spot光1灯は、デスクライトのモデルの頭の位置から、机の上へ向ける。ライトのモデルを読み込めない場合は、机の手前の斜め上の、仮の位置を使う。光の位置には、電球と光の筋（ShadowLampGlow）を描く。
 // Scene切替とフェード進行はSceneManagerへ任せ、共有Systemは所有しない。操作: マウス=視線、W/A/S/D=移動、Q/E=下降・上昇、Shift=加速、Tab=マウス操作の切替、H=深度マップの表示、F2=タイトルへ戻る。
 
 //========= C++標準ライブラリ インクルード=========
@@ -19,6 +19,7 @@
 //========= Framework インクルード=========
 #include "Debug/H/FreeCamera.h"
 #include "Debug/H/ShadowDepthViewer.h"
+#include "Framework/3D/H/ShadowLampGlow.h"
 #include "Framework/3D/H/ShadowLitPipeline.h"
 #include "Framework/3D/H/ShadowModel.h"
 #include "Framework/DirectX/H/ShadowLight.h"
@@ -52,8 +53,8 @@ public:
   //========= Sceneライフサイクル関数=========
   // Resource生成前の初期状態を準備する。このSceneの現行実装では処理を行わない。
   void Initialize() override;
-  // 影のResourceと部屋を生成し、調整値・光・カメラの初期値を設定し、静的モデルを読み込んで配置して、光をデスクライトの頭へ移し、マウスキャプチャを有効にする。
-  // 戻り値: 影のResourceと部屋を生成できたらtrue。静的モデルの失敗は、ログに残し、そのモデルだけを描かず、全体の失敗にはしない。失敗した場合は、Finalize後にfalse。
+  // 影のResourceと部屋と光の演出を生成し、調整値・光・カメラの初期値を設定し、静的モデルを読み込んで配置して、光をデスクライトの頭へ移し、マウスキャプチャを有効にする。
+  // 戻り値: 影のResourceと部屋を生成できたらtrue。静的モデルと光の演出の失敗は、ログに残し、そのモデル・演出だけを描かず、全体の失敗にはしない。失敗した場合は、Finalize後にfalse。
   bool Init() override;
   // F2でタイトルへの遷移を予約し、Tabでマウス操作を、Hで深度マップの表示を切り替え、調整値を適用して、Capture中だけFreeCameraを更新する。
   // deltaTime: 経過時間。単位は秒。カメラの移動量に使う。
@@ -69,9 +70,9 @@ private:
   // device: 生成に使うDevice。
   // 戻り値: 全て成功したらtrue。
   [[nodiscard]] bool CreateShadowResources(ID3D11Device& device);
-  // 部屋（床と4枚の壁）を、生成する。画像が読めなかった場合も、色だけで描くため、成功とする。失敗はログへ記録される。
+  // 部屋（床と4枚の壁）と、光の演出（電球・光の筋）を、生成する。部屋は、画像が読めなかった場合も、色だけで描くため、成功とする。光の演出の失敗は、ログへ記録して、無視する。
   // device: 生成に使うDevice。
-  // 戻り値: 成功したらtrue。
+  // 戻り値: 部屋を生成できたらtrue。
   [[nodiscard]] bool CreateModels(ID3D11Device& device);
   // 6つの静的モデルを、ファイルから読み込む。読込または生成に失敗したモデルは、描かない。失敗はログへ記録される。
   // device: 生成に使うDevice。
@@ -92,7 +93,7 @@ private:
   // 光から見た深度を、シャドウマップへ描く。開始できなければ、何も描かない。
   // context: 描画に使う即時Context。
   void RenderShadowDepth(ID3D11DeviceContext& context);
-  // 通常の描画先へ、シャドウマップを読みながら、影付きで描く。
+  // 通常の描画先へ、シャドウマップを読みながら、影付きで描く。モデルを描いた後に、電球と、光の筋を描く。
   // context: 描画に使う即時Context。
   // aspectRatio: 描画領域の幅 / 高さ。透視投影に使う。
   void RenderLit(ID3D11DeviceContext& context,float aspectRatio);
@@ -144,4 +145,6 @@ private:
   std::array<ShadowModel,ns_STATIC_MODEL_COUNT> m_staticModels{};
   // 置く静的モデルごとの、モデルの空間からワールドへの変換行列。配置の表の順。
   std::array<XMFLOAT4X4,ns_PLACEMENT_COUNT> m_placementWorlds{};
+  // デスクライトの光の演出。電球と、光の筋。生成に失敗した場合は、描かない。
+  ShadowLampGlow m_glow{};
 };
