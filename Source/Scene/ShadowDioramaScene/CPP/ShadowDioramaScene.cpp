@@ -1,9 +1,10 @@
 ﻿#include "../H/ShadowDioramaScene.h"
 
-// 影のジオラマの最小デモの、Resource生成・静的モデルの読込と配置・調整値の適用・更新・深度パス・本描画・深度マップの表示・終了を実装する。
+// 影のジオラマの最小デモの、Resource生成・静的モデルの読込と配置・光の移動・調整値の適用・更新・深度パス・本描画・深度マップの表示・終了を実装する。
 
 //========= C++標準ライブラリ インクルード=========
 #include <array> // 光ごとのシャドウマップのSRVを、固定長の配列で渡す。
+#include <string> // 光の位置を、ログの文字列へ変換する。
 
 //========= Windows インクルード=========
 #include <windows.h> // VK_F2・VK_TAB・'H'の仮想キーコードを使用する。
@@ -36,9 +37,8 @@ namespace
   constexpr unsigned char ns_DEPTH_VIEW_KEY = 'H';
 
   //========= 光の設定=========
-  // 光の位置。部屋の中の、机の手前の斜め上から、机の上を照らす。デスクライトのモデルの位置への接続は、S15で行う。
+  // 光の仮の位置と向き。ライトのモデルを読み込めなかった時だけ使う。部屋の中の、机の手前の斜め上から、机の上の中央を向く。正規化は、ShadowLightが行う。
   const XMFLOAT3 ns_LIGHT_POSITION{0.8f,3.0f,1.0f};
-  // 光が進む向き。机の上の中央を向く。正規化は、ShadowLightが行う。
   const XMFLOAT3 ns_LIGHT_DIRECTION{-0.8f,-1.54f,2.25f};
   // 円錐の内側と外側の半角。単位は度。
   constexpr float ns_LIGHT_INNER_CONE_DEGREES = 25.0f;
@@ -48,6 +48,10 @@ namespace
   // 光の色と強さ。暖色の光。
   const XMFLOAT3 ns_LIGHT_COLOR{1.0f,0.85f,0.65f};
   constexpr float ns_LIGHT_INTENSITY = 1.5f;
+  // デスクライトの頭の位置を、ライトのモデルの最も高い頂点から、下げる割合。モデルの高さに対する割合。頭（かさ）の縁より少し下にして、かさの内側に光源が入らないようにする。
+  constexpr float ns_LAMP_HEAD_DROP_RATIO = 0.33f;
+  // 光を向ける位置の、机の中心からのXとZ。天板の上の、キーボードとモニターの間あたり。
+  const XMFLOAT2 ns_LIGHT_TARGET_OFFSET{-0.10f,-0.15f};
 
   //========= カメラの設定=========
   // カメラの初期位置。部屋の中の、机の手前で、机の上の高さより上。
@@ -96,6 +100,8 @@ namespace
   constexpr std::size_t ns_MODEL_MOUSE = 3;
   constexpr std::size_t ns_MODEL_PC = 4;
   constexpr std::size_t ns_MODEL_LIGHT = 5;
+  // 配置の表の中の、デスクライトの添字。
+  constexpr std::size_t ns_PLACEMENT_LIGHT = 6;
 
   //========= 静的モデルの配置=========
   // 静的モデル1つの置き方。モデルごとに、元の大きさが違う（机とモニターとPCはメートル、マウスは約3cmが1単位、ライトはミリメートル）ため、倍率で、そろえる。全体は、実寸の2倍の大きさ。
@@ -123,16 +129,17 @@ namespace
   constexpr float ns_FACE_FRONT_YAW = 3.14159265f;
 
   // 置く静的モデルの表。机・モニター2つ・キーボード・マウス・PC・ライトの順。倍率は、モデルの境界の箱の大きさ（読込のログ）から、実寸の2倍になるよう決めた値。
-  // 机の背面は、奥の壁へ付ける。机の奥行き（約1.5）の半分が奥側の端のため、モニターは奥側の端へ寄せ、PCは壁へ背面を付ける（机の中心から奥へ0.3）。
+  // モニターは、奥側の端へ寄せる（奥行き約0.29、机の中心から奥へ0.58）。ライトは、奥行き約0.4の薄い形のため、モニターと重ならないよう、モニターの手前（机の中心から奥へ0.18）に置く。
+  // PCは、壁へ背面を付ける（机の中心から奥へ0.3）。
   const STATIC_MODEL_PLACEMENT ns_PLACEMENTS[ShadowDioramaScene::ns_PLACEMENT_COUNT]
   {
     {ns_MODEL_DESK,XMFLOAT2{0.0f,0.0f},false,3.8f,ns_FACE_FRONT_YAW},
-    {ns_MODEL_MONITOR,XMFLOAT2{-0.60f,0.50f},true,2.8f,ns_FACE_FRONT_YAW},
-    {ns_MODEL_MONITOR,XMFLOAT2{0.60f,0.50f},true,2.8f,ns_FACE_FRONT_YAW},
+    {ns_MODEL_MONITOR,XMFLOAT2{-0.60f,0.58f},true,2.8f,ns_FACE_FRONT_YAW},
+    {ns_MODEL_MONITOR,XMFLOAT2{0.60f,0.58f},true,2.8f,ns_FACE_FRONT_YAW},
     {ns_MODEL_KEYBOARD,XMFLOAT2{-0.10f,-0.30f},true,3.12f,ns_FACE_FRONT_YAW},
     {ns_MODEL_MOUSE,XMFLOAT2{0.60f,-0.30f},true,0.066f,ns_FACE_FRONT_YAW},
     {ns_MODEL_PC,XMFLOAT2{1.96f,0.30f},false,1.44f,ns_FACE_FRONT_YAW},
-    {ns_MODEL_LIGHT,XMFLOAT2{-1.30f,0.55f},true,0.002f,ns_FACE_FRONT_YAW}
+    {ns_MODEL_LIGHT,XMFLOAT2{-1.28f,0.18f},true,0.002f,ns_FACE_FRONT_YAW}
   };
   // 静的モデルへ掛ける乗算色。白で、モデルの材質の色のまま描く。
   const XMFLOAT4 ns_STATIC_MODEL_COLOR{1.0f,1.0f,1.0f,1.0f};
@@ -201,7 +208,7 @@ void ShadowDioramaScene::Initialize()
   // 初期化処理の共通呼出順を維持し、Resource生成はInitで行う。
 }
 
-// 影のResourceと部屋を生成し、静的モデルを配置して、調整値・光・カメラ・マウスキャプチャを設定する。
+// 影のResourceと部屋を生成し、調整値を設定してから、静的モデルを配置し、光をデスクライトの頭へ移す。
 bool ShadowDioramaScene::Init()
 {
   // Deviceがなければ、Resourceを生成できない。
@@ -218,12 +225,14 @@ bool ShadowDioramaScene::Init()
     return false;
   }
 
-  // 静的モデルを読み込んで配置する。失敗したモデルは、描かないだけで、Sceneは続ける。
+  // 静的モデルを読み込む。失敗したモデルは、描かないだけで、Sceneは続ける。
   LoadStaticModels(*device);
+
+  // 調整値・光・カメラの初期値を設定してから、モデルを配置する。配置の最後に、光を、デスクライトの頭へ移す（ライトを置けなければ、仮の光のまま）。
+  SetupLightAndCamera();
   PlaceStaticModels();
 
-  // 調整値・光・カメラの初期値を設定し、マウス操作を有効にする。解除は、遷移先のSceneが行う。
-  SetupLightAndCamera();
+  // マウス操作を有効にする。解除は、遷移先のSceneが行う。
   m_inputSystem.SetMouseCaptureEnabled(true);
   return true;
 }
@@ -321,7 +330,7 @@ void ShadowDioramaScene::LoadStaticModels(ID3D11Device& device)
   }
 }
 
-// 静的モデルの変換行列を、配置の表から求める。
+// 静的モデルの変換行列を、配置の表から求め、光を、デスクライトの頭へ移す。
 void ShadowDioramaScene::PlaceStaticModels()
 {
   // 机の天板の高さ・幅・奥行きを、机の境界の箱と、机の倍率から求める。机を読み込めなかった場合は、既定の値を使う。
@@ -349,12 +358,37 @@ void ShadowDioramaScene::PlaceStaticModels()
     }
     XMStoreFloat4x4(&m_placementWorlds[index],world);
   }
+
+  // 光を、デスクライトの頭から、天板の上の目標へ向ける。
+  AimDeskLight(XMFLOAT3{desk_center.x + ns_LIGHT_TARGET_OFFSET.x,desk_top,desk_center.y + ns_LIGHT_TARGET_OFFSET.y});
+}
+
+// 光を、デスクライトの頭へ移し、目標へ向ける。
+void ShadowDioramaScene::AimDeskLight(const XMFLOAT3& target)
+{
+  const ShadowModel& lamp = m_staticModels[ns_MODEL_LIGHT];
+  if(!lamp.IsValid())return;
+
+  // 頭の位置を、最も高い頂点から、モデルの高さの一定の割合だけ下げた位置にして、ワールドへ変換する。
+  const XMFLOAT3& top = lamp.GetTopPoint();
+  const float height = lamp.GetBoundsMax().y - lamp.GetBoundsMin().y;
+  const XMVECTOR head_local = XMVectorSet(top.x,top.y - height * ns_LAMP_HEAD_DROP_RATIO,top.z,1.0f);
+  XMFLOAT3 head{};
+  XMStoreFloat3(&head,XMVector3TransformCoord(head_local,XMLoadFloat4x4(&m_placementWorlds[ns_PLACEMENT_LIGHT])));
+
+  // 調整値の光の位置と向きを置き換え、光へ反映する。位置は、ログへ出して、確認できるようにする。
+  SHADOW_LIGHT_SETTINGS& light_settings = m_debugSettings.light;
+  light_settings.position = head;
+  light_settings.direction = XMFLOAT3{target.x - head.x,target.y - head.y,target.z - head.z};
+  ApplyDebugSettings();
+  Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_GRAPHICS,
+                L"光を、デスクライトの頭へ移しました: " + std::to_wstring(head.x) + L", " + std::to_wstring(head.y) + L", " + std::to_wstring(head.z));
 }
 
 // 調整値の初期値と、カメラの初期値を設定する。
 void ShadowDioramaScene::SetupLightAndCamera()
 {
-  // Spot光の位置・向き・円錐・射程・色・強さを、調整値へ入れる。範囲外の値は、ShadowLightが補正する。
+  // Spot光の位置・向き・円錐・射程・色・強さを、調整値へ入れる。位置と向きは、仮の値で、ライトを置けた時は、PlaceStaticModelsが置き換える。範囲外の値は、ShadowLightが補正する。
   SHADOW_LIGHT_SETTINGS& light_settings = m_debugSettings.light;
   light_settings.position = ns_LIGHT_POSITION;
   light_settings.direction = ns_LIGHT_DIRECTION;

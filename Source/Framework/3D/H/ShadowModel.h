@@ -22,7 +22,7 @@ class ShadowModel final
 {
 public:
   //========= ライフサイクル関数=========
-  // 旧ResourceをUninitした後、部品ごとのBufferと、材質ごとの画像を生成し、接地面（底面）のXZの範囲を求める。
+  // 旧ResourceをUninitした後、部品ごとのBufferと、材質ごとの画像を生成し、接地面（底面）のXZの範囲と、最も高い頂点の位置を求める。
   // device: 生成に使うDeviceの借用ポインター。nullptrなら生成せずfalse。参照は保持しない。
   // data: 変換するモデル。部品が1つ以上あること。呼出中だけ有効であればよい（Bufferへ複製する）。
   // 戻り値: 全ての部品のBufferを生成できたらtrue。失敗は、ログへ記録し、部分Resourceを解放してfalse。画像の生成に失敗した材質は、その材質の色だけで描き、全体の失敗にはしない。
@@ -38,14 +38,6 @@ public:
   // params: World行列・乗算色・UV倍率・自発光。useTextureは、部品の材質で決めるため、使用しない。
   void Draw(ID3D11DeviceContext& context,const ShadowLitPipeline& pipeline,const SHADOW_DRAW_PARAMS& params) const;
 
-  //========= Getter関数=========
-  // 描画できる部品があるかを返す。
-  [[nodiscard]] bool IsValid() const { return !m_parts.empty(); }
-  // モデルの空間での、境界の箱の最小の角を返す。縮尺・置く高さの計算に使う。
-  [[nodiscard]] const XMFLOAT3& GetBoundsMin() const { return m_boundsMin; }
-  // モデルの空間での、境界の箱の最大の角を返す。
-  [[nodiscard]] const XMFLOAT3& GetBoundsMax() const { return m_boundsMax; }
-
   //========= 接地面の確認関数=========
   // 変換行列で置いた時の、接地面（底面に近い頂点の範囲）の4つの角が、指定の範囲の内側に入るために必要な、XZ方向の移動量を返す。机の上に置く時、接地面が天板の外へ出ないようにするために使う。
   // 範囲の外へはみ出していなければ、(0,0)。両端がはみ出す場合は、最小の側を優先する。
@@ -54,6 +46,16 @@ public:
   // limitMaximum: ワールドでの範囲の最大の角。X=x、Y=z。
   // 戻り値: ワールドで加える移動量。X=x、Y=z。
   [[nodiscard]] XMFLOAT2 CalculateFootprintShift(const XMMATRIX& world,const XMFLOAT2& limitMinimum,const XMFLOAT2& limitMaximum) const;
+
+  //========= Getter関数=========
+  // 描画できる部品があるかを返す。
+  [[nodiscard]] bool IsValid() const { return !m_parts.empty(); }
+  // モデルの空間での、境界の箱の最小の角を返す。縮尺・置く高さの計算に使う。
+  [[nodiscard]] const XMFLOAT3& GetBoundsMin() const { return m_boundsMin; }
+  // モデルの空間での、境界の箱の最大の角を返す。
+  [[nodiscard]] const XMFLOAT3& GetBoundsMax() const { return m_boundsMax; }
+  // モデルの空間での、最も高い（Yが最大の）頂点の位置を返す。デスクライトの頭の位置を推定する起点に使う。
+  [[nodiscard]] const XMFLOAT3& GetTopPoint() const { return m_topPoint; }
 
 private:
   //========= 部品=========
@@ -78,9 +80,11 @@ private:
   // 境界の箱の最大の角。
   XMFLOAT3 m_boundsMax{};
 
-  //========= 接地面=========
+  //========= 接地面・最上点=========
   // 接地面のXZの最小の角。
   XMFLOAT2 m_footprintMin{};
   // 接地面のXZの最大の角。
   XMFLOAT2 m_footprintMax{};
+  // 最も高い頂点の位置。
+  XMFLOAT3 m_topPoint{};
 };

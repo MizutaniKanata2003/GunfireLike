@@ -1,6 +1,6 @@
 ﻿#include "../H/ShadowModel.h"
 
-// 静的モデルの、部品ごとのBufferと、材質ごとの画像の生成・解放と、接地面の範囲の計算と、全部品の描画を実装する。
+// 静的モデルの、部品ごとのBufferと、材質ごとの画像の生成・解放と、接地面・最上点の計算と、全部品の描画を実装する。
 
 //========= C++標準ライブラリ インクルード=========
 #include <algorithm> // std::min・std::maxで、接地面の範囲を更新する。
@@ -10,7 +10,7 @@
 //========= Framework インクルード=========
 #include "Framework/DirectX/H/TextureLoader.h"
 
-// 材質ごとの画像の生成と、接地面の計算をまとめる。
+// 材質ごとの画像の生成と、接地面・最上点の計算をまとめる。
 namespace
 {
   // 接地面とみなす、底面からの高さ。モデルの高さに対する割合。底面（最小Y）からこの高さまでの頂点を、接地面とする。
@@ -78,6 +78,23 @@ namespace
     minimum = XMFLOAT2{data.boundsMin.x,data.boundsMin.z};
     maximum = XMFLOAT2{data.boundsMax.x,data.boundsMax.z};
   }
+
+  // 最も高い（Yが最大の）頂点の位置を求める。頂点がなければ、境界の箱の最大の角を返す。
+  // data: 頂点と境界の箱を持つモデル。
+  XMFLOAT3 FindTopPoint(const STATIC_MODEL_DATA& data)
+  {
+    XMFLOAT3 top = data.boundsMax;
+    float top_height = data.boundsMin.y;
+    for(const STATIC_MODEL_PART& part : data.parts){
+      for(const STATIC_MESH_VERTEX& vertex : part.mesh.vertices){
+        if(vertex.position.y <= top_height)continue;
+
+        top_height = vertex.position.y;
+        top = vertex.position;
+      }
+    }
+    return top;
+  }
 }
 
 //========= ライフサイクル関数=========
@@ -111,10 +128,11 @@ bool ShadowModel::Initialize(ID3D11Device* device,const STATIC_MODEL_DATA& data)
     m_parts.push_back(std::move(draw_part));
   }
 
-  // 全ての部品を生成できたら、境界の箱と、接地面の範囲を保持する。
+  // 全ての部品を生成できたら、境界の箱と、接地面の範囲と、最上点を保持する。
   m_boundsMin = data.boundsMin;
   m_boundsMax = data.boundsMax;
   CalculateFootprint(data,m_footprintMin,m_footprintMax);
+  m_topPoint = FindTopPoint(data);
   return true;
 }
 
@@ -126,6 +144,7 @@ void ShadowModel::Uninit()
   m_boundsMax = XMFLOAT3{};
   m_footprintMin = XMFLOAT2{};
   m_footprintMax = XMFLOAT2{};
+  m_topPoint = XMFLOAT3{};
 }
 
 //========= 接地面の確認関数=========
