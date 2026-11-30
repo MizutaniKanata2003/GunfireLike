@@ -406,7 +406,9 @@ void ShadowDioramaScene::RenderLit(ID3D11DeviceContext& context,float aspectRati
                                                                     m_shadowMaps[light_index].GetTexelSize() * m_debugSettings.pcfSpread,m_debugSettings.isShadowEnabled);
     shadow_views[light_index] = m_shadowMaps[light_index].GetShaderResourceView();
   }
-  scene.ambientColor = m_debugSettings.ambientColor;
+  // 環境光は、調整値の色へ、部屋の光の回り込み（部屋の光が強いほど、影の中が明るくなる）を足す。
+  const XMFLOAT3 bounce = ShadowDioramaRoomLight::CalculateBounce(m_lights[m_roomLightIndex].GetSettings());
+  scene.ambientColor = XMFLOAT3{m_debugSettings.ambientColor.x + bounce.x,m_debugSettings.ambientColor.y + bounce.y,m_debugSettings.ambientColor.z + bounce.z};
   scene.lightCount = m_lightCount;
 
   // 影付きの描画の設定をして、光ごとのシャドウマップと比較Samplerを接続する。

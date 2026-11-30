@@ -2,10 +2,13 @@
 
 // 部屋の光（天井の白いLEDの光・天井の常夜灯の光・窓から差す夜空の光）の、設定値の型と、光の設定を求める関数を提供する。
 // 部屋の光は、影を落とすSpot光1灯として扱い、ON/OFF・種類（白いLED・常夜灯・夜空）を切り替えられる。明るさ（100%・50%・30%）を変えられるのは、白いLEDだけ。常夜灯と夜空は、明るさ固定。
+// 光の強さの関係は、次の順で固定する: 白いLED100% > 白いLED50% > 白いLED30% > デスクライト > モニター（PCの光） > 常夜灯 > 夜空。
+// 部屋の光が強いほど、部屋の壁・床・机で光が回り込み、他の光の影が薄くなる。この回り込みの量も、ここで求める（CalculateBounce）。
 // 値から、光の位置・向き・円錐・射程・色・強さを計算して返すだけで、光への反映・影のResource・描画・入力は担当しない。状態を持たない。
 
 //========= Framework インクルード=========
 #include "Framework/DirectX/H/ShadowLight.h"
+#include "Framework/Etc/H/MathTypes.h"
 
 // 部屋の光の種類。
 enum class e_ROOM_LIGHT_MODE
@@ -22,7 +25,7 @@ struct ROOM_LIGHT_SETTINGS
   bool isOn{};
   // 光の種類。
   e_ROOM_LIGHT_MODE mode{e_ROOM_LIGHT_MODE::e_WHITE_LED};
-  // 白いLEDの明るさの割合。単位は百分率。100・50・30のいずれか。範囲外の値は、0〜100へ補正される。常夜灯と夜空では、使わない。
+  // 白いLEDの明るさの割合。単位は百分率。100・50・30のいずれか。他の値は、近い段（30以下は30、50以下は50、それ以外は100）として扱う。常夜灯と夜空では、使わない。
   int brightnessPercent{100};
 };
 
@@ -31,10 +34,14 @@ class ShadowDioramaRoomLight final
 {
 public:
   //========= 計算関数=========
-  // 部屋の光の設定から、ShadowLightへ渡す設定を求める。強さは、種類ごとの基準の強さ。白いLEDだけ、明るさの割合を掛ける。OFFなら、強さは0。
+  // 部屋の光の設定から、ShadowLightへ渡す設定を求める。強さは、種類（白いLEDは、明るさの段）ごとに決まった値。OFFなら、強さは0。
   // settings: 部屋の光の設定。
   // 戻り値: 光の設定。位置・向き・円錐・射程・色・強さを、全て埋めた値。
   [[nodiscard]] static SHADOW_LIGHT_SETTINGS Calculate(const ROOM_LIGHT_SETTINGS& settings);
+  // 部屋の光が、部屋の中で回り込んで、全体に加える明るさ（環境光へ足す色）を求める。光の色に、強さと、一定の割合を掛けた値。光が強いほど、他の光の影の中が、明るくなる。OFFなら、黒。
+  // roomLight: Calculateで求めた、部屋の光の設定。
+  // 戻り値: 環境光へ足す、RGBの色。
+  [[nodiscard]] static XMFLOAT3 CalculateBounce(const SHADOW_LIGHT_SETTINGS& roomLight);
   // 明るさの割合を、100→50→30→100の順に、1つ進めた値を返す。キー操作で切り替える時に使う。
   // brightnessPercent: 今の割合。100・50以外の値は、100として扱う。
   [[nodiscard]] static int GetNextBrightnessPercent(int brightnessPercent);
