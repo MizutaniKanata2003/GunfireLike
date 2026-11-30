@@ -1,6 +1,7 @@
 ﻿#include "../H/StaticModelLoader.h"
 
 // 静的モデルの読込を実装する。Assimpの読込と、左手系への変換、ノードの変換の頂点への反映、部品・材質・境界の箱の取り出し、概要のログを行う。
+// 厚みのない水平な部品（モデルの底面に置かれた、足元の板や床の目印）は、床と同じ高さで重なって、ちらつくため、描かずに除く。
 // 画像のファイルを探す補助関数は、SkinnedModelLoader.cppと同じ作りになり、重複として検出されるが、例外とする（規約02の13.8）。
 // 理由は、SkinnedModelLoader.cppが500行の上限に近く、共通化のために、既存の読込を変更すると、スキニングのモデル（敵・銃）の回帰を招くこと。共通化は、Framework整理（S22）で別に扱う。
 
@@ -10,6 +11,7 @@
 #include <fstream> // std::ifstreamで、モデルの外にある画像のファイルを、バイト列として読む。
 #include <iterator> // std::istreambuf_iteratorで、ファイルの中身を、バイト列へ読み込む。
 #include <limits> // std::numeric_limitsで、境界の箱の初期値を作る。
+#include <utility> // std::moveで、部品を、出力へ移す。
 
 //========= Windows インクルード=========
 #include <windows.h> // WideCharToMultiByte・MultiByteToWideCharで、パスとログの文字列を、UTF-8とワイド文字の間で変換する。
@@ -33,6 +35,10 @@ namespace
     | aiProcess_PreTransformVertices | aiProcess_ConvertToLeftHanded;
   // モデルの外の画像を探す時の、モデルと同じ階層にある、画像のフォルダーの名前。モデルのフォルダー、その中のこのフォルダー、モデルのフォルダーの親の中のこのフォルダーの順に探す。
   constexpr wchar_t ns_TEXTURE_FOLDER_NAME[] = L"Textures";
+  // 部品のY方向の厚みが、この値以下なら、厚みのない水平な部品として、描かずに除く。単位は、モデルの空間の長さ。
+  constexpr float ns_FLAT_PART_THICKNESS = 0.0001f;
+  // 境界の箱の初期値に使う、floatの最大値。
+  constexpr float ns_FLOAT_MAX = std::numeric_limits<float>::max();
 
   //========= 文字列の補助関数=========
   // ワイド文字列を、UTF-8の文字列へ変換する。Assimpが、UTF-8のパスを受け取るため。
@@ -149,18 +155,20 @@ namespace
     maximum = XMFLOAT3{std::max(maximum.x,position.x),std::max(maximum.y,position.y),std::max(maximum.z,position.z)};
   }
 
-  // 1つのメッシュを、部品として追加する。位置か面がないメッシュは、何も追加しない。境界の箱も、広げる。
+  // 1つのメッシュを、部品として追加する。位置か面がないメッシュと、厚みのない水平な部品は、何も追加しない。追加した部品の分だけ、境界の箱を広げる。
   // mesh: 変換するメッシュ。
-  // model: 部品と境界の箱の出力先。
-  // minimum: 境界の箱の最小の角の、更新先。
-  // maximum: 境界の箱の最大の角の、更新先。
+  // model: 部品の出力先。
+  // minimum: 全体の境界の箱の最小の角の、更新先。
+  // maximum: 全体の境界の箱の最大の角の、更新先。
   void AppendPart(const aiMesh& mesh,STATIC_MODEL_DATA& model,XMFLOAT3& minimum,XMFLOAT3& maximum)
   {
     if(!mesh.HasPositions() || !mesh.HasFaces())return;
 
-    // 頂点を追加する。法線とUVがない場合は、既定値のままにする。
+    // 頂点を追加し、この部品だけの境界の箱を求める。法線とUVがない場合は、既定値のままにする。
     STATIC_MODEL_PART part{};
     part.materialIndex = mesh.mMaterialIndex;
+    XMFLOAT3 part_minimum{ns_FLOAT_MAX,ns_FLOAT_MAX,ns_FLOAT_MAX};
+    XMFLOAT3 part_maximum{-ns_FLOAT_MAX,-ns_FLOAT_MAX,-ns_FLOAT_MAX};
     for(unsigned int vertex_index = 0; vertex_index < mesh.mNumVertices; ++vertex_index){
       STATIC_MESH_VERTEX vertex{};
       vertex.position = XMFLOAT3{mesh.mVertices[vertex_index].x,mesh.mVertices[vertex_index].y,mesh.mVertices[vertex_index].z};
@@ -171,7 +179,7 @@ namespace
         vertex.uv = XMFLOAT2{mesh.mTextureCoords[0][vertex_index].x,mesh.mTextureCoords[0][vertex_index].y};
       }
       part.mesh.vertices.push_back(vertex);
-      ExpandBounds(vertex.position,minimum,maximum);
+      ExpandBounds(vertex.position,part_minimum,part_maximum);
     }
 
     // 三角形のIndexを追加する。三角形でない面は、無視する。
@@ -185,6 +193,15 @@ namespace
 
     // 三角形が1つもない部品は、描けないため、追加しない。
     if(part.mesh.indices.empty())return;
+
+    // Y方向の厚みがない部品は、床と同じ高さで重なり、ちらつくため、除く。除いた部品は、境界の箱へ含めない。
+    if(part_maximum.y - part_minimum.y <= ns_FLAT_PART_THICKNESS){
+      Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,L"  厚みのない水平な部品を、描かずに除きました: " + ToWide(mesh.mName.C_Str()) + L" | 頂点 " + std::to_wstring(part.mesh.vertices.size()));
+      return;
+    }
+
+    ExpandBounds(part_minimum,minimum,maximum);
+    ExpandBounds(part_maximum,minimum,maximum);
     model.parts.push_back(std::move(part));
   }
 
@@ -239,9 +256,8 @@ bool StaticModelLoader::Load(const std::wstring& filePath,STATIC_MODEL_DATA& out
   }
 
   // 全てのメッシュを部品へ変換し、境界の箱を求める。
-  constexpr float max_value = std::numeric_limits<float>::max();
-  XMFLOAT3 minimum{max_value,max_value,max_value};
-  XMFLOAT3 maximum{-max_value,-max_value,-max_value};
+  XMFLOAT3 minimum{ns_FLOAT_MAX,ns_FLOAT_MAX,ns_FLOAT_MAX};
+  XMFLOAT3 maximum{-ns_FLOAT_MAX,-ns_FLOAT_MAX,-ns_FLOAT_MAX};
   for(unsigned int mesh_index = 0; mesh_index < scene->mNumMeshes; ++mesh_index){
     AppendPart(*scene->mMeshes[mesh_index],outModel,minimum,maximum);
   }

@@ -38,9 +38,9 @@ namespace
 
   //========= 光の設定=========
   // 光の位置。机の手前の斜め上から、机の上を照らす。デスクライトのモデルの位置への接続は、S15で行う。
-  const XMFLOAT3 ns_LIGHT_POSITION{0.4f,1.8f,0.6f};
+  const XMFLOAT3 ns_LIGHT_POSITION{0.8f,3.6f,1.4f};
   // 光が進む向き。机の上の中央を向く。正規化は、ShadowLightが行う。
-  const XMFLOAT3 ns_LIGHT_DIRECTION{-0.4f,-1.0f,1.9f};
+  const XMFLOAT3 ns_LIGHT_DIRECTION{-0.8f,-2.14f,1.85f};
   // 円錐の内側と外側の半角。単位は度。
   constexpr float ns_LIGHT_INNER_CONE_DEGREES = 25.0f;
   constexpr float ns_LIGHT_OUTER_CONE_DEGREES = 42.0f;
@@ -52,9 +52,9 @@ namespace
 
   //========= カメラの設定=========
   // カメラの初期位置。机の手前で、机の上の高さより少し上。
-  const XMFLOAT3 ns_CAMERA_POSITION{0.0f,1.5f,0.2f};
+  const XMFLOAT3 ns_CAMERA_POSITION{0.0f,2.6f,-0.8f};
   // カメラの初期のPitch。単位はラジアン。負で、下向き。
-  constexpr float ns_CAMERA_PITCH_RADIANS = -0.2f;
+  constexpr float ns_CAMERA_PITCH_RADIANS = -0.25f;
   // 垂直視野角。単位は度。
   constexpr float ns_FIELD_OF_VIEW_DEGREES = 60.0f;
   // 近・遠のClip距離。単位はワールド距離。
@@ -68,6 +68,12 @@ namespace
   const XMFLOAT2 ns_FLOOR_UV_REPEAT{1.0f,1.0f};
   // 床の色。
   const XMFLOAT4 ns_FLOOR_COLOR{0.6f,0.6f,0.6f,1.0f};
+
+  //========= 部屋の設定=========
+  // 奥の壁のZ座標。机とPCの背面を、この壁へ付ける。壁の板は、S14で作る。
+  constexpr float ns_BACK_WALL_Z = 4.0f;
+  // 机の中心の、ワールド座標のX。
+  constexpr float ns_DESK_CENTER_X = 0.0f;
 
   //========= 静的モデルのファイル=========
   // 読み込む静的モデルのファイル。机・モニター・キーボード・マウス・PC・ライトの順。作業ディレクトリ基準。
@@ -89,7 +95,7 @@ namespace
   constexpr std::size_t ns_MODEL_LIGHT = 5;
 
   //========= 静的モデルの配置=========
-  // 静的モデル1つの置き方。モデルごとに、元の大きさが違う（机とモニターとPCはメートル、マウスは約3cmが1単位、ライトはミリメートル）ため、倍率で、実寸（1単位=1m）へそろえる。
+  // 静的モデル1つの置き方。モデルごとに、元の大きさが違う（机とモニターとPCはメートル、マウスは約3cmが1単位、ライトはミリメートル）ため、倍率で、そろえる。全体は、実寸の2倍の大きさ。
   struct STATIC_MODEL_PLACEMENT
   {
     // 使うモデルの添字。
@@ -98,29 +104,29 @@ namespace
     XMFLOAT2 deskOffset{};
     // 机の上に置くか。trueなら、机の天板の高さに置く。falseなら、床に置く。
     bool isOnDesk{};
-    // モデルの空間から、実寸へそろえる、一様な倍率。
+    // モデルの空間から、そろえる、一様な倍率。
     float scale{1.0f};
     // Y軸の回転角。単位はラジアン。モデルの正面（+Z側）を、手前（-Z側）へ向けるため、全て180度。
     float yawRadians{};
   };
 
-  // 机の中心の、ワールド座標のXとZ。机は、部屋の奥側に置く。
-  const XMFLOAT2 ns_DESK_POSITION{0.0f,2.5f};
-  // 机のモデルを読み込めなかった時に使う、机の天板の高さ。
-  constexpr float ns_FALLBACK_DESK_TOP = 0.73f;
+  // 机のモデルを読み込めなかった時に使う、机の天板の高さと、奥行き。
+  constexpr float ns_FALLBACK_DESK_TOP = 1.46f;
+  constexpr float ns_FALLBACK_DESK_DEPTH = 1.5f;
   // モデルの正面を、手前へ向ける回転角。180度。
   constexpr float ns_FACE_FRONT_YAW = 3.14159265f;
 
-  // 置く静的モデルの表。机・モニター2つ・キーボード・マウス・PC・ライトの順。倍率は、モデルの境界の箱の大きさ（読込のログ）から、実寸になるよう決めた値。
+  // 置く静的モデルの表。机・モニター2つ・キーボード・マウス・PC・ライトの順。倍率は、モデルの境界の箱の大きさ（読込のログ）から、実寸の2倍になるよう決めた値。
+  // 机の背面は、奥の壁へ付ける。机の奥行き（約1.5）の半分が奥側の端のため、モニターは奥側の端へ寄せ、PCは壁へ背面を付ける（机の中心から奥へ0.3）。
   const STATIC_MODEL_PLACEMENT ns_PLACEMENTS[ShadowDioramaScene::ns_PLACEMENT_COUNT]
   {
-    {ns_MODEL_DESK,XMFLOAT2{0.0f,0.0f},false,1.9f,ns_FACE_FRONT_YAW},
-    {ns_MODEL_MONITOR,XMFLOAT2{-0.30f,0.12f},true,1.4f,ns_FACE_FRONT_YAW},
-    {ns_MODEL_MONITOR,XMFLOAT2{0.30f,0.12f},true,1.4f,ns_FACE_FRONT_YAW},
-    {ns_MODEL_KEYBOARD,XMFLOAT2{-0.05f,-0.15f},true,1.56f,ns_FACE_FRONT_YAW},
-    {ns_MODEL_MOUSE,XMFLOAT2{0.30f,-0.15f},true,0.033f,ns_FACE_FRONT_YAW},
-    {ns_MODEL_PC,XMFLOAT2{0.98f,0.0f},false,0.72f,ns_FACE_FRONT_YAW},
-    {ns_MODEL_LIGHT,XMFLOAT2{-0.64f,0.25f},true,0.001f,ns_FACE_FRONT_YAW}
+    {ns_MODEL_DESK,XMFLOAT2{0.0f,0.0f},false,3.8f,ns_FACE_FRONT_YAW},
+    {ns_MODEL_MONITOR,XMFLOAT2{-0.60f,0.50f},true,2.8f,ns_FACE_FRONT_YAW},
+    {ns_MODEL_MONITOR,XMFLOAT2{0.60f,0.50f},true,2.8f,ns_FACE_FRONT_YAW},
+    {ns_MODEL_KEYBOARD,XMFLOAT2{-0.10f,-0.30f},true,3.12f,ns_FACE_FRONT_YAW},
+    {ns_MODEL_MOUSE,XMFLOAT2{0.60f,-0.30f},true,0.066f,ns_FACE_FRONT_YAW},
+    {ns_MODEL_PC,XMFLOAT2{1.96f,0.30f},false,1.44f,ns_FACE_FRONT_YAW},
+    {ns_MODEL_LIGHT,XMFLOAT2{-1.28f,0.55f},true,0.002f,ns_FACE_FRONT_YAW}
   };
   // 静的モデルへ掛ける乗算色。白で、モデルの材質の色のまま描く。
   const XMFLOAT4 ns_STATIC_MODEL_COLOR{1.0f,1.0f,1.0f,1.0f};
@@ -146,8 +152,9 @@ namespace
   // 静的モデルを、底面の中心を原点へ合わせ、倍率と回転を掛けて、指定の位置へ置く変換行列を作る。
   // model: 境界の箱を持つモデル。
   // placement: 倍率・回転・机からの位置。
+  // deskCenter: 机の中心の、ワールド座標のXとZ。
   // baseHeight: 底面を置くY座標。机の上なら、机の天板の高さ。
-  XMMATRIX MakePlacementWorld(const ShadowModel& model,const STATIC_MODEL_PLACEMENT& placement,float baseHeight)
+  XMMATRIX MakePlacementWorld(const ShadowModel& model,const STATIC_MODEL_PLACEMENT& placement,const XMFLOAT2& deskCenter,float baseHeight)
   {
     // 底面（最小Y）の中心を、原点へ移す。行ベクトルの順で、移動、拡大、回転、移動の順に適用する。
     const XMFLOAT3& minimum = model.GetBoundsMin();
@@ -157,7 +164,7 @@ namespace
     return XMMatrixTranslation(-center_x,-minimum.y,-center_z)
       * XMMatrixScaling(placement.scale,placement.scale,placement.scale)
       * XMMatrixRotationRollPitchYaw(0.0f,placement.yawRadians,0.0f)
-      * XMMatrixTranslation(ns_DESK_POSITION.x + placement.deskOffset.x,baseHeight,ns_DESK_POSITION.y + placement.deskOffset.y);
+      * XMMatrixTranslation(deskCenter.x + placement.deskOffset.x,baseHeight,deskCenter.y + placement.deskOffset.y);
   }
 }
 
@@ -297,9 +304,14 @@ void ShadowDioramaScene::LoadStaticModels(ID3D11Device& device)
 // 静的モデルの変換行列を、配置の表から求める。
 void ShadowDioramaScene::PlaceStaticModels()
 {
-  // 机の天板の高さを、机の境界の箱の最大Yと、机の倍率から求める。机を読み込めなかった場合は、既定の高さを使う。
+  // 机の天板の高さと奥行きを、机の境界の箱と、机の倍率から求める。机を読み込めなかった場合は、既定の値を使う。
   const ShadowModel& desk = m_staticModels[ns_MODEL_DESK];
-  const float desk_top = desk.IsValid() ? desk.GetBoundsMax().y * ns_PLACEMENTS[0].scale : ns_FALLBACK_DESK_TOP;
+  const float desk_scale = ns_PLACEMENTS[0].scale;
+  const float desk_top = desk.IsValid() ? desk.GetBoundsMax().y * desk_scale : ns_FALLBACK_DESK_TOP;
+  const float desk_depth = desk.IsValid() ? (desk.GetBoundsMax().z - desk.GetBoundsMin().z) * desk_scale : ns_FALLBACK_DESK_DEPTH;
+
+  // 机の中心は、背面が奥の壁へ付く位置にする。
+  const XMFLOAT2 desk_center{ns_DESK_CENTER_X,ns_BACK_WALL_Z - desk_depth * 0.5f};
 
   // 表の順に、読み込めたモデルだけ、変換行列を求める。机の上に置くモデルは、天板の高さへ置き、それ以外は、床へ置く。
   for(std::size_t index = 0; index < ns_PLACEMENT_COUNT; ++index){
@@ -307,7 +319,7 @@ void ShadowDioramaScene::PlaceStaticModels()
     const ShadowModel& model = m_staticModels[placement.modelIndex];
     if(!model.IsValid())continue;
 
-    XMStoreFloat4x4(&m_placementWorlds[index],MakePlacementWorld(model,placement,placement.isOnDesk ? desk_top : 0.0f));
+    XMStoreFloat4x4(&m_placementWorlds[index],MakePlacementWorld(model,placement,desk_center,placement.isOnDesk ? desk_top : 0.0f));
   }
 }
 
