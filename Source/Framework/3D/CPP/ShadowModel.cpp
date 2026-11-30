@@ -121,9 +121,15 @@ bool ShadowModel::Initialize(ID3D11Device* device,const STATIC_MODEL_DATA& data)
 
     // 材質の番号が範囲内なら、色と画像を反映する。画像は、Rendererの生成後に設定する（生成時に、画像が解放されるため）。
     if(part.materialIndex < data.materials.size()){
-      draw_part.color = data.materials[part.materialIndex].diffuseColor;
+      const STATIC_MODEL_MATERIAL& material = data.materials[part.materialIndex];
+      draw_part.color = material.diffuseColor;
       draw_part.renderer.SetTexture(textures[part.materialIndex]);
       draw_part.hasTexture = textures[part.materialIndex] != nullptr;
+
+      // 自発光色は、画像を持たない材質だけ使う。画像つきの材質（ライトなど）の自発光は、発光の画像を扱う工程で、別に扱う。
+      if(material.diffuseImageData.empty()){
+        draw_part.emissive = material.emissiveColor;
+      }
     }
     m_parts.push_back(std::move(draw_part));
   }
@@ -170,11 +176,14 @@ XMFLOAT2 ShadowModel::CalculateFootprintShift(const XMMATRIX& world,const XMFLOA
 // 全ての部品を描く。
 void ShadowModel::Draw(ID3D11DeviceContext& context,const ShadowLitPipeline& pipeline,const SHADOW_DRAW_PARAMS& params) const
 {
-  // 部品ごとに、材質の色を、乗算色へ掛け、画像の使用を、部品の画像の有無で決めて描く。
+  // 部品ごとに、材質の色を、乗算色へ掛け、画像の使用を、部品の画像の有無で決める。自発光は、paramsの自発光（色×強さ）と、部品の材質の自発光の合計を、強さ1で渡す。
   for(const DRAW_PART& part : m_parts){
     SHADOW_DRAW_PARAMS part_params = params;
     part_params.color = XMFLOAT4{params.color.x * part.color.x,params.color.y * part.color.y,params.color.z * part.color.z,params.color.w * part.color.w};
     part_params.useTexture = part.hasTexture;
+    part_params.emissiveColor = XMFLOAT3{params.emissiveColor.x * params.emissiveStrength + part.emissive.x,
+      params.emissiveColor.y * params.emissiveStrength + part.emissive.y,params.emissiveColor.z * params.emissiveStrength + part.emissive.z};
+    part_params.emissiveStrength = 1.0f;
     part.renderer.Draw(context,pipeline,part_params);
   }
 }
