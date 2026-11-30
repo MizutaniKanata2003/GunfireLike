@@ -139,6 +139,8 @@ private:
   bool m_isMonitorOn{true};
   // 部屋の光の設定（ON/OFF・明るさ・種類）。R・B・Nキーで切り替える。
   ROOM_LIGHT_SETTINGS m_roomLight{};
+  // 部屋の光の、切り替え中の補間の状態。ShadowLightへは、この今の設定を渡す。
+  ROOM_LIGHT_BLEND m_roomLightBlend{};
   // デスクライトの今の明るさ。0〜1。ONの間は、明滅で下がる。OFFなら0。電球の明るさに使う。
   float m_lampBrightness{1.0f};
   // モニターの画面の今の色。添字は、モニターの番号。ONなら、モニターの光と同じ色。OFFなら黒。モニターの描画で、画面の自発光の色になる。

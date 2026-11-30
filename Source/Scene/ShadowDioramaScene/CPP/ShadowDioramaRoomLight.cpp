@@ -1,17 +1,19 @@
 ﻿#include "../H/ShadowDioramaRoomLight.h"
 
-// 部屋の光の、種類ごとの設定値と、回り込みの計算と、明るさの割合・種類の切替の計算を実装する。
+// 部屋の光の、種類ごとの設定値と、回り込みの計算と、明るさの割合・種類の切替と、設定の補間を実装する。
+
+//========= C++標準ライブラリ インクルード=========
+#include <algorithm> // std::minで、補間の進み具合を、1までに収める。
 
 // 部屋の光の種類ごとの設定値をまとめる。
 namespace
 {
   //========= 光の強さの関係=========
   // 光の強さは、次の順で固定する。値を変える時も、この順を守ること。
-  // 白いLED100%(4.8) > 白いLED50%(3.4) > 白いLED30%(2.4) > デスクライト(1.5。ShadowDioramaScene) > モニター(0.8。ShadowDioramaLayout) > 常夜灯(0.3) > 夜空(0.2)。
-  // 白いLED30%は、部屋全体が明るく、光から遠い所が、少し暗い程度。
-  constexpr float ns_WHITE_LED_100_INTENSITY = 4.8f;
-  constexpr float ns_WHITE_LED_50_INTENSITY = 3.4f;
-  constexpr float ns_WHITE_LED_30_INTENSITY = 2.4f;
+  // 白いLED100%(3.4) > 白いLED50%(2.4) > 白いLED30%(1.7) > デスクライト(1.5。ShadowDioramaScene) > モニター(0.5。ShadowDioramaLayout) > 常夜灯(0.3) > 夜空(0.2)。
+  constexpr float ns_WHITE_LED_100_INTENSITY = 3.4f;
+  constexpr float ns_WHITE_LED_50_INTENSITY = 2.4f;
+  constexpr float ns_WHITE_LED_30_INTENSITY = 1.7f;
   constexpr float ns_NIGHT_LAMP_INTENSITY = 0.3f;
   constexpr float ns_NIGHT_SKY_INTENSITY = 0.2f;
   // 白いLEDの明るさの段の、境目。単位は百分率。この値以下は、その段。
@@ -22,6 +24,10 @@ namespace
   //========= 回り込みの設定=========
   // 部屋の光の、色×強さへ掛ける、回り込みの割合。大きいほど、部屋の光が強い時に、影の中が明るくなり、他の光の影が薄くなる。
   constexpr float ns_BOUNCE_RATIO = 0.12f;
+
+  //========= 補間の設定=========
+  // 切り替えにかかる時間。単位は秒。
+  constexpr float ns_BLEND_SECONDS = 1.5f;
 
   //========= 天井の光の設定（白いLED・常夜灯で共通）=========
   // 光の位置。部屋の中心の、天井の少し下。部屋の高さは、ShadowDioramaSceneの設定（8）で、そのすぐ下に置く。
@@ -89,6 +95,38 @@ namespace
     light.intensity = ns_NIGHT_SKY_INTENSITY;
     return light;
   }
+
+  // 2つの値を、割合で補間する。
+  // from: 割合0の値。
+  // to: 割合1の値。
+  // ratio: 割合。0〜1。
+  float Lerp(float from,float to,float ratio)
+  {
+    return from + (to - from) * ratio;
+  }
+
+  // 2つの3次元ベクトルを、割合で補間する。
+  XMFLOAT3 LerpVector(const XMFLOAT3& from,const XMFLOAT3& to,float ratio)
+  {
+    return XMFLOAT3{Lerp(from.x,to.x,ratio),Lerp(from.y,to.y,ratio),Lerp(from.z,to.z,ratio)};
+  }
+
+  // 2つの光の設定を、割合で補間する。位置・向き・円錐・射程・色・強さを、それぞれ補間する。向きは、補間後に、ShadowLightが正規化する。近方Clip距離は、目標の値。
+  // from: 割合0の設定。
+  // to: 割合1の設定。
+  // ratio: 割合。0〜1。
+  SHADOW_LIGHT_SETTINGS LerpLight(const SHADOW_LIGHT_SETTINGS& from,const SHADOW_LIGHT_SETTINGS& to,float ratio)
+  {
+    SHADOW_LIGHT_SETTINGS light = to;
+    light.position = LerpVector(from.position,to.position,ratio);
+    light.direction = LerpVector(from.direction,to.direction,ratio);
+    light.innerConeDegrees = Lerp(from.innerConeDegrees,to.innerConeDegrees,ratio);
+    light.outerConeDegrees = Lerp(from.outerConeDegrees,to.outerConeDegrees,ratio);
+    light.range = Lerp(from.range,to.range,ratio);
+    light.color = LerpVector(from.color,to.color,ratio);
+    light.intensity = Lerp(from.intensity,to.intensity,ratio);
+    return light;
+  }
 }
 
 //========= 計算関数=========
@@ -137,4 +175,39 @@ e_ROOM_LIGHT_MODE ShadowDioramaRoomLight::GetNextMode(e_ROOM_LIGHT_MODE mode)
   if(mode == e_ROOM_LIGHT_MODE::e_WHITE_LED)return e_ROOM_LIGHT_MODE::e_WARM;
   if(mode == e_ROOM_LIGHT_MODE::e_WARM)return e_ROOM_LIGHT_MODE::e_NIGHT_SKY;
   return e_ROOM_LIGHT_MODE::e_WHITE_LED;
+}
+
+//========= 補間の関数=========
+// 補間なしで、設定を、今の設定にする。
+void ShadowDioramaRoomLight::Reset(ROOM_LIGHT_BLEND& blend,const ROOM_LIGHT_SETTINGS& settings)
+{
+  blend.to = Calculate(settings);
+  blend.from = blend.to;
+  blend.current = blend.to;
+  blend.progress = 1.0f;
+}
+
+// 今の設定から、新しい目標へ、補間を始める。
+void ShadowDioramaRoomLight::Start(ROOM_LIGHT_BLEND& blend,const ROOM_LIGHT_SETTINGS& target)
+{
+  blend.from = blend.current;
+  blend.to = Calculate(target);
+  blend.progress = 0.0f;
+}
+
+// 補間を進め、今の設定を求める。
+void ShadowDioramaRoomLight::Advance(ROOM_LIGHT_BLEND& blend,float deltaTime)
+{
+  if(!IsBlending(blend))return;
+
+  // 進み具合を、経過時間の分だけ進め、1までに収める。補間の割合は、始まりと終わりをゆるやかにする（smoothstep）。
+  blend.progress = std::min(blend.progress + deltaTime / ns_BLEND_SECONDS,1.0f);
+  const float ratio = blend.progress * blend.progress * (3.0f - 2.0f * blend.progress);
+  blend.current = LerpLight(blend.from,blend.to,ratio);
+}
+
+// 補間の途中かを返す。
+bool ShadowDioramaRoomLight::IsBlending(const ROOM_LIGHT_BLEND& blend)
+{
+  return blend.progress < 1.0f;
 }

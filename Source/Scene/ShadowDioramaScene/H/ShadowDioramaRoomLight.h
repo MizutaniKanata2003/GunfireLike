@@ -1,10 +1,11 @@
 ﻿#pragma once
 
-// 部屋の光（天井の白いLEDの光・天井の常夜灯の光・窓から差す夜空の光）の、設定値の型と、光の設定を求める関数を提供する。
+// 部屋の光（天井の白いLEDの光・天井の常夜灯の光・窓から差す夜空の光）の、設定値の型と、光の設定を求める関数と、切り替え時の補間を提供する。
 // 部屋の光は、影を落とすSpot光1灯として扱い、ON/OFF・種類（白いLED・常夜灯・夜空）を切り替えられる。明るさ（100%・50%・30%）を変えられるのは、白いLEDだけ。常夜灯と夜空は、明るさ固定。
 // 光の強さの関係は、次の順で固定する: 白いLED100% > 白いLED50% > 白いLED30% > デスクライト > モニター（PCの光） > 常夜灯 > 夜空。
+// 切り替えると、光の位置・向き・色・強さが、一定の時間をかけて、滑らかに変わる（ROOM_LIGHT_BLEND）。変わっている間は、IsBlendingがtrueになり、呼出側は、次の切替を受け付けない。
 // 部屋の光が強いほど、部屋の壁・床・机で光が回り込み、他の光の影が薄くなる。この回り込みの量も、ここで求める（CalculateBounce）。
-// 値から、光の位置・向き・円錐・射程・色・強さを計算して返すだけで、光への反映・影のResource・描画・入力は担当しない。状態を持たない。
+// 値から、光の設定を計算して返すだけで、光への反映・影のResource・描画・入力は担当しない。状態は、呼出側が持つROOM_LIGHT_BLENDだけ。
 
 //========= Framework インクルード=========
 #include "Framework/DirectX/H/ShadowLight.h"
@@ -18,7 +19,7 @@ enum class e_ROOM_LIGHT_MODE
   e_NIGHT_SKY  // 入口側（カメラの後ろ側）の壁の窓から、机へ向かって差す、青白い夜空の光。明るさは固定。
 };
 
-// 部屋の光の、切り替えられる設定。
+// 部屋の光の、切り替えられる設定。切り替えの目標の値。
 struct ROOM_LIGHT_SETTINGS
 {
   // 光がONか。falseなら、部屋の光は何も照らさない。既定はOFF（暗い部屋を基準にするため）。
@@ -29,7 +30,20 @@ struct ROOM_LIGHT_SETTINGS
   int brightnessPercent{100};
 };
 
-// 部屋の光の設定から、光の設定を求める静的関数。
+// 光の設定の切り替え中の補間の状態。呼出側が所有し、Reset・Start・Advanceで更新する。
+struct ROOM_LIGHT_BLEND
+{
+  // 補間の開始の設定。Startの時点の、今の設定。
+  SHADOW_LIGHT_SETTINGS from{};
+  // 補間の目標の設定。
+  SHADOW_LIGHT_SETTINGS to{};
+  // 今の設定。fromとtoの間を、滑らかに補間した値。ShadowLightへ渡す。
+  SHADOW_LIGHT_SETTINGS current{};
+  // 補間の進み具合。0〜1。1で、補間が終わり、currentはtoと同じ。
+  float progress{1.0f};
+};
+
+// 部屋の光の設定から、光の設定を求める静的関数と、補間の関数。
 class ShadowDioramaRoomLight final
 {
 public:
@@ -39,7 +53,7 @@ public:
   // 戻り値: 光の設定。位置・向き・円錐・射程・色・強さを、全て埋めた値。
   [[nodiscard]] static SHADOW_LIGHT_SETTINGS Calculate(const ROOM_LIGHT_SETTINGS& settings);
   // 部屋の光が、部屋の中で回り込んで、全体に加える明るさ（環境光へ足す色）を求める。光の色に、強さと、一定の割合を掛けた値。光が強いほど、他の光の影の中が、明るくなる。OFFなら、黒。
-  // roomLight: Calculateで求めた、部屋の光の設定。
+  // roomLight: ShadowLightへ渡している、部屋の光の設定（補間中なら、補間の途中の値）。
   // 戻り値: 環境光へ足す、RGBの色。
   [[nodiscard]] static XMFLOAT3 CalculateBounce(const SHADOW_LIGHT_SETTINGS& roomLight);
   // 明るさの割合を、100→50→30→100の順に、1つ進めた値を返す。キー操作で切り替える時に使う。
@@ -48,6 +62,23 @@ public:
   // 光の種類を、白いLED→常夜灯→夜空→白いLEDの順に、1つ進めた種類を返す。キー操作で切り替える時に使う。
   // mode: 今の種類。
   [[nodiscard]] static e_ROOM_LIGHT_MODE GetNextMode(e_ROOM_LIGHT_MODE mode);
+
+  //========= 補間の関数=========
+  // 補間なしで、設定を、今の設定にする。補間は終わった状態。最初の設定に使う。
+  // blend: 更新する補間の状態。
+  // settings: 設定する、部屋の光の設定。
+  static void Reset(ROOM_LIGHT_BLEND& blend,const ROOM_LIGHT_SETTINGS& settings);
+  // 今の設定から、新しい目標へ、補間を始める。進み具合は0へ戻る。
+  // blend: 更新する補間の状態。
+  // target: 目標の、部屋の光の設定。
+  static void Start(ROOM_LIGHT_BLEND& blend,const ROOM_LIGHT_SETTINGS& target);
+  // 補間を、経過時間の分だけ進め、今の設定を求める。補間が終わっていれば、何もしない。
+  // blend: 更新する補間の状態。
+  // deltaTime: 経過時間。単位は秒。
+  static void Advance(ROOM_LIGHT_BLEND& blend,float deltaTime);
+  // 補間の途中かを返す。途中の間は、次の切替を受け付けない。
+  // blend: 確認する補間の状態。
+  [[nodiscard]] static bool IsBlending(const ROOM_LIGHT_BLEND& blend);
 
 private:
   //========= 生成禁止関数=========

@@ -187,17 +187,31 @@ void ShadowDioramaScene::Update(float deltaTime)
 
   if(m_inputSystem.IsKeyTriggered(ns_MONITOR_TOGGLE_KEY))m_isMonitorOn = !m_isMonitorOn;
 
-  // Rで部屋の光のON/OFFを、Bで明るさ（100→50→30%）を、Nで種類（白いLED・暖色・夜空）を、切り替える。
-  if(m_inputSystem.IsKeyTriggered(ns_ROOM_LIGHT_TOGGLE_KEY))m_roomLight.isOn = !m_roomLight.isOn;
-
-  if(m_inputSystem.IsKeyTriggered(ns_ROOM_LIGHT_BRIGHTNESS_KEY) && m_roomLight.mode == e_ROOM_LIGHT_MODE::e_WHITE_LED){
-    m_roomLight.brightnessPercent = ShadowDioramaRoomLight::GetNextBrightnessPercent(m_roomLight.brightnessPercent);
+  // 部屋の光は、補間が終わるまで、切り替えられない。Rで部屋の光のON/OFFを、Bで明るさ（100→50→30%）を、Nで種類（白いLED・常夜灯・夜空）を、切り替える。切り替えると、徐々に変わる。
+  if(!ShadowDioramaRoomLight::IsBlending(m_roomLightBlend)){
+    bool is_changed = false;
+    if(m_inputSystem.IsKeyTriggered(ns_ROOM_LIGHT_TOGGLE_KEY)){
+      m_roomLight.isOn = !m_roomLight.isOn;
+      is_changed = true;
+    }
+    if(m_inputSystem.IsKeyTriggered(ns_ROOM_LIGHT_BRIGHTNESS_KEY) && m_roomLight.mode == e_ROOM_LIGHT_MODE::e_WHITE_LED){
+      m_roomLight.brightnessPercent = ShadowDioramaRoomLight::GetNextBrightnessPercent(m_roomLight.brightnessPercent);
+      is_changed = true;
+    }
+    if(m_inputSystem.IsKeyTriggered(ns_ROOM_LIGHT_MODE_KEY)){
+      m_roomLight.mode = ShadowDioramaRoomLight::GetNextMode(m_roomLight.mode);
+      is_changed = true;
+    }
+    if(is_changed){
+      ShadowDioramaRoomLight::Start(m_roomLightBlend,m_roomLight);
+    }
   }
-  if(m_inputSystem.IsKeyTriggered(ns_ROOM_LIGHT_MODE_KEY))m_roomLight.mode = ShadowDioramaRoomLight::GetNextMode(m_roomLight.mode);
+  ShadowDioramaRoomLight::Advance(m_roomLightBlend,deltaTime);
 
   // 前フレームまでにImGuiで編集された調整値を反映し、時間を進めて、光を更新する。
   ApplyDebugSettings();
   m_elapsedSeconds += deltaTime;
+  ShadowDioramaRoomLight::Reset(m_roomLightBlend,m_roomLight);
   AnimateLights();
 
   // Capture中だけ、FreeCameraが向きと位置を更新する。
@@ -368,7 +382,7 @@ void ShadowDioramaScene::AnimateLights()
   }
 
   // 部屋の光: 部屋の光の設定（ON/OFF・明るさ・種類）から、求める。
-  m_lights[m_roomLightIndex].SetSettings(ShadowDioramaRoomLight::Calculate(m_roomLight));
+  m_lights[m_roomLightIndex].SetSettings(m_roomLightBlend.current);
 }
 
 //========= 描画の補助関数=========

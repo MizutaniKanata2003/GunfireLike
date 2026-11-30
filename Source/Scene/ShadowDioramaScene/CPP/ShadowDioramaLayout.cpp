@@ -94,7 +94,7 @@ namespace
   constexpr float ns_MONITOR_LIGHT_RANGE = 12.0f;
   // 光の色と強さ。画面と同じ、わずかに青い白。デスクライトの強さ（1.5）より、弱い。この色が、画面の色にもなる。
   const XMFLOAT3 ns_MONITOR_LIGHT_COLOR{0.75f,0.85f,1.0f};
-  constexpr float ns_MONITOR_LIGHT_INTENSITY = 0.8f;
+  constexpr float ns_MONITOR_LIGHT_INTENSITY = 0.5f;
 
   // 静的モデルを、底面の中心を原点へ合わせ、倍率と回転を掛けて、指定の位置へ置く変換行列を作る。
   // model: 境界の箱を持つモデル。
