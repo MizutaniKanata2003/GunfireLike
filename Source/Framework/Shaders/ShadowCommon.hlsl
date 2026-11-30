@@ -7,7 +7,7 @@
 
 //========= Slot規約=========
 // b6: 影付きの光の定数バッファ（SHADOW_SCENE_CONSTANTS）。b3はSkinned用のLight、b5はボーン用のため、b6を使う。
-// t4〜t6: 光0〜2のシャドウマップ。t0（拡散色の画像）と衝突しない。
+// t4〜t7: 光0〜3のシャドウマップ。t0（拡散色の画像）と衝突しない。
 // s4: シャドウマップの比較Sampler。s0（画像用）と衝突しない。
 
 //========= 光の定数=========
@@ -38,47 +38,49 @@ struct ShadowLightData
   uint isShadowEnabled;
 };
 
-// CPU側のSHADOW_SCENE_CONSTANTS（400バイト）に対応する。光の配列は、3灯分で固定。
-cbuffer ShadowSceneConstants: register(b6)
+// CPU側のSHADOW_SCENE_CONSTANTS（528バイト）に対応する。光の配列は、4灯分で固定。
+cbuffer ShadowSceneConstants : register( b6 )
 {
   // 光の設定。添字は、シャドウマップの番号（t4 + 添字）と対応する。
-  ShadowLightData lights[3];
+  ShadowLightData lights[4];
   // 影の中も含めた、全体に加える環境光のRGB色。
   float3 ambientColor;
-  // lightsのうち、有効な光の数。0〜3。
+  // lightsのうち、有効な光の数。0〜4。
   uint lightCount;
 };
 
 //========= シャドウマップと比較Sampler=========
 // 光0のシャドウマップ。R32_FLOATの深度。ShadowPassが、深度パスの後に、Pixel Shaderのt4へ設定する。
-Texture2D<float> shadowMap0: register(t4);
+Texture2D<float> shadowMap0 : register( t4 );
 // 光1のシャドウマップ。t5。
-Texture2D<float> shadowMap1: register(t5);
+Texture2D<float> shadowMap1 : register( t5 );
 // 光2のシャドウマップ。t6。
-Texture2D<float> shadowMap2: register(t6);
+Texture2D<float> shadowMap2 : register( t6 );
+// 光3のシャドウマップ。t7。
+Texture2D<float> shadowMap3 : register( t7 );
 // シャドウマップの比較Sampler。LESS_EQUAL比較。画素の深度が保存された深度以下なら1（光が当たる）、より遠ければ0（影）を返す。範囲外は1。
-SamplerComparisonState shadowSampler: register(s4);
+SamplerComparisonState shadowSampler : register( s4 );
 
 //========= Spotの減衰=========
 // 光から画素への距離と、円錐の内外の角度から、Spot光の届き具合（0〜1）を返す。影は含まない。
 // light: 対象の光。
 // worldPosition: 画素のワールド座標。
 // 戻り値: 0なら光が届かない。1なら、円錐の内側で、距離による減衰もない。
-float CalcSpotAttenuation(ShadowLightData light,float3 worldPosition)
+float CalcSpotAttenuation( ShadowLightData light, float3 worldPosition )
 {
   // 光から画素へのベクトルと距離を求める。距離が0に近い場合の0除算を避けるため、下限を設ける。
   const float3 toPixel = worldPosition - light.position;
-  const float distanceToPixel = max(length(toPixel),0.0001f);
+  const float distanceToPixel = max( length( toPixel ), 0.0001f );
 
   // 光の向きと、画素の方向のなす角のcosineを求め、外側から内側へ向かって、0から1へ滑らかに変化させる。内外が同じ値でも、0除算にならないよう下限を設ける。
-  const float cosAngle = dot(toPixel / distanceToPixel,normalize(light.direction));
-  const float coneFactor = smoothstep(0.0f,1.0f,saturate((cosAngle - light.outerConeCos) / max(light.innerConeCos - light.outerConeCos,0.0001f)));
+  const float cosAngle = dot( toPixel / distanceToPixel, normalize( light.direction ) );
+  const float coneFactor = smoothstep( 0.0f, 1.0f, saturate( ( cosAngle - light.outerConeCos ) / max( light.innerConeCos - light.outerConeCos, 0.0001f ) ) );
 
   // 射程が正なら、距離が射程へ近づくほど、2乗で暗くする。射程が0以下なら、距離による減衰はない。
   float rangeFactor = 1.0f;
-  if(light.range > 0.0f)
+  if ( light.range > 0.0f )
   {
-    const float rangeRatio = saturate(1.0f - distanceToPixel / light.range);
+    const float rangeRatio = saturate( 1.0f - distanceToPixel / light.range );
     rangeFactor = rangeRatio * rangeRatio;
   }
   return coneFactor * rangeFactor;
@@ -87,11 +89,11 @@ float CalcSpotAttenuation(ShadowLightData light,float3 worldPosition)
 // 画素から光へ向かう、単位ベクトルを返す。拡散光の計算（法線との内積）に使う。
 // light: 対象の光。
 // worldPosition: 画素のワールド座標。
-float3 GetDirectionToLight(ShadowLightData light,float3 worldPosition)
+float3 GetDirectionToLight( ShadowLightData light, float3 worldPosition )
 {
   // 光の位置から画素へのベクトルの逆。画素と光が同じ位置の場合の0除算を避けるため、長さに下限を設ける。
   const float3 toLight = light.position - worldPosition;
-  return toLight / max(length(toLight),0.0001f);
+  return toLight / max( length( toLight ), 0.0001f );
 }
 
 //========= 影の判定=========
@@ -100,17 +102,17 @@ float3 GetDirectionToLight(ShadowLightData light,float3 worldPosition)
 // uv: シャドウマップ上のUV座標。0〜1の範囲内であること。
 // depth: 比較する、画素の深度（バイアス適用済み）。
 // texelSize: シャドウマップの1画素の大きさ。UV単位。
-float SamplePcf(Texture2D<float> shadowMap,float2 uv,float depth,float texelSize)
+float SamplePcf( Texture2D<float> shadowMap, float2 uv, float depth, float texelSize )
 {
   // 中心とその周囲の9点を、画素の大きさの間隔で読み、比較結果を足す。
   float lit = 0.0f;
   [unroll]
-  for(int offsetY = -1; offsetY <= 1; ++offsetY)
+  for ( int offsetY = -1; offsetY <= 1; ++offsetY )
   {
     [unroll]
-    for(int offsetX = -1; offsetX <= 1; ++offsetX)
+    for ( int offsetX = -1; offsetX <= 1; ++offsetX )
     {
-      lit += shadowMap.SampleCmpLevelZero(shadowSampler,uv + float2(offsetX,offsetY) * texelSize,depth);
+      lit += shadowMap.SampleCmpLevelZero( shadowSampler, uv + float2( offsetX, offsetY ) * texelSize, depth );
     }
   }
 
@@ -119,45 +121,49 @@ float SamplePcf(Texture2D<float> shadowMap,float2 uv,float depth,float texelSize
 }
 
 // 指定した光について、画素に光が当たる割合（0〜1）を返す。1は影なし、0は完全な影。
-// lightIndex: 光の番号（0〜2）。Texture slotの選択に使うため、呼出側でループを展開して、定数として渡すこと。
+// lightIndex: 光の番号（0〜3）。Texture slotの選択に使うため、呼出側でループを展開して、定数として渡すこと。
 // worldPosition: 画素のワールド座標。
-float CalcShadowFactor(int lightIndex,float3 worldPosition)
+float CalcShadowFactor( int lightIndex, float3 worldPosition )
 {
   // この光が影を落とさない設定なら、影なしとして1を返す。
   const ShadowLightData light = lights[lightIndex];
-  if(light.isShadowEnabled == 0)
+  if ( light.isShadowEnabled == 0 )
   {
     return 1.0f;
   }
 
   // 光から見たClip座標へ変換する。光の後ろ（w <= 0）にある画素は、投影できないため、影なしとして1を返す。
-  const float4 lightClip = mul(float4(worldPosition,1.0f),light.lightViewProjectionMatrix);
-  if(lightClip.w <= 0.0f)
+  const float4 lightClip = mul( float4( worldPosition, 1.0f ), light.lightViewProjectionMatrix );
+  if ( lightClip.w <= 0.0f )
   {
     return 1.0f;
   }
 
   // 同次座標をwで割り、NDCにする。UVは、Xを0〜1へ、Yを上下反転して0〜1へ変換する。深度は、バイアスを引いて、影の縞を抑える。
   const float3 ndc = lightClip.xyz / lightClip.w;
-  const float2 shadowUv = float2(ndc.x * 0.5f + 0.5f,-ndc.y * 0.5f + 0.5f);
+  const float2 shadowUv = float2( ndc.x * 0.5f + 0.5f, -ndc.y * 0.5f + 0.5f );
   const float depth = ndc.z - light.depthBias;
 
   // シャドウマップの範囲外、または光の遠方クリップより奥の画素は、影を判定できないため、影なしとして1を返す。
-  if(shadowUv.x < 0.0f || shadowUv.x > 1.0f || shadowUv.y < 0.0f || shadowUv.y > 1.0f || depth > 1.0f)
+  if ( shadowUv.x < 0.0f || shadowUv.x > 1.0f || shadowUv.y < 0.0f || shadowUv.y > 1.0f || depth > 1.0f )
   {
     return 1.0f;
   }
 
   // 光の番号に対応するシャドウマップを選び、3x3のPCFで、光が当たる割合を求める。
-  if(lightIndex == 0)
+  if ( lightIndex == 0 )
   {
-    return SamplePcf(shadowMap0,shadowUv,depth,light.shadowTexelSize);
+    return SamplePcf( shadowMap0, shadowUv, depth, light.shadowTexelSize );
   }
-  else if(lightIndex == 1)
+  else if ( lightIndex == 1 )
   {
-    return SamplePcf(shadowMap1,shadowUv,depth,light.shadowTexelSize);
+    return SamplePcf( shadowMap1, shadowUv, depth, light.shadowTexelSize );
   }
-  return SamplePcf(shadowMap2,shadowUv,depth,light.shadowTexelSize);
+  else if ( lightIndex == 2 )
+  {
+    return SamplePcf( shadowMap2, shadowUv, depth, light.shadowTexelSize );
+  }
+  return SamplePcf( shadowMap3, shadowUv, depth, light.shadowTexelSize );
 }
 
 #endif

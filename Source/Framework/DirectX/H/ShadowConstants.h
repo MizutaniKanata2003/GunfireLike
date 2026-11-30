@@ -14,9 +14,9 @@
 // 影付きの光の数の上限をまとめる。
 namespace SHADOW_LIGHT
 {
-  // 1つの場面で、同時に扱える影付きの光の最大数。デスクライト1灯とモニター2灯の、計3灯。
-  // 変更すると、ShadowLitPS.hlslの配列の大きさと、シャドウマップ用のSRVのslot（t4〜）の数も、同時に変える必要がある。
-  inline constexpr unsigned int ns_MAX_LIGHT_COUNT = 3;
+  // 1つの場面で、同時に扱える影付きの光の最大数。デスクライト1灯とモニター2灯と、部屋の光1灯の、計4灯。
+  // 変更すると、ShadowCommon.hlslとShadowLitPS.hlslの配列・繰り返しの数と、シャドウマップ用のSRVのslot（t4〜）の数も、同時に変える必要がある。
+  inline constexpr unsigned int ns_MAX_LIGHT_COUNT = 4;
 }
 
 //========= 光1灯の転送データ=========
@@ -59,7 +59,7 @@ struct SHADOW_LIGHT_CONSTANTS final
 };
 
 //========= 場面全体の光の転送データ=========
-// 影付きの光の配列と、環境光、有効な光の数。400バイト。ShadowLitPS.hlslのcbuffer（b6）に対応する。
+// 影付きの光の配列と、環境光、有効な光の数。528バイト。ShadowLitPS.hlslのcbuffer（b6）に対応する。
 struct SHADOW_SCENE_CONSTANTS final
 {
   //========= 光の配列=========
@@ -81,5 +81,5 @@ static_assert(offsetof(SHADOW_LIGHT_CONSTANTS,position) == 64,"positionは行列
 static_assert(offsetof(SHADOW_LIGHT_CONSTANTS,direction) == 80,"directionは80バイト目である必要があります。");
 static_assert(offsetof(SHADOW_LIGHT_CONSTANTS,color) == 96,"colorは96バイト目である必要があります。");
 static_assert(offsetof(SHADOW_LIGHT_CONSTANTS,outerConeCos) == 112,"outerConeCosは112バイト目である必要があります。");
-static_assert(sizeof(SHADOW_SCENE_CONSTANTS) == 400,"SHADOW_SCENE_CONSTANTSは400バイトである必要があります。");
-static_assert(offsetof(SHADOW_SCENE_CONSTANTS,ambientColor) == 384,"ambientColorは光の配列の直後（384バイト目）である必要があります。");
+static_assert(sizeof(SHADOW_SCENE_CONSTANTS) == 528,"SHADOW_SCENE_CONSTANTSは528バイトである必要があります。");
+static_assert(offsetof(SHADOW_SCENE_CONSTANTS,ambientColor) == 512,"ambientColorは光の配列の直後（512バイト目）である必要があります。");
