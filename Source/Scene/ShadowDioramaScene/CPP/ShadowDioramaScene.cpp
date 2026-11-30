@@ -190,8 +190,9 @@ void ShadowDioramaScene::Update(float deltaTime)
   // Rで部屋の光のON/OFFを、Bで明るさ（100→50→30%）を、Nで種類（白いLED・暖色・夜空）を、切り替える。
   if(m_inputSystem.IsKeyTriggered(ns_ROOM_LIGHT_TOGGLE_KEY))m_roomLight.isOn = !m_roomLight.isOn;
 
-  if(m_inputSystem.IsKeyTriggered(ns_ROOM_LIGHT_BRIGHTNESS_KEY))m_roomLight.brightnessPercent = ShadowDioramaRoomLight::GetNextBrightnessPercent(m_roomLight.brightnessPercent);
-
+  if(m_inputSystem.IsKeyTriggered(ns_ROOM_LIGHT_BRIGHTNESS_KEY) && m_roomLight.mode == e_ROOM_LIGHT_MODE::e_WHITE_LED){
+    m_roomLight.brightnessPercent = ShadowDioramaRoomLight::GetNextBrightnessPercent(m_roomLight.brightnessPercent);
+  }
   if(m_inputSystem.IsKeyTriggered(ns_ROOM_LIGHT_MODE_KEY))m_roomLight.mode = ShadowDioramaRoomLight::GetNextMode(m_roomLight.mode);
 
   // 前フレームまでにImGuiで編集された調整値を反映し、時間を進めて、光を更新する。
@@ -415,15 +416,11 @@ void ShadowDioramaScene::RenderLit(ID3D11DeviceContext& context,float aspectRati
   DrawModels(context);
   SHADOW_LIGHT_SETTINGS bulb_light = m_lights[0].GetSettings();
   bulb_light.color = XMFLOAT3{bulb_light.color.x * m_lampBrightness,bulb_light.color.y * m_lampBrightness,bulb_light.color.z * m_lampBrightness};
-  if(m_isLampOn){
-    m_glow.DrawBulb(context,m_pipeline,bulb_light);
-  }
+  if(m_isLampOn)m_glow.DrawBulb(context,m_pipeline,bulb_light);
 
   // 半透明の設定へ切り替えて、光0の光の筋を、最後に描く（光の筋は、シャドウマップを読むため、SRVの解除の前に描く）。
   m_graphicsSystem.SetRenderPass(e_RenderPass::e_TRANSPARENT);
-  if(m_isLampOn){
-    m_glow.DrawBeam(context,m_pipeline,m_lights[0].GetSettings());
-  }
+  if(m_isLampOn)m_glow.DrawBeam(context,m_pipeline,m_lights[0].GetSettings());
 
   // シャドウマップのSRVを解除する。次の深度パスで、同じTextureを書き込めるようにする。
   ShadowPass::UnbindShadowMaps(context);

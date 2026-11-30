@@ -1,28 +1,29 @@
 ﻿#include "../H/ShadowDioramaGhost.h"
 
-// 人の形の板の、メッシュの生成と、往復する位置の計算、深度パスでの描画を実装する。
+// 人の形の板の、メッシュの生成と、揺れの計算、深度パスでの描画を実装する。
 
 //========= C++標準ライブラリ インクルード=========
-#include <cmath> // std::sin・std::cos・std::fmod・std::fabsで、円周・往復・揺れを求める。
+#include <cmath> // std::sin・std::cosで、円周と揺れを求める。
 #include <vector> // 多角形の頂点を、可変長配列で渡す。
 
 //========= Framework インクルード=========
 #include "Framework/3D/H/StaticMeshData.h"
 
-// 人影の寸法・動きの設定と、メッシュの組立てをまとめる。
+// 人影の寸法・揺れの設定と、メッシュの組立てをまとめる。
 namespace
 {
-  //========= 動きの設定=========
+  //========= 位置と揺れの設定=========
   // 板の拡大。単位なし。モデルは実寸（高さ約1.7）で、他のモデルが実寸の2倍のため、同じ倍率にする。
   constexpr float ns_GHOST_SCALE = 2.0f;
-  // 往復する範囲の、中心からの片側の幅（X）と、床の上の奥行き（Z）。単位はワールド距離。机の手前の縁の少し手前で、デスクライトの円錐に入る位置。
-  constexpr float ns_GHOST_RANGE_X = 1.8f;
-  constexpr float ns_GHOST_Z = 2.1f;
-  // 1往復にかかる時間。単位は秒。
-  constexpr float ns_GHOST_ROUND_TRIP_SECONDS = 20.0f;
-  // 歩く時の、上下の揺れの高さ（ワールド距離）と、速さ（ラジアン毎秒）。
-  constexpr float ns_GHOST_BOB_HEIGHT = 0.04f;
-  constexpr float ns_GHOST_STEP_SPEED = 7.0f;
+  // 立つ位置。単位はワールド距離。机の手前の縁の少し手前で、デスクライトの円錐に入る位置。
+  constexpr float ns_GHOST_POSITION_X = 0.6f;
+  constexpr float ns_GHOST_POSITION_Z = 2.1f;
+  // 左右への傾き（足元を軸に、頭が揺れる）の振れ幅（ラジアン）と、速さ（ラジアン毎秒）。約1.7度。
+  constexpr float ns_GHOST_LEAN_AMPLITUDE = 0.03f;
+  constexpr float ns_GHOST_LEAN_SPEED = 0.8f;
+  // 向きの揺れの振れ幅（ラジアン）と、速さ（ラジアン毎秒）。傾きと、周期をずらして、単調に見えないようにする。
+  constexpr float ns_GHOST_TURN_AMPLITUDE = 0.05f;
+  constexpr float ns_GHOST_TURN_SPEED = 0.5f;
 
   //========= 形の設定=========
   // 頭の円の、中心の高さと、半径と、円周の分割数。単位はモデルの空間の長さ。
@@ -39,9 +40,7 @@ namespace
   {
     // 頂点を追加し、この多角形の先頭の添字を記録する。
     const unsigned int first_index = static_cast<unsigned int>(mesh.vertices.size());
-    for(const XMFLOAT2& point : points){
-      mesh.vertices.push_back(STATIC_MESH_VERTEX{XMFLOAT3{point.x,point.y,0.0f},XMFLOAT3{0.0f,0.0f,-1.0f},XMFLOAT2{}});
-    }
+    for(const XMFLOAT2& point : points)mesh.vertices.push_back(STATIC_MESH_VERTEX{XMFLOAT3{point.x,point.y,0.0f},XMFLOAT3{0.0f,0.0f,-1.0f},XMFLOAT2{}});
 
     // 先頭の頂点を中心に、扇状の三角形を、2つの向きで追加する。
     for(unsigned int index = 1; index + 1 < points.size(); ++index){
@@ -56,9 +55,8 @@ namespace
   std::vector<XMFLOAT2> MakeSidePolygon(bool isRight,const std::vector<XMFLOAT2>& points)
   {
     std::vector<XMFLOAT2> result{};
-    for(const XMFLOAT2& point : points){
-      result.push_back(XMFLOAT2{isRight ? -point.x : point.x,point.y});
-    }
+    for(const XMFLOAT2& point : points)result.push_back(XMFLOAT2{isRight ? -point.x : point.x,point.y});
+
     return result;
   }
 
@@ -107,21 +105,16 @@ void ShadowDioramaGhost::Uninit()
 }
 
 //========= 描画関数=========
-// 人の形の板を、往復する位置へ描く。
+// 人の形の板を、揺れを加えて、決まった位置へ描く。
 void ShadowDioramaGhost::DrawDepth(ID3D11DeviceContext& context,const ShadowLitPipeline& pipeline,float seconds) const
 {
   if(!m_renderer.IsValid())return;
 
-  // 1往復の前半は右へ、後半は左へ、一定の速さで進む。進む向きに合わせて、板を左右反転する（両面のため、反転しても影は落ちる）。
-  const float phase = std::fmod(seconds / ns_GHOST_ROUND_TRIP_SECONDS,1.0f);
-  const bool is_forward = phase < 0.5f;
-  const float ratio = is_forward ? phase * 2.0f : 2.0f - phase * 2.0f;
-  const float position_x = -ns_GHOST_RANGE_X + 2.0f * ns_GHOST_RANGE_X * ratio;
-  const float facing = is_forward ? 1.0f : -1.0f;
-
-  // 歩く時の上下の揺れを加えて、拡大・移動の順に、変換行列を作る。
-  const float bob = ns_GHOST_BOB_HEIGHT * std::fabs(std::sin(seconds * ns_GHOST_STEP_SPEED));
+  // 足元を軸に、左右へ傾け（Z軸の回転）、向きを揺らす（Y軸の回転）。拡大、回転、移動の順に、変換行列を作る。
+  const float lean = ns_GHOST_LEAN_AMPLITUDE * std::sin(seconds * ns_GHOST_LEAN_SPEED);
+  const float turn = ns_GHOST_TURN_AMPLITUDE * std::sin(seconds * ns_GHOST_TURN_SPEED);
   SHADOW_DRAW_PARAMS params{};
-  XMStoreFloat4x4(&params.worldMatrix,XMMatrixScaling(ns_GHOST_SCALE * facing,ns_GHOST_SCALE,ns_GHOST_SCALE) * XMMatrixTranslation(position_x,bob,ns_GHOST_Z));
+  XMStoreFloat4x4(&params.worldMatrix,XMMatrixScaling(ns_GHOST_SCALE,ns_GHOST_SCALE,ns_GHOST_SCALE) * XMMatrixRotationRollPitchYaw(0.0f,turn,lean)
+                  * XMMatrixTranslation(ns_GHOST_POSITION_X,0.0f,ns_GHOST_POSITION_Z));
   m_renderer.Draw(context,pipeline,params);
 }
