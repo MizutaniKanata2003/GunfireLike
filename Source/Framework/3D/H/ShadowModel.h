@@ -3,7 +3,7 @@
 // 静的モデル1つ分（STATIC_MODEL_DATA）を、材質ごとの部品として所有して描く。部品ごとに、頂点Buffer・Index Bufferと、拡散色・自発光色・拡散色の画像（SRV）を持つ。
 // Shader・定数Buffer・Samplerは、ShadowLitPipelineを借りて使う。深度パスにも本描画にも、同じDrawで描ける。
 // World行列・乗算色・自発光は、Drawのたびに引数で受け取る。同じモデルを、違う位置へ複数回描くことができる。
-// 材質の自発光色（モデルのファイルのKe）は、画像を持たない材質だけ、部品の自発光として、いつも加える（モニターの画面など、材質で光る面を決められる）。
+// 材質の自発光色（モデルのファイルのKe）は、画像を持たない材質だけ、部品の自発光として、いつも加える（モニターの画面など、材質で光る面を決められる）。Drawの引数で、光る面の色だけを、描くたびに変えられる。
 // 描画先・Render Pass・Viewportは、呼出側が設定する。
 
 //========= C++標準ライブラリ インクルード=========
@@ -32,7 +32,8 @@ public:
   void Uninit();
 
   //========= 描画関数=========
-  // 全ての部品を描く。部品ごとに、材質の拡散色をparams.colorへ掛け、画像の有無に合わせて画像の使用を決める。自発光は、params（全ての部品へ）と、部品の材質（その部品だけ）の合計。
+  // 全ての部品を描く。部品ごとに、材質の拡散色をparams.colorへ掛け、画像の有無に合わせて画像の使用を決める。
+  // 自発光: params.emissiveStrengthが0以下なら、各部品は、材質の自発光色を使う。0より大きければ、材質に自発光色がある部品（光る面）だけ、params.emissiveColor × params.emissiveStrengthに置き換える（他の部品は、発光なし）。
   // 未初期化なら、何もしない。PipelineのBegin系で、Shader・定数Bufferを設定済みであること。
   // context: 描画に使う即時Context。
   // pipeline: Objectの定数を転送するPipeline。借用し、保持しない。
@@ -67,8 +68,10 @@ private:
     ShadowModelRenderer renderer{};
     // 材質の拡散色。Drawで、params.colorへ掛ける。
     XMFLOAT4 color{1.0f,1.0f,1.0f,1.0f};
-    // 材質の自発光色。画像を持たない材質だけ、モデルのファイルの値。Drawで、paramsの自発光へ加える。既定は黒（発光なし）。
+    // 材質の自発光色。画像を持たない材質だけ、モデルのファイルの値。既定は黒（発光なし）。
     XMFLOAT3 emissive{};
+    // 光る面か。材質の自発光色が、黒でない場合だけ、true。Drawの引数で、色を置き換える対象になる。
+    bool isEmissive{};
     // 画像を使うか。画像のSRVを生成できた場合だけ、true。
     bool hasTexture{};
   };

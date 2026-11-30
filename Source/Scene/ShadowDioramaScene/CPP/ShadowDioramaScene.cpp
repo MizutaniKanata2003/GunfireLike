@@ -1,13 +1,15 @@
 ﻿#include "../H/ShadowDioramaScene.h"
 
-// 影のジオラマの最小デモの、Resource生成・静的モデルの読込と配置・光の移動・調整値の適用・更新・光ごとの深度パス・本描画・光の演出・深度マップの表示・終了を実装する。
+// 影のジオラマの最小デモの、Resource生成・静的モデルの読込と配置・光の動き・調整値の適用・更新・光ごとの深度パス・本描画・光の演出・深度マップの表示・終了を実装する。
 
 //========= C++標準ライブラリ インクルード=========
+#include <algorithm> // std::clampで、光の動きの値を範囲内へ収める。
 #include <array> // 光ごとのシャドウマップのSRVを、固定長の配列で渡す。
+#include <cmath> // std::sin・std::fmod・std::floorで、光の動きを求める。
 #include <string> // 光の位置を、ログの文字列へ変換する。
 
 //========= Windows インクルード=========
-#include <windows.h> // VK_F2・VK_TAB・'H'の仮想キーコードを使用する。
+#include <windows.h> // VK_F2・VK_TAB・'H'・'L'・'M'の仮想キーコードを使用する。
 
 //========= Framework インクルード=========
 #include "Framework/3D/H/StaticModelLoader.h"
@@ -19,7 +21,7 @@
 #include "Scene/Common/Core/H/SceneManager.h"
 #include "Scene/TitleScene/H/TitleScene.h"
 
-// 場面の寸法・色・光・カメラの値と、描画パラメーターの組立てをまとめる。
+// 場面の寸法・色・光・カメラ・光の動きの値と、描画パラメーターの組立てをまとめる。
 namespace
 {
   //========= 影の設定=========
@@ -28,14 +30,20 @@ namespace
   constexpr unsigned int ns_MONITOR_SHADOW_MAP_RESOLUTION = 1024;
   // 調整値の、影の判定のバイアスの初期値。ImGuiで調整して、確定する。
   constexpr float ns_DEFAULT_DEPTH_BIAS = 0.0005f;
+  // 環境光の色。暗い青。影の中にも加わる、全体の明るさ。
+  const XMFLOAT3 ns_AMBIENT_COLOR{0.025f,0.035f,0.08f};
+
+  //========= キー操作の設定=========
+  // 深度マップの表示、デスクライトのON/OFF、モニターのON/OFFを切り替えるキー。
+  constexpr unsigned char ns_DEPTH_VIEW_KEY = 'H';
+  constexpr unsigned char ns_LAMP_TOGGLE_KEY = 'L';
+  constexpr unsigned char ns_MONITOR_TOGGLE_KEY = 'M';
 
   //========= 深度マップ表示の設定=========
   // 深度マップを表示する正方形の1辺の長さ。単位はpixel。
   constexpr float ns_DEPTH_VIEW_SIZE = 256.0f;
   // 深度マップの表示と、描画領域の端との余白。単位はpixel。
   constexpr float ns_DEPTH_VIEW_MARGIN = 16.0f;
-  // 深度マップの表示を切り替えるキー。
-  constexpr unsigned char ns_DEPTH_VIEW_KEY = 'H';
 
   //========= 光0の設定=========
   // 光0の仮の位置と向き。ライトのモデルを読み込めなかった時だけ使う。部屋の中の、机の手前の斜め上から、机の上の中央を向く。正規化は、ShadowLightが行う。
@@ -49,6 +57,30 @@ namespace
   // 光の色と強さ。暖色の光。
   const XMFLOAT3 ns_LIGHT_COLOR{1.0f,0.85f,0.65f};
   constexpr float ns_LIGHT_INTENSITY = 1.5f;
+
+  //========= 光の動きの設定=========
+  // デスクライトの首振り。光の向きを、鉛直軸（Y軸）の回りに、振る。振れ幅（ラジアン）と、速さ（ラジアン毎秒）。
+  constexpr float ns_LAMP_SWING_AMPLITUDE = 0.2f;
+  constexpr float ns_LAMP_SWING_SPEED = 0.9f;
+  // デスクライトの明滅。ゆっくり変わる2つの波の積が、しきい値を超えた時に、明るさが下がる。下がる深さ（0〜1）と、下がっている間の細かい震えの速さ（ラジアン毎秒）。
+  constexpr float ns_LAMP_FLICKER_DEPTH = 0.6f;
+  constexpr float ns_LAMP_FLICKER_THRESHOLD = 0.5f;
+  constexpr float ns_LAMP_FLICKER_JITTER_SPEED = 60.0f;
+  // モニターの画面と光の色の、見本（青・赤・緑）。この順に、ゆっくり変わる。
+  constexpr std::size_t ns_SCREEN_COLOR_COUNT = 3;
+  const XMFLOAT3 ns_SCREEN_COLORS[ns_SCREEN_COLOR_COUNT]{XMFLOAT3{0.45f,0.65f,0.95f},XMFLOAT3{0.95f,0.35f,0.30f},XMFLOAT3{0.35f,0.90f,0.50f}};
+  // 色が1周する時間（秒）。色ごとに、この時間の3分の1。
+  constexpr float ns_SCREEN_COLOR_PERIOD = 18.0f;
+  // 1つの色の時間のうち、色を保つ割合。残りの時間で、次の色へ変わる。
+  constexpr float ns_SCREEN_COLOR_HOLD_RATIO = 0.6f;
+  // 2枚目のモニターの色の変化を、1枚目より遅らせる時間（秒）。
+  constexpr float ns_SCREEN_COLOR_OFFSET = 4.0f;
+  // モニターの光の明滅の、深さ（強さに対する割合）と、速さ（ラジアン毎秒）。
+  constexpr float ns_MONITOR_PULSE_DEPTH = 0.12f;
+  constexpr float ns_MONITOR_PULSE_SPEED = 5.0f;
+  // 配置の順（机・モニター2つ・…）の中の、最初のモニターの番号と、モニターの数。ShadowDioramaLayoutの置く順と同じ。
+  constexpr std::size_t ns_FIRST_MONITOR_PLACEMENT = 1;
+  constexpr std::size_t ns_MONITOR_COUNT = 2;
 
   //========= カメラの設定=========
   // カメラの初期位置。部屋の中の、机の手前で、机の上の高さより上。
@@ -90,6 +122,35 @@ namespace
     return SHADOW_ROOM_PARAMS{XMFLOAT3{ns_ROOM_WIDTH,ns_ROOM_HEIGHT,ns_ROOM_DEPTH},ns_FLOOR_TILE_SIZE,ns_WALL_TILE_SIZE,
       ns_FLOOR_TEXTURE_PATH,ns_WALL_TEXTURE_PATH,ns_ROOM_COLOR,ns_ROOM_COLOR};
   }
+
+  // デスクライトの明るさ（0〜1）を、経過時間から求める。普段は1で、ときどき、速い震えを伴って、下がる。
+  // seconds: Sceneの経過時間。単位は秒。
+  float CalculateLampBrightness(float seconds)
+  {
+    // ゆっくり変わる2つの波の積が、しきい値を超えた分だけ、下がる量を決める（滑らかに増え、自乗で立ち上がる）。
+    const float slow_wave = std::sin(seconds * 0.7f) * std::sin(seconds * 1.9f + 0.6f);
+    const float dip = std::clamp((slow_wave - ns_LAMP_FLICKER_THRESHOLD) / (1.0f - ns_LAMP_FLICKER_THRESHOLD),0.0f,1.0f);
+
+    // 下がっている間は、細かく震わせる。
+    const float jitter = 0.6f + 0.4f * std::sin(seconds * ns_LAMP_FLICKER_JITTER_SPEED);
+    return 1.0f - ns_LAMP_FLICKER_DEPTH * dip * dip * jitter;
+  }
+
+  // モニターの画面と光の色を、経過時間から求める。青→赤→緑の順に、1つの色を保ってから、次の色へ滑らかに変わる。
+  // seconds: 色の変化の経過時間。単位は秒。
+  XMFLOAT3 CalculateScreenColor(float seconds)
+  {
+    // 1周を色の数で分けた位置から、今の色と次の色と、その間の割合を求める。割合は、保つ時間の後だけ増える。
+    const float position = std::fmod(seconds / ns_SCREEN_COLOR_PERIOD,1.0f) * static_cast<float>(ns_SCREEN_COLOR_COUNT);
+    const std::size_t from = static_cast<std::size_t>(position) % ns_SCREEN_COLOR_COUNT;
+    const std::size_t to = (from + 1) % ns_SCREEN_COLOR_COUNT;
+    const float ratio = std::clamp((position - std::floor(position) - ns_SCREEN_COLOR_HOLD_RATIO) / (1.0f - ns_SCREEN_COLOR_HOLD_RATIO),0.0f,1.0f);
+
+    // 割合を、滑らかにして、2色の間を補間する。
+    XMFLOAT3 color{};
+    XMStoreFloat3(&color,XMVectorLerp(XMLoadFloat3(&ns_SCREEN_COLORS[from]),XMLoadFloat3(&ns_SCREEN_COLORS[to]),ratio * ratio * (3.0f - 2.0f * ratio)));
+    return color;
+  }
 }
 
 //========= 生成関数=========
@@ -125,16 +186,17 @@ bool ShadowDioramaScene::Init()
   // 静的モデルを読み込む。失敗したモデルは、描かないだけで、Sceneは続ける。
   LoadStaticModels(*device);
 
-  // 調整値・光0・カメラの初期値を設定してから、モデルを配置する。配置の最後に、光を、デスクライトの頭とモニターの画面へ移す（置けなかった光は、仮のまま・使わない）。
+  // 調整値・光0・カメラの初期値を設定してから、モデルを配置し、光の基準を、デスクライトの頭とモニターの画面へ置く。最後に、最初の光の設定を、光へ反映する。
   SetupLightAndCamera();
   PlaceStaticModels();
+  AnimateLights();
 
   // マウス操作を有効にする。解除は、遷移先のSceneが行う。
   m_inputSystem.SetMouseCaptureEnabled(true);
   return true;
 }
 
-// 遷移・マウス操作と深度マップ表示の切替・調整値の適用・カメラの更新を行う。
+// 遷移・マウス操作と、表示・光のON/OFFの切替・光の動き・調整値の適用・カメラの更新を行う。
 void ShadowDioramaScene::Update(float deltaTime)
 {
   // F2が押されたフレームで、タイトルへの遷移を予約し、このフレームの更新を終える。
@@ -148,13 +210,21 @@ void ShadowDioramaScene::Update(float deltaTime)
     m_inputSystem.SetMouseCaptureEnabled(!m_inputSystem.IsMouseCaptureEnabled());
   }
 
-  // Hが押されたフレームで、深度マップの表示を切り替える。
+  // Hで深度マップの表示を、Lでデスクライトを、Mでモニターを、それぞれ切り替える。
   if(m_inputSystem.IsKeyTriggered(ns_DEPTH_VIEW_KEY)){
     m_isDepthMapVisible = !m_isDepthMapVisible;
   }
+  if(m_inputSystem.IsKeyTriggered(ns_LAMP_TOGGLE_KEY)){
+    m_isLampOn = !m_isLampOn;
+  }
+  if(m_inputSystem.IsKeyTriggered(ns_MONITOR_TOGGLE_KEY)){
+    m_isMonitorOn = !m_isMonitorOn;
+  }
 
-  // 前フレームまでにImGuiで編集された調整値を、光0・カメラ・深度パスへ反映する。
+  // 前フレームまでにImGuiで編集された調整値を反映し、時間を進めて、光を動かす。
   ApplyDebugSettings();
+  m_elapsedSeconds += deltaTime;
+  AnimateLights();
 
   // Capture中だけ、FreeCameraが向きと位置を更新する。
   m_freeCamera.Update(m_inputSystem,deltaTime);
@@ -237,28 +307,26 @@ void ShadowDioramaScene::LoadStaticModels(ID3D11Device& device)
   }
 }
 
-// 静的モデルの変換行列を求め、光を、デスクライトの頭と、モニターの画面へ移す。
+// 静的モデルの変換行列を求め、光の基準の設定を、デスクライトの頭と、モニターの画面へ置く。
 void ShadowDioramaScene::PlaceStaticModels()
 {
   // 変換行列を求める。デスクライトの光を向ける位置も、同時に求まる。
   XMFLOAT3 lamp_target{};
   ShadowDioramaLayout::CalculateWorlds(m_staticModels,m_placementWorlds,lamp_target);
 
-  // 光0を、デスクライトの頭へ移す。ライトを置けなければ、仮の位置のまま。位置は、ログへ出して、確認できるようにする。
+  // 光0の基準を、デスクライトの頭へ移す。ライトを置けなければ、仮の位置のまま。位置は、ログへ出して、確認できるようにする。
   SHADOW_LIGHT_SETTINGS& lamp_light = m_debugSettings.light;
   if(ShadowDioramaLayout::CalculateLampLight(m_staticModels,m_placementWorlds,lamp_target,lamp_light)){
-    ApplyDebugSettings();
     Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_GRAPHICS,L"光0を、デスクライトの頭へ移しました: " + std::to_wstring(lamp_light.position.x)
                   + L", " + std::to_wstring(lamp_light.position.y) + L", " + std::to_wstring(lamp_light.position.z));
   }
 
-  // モニターを置けた分だけ、光1・2を、画面の位置へ置く。置けなかったモニターの光は、使わない（光の数を、詰める）。
+  // モニターを置けた分だけ、光1・2の基準を、画面の位置へ置く。置けなかったモニターの光は、使わない（光の数を、詰める）。
   m_lightCount = 1;
-  for(std::size_t monitor_number = 0; monitor_number < 2; ++monitor_number){
-    SHADOW_LIGHT_SETTINGS monitor_light{};
+  for(std::size_t monitor_number = 0; monitor_number < ns_MONITOR_COUNT; ++monitor_number){
+    SHADOW_LIGHT_SETTINGS& monitor_light = m_monitorLightBases[m_lightCount - 1];
     if(!ShadowDioramaLayout::CalculateMonitorLight(m_staticModels,m_placementWorlds,monitor_number,monitor_light))continue;
 
-    m_lights[m_lightCount].SetSettings(monitor_light);
     ++m_lightCount;
   }
 }
@@ -276,19 +344,19 @@ void ShadowDioramaScene::SetupLightAndCamera()
   light_settings.color = ns_LIGHT_COLOR;
   light_settings.intensity = ns_LIGHT_INTENSITY;
   m_debugSettings.depthBias = ns_DEFAULT_DEPTH_BIAS;
+  m_debugSettings.ambientColor = ns_AMBIENT_COLOR;
 
-  // カメラは、机の手前から、机の上を見る。調整値を、光0とカメラへ反映する。
+  // カメラは、机の手前から、机の上を見る。調整値を、カメラへ反映する。
   m_freeCamera.SetPosition(ns_CAMERA_POSITION);
   m_freeCamera.SetRotation(0.0f,ns_CAMERA_PITCH_RADIANS);
   ApplyDebugSettings();
 }
 
 //========= 更新の補助関数=========
-// 調整値を、光0・FreeCamera・深度パスのCullへ反映する。
+// 調整値のうち、FreeCameraの移動速度と、深度パスのCullを反映する。
 void ShadowDioramaScene::ApplyDebugSettings()
 {
-  // 光0の設定と、カメラの移動速度を反映する。
-  m_lights[0].SetSettings(m_debugSettings.light);
+  // カメラの移動速度を反映する。
   m_freeCamera.SetMoveSpeed(m_debugSettings.cameraMoveSpeed);
 
   // 前面Cullの設定が、適用済みと同じなら、深度パスは作り直さない。
@@ -299,6 +367,31 @@ void ShadowDioramaScene::ApplyDebugSettings()
   ID3D11Device* device = m_graphicsSystem.GetDevice();
   if(device != nullptr && !m_shadowPass.Initialize(*device,GetDepthCullMode(m_isFrontFaceCullApplied))){
     Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_GRAPHICS,L"ShadowDioramaSceneの深度パスの作り直しに失敗しました。");
+  }
+}
+
+// 経過時間から、光ごとの今の設定を求めて、光へ反映する。
+void ShadowDioramaScene::AnimateLights()
+{
+  // デスクライト: 調整値の設定を基準に、向きを鉛直軸の回りに振り、強さへ、明滅の明るさを掛ける。OFFなら、明るさ0。
+  SHADOW_LIGHT_SETTINGS lamp = m_debugSettings.light;
+  m_lampBrightness = m_isLampOn ? CalculateLampBrightness(m_elapsedSeconds) : 0.0f;
+  const float swing = ns_LAMP_SWING_AMPLITUDE * std::sin(m_elapsedSeconds * ns_LAMP_SWING_SPEED);
+  XMStoreFloat3(&lamp.direction,XMVector3TransformNormal(XMLoadFloat3(&lamp.direction),XMMatrixRotationY(swing)));
+  lamp.intensity *= m_lampBrightness;
+  m_lights[0].SetSettings(lamp);
+
+  // モニター: 基準の設定に、画面の色（2枚目は、遅らせる）と、強さの明滅を加える。OFFなら、画面も光も黒（光の色が0）。
+  for(unsigned int light_index = 1; light_index < m_lightCount; ++light_index){
+    const std::size_t monitor_index = light_index - 1;
+    const float monitor_seconds = m_elapsedSeconds + ns_SCREEN_COLOR_OFFSET * static_cast<float>(monitor_index);
+    const XMFLOAT3 screen_color = m_isMonitorOn ? CalculateScreenColor(monitor_seconds) : XMFLOAT3{};
+
+    SHADOW_LIGHT_SETTINGS monitor = m_monitorLightBases[monitor_index];
+    monitor.color = screen_color;
+    monitor.intensity *= 1.0f + ns_MONITOR_PULSE_DEPTH * std::sin(monitor_seconds * ns_MONITOR_PULSE_SPEED);
+    m_lights[light_index].SetSettings(monitor);
+    m_monitorScreenColors[monitor_index] = screen_color;
   }
 }
 
@@ -344,11 +437,19 @@ void ShadowDioramaScene::RenderLit(ID3D11DeviceContext& context,float aspectRati
   m_pipeline.BindShadowMaps(context,shadow_views);
   m_shadowPass.BindComparisonSampler(context);
 
-  // 全モデルを描いた後に、電球を描く。続けて、半透明の設定へ切り替えて、光0の光の筋を、最後に描く（光の筋は、シャドウマップを読むため、SRVの解除の前に描く）。
+  // 全モデルを描いた後に、デスクライトがONなら、電球を、今の明るさで描く。
   DrawModels(context);
-  m_glow.DrawBulb(context,m_pipeline,m_lights[0].GetSettings());
+  SHADOW_LIGHT_SETTINGS bulb_light = m_lights[0].GetSettings();
+  bulb_light.color = XMFLOAT3{bulb_light.color.x * m_lampBrightness,bulb_light.color.y * m_lampBrightness,bulb_light.color.z * m_lampBrightness};
+  if(m_isLampOn){
+    m_glow.DrawBulb(context,m_pipeline,bulb_light);
+  }
+
+  // 半透明の設定へ切り替えて、光0の光の筋を、最後に描く（光の筋は、シャドウマップを読むため、SRVの解除の前に描く）。
   m_graphicsSystem.SetRenderPass(e_RenderPass::e_TRANSPARENT);
-  m_glow.DrawBeam(context,m_pipeline,m_lights[0].GetSettings());
+  if(m_isLampOn){
+    m_glow.DrawBeam(context,m_pipeline,m_lights[0].GetSettings());
+  }
 
   // シャドウマップのSRVを解除する。次の深度パスで、同じTextureを書き込めるようにする。
   ShadowPass::UnbindShadowMaps(context);
@@ -385,6 +486,12 @@ void ShadowDioramaScene::DrawModels(ID3D11DeviceContext& context) const
     SHADOW_DRAW_PARAMS params{};
     params.worldMatrix = m_placementWorlds[index];
     params.color = ns_STATIC_MODEL_COLOR;
+
+    // モニターは、画面の色を、今の色（OFFなら黒）へ置き換える。
+    if(index >= ns_FIRST_MONITOR_PLACEMENT && index < ns_FIRST_MONITOR_PLACEMENT + ns_MONITOR_COUNT){
+      params.emissiveColor = m_monitorScreenColors[index - ns_FIRST_MONITOR_PLACEMENT];
+      params.emissiveStrength = 1.0f;
+    }
     model.Draw(context,m_pipeline,params);
   }
 }

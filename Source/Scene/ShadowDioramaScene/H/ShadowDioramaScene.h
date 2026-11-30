@@ -2,13 +2,14 @@
 
 // 影のジオラマの最小デモ（部屋・Spot光3灯・机の上に並べた静的モデル・デスクライトの光の演出）を描くSceneを担当する。ゲームの本編とは独立して、リアルタイムの深度バッファシャドウを確認するために使う。
 // 影の機能（ShadowMap・ShadowPass・ShadowLight・ShadowLitPipeline・ShadowModelRenderer・ShadowModel）と、デバッグ用のFreeCameraを組み合わせる。
-// 光は、デスクライトの頭から出る光（光0。ImGuiの調整値で動かせる）と、2つのモニターの画面から出る淡い光（光1・2）の3灯。光ごとに、シャドウマップを持ち、深度パスを繰り返す。
+// 光は、デスクライトの頭から出る光（光0。ImGuiの調整値が基準）と、2つのモニターの画面から出る淡い光（光1・2）の3灯。光ごとに、シャドウマップを持ち、深度パスを繰り返す。
+// 光は、時間で動く。デスクライトは、首を振り、ときどき明滅する。モニターは、画面と光の色が、青・赤・緑の順にゆっくり変わり、少し明滅する。環境光は、暗い青。
 // 部屋（床と4枚の壁。ShadowDioramaRoom）の中に、読み込んだ6つのモデル（机・モニター・キーボード・マウス・PC・ライト）を、置く。置き方と光の位置は、ShadowDioramaLayoutが決める。
 // ライトのモデルを読み込めない場合は、光0を、机の手前の斜め上の、仮の位置へ置く。光0の位置には、電球と光の筋（ShadowLampGlow）を描く。
-// Scene切替とフェード進行はSceneManagerへ任せ、共有Systemは所有しない。操作: マウス=視線、W/A/S/D=移動、Q/E=下降・上昇、Shift=加速、Tab=マウス操作の切替、H=光0の深度マップの表示、F2=タイトルへ戻る。
+// Scene切替とフェード進行はSceneManagerへ任せ、共有Systemは所有しない。操作: マウス=視線、W/A/S/D=移動、Q/E=下降・上昇、Shift=加速、Tab=マウス操作の切替、H=光0の深度マップの表示、L=デスクライトのON/OFF、M=モニターのON/OFF、F2=タイトルへ戻る。
 
 //========= C++標準ライブラリ インクルード=========
-#include <array> // 光ごとの光・シャドウマップを、固定長の配列で保持する。
+#include <array> // 光ごとの光・シャドウマップ・色を、固定長の配列で保持する。
 #include <cstddef> // std::size_tで、モデル・光の数を表す。
 
 //========= Scene インクルード=========
@@ -51,8 +52,8 @@ public:
   // 影のResourceと部屋と光の演出を生成し、調整値・光・カメラの初期値を設定し、静的モデルを読み込んで配置して、光をデスクライトの頭とモニターの画面へ移し、マウスキャプチャを有効にする。
   // 戻り値: 影のResourceと部屋を生成できたらtrue。静的モデルと光の演出の失敗は、ログに残し、そのモデル・演出だけを描かず、全体の失敗にはしない。失敗した場合は、Finalize後にfalse。
   bool Init() override;
-  // F2でタイトルへの遷移を予約し、Tabでマウス操作を、Hで深度マップの表示を切り替え、調整値を適用して、Capture中だけFreeCameraを更新する。
-  // deltaTime: 経過時間。単位は秒。カメラの移動量に使う。
+  // F2でタイトルへの遷移を予約し、Tabでマウス操作を、Hで深度マップの表示を、LとMで光のON/OFFを切り替え、時間を進めて光を動かし、調整値を適用して、Capture中だけFreeCameraを更新する。
+  // deltaTime: 経過時間。単位は秒。光の動きと、カメラの移動量に使う。
   void Update(float deltaTime) override;
   // 調整ウィンドウを表示し、光ごとの深度パスで、光から見た深度を描いた後に、通常の描画先へ、影付きで描く。表示中なら、深度マップも描く。描画先の幅または高さが0なら、モデルは描かない。
   void Draw() override;
@@ -76,20 +77,22 @@ private:
   // 6つの静的モデルを、ファイルから読み込む。読込または生成に失敗したモデルは、描かない。失敗はログへ記録される。
   // device: 生成に使うDevice。
   void LoadStaticModels(ID3D11Device& device);
-  // 読み込んだ静的モデルの変換行列を求め、光を、デスクライトの頭と、モニターの画面へ移す。読み込めなかったモデルの光は、使わない（光の数を減らす）。
+  // 読み込んだ静的モデルの変換行列を求め、光の基準の設定を、デスクライトの頭と、モニターの画面へ置く。読み込めなかったモデルの光は、使わない（光の数を減らす）。
   void PlaceStaticModels();
-  // 調整値の初期値（光0・カメラの移動速度）と、FreeCameraの初期の位置・向きを設定し、光0へ反映する。
+  // 調整値の初期値（光0・環境光・カメラの移動速度）と、FreeCameraの初期の位置・向きを設定する。
   void SetupLightAndCamera();
 
   //========= 更新の補助関数=========
-  // 調整値を、光0・FreeCamera・深度パスのCullへ反映する。Cullの設定が変わった場合は、深度パスを作り直す。
+  // 調整値のうち、FreeCameraの移動速度と、深度パスのCullを反映する。Cullの設定が変わった場合は、深度パスを作り直す。
   void ApplyDebugSettings();
+  // 経過時間から、光ごとの今の設定を求めて、光へ反映する。デスクライト（光0）は、調整値の設定を基準に、向きを振り、強さを明滅させる。モニター（光1・2）は、基準の設定に、画面の色と、強さの明滅を加える。画面の色も、ここで求める。
+  void AnimateLights();
 
   //========= 描画の補助関数=========
   // 光ごとに、光から見た深度を、その光のシャドウマップへ描く。開始できない光は、飛ばす。
   // context: 描画に使う即時Context。
   void RenderShadowDepth(ID3D11DeviceContext& context);
-  // 通常の描画先へ、全ての光のシャドウマップを読みながら、影付きで描く。モデルを描いた後に、電球と、光の筋を描く。
+  // 通常の描画先へ、全ての光のシャドウマップを読みながら、影付きで描く。モデルを描いた後に、電球と、光の筋を描く（デスクライトがOFFの間は描かない）。
   // context: 描画に使う即時Context。
   // aspectRatio: 描画領域の幅 / 高さ。透視投影に使う。
   void RenderLit(ID3D11DeviceContext& context,float aspectRatio);
@@ -98,7 +101,7 @@ private:
   // renderWidth: 描画領域の幅。単位はpixel。
   // renderHeight: 描画領域の高さ。単位はpixel。
   void RenderDepthMapView(ID3D11DeviceContext& context,unsigned int renderWidth,unsigned int renderHeight);
-  // 部屋と、配置した静的モデルを、それぞれの位置・色で描く。深度パスと本描画の、両方で使う。PipelineのBegin系で、Shader・定数Bufferを設定済みであること。
+  // 部屋と、配置した静的モデルを、それぞれの位置・色で描く。モニターは、画面の色を、今の色へ置き換える。深度パスと本描画の、両方で使う。PipelineのBegin系で、Shader・定数Bufferを設定済みであること。
   // context: 描画に使う即時Context。
   void DrawModels(ID3D11DeviceContext& context) const;
 
@@ -113,13 +116,27 @@ private:
   //========= カメラ・光=========
   // 自由に飛び回る視点。
   FreeCamera m_freeCamera{};
-  // 影を落とすSpot光。0=デスクライト、1・2=モニター。光0の設定は、調整値から、毎フレーム反映する。光1・2の設定は、配置の時に、1回だけ入れる。
+  // 影を落とすSpot光。0=デスクライト、1・2=モニター。毎フレーム、AnimateLightsが、今の設定を入れる。
   std::array<ShadowLight,ns_MAX_LIGHT_COUNT> m_lights{};
   // 有効な光の数。1〜3。ライトのモデルを読み込めなくても、光0は、仮の位置で使うため、1以上。モニターを置けた分だけ、光1・2を足す。
   unsigned int m_lightCount{1};
+  // モニターの光の、基準の設定。位置・向き・円錐・射程・強さ。添字は、モニターの番号（光の番号-1）。配置の時に、1回だけ入れる。
+  std::array<SHADOW_LIGHT_SETTINGS,2> m_monitorLightBases{};
+
+  //========= 光の動き=========
+  // Sceneの経過時間。単位は秒。光の動きの基準。
+  float m_elapsedSeconds{};
+  // デスクライトがONか。Lキーで切り替える。
+  bool m_isLampOn{true};
+  // モニター（画面と光）がONか。Mキーで切り替える。
+  bool m_isMonitorOn{true};
+  // デスクライトの今の明るさ。0〜1。ONの間は、明滅で下がる。OFFなら0。電球の明るさに使う。
+  float m_lampBrightness{1.0f};
+  // モニターの画面の今の色。添字は、モニターの番号。OFFなら黒。モニターの描画で、画面の自発光の色になる。
+  std::array<XMFLOAT3,2> m_monitorScreenColors{};
 
   //========= 調整値=========
-  // ImGuiで編集する調整値。Initで初期値を設定し、Updateで適用する。光の設定は、光0のもの。
+  // ImGuiで編集する調整値。Initで初期値を設定し、Updateで適用する。光の設定は、光0の基準の値。
   SHADOW_DEBUG_SETTINGS m_debugSettings{};
   // 現在の深度パスに適用済みの、前面Cullの設定。調整値との差で、深度パスの作り直しを判断する。
   bool m_isFrontFaceCullApplied{};

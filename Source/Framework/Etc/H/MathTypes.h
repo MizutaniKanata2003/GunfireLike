@@ -142,3 +142,4 @@ using DirectX::XMVector3Dot;
 using DirectX::XMMatrixRotationAxis;
 using DirectX::XMVectorSubtract;
 using DirectX::XMVectorScale;
+using DirectX::XMMatrixRotationY;
