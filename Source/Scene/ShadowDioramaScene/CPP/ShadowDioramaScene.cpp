@@ -1,6 +1,6 @@
 ﻿#include "../H/ShadowDioramaScene.h"
 
-// 影のジオラマの最小デモの、Resource生成・静的モデルの読込と配置・光の移動・調整値の適用・更新・深度パス・本描画・光の演出・深度マップの表示・終了を実装する。
+// 影のジオラマの最小デモの、Resource生成・静的モデルの読込と配置・光の移動・調整値の適用・更新・光ごとの深度パス・本描画・光の演出・深度マップの表示・終了を実装する。
 
 //========= C++標準ライブラリ インクルード=========
 #include <array> // 光ごとのシャドウマップのSRVを、固定長の配列で渡す。
@@ -19,12 +19,13 @@
 #include "Scene/Common/Core/H/SceneManager.h"
 #include "Scene/TitleScene/H/TitleScene.h"
 
-// 場面の寸法・色・光・カメラ・モデルの配置の値と、描画パラメーターの組立てをまとめる。
+// 場面の寸法・色・光・カメラの値と、描画パラメーターの組立てをまとめる。
 namespace
 {
   //========= 影の設定=========
-  // シャドウマップの解像度。pixel単位。2048で、床の影の輪郭が見える。
+  // 光0（デスクライト）と、光1・2（モニター）の、シャドウマップの解像度。pixel単位。デスクライトは、広い範囲を照らすため、高くする。
   constexpr unsigned int ns_SHADOW_MAP_RESOLUTION = 2048;
+  constexpr unsigned int ns_MONITOR_SHADOW_MAP_RESOLUTION = 1024;
   // 調整値の、影の判定のバイアスの初期値。ImGuiで調整して、確定する。
   constexpr float ns_DEFAULT_DEPTH_BIAS = 0.0005f;
 
@@ -36,8 +37,8 @@ namespace
   // 深度マップの表示を切り替えるキー。
   constexpr unsigned char ns_DEPTH_VIEW_KEY = 'H';
 
-  //========= 光の設定=========
-  // 光の仮の位置と向き。ライトのモデルを読み込めなかった時だけ使う。部屋の中の、机の手前の斜め上から、机の上の中央を向く。正規化は、ShadowLightが行う。
+  //========= 光0の設定=========
+  // 光0の仮の位置と向き。ライトのモデルを読み込めなかった時だけ使う。部屋の中の、机の手前の斜め上から、机の上の中央を向く。正規化は、ShadowLightが行う。
   const XMFLOAT3 ns_LIGHT_POSITION{0.8f,3.0f,1.0f};
   const XMFLOAT3 ns_LIGHT_DIRECTION{-0.8f,-1.54f,2.25f};
   // 円錐の内側と外側の半角。単位は度。
@@ -48,10 +49,6 @@ namespace
   // 光の色と強さ。暖色の光。
   const XMFLOAT3 ns_LIGHT_COLOR{1.0f,0.85f,0.65f};
   constexpr float ns_LIGHT_INTENSITY = 1.5f;
-  // デスクライトの頭の位置を、ライトのモデルの最も高い頂点から、下げる割合。モデルの高さに対する割合。頭（かさ）の縁より少し下にして、かさの内側に光源が入らないようにする。
-  constexpr float ns_LAMP_HEAD_DROP_RATIO = 0.33f;
-  // 光を向ける位置の、机の中心からのXとZ。天板の上の、キーボードとモニターの間あたり。
-  const XMFLOAT2 ns_LIGHT_TARGET_OFFSET{-0.10f,-0.15f};
 
   //========= カメラの設定=========
   // カメラの初期位置。部屋の中の、机の手前で、机の上の高さより上。
@@ -65,7 +62,7 @@ namespace
   constexpr float ns_FAR_PLANE = 100.0f;
 
   //========= 部屋の設定=========
-  // 部屋の幅・高さ・奥行き。単位はワールド距離。原点が、床の中心。高さは、天井を作らない前提で、机の約5倍の高い壁にする。
+  // 部屋の幅・高さ・奥行き。単位はワールド距離。原点が、床の中心。高さは、天井を作らない前提で、机の約5倍の高い壁にする。奥行きの半分が、奥の壁のZ座標で、ShadowDioramaLayoutの机の位置と合わせる。
   constexpr float ns_ROOM_WIDTH = 8.0f;
   constexpr float ns_ROOM_HEIGHT = 8.0f;
   constexpr float ns_ROOM_DEPTH = 8.0f;
@@ -77,83 +74,8 @@ namespace
   constexpr wchar_t ns_WALL_TEXTURE_PATH[] = L"Assets/Textures/Wall.png";
   // 床と壁へ乗算する色。白で、画像の色のまま描く。
   const XMFLOAT4 ns_ROOM_COLOR{1.0f,1.0f,1.0f,1.0f};
-  // 奥の壁のZ座標。机とPCの背面を、この壁へ付ける。
-  constexpr float ns_BACK_WALL_Z = ns_ROOM_DEPTH * 0.5f;
-  // 机の中心の、ワールド座標のX。
-  constexpr float ns_DESK_CENTER_X = 0.0f;
-
-  //========= 静的モデルのファイル=========
-  // 読み込む静的モデルのファイル。机・モニター・キーボード・マウス・PC・ライトの順。作業ディレクトリ基準。
-  const wchar_t* const ns_STATIC_MODEL_PATHS[ShadowDioramaScene::ns_STATIC_MODEL_COUNT]
-  {
-    L"Assets/Models/ShadowDiorama/Desk/desk.obj",
-    L"Assets/Models/ShadowDiorama/Monitor/computerScreen.obj",
-    L"Assets/Models/ShadowDiorama/Keyboard/computerKeyboard.obj",
-    L"Assets/Models/ShadowDiorama/Mouse/Mouse.obj",
-    L"Assets/Models/ShadowDiorama/PC/Case.obj",
-    L"Assets/Models/ShadowDiorama/Light/Model/lamp.fbx"
-  };
-  // 静的モデルの、配列の添字。ns_STATIC_MODEL_PATHSの並びと同じ。
-  constexpr std::size_t ns_MODEL_DESK = 0;
-  constexpr std::size_t ns_MODEL_MONITOR = 1;
-  constexpr std::size_t ns_MODEL_KEYBOARD = 2;
-  constexpr std::size_t ns_MODEL_MOUSE = 3;
-  constexpr std::size_t ns_MODEL_PC = 4;
-  constexpr std::size_t ns_MODEL_LIGHT = 5;
-  // 配置の表の中の、デスクライトの添字。
-  constexpr std::size_t ns_PLACEMENT_LIGHT = 6;
-
-  //========= 静的モデルの配置=========
-  // 静的モデル1つの置き方。モデルごとに、元の大きさが違う（机とモニターとPCはメートル、マウスは約3cmが1単位、ライトはミリメートル）ため、倍率で、そろえる。全体は、実寸の2倍の大きさ。
-  struct STATIC_MODEL_PLACEMENT
-  {
-    // 使うモデルの添字。
-    std::size_t modelIndex{};
-    // 机の中心からの位置。X=机の右（机に座った人から見て右）、Z=机の奥。単位はワールド距離。机の上に置くモデルは、接地面が天板の外へ出る場合、天板の内側へ寄せられる。
-    XMFLOAT2 deskOffset{};
-    // 机の上に置くか。trueなら、机の天板の高さに置く。falseなら、床に置く。
-    bool isOnDesk{};
-    // モデルの空間から、そろえる、一様な倍率。
-    float scale{1.0f};
-    // Y軸の回転角。単位はラジアン。モデルの正面（+Z側）を、手前（-Z側）へ向けるため、全て180度。
-    float yawRadians{};
-  };
-
-  // 机のモデルを読み込めなかった時に使う、机の天板の高さ・幅・奥行き。
-  constexpr float ns_FALLBACK_DESK_TOP = 1.46f;
-  constexpr float ns_FALLBACK_DESK_WIDTH = 2.8f;
-  constexpr float ns_FALLBACK_DESK_DEPTH = 1.5f;
-  // 天板の縁から、接地面を内側へ離す距離。単位はワールド距離。
-  constexpr float ns_DESK_EDGE_MARGIN = 0.05f;
-  // モデルの正面を、手前へ向ける回転角。180度。
-  constexpr float ns_FACE_FRONT_YAW = 3.14159265f;
-
-  // 置く静的モデルの表。机・モニター2つ・キーボード・マウス・PC・ライトの順。倍率は、モデルの境界の箱の大きさ（読込のログ）から、実寸の2倍になるよう決めた値。
-  // モニターは、奥側の端へ寄せる（奥行き約0.29、机の中心から奥へ0.58）。ライトは、奥行き約0.4の薄い形のため、モニターと重ならないよう、モニターの手前（机の中心から奥へ0.18）に置く。
-  // PCは、壁へ背面を付ける（机の中心から奥へ0.3）。
-  const STATIC_MODEL_PLACEMENT ns_PLACEMENTS[ShadowDioramaScene::ns_PLACEMENT_COUNT]
-  {
-    {ns_MODEL_DESK,XMFLOAT2{0.0f,0.0f},false,3.8f,ns_FACE_FRONT_YAW},
-    {ns_MODEL_MONITOR,XMFLOAT2{-0.60f,0.58f},true,2.8f,ns_FACE_FRONT_YAW},
-    {ns_MODEL_MONITOR,XMFLOAT2{0.60f,0.58f},true,2.8f,ns_FACE_FRONT_YAW},
-    {ns_MODEL_KEYBOARD,XMFLOAT2{-0.10f,-0.30f},true,3.12f,ns_FACE_FRONT_YAW},
-    {ns_MODEL_MOUSE,XMFLOAT2{0.60f,-0.30f},true,0.066f,ns_FACE_FRONT_YAW},
-    {ns_MODEL_PC,XMFLOAT2{1.96f,0.30f},false,1.44f,ns_FACE_FRONT_YAW},
-    {ns_MODEL_LIGHT,XMFLOAT2{-1.28f,0.18f},true,0.002f,ns_FACE_FRONT_YAW}
-  };
   // 静的モデルへ掛ける乗算色。白で、モデルの材質の色のまま描く。
   const XMFLOAT4 ns_STATIC_MODEL_COLOR{1.0f,1.0f,1.0f,1.0f};
-
-  // 変換行列と色から、画像・自発光を使わない、描画パラメーターを作る。
-  // worldMatrix: モデルの空間から、ワールドへの変換行列。
-  // color: 乗算するRGBA色。
-  SHADOW_DRAW_PARAMS MakeDrawParams(const XMMATRIX& worldMatrix,const XMFLOAT4& color)
-  {
-    SHADOW_DRAW_PARAMS params{};
-    XMStoreFloat4x4(&params.worldMatrix,worldMatrix);
-    params.color = color;
-    return params;
-  }
 
   // 前面Cullの設定を、深度パスのCull Modeへ変換する。
   // isFrontFaceCull: trueなら前面を切り捨てる。
@@ -167,24 +89,6 @@ namespace
   {
     return SHADOW_ROOM_PARAMS{XMFLOAT3{ns_ROOM_WIDTH,ns_ROOM_HEIGHT,ns_ROOM_DEPTH},ns_FLOOR_TILE_SIZE,ns_WALL_TILE_SIZE,
       ns_FLOOR_TEXTURE_PATH,ns_WALL_TEXTURE_PATH,ns_ROOM_COLOR,ns_ROOM_COLOR};
-  }
-
-  // 静的モデルを、底面の中心を原点へ合わせ、倍率と回転を掛けて、指定の位置へ置く変換行列を作る。
-  // model: 境界の箱を持つモデル。
-  // placement: 倍率・回転・机からの位置。
-  // deskCenter: 机の中心の、ワールド座標のXとZ。
-  // baseHeight: 底面を置くY座標。机の上なら、机の天板の高さ。
-  XMMATRIX MakePlacementWorld(const ShadowModel& model,const STATIC_MODEL_PLACEMENT& placement,const XMFLOAT2& deskCenter,float baseHeight)
-  {
-    // 底面（最小Y）の中心を、原点へ移す。行ベクトルの順で、移動、拡大、回転、移動の順に適用する。
-    const XMFLOAT3& minimum = model.GetBoundsMin();
-    const XMFLOAT3& maximum = model.GetBoundsMax();
-    const float center_x = (minimum.x + maximum.x) * 0.5f;
-    const float center_z = (minimum.z + maximum.z) * 0.5f;
-    return XMMatrixTranslation(-center_x,-minimum.y,-center_z)
-      * XMMatrixScaling(placement.scale,placement.scale,placement.scale)
-      * XMMatrixRotationRollPitchYaw(0.0f,placement.yawRadians,0.0f)
-      * XMMatrixTranslation(deskCenter.x + placement.deskOffset.x,baseHeight,deskCenter.y + placement.deskOffset.y);
   }
 }
 
@@ -201,7 +105,7 @@ void ShadowDioramaScene::Initialize()
   // 初期化処理の共通呼出順を維持し、Resource生成はInitで行う。
 }
 
-// 影のResourceと部屋を生成し、調整値を設定してから、静的モデルを配置し、光をデスクライトの頭へ移す。
+// 影のResourceと部屋を生成し、調整値を設定してから、静的モデルを配置し、光を移す。
 bool ShadowDioramaScene::Init()
 {
   // Deviceがなければ、Resourceを生成できない。
@@ -221,7 +125,7 @@ bool ShadowDioramaScene::Init()
   // 静的モデルを読み込む。失敗したモデルは、描かないだけで、Sceneは続ける。
   LoadStaticModels(*device);
 
-  // 調整値・光・カメラの初期値を設定してから、モデルを配置する。配置の最後に、光を、デスクライトの頭へ移す（ライトを置けなければ、仮の光のまま）。
+  // 調整値・光0・カメラの初期値を設定してから、モデルを配置する。配置の最後に、光を、デスクライトの頭とモニターの画面へ移す（置けなかった光は、仮のまま・使わない）。
   SetupLightAndCamera();
   PlaceStaticModels();
 
@@ -249,7 +153,7 @@ void ShadowDioramaScene::Update(float deltaTime)
     m_isDepthMapVisible = !m_isDepthMapVisible;
   }
 
-  // 前フレームまでにImGuiで編集された調整値を、光・カメラ・深度パスへ反映する。
+  // 前フレームまでにImGuiで編集された調整値を、光0・カメラ・深度パスへ反映する。
   ApplyDebugSettings();
 
   // Capture中だけ、FreeCameraが向きと位置を更新する。
@@ -268,7 +172,7 @@ void ShadowDioramaScene::Draw()
   const unsigned int render_height = m_graphicsSystem.GetRenderHeight();
   if(context == nullptr || !m_pipeline.IsValid() || render_width == 0 || render_height == 0)return;
 
-  // 光から見た深度を描いてから、通常の描画先へ、影付きで描く。
+  // 光ごとに深度を描いてから、通常の描画先へ、影付きで描く。
   RenderShadowDepth(*context);
   RenderLit(*context,static_cast<float>(render_width) / static_cast<float>(render_height));
 
@@ -289,18 +193,26 @@ void ShadowDioramaScene::Finalize()
   m_room.Uninit();
   m_depthViewer.Uninit();
   m_shadowPass.Uninit();
-  m_shadowMap.Uninit();
+  for(ShadowMap& shadow_map : m_shadowMaps){
+    shadow_map.Uninit();
+  }
   m_pipeline.Uninit();
 }
 
 //========= 生成の補助関数=========
-// Pipeline・シャドウマップ・深度パス・深度表示を生成する。
+// Pipeline・光ごとのシャドウマップ・深度パス・深度表示を生成する。
 bool ShadowDioramaScene::CreateShadowResources(ID3D11Device& device)
 {
   // 最初に失敗した時点で、falseを返す。深度パスのCullは、調整値の既定（背面）で作る。
   m_isFrontFaceCullApplied = m_debugSettings.isFrontFaceCull;
-  return m_pipeline.Initialize(&device) && m_shadowMap.Initialize(device,ns_SHADOW_MAP_RESOLUTION)
-    && m_shadowPass.Initialize(device,GetDepthCullMode(m_isFrontFaceCullApplied)) && m_depthViewer.Initialize(&device);
+  if(!m_pipeline.Initialize(&device))return false;
+
+  // 光0は高い解像度、光1・2（モニター）は低い解像度で、シャドウマップを作る。
+  for(std::size_t light_index = 0; light_index < m_shadowMaps.size(); ++light_index){
+    const unsigned int resolution = light_index == 0 ? ns_SHADOW_MAP_RESOLUTION : ns_MONITOR_SHADOW_MAP_RESOLUTION;
+    if(!m_shadowMaps[light_index].Initialize(device,resolution))return false;
+  }
+  return m_shadowPass.Initialize(device,GetDepthCullMode(m_isFrontFaceCullApplied)) && m_depthViewer.Initialize(&device);
 }
 
 // 部屋（床と4枚の壁）と、光の演出を生成する。
@@ -317,73 +229,44 @@ void ShadowDioramaScene::LoadStaticModels(ID3D11Device& device)
   const StaticModelLoader loader{};
 
   // モデルごとに、読込とBufferの生成を行う。失敗の理由は、各処理がログへ記録し、失敗したモデルは、未初期化のまま残す。
-  for(std::size_t index = 0; index < ns_STATIC_MODEL_COUNT; ++index){
+  for(std::size_t index = 0; index < ShadowDioramaLayout::ns_MODEL_COUNT; ++index){
     STATIC_MODEL_DATA data{};
-    if(!loader.Load(ns_STATIC_MODEL_PATHS[index],data))continue;
+    if(!loader.Load(ShadowDioramaLayout::GetModelPath(index),data))continue;
 
     static_cast<void>(m_staticModels[index].Initialize(&device,data));
   }
 }
 
-// 静的モデルの変換行列を、配置の表から求め、光を、デスクライトの頭へ移す。
+// 静的モデルの変換行列を求め、光を、デスクライトの頭と、モニターの画面へ移す。
 void ShadowDioramaScene::PlaceStaticModels()
 {
-  // 机の天板の高さ・幅・奥行きを、机の境界の箱と、机の倍率から求める。机を読み込めなかった場合は、既定の値を使う。
-  const ShadowModel& desk = m_staticModels[ns_MODEL_DESK];
-  const float desk_scale = ns_PLACEMENTS[0].scale;
-  const float desk_top = desk.IsValid() ? desk.GetBoundsMax().y * desk_scale : ns_FALLBACK_DESK_TOP;
-  const float desk_width = desk.IsValid() ? (desk.GetBoundsMax().x - desk.GetBoundsMin().x) * desk_scale : ns_FALLBACK_DESK_WIDTH;
-  const float desk_depth = desk.IsValid() ? (desk.GetBoundsMax().z - desk.GetBoundsMin().z) * desk_scale : ns_FALLBACK_DESK_DEPTH;
+  // 変換行列を求める。デスクライトの光を向ける位置も、同時に求まる。
+  XMFLOAT3 lamp_target{};
+  ShadowDioramaLayout::CalculateWorlds(m_staticModels,m_placementWorlds,lamp_target);
 
-  // 机の中心は、背面が奥の壁へ付く位置にする。天板の範囲は、机の中心から、縁の余白だけ内側にした範囲。
-  const XMFLOAT2 desk_center{ns_DESK_CENTER_X,ns_BACK_WALL_Z - desk_depth * 0.5f};
-  const XMFLOAT2 top_minimum{desk_center.x - desk_width * 0.5f + ns_DESK_EDGE_MARGIN,desk_center.y - desk_depth * 0.5f + ns_DESK_EDGE_MARGIN};
-  const XMFLOAT2 top_maximum{desk_center.x + desk_width * 0.5f - ns_DESK_EDGE_MARGIN,desk_center.y + desk_depth * 0.5f - ns_DESK_EDGE_MARGIN};
-
-  // 表の順に、読み込めたモデルだけ、変換行列を求める。机の上に置くモデルは、天板の高さへ置き、接地面を天板の内側へ寄せる。それ以外は、床へ置く。
-  for(std::size_t index = 0; index < ns_PLACEMENT_COUNT; ++index){
-    const STATIC_MODEL_PLACEMENT& placement = ns_PLACEMENTS[index];
-    const ShadowModel& model = m_staticModels[placement.modelIndex];
-    if(!model.IsValid())continue;
-
-    XMMATRIX world = MakePlacementWorld(model,placement,desk_center,placement.isOnDesk ? desk_top : 0.0f);
-    if(placement.isOnDesk){
-      const XMFLOAT2 shift = model.CalculateFootprintShift(world,top_minimum,top_maximum);
-      world = world * XMMatrixTranslation(shift.x,0.0f,shift.y);
-    }
-    XMStoreFloat4x4(&m_placementWorlds[index],world);
+  // 光0を、デスクライトの頭へ移す。ライトを置けなければ、仮の位置のまま。位置は、ログへ出して、確認できるようにする。
+  SHADOW_LIGHT_SETTINGS& lamp_light = m_debugSettings.light;
+  if(ShadowDioramaLayout::CalculateLampLight(m_staticModels,m_placementWorlds,lamp_target,lamp_light)){
+    ApplyDebugSettings();
+    Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_GRAPHICS,L"光0を、デスクライトの頭へ移しました: " + std::to_wstring(lamp_light.position.x)
+                  + L", " + std::to_wstring(lamp_light.position.y) + L", " + std::to_wstring(lamp_light.position.z));
   }
 
-  // 光を、デスクライトの頭から、天板の上の目標へ向ける。
-  AimDeskLight(XMFLOAT3{desk_center.x + ns_LIGHT_TARGET_OFFSET.x,desk_top,desk_center.y + ns_LIGHT_TARGET_OFFSET.y});
-}
+  // モニターを置けた分だけ、光1・2を、画面の位置へ置く。置けなかったモニターの光は、使わない（光の数を、詰める）。
+  m_lightCount = 1;
+  for(std::size_t monitor_number = 0; monitor_number < 2; ++monitor_number){
+    SHADOW_LIGHT_SETTINGS monitor_light{};
+    if(!ShadowDioramaLayout::CalculateMonitorLight(m_staticModels,m_placementWorlds,monitor_number,monitor_light))continue;
 
-// 光を、デスクライトの頭へ移し、目標へ向ける。
-void ShadowDioramaScene::AimDeskLight(const XMFLOAT3& target)
-{
-  const ShadowModel& lamp = m_staticModels[ns_MODEL_LIGHT];
-  if(!lamp.IsValid())return;
-
-  // 頭の位置を、最も高い頂点から、モデルの高さの一定の割合だけ下げた位置にして、ワールドへ変換する。
-  const XMFLOAT3& top = lamp.GetTopPoint();
-  const float height = lamp.GetBoundsMax().y - lamp.GetBoundsMin().y;
-  const XMVECTOR head_local = XMVectorSet(top.x,top.y - height * ns_LAMP_HEAD_DROP_RATIO,top.z,1.0f);
-  XMFLOAT3 head{};
-  XMStoreFloat3(&head,XMVector3TransformCoord(head_local,XMLoadFloat4x4(&m_placementWorlds[ns_PLACEMENT_LIGHT])));
-
-  // 調整値の光の位置と向きを置き換え、光へ反映する。位置は、ログへ出して、確認できるようにする。
-  SHADOW_LIGHT_SETTINGS& light_settings = m_debugSettings.light;
-  light_settings.position = head;
-  light_settings.direction = XMFLOAT3{target.x - head.x,target.y - head.y,target.z - head.z};
-  ApplyDebugSettings();
-  Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_GRAPHICS,
-                L"光を、デスクライトの頭へ移しました: " + std::to_wstring(head.x) + L", " + std::to_wstring(head.y) + L", " + std::to_wstring(head.z));
+    m_lights[m_lightCount].SetSettings(monitor_light);
+    ++m_lightCount;
+  }
 }
 
 // 調整値の初期値と、カメラの初期値を設定する。
 void ShadowDioramaScene::SetupLightAndCamera()
 {
-  // Spot光の位置・向き・円錐・射程・色・強さを、調整値へ入れる。位置と向きは、仮の値で、ライトを置けた時は、PlaceStaticModelsが置き換える。範囲外の値は、ShadowLightが補正する。
+  // 光0の位置・向き・円錐・射程・色・強さを、調整値へ入れる。位置と向きは、仮の値で、ライトを置けた時は、PlaceStaticModelsが置き換える。範囲外の値は、ShadowLightが補正する。
   SHADOW_LIGHT_SETTINGS& light_settings = m_debugSettings.light;
   light_settings.position = ns_LIGHT_POSITION;
   light_settings.direction = ns_LIGHT_DIRECTION;
@@ -394,18 +277,18 @@ void ShadowDioramaScene::SetupLightAndCamera()
   light_settings.intensity = ns_LIGHT_INTENSITY;
   m_debugSettings.depthBias = ns_DEFAULT_DEPTH_BIAS;
 
-  // カメラは、机の手前から、机の上を見る。調整値を、光とカメラへ反映する。
+  // カメラは、机の手前から、机の上を見る。調整値を、光0とカメラへ反映する。
   m_freeCamera.SetPosition(ns_CAMERA_POSITION);
   m_freeCamera.SetRotation(0.0f,ns_CAMERA_PITCH_RADIANS);
   ApplyDebugSettings();
 }
 
 //========= 更新の補助関数=========
-// 調整値を、光・FreeCamera・深度パスのCullへ反映する。
+// 調整値を、光0・FreeCamera・深度パスのCullへ反映する。
 void ShadowDioramaScene::ApplyDebugSettings()
 {
-  // 光の設定と、カメラの移動速度を反映する。
-  m_light.SetSettings(m_debugSettings.light);
+  // 光0の設定と、カメラの移動速度を反映する。
+  m_lights[0].SetSettings(m_debugSettings.light);
   m_freeCamera.SetMoveSpeed(m_debugSettings.cameraMoveSpeed);
 
   // 前面Cullの設定が、適用済みと同じなら、深度パスは作り直さない。
@@ -420,17 +303,19 @@ void ShadowDioramaScene::ApplyDebugSettings()
 }
 
 //========= 描画の補助関数=========
-// 光から見た深度を、シャドウマップへ描く。
+// 光ごとに、光から見た深度を、その光のシャドウマップへ描く。
 void ShadowDioramaScene::RenderShadowDepth(ID3D11DeviceContext& context)
 {
-  // 深度パスを開始できなければ、描かない。開始時に、描画先・Viewport・Stateを保存し、深度をClearする。
-  if(!m_shadowPass.Begin(context,m_shadowMap))return;
+  for(unsigned int light_index = 0; light_index < m_lightCount; ++light_index){
+    // 深度パスを開始できなければ、この光は飛ばす。開始時に、描画先・Viewport・Stateを保存し、深度をClearする。
+    if(!m_shadowPass.Begin(context,m_shadowMaps[light_index]))continue;
 
-  // 光のView・Projectionを使って、全モデルを描く。描き終えたら、保存した描画先とStateへ戻す。
-  const CAMERA_MATRICES light_camera{m_light.GetViewMatrix(),m_light.GetProjectionMatrix()};
-  m_pipeline.BeginDepthPass(context,light_camera);
-  DrawModels(context);
-  m_shadowPass.End(context);
+    // この光のView・Projectionを使って、全モデルを描く。描き終えたら、保存した描画先とStateへ戻す。
+    const CAMERA_MATRICES light_camera{m_lights[light_index].GetViewMatrix(),m_lights[light_index].GetProjectionMatrix()};
+    m_pipeline.BeginDepthPass(context,light_camera);
+    DrawModels(context);
+    m_shadowPass.End(context);
+  }
 }
 
 // 通常の描画先へ、影付きで描く。
@@ -443,43 +328,47 @@ void ShadowDioramaScene::RenderLit(ID3D11DeviceContext& context,float aspectRati
   const CAMERA_MATRICES camera{m_freeCamera.GetViewMatrix(),
     XMMatrixPerspectiveFovLH(XMConvertToRadians(ns_FIELD_OF_VIEW_DEGREES),aspectRatio,ns_NEAR_PLANE,ns_FAR_PLANE)};
 
-  // 光0の定数と環境光を入れる。PCFの間隔は、シャドウマップの1画素の大きさへ、調整値の倍率を掛ける。光の数は1。
+  // 有効な光ごとに、定数と、シャドウマップのSRVを入れる。PCFの間隔は、その光のシャドウマップの1画素の大きさへ、調整値の倍率を掛ける。使わない光のSRVは、nullptrのまま。
   SHADOW_SCENE_CONSTANTS scene{};
-  scene.lights[0] = m_light.MakeConstants(m_debugSettings.depthBias,m_shadowMap.GetTexelSize() * m_debugSettings.pcfSpread,m_debugSettings.isShadowEnabled);
+  std::array<ID3D11ShaderResourceView*,SHADOW_LIGHT::ns_MAX_LIGHT_COUNT> shadow_views{};
+  for(unsigned int light_index = 0; light_index < m_lightCount; ++light_index){
+    scene.lights[light_index] = m_lights[light_index].MakeConstants(m_debugSettings.depthBias,
+                                                                    m_shadowMaps[light_index].GetTexelSize() * m_debugSettings.pcfSpread,m_debugSettings.isShadowEnabled);
+    shadow_views[light_index] = m_shadowMaps[light_index].GetShaderResourceView();
+  }
   scene.ambientColor = m_debugSettings.ambientColor;
-  scene.lightCount = 1;
+  scene.lightCount = m_lightCount;
 
-  // 影付きの描画の設定をして、光0のシャドウマップと比較Samplerを接続する。光1・2は、使わない。
-  const std::array<ID3D11ShaderResourceView*,SHADOW_LIGHT::ns_MAX_LIGHT_COUNT> shadow_views{m_shadowMap.GetShaderResourceView()};
+  // 影付きの描画の設定をして、光ごとのシャドウマップと比較Samplerを接続する。
   m_pipeline.BeginLitPass(context,camera,scene);
   m_pipeline.BindShadowMaps(context,shadow_views);
   m_shadowPass.BindComparisonSampler(context);
 
-  // 全モデルを描いた後に、電球を描く。続けて、半透明の設定へ切り替えて、光の筋を、最後に描く（光の筋は、シャドウマップを読むため、SRVの解除の前に描く）。
+  // 全モデルを描いた後に、電球を描く。続けて、半透明の設定へ切り替えて、光0の光の筋を、最後に描く（光の筋は、シャドウマップを読むため、SRVの解除の前に描く）。
   DrawModels(context);
-  m_glow.DrawBulb(context,m_pipeline,m_light.GetSettings());
+  m_glow.DrawBulb(context,m_pipeline,m_lights[0].GetSettings());
   m_graphicsSystem.SetRenderPass(e_RenderPass::e_TRANSPARENT);
-  m_glow.DrawBeam(context,m_pipeline,m_light.GetSettings());
+  m_glow.DrawBeam(context,m_pipeline,m_lights[0].GetSettings());
 
   // シャドウマップのSRVを解除する。次の深度パスで、同じTextureを書き込めるようにする。
   ShadowPass::UnbindShadowMaps(context);
 }
 
-// シャドウマップを、描画領域の右下へ、濃淡の画像として描く。
+// 光0のシャドウマップを、描画領域の右下へ、濃淡の画像として描く。
 void ShadowDioramaScene::RenderDepthMapView(ID3D11DeviceContext& context,unsigned int renderWidth,unsigned int renderHeight)
 {
   // 深度の比較・書込をしない、画面UIの設定へ切り替える。
   m_graphicsSystem.SetRenderPass(e_RenderPass::e_SCREEN_UI);
 
-  // 描画領域の右下へ、余白を空けて置く。距離の範囲は、補正済みの光の近方Clip距離と射程を使う（Projectionの遠方Clipと同じ値）。
-  const SHADOW_LIGHT_SETTINGS& light_settings = m_light.GetSettings();
+  // 描画領域の右下へ、余白を空けて置く。距離の範囲は、補正済みの光0の近方Clip距離と射程を使う（Projectionの遠方Clipと同じ値）。
+  const SHADOW_LIGHT_SETTINGS& light_settings = m_lights[0].GetSettings();
   DEPTH_VIEW_PARAMS params{};
   params.size = ns_DEPTH_VIEW_SIZE;
   params.left = static_cast<float>(renderWidth) - ns_DEPTH_VIEW_SIZE - ns_DEPTH_VIEW_MARGIN;
   params.top = static_cast<float>(renderHeight) - ns_DEPTH_VIEW_SIZE - ns_DEPTH_VIEW_MARGIN;
   params.nearPlane = light_settings.nearPlane;
   params.farPlane = light_settings.range;
-  m_depthViewer.Draw(context,m_shadowMap.GetShaderResourceView(),params);
+  m_depthViewer.Draw(context,m_shadowMaps[0].GetShaderResourceView(),params);
 }
 
 // 部屋と、配置した静的モデルを、それぞれの位置・色で描く。
@@ -488,11 +377,14 @@ void ShadowDioramaScene::DrawModels(ID3D11DeviceContext& context) const
   // 床と4枚の壁を描く。
   m_room.Draw(context,m_pipeline);
 
-  // 配置の表の順に、静的モデルを描く。読込に失敗したモデルは、描かない。色は、モデルの材質のまま。
-  for(std::size_t index = 0; index < ns_PLACEMENT_COUNT; ++index){
-    const ShadowModel& model = m_staticModels[ns_PLACEMENTS[index].modelIndex];
+  // 置く順に、静的モデルを描く。読込に失敗したモデルは、描かない。色は、モデルの材質のまま。
+  for(std::size_t index = 0; index < ShadowDioramaLayout::ns_PLACEMENT_COUNT; ++index){
+    const ShadowModel& model = m_staticModels[ShadowDioramaLayout::GetPlacementModelIndex(index)];
     if(!model.IsValid())continue;
 
-    model.Draw(context,m_pipeline,MakeDrawParams(XMLoadFloat4x4(&m_placementWorlds[index]),ns_STATIC_MODEL_COLOR));
+    SHADOW_DRAW_PARAMS params{};
+    params.worldMatrix = m_placementWorlds[index];
+    params.color = ns_STATIC_MODEL_COLOR;
+    model.Draw(context,m_pipeline,params);
   }
 }

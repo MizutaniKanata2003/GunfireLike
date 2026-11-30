@@ -295,6 +295,7 @@ xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
     <ClCompile Include="Source\Scene\GameScene\CPP\WeaponView.cpp" />
     <ClCompile Include="Source\Scene\ResultScene\CPP\ResultScene.cpp" />
     <ClCompile Include="Source\Scene\ShadowDioramaScene\CPP\ShadowDioramaDebugUi.cpp" />
+    <ClCompile Include="Source\Scene\ShadowDioramaScene\CPP\ShadowDioramaLayout.cpp" />
     <ClCompile Include="Source\Scene\ShadowDioramaScene\CPP\ShadowDioramaRoom.cpp" />
     <ClCompile Include="Source\Scene\ShadowDioramaScene\CPP\ShadowDioramaScene.cpp" />
     <ClCompile Include="Source\Scene\TitleScene\CPP\TitleScene.cpp" />
@@ -432,6 +433,7 @@ xcopy /E /I /Y "$(ProjectDir)Assets" "$(OutDir)Assets"</Command>
     <ClInclude Include="Source\Scene\GameScene\H\WeaponView.h" />
     <ClInclude Include="Source\Scene\ResultScene\H\ResultScene.h" />
     <ClInclude Include="Source\Scene\ShadowDioramaScene\H\ShadowDioramaDebugUi.h" />
+    <ClInclude Include="Source\Scene\ShadowDioramaScene\H\ShadowDioramaLayout.h" />
     <ClInclude Include="Source\Scene\ShadowDioramaScene\H\ShadowDioramaRoom.h" />
     <ClInclude Include="Source\Scene\ShadowDioramaScene\H\ShadowDioramaScene.h" />
     <ClInclude Include="Source\Scene\TitleScene\H\TitleScene.h" />

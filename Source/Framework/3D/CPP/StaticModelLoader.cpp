@@ -2,6 +2,7 @@
 
 // 静的モデルの読込を実装する。Assimpの読込と、左手系への変換、ノードの変換の頂点への反映、部品・材質・境界の箱の取り出し、概要のログを行う。
 // 厚みのない水平な部品（モデルの底面に置かれた、足元の板や床の目印）は、床と同じ高さで重なって、ちらつくため、描かずに除く。
+// 材質の自発光色は、OBJ（mtlのKe）だけ読む。FBXは、書き出しの既定値（白など）が入りやすく、モデル全体が光ってしまうため、読まない。
 // 画像のファイルを探す補助関数は、SkinnedModelLoader.cppと同じ作りになり、重複として検出されるが、例外とする（規約02の13.8）。
 // 理由は、SkinnedModelLoader.cppが500行の上限に近く、共通化のために、既存の読込を変更すると、スキニングのモデル（敵・銃）の回帰を招くこと。共通化は、Framework整理（S22）で別に扱う。
 
@@ -14,7 +15,7 @@
 #include <utility> // std::moveで、部品を、出力へ移す。
 
 //========= Windows インクルード=========
-#include <windows.h> // WideCharToMultiByte・MultiByteToWideCharで、パスとログの文字列を、UTF-8とワイド文字の間で変換する。
+#include <windows.h> // WideCharToMultiByte・MultiByteToWideCharで、パスとログの文字列を、UTF-8とワイド文字の間で変換する。_wcsicmpで、拡張子を比べる。
 
 //========= 外部ライブラリ インクルード=========
 #include <assimp/Importer.hpp>
@@ -35,6 +36,8 @@ namespace
     | aiProcess_PreTransformVertices | aiProcess_ConvertToLeftHanded;
   // モデルの外の画像を探す時の、モデルと同じ階層にある、画像のフォルダーの名前。モデルのフォルダー、その中のこのフォルダー、モデルのフォルダーの親の中のこのフォルダーの順に探す。
   constexpr wchar_t ns_TEXTURE_FOLDER_NAME[] = L"Textures";
+  // 材質の自発光色を読まない、モデルのファイルの拡張子。
+  constexpr wchar_t ns_FBX_EXTENSION[] = L".fbx";
   // 部品のY方向の厚みが、この値以下なら、厚みのない水平な部品として、描かずに除く。単位は、モデルの空間の長さ。
   constexpr float ns_FLAT_PART_THICKNESS = 0.0001f;
   // 境界の箱の初期値に使う、floatの最大値。
@@ -111,20 +114,23 @@ namespace
     return material.GetTexture(aiTextureType_DIFFUSE,0,&outPath) == AI_SUCCESS || material.GetTexture(aiTextureType_BASE_COLOR,0,&outPath) == AI_SUCCESS;
   }
 
-  // 1つの材質から、色と画像を取り出す。画像の中身が取り出せた場合は、拡散色を白にして、画像の色が暗くならないようにする。
+  // 1つの材質から、色と画像を取り出す。画像の中身が取り出せた場合は、拡散色を白にして、画像の色が暗くならないようにする。自発光色は、FBX以外だけ読む。
   // material: 取り出し元の材質。
-  // modelFilePath: モデルのパス。モデルの外の画像を探す起点。
+  // modelFilePath: モデルのパス。モデルの外の画像を探す起点で、拡張子から、自発光色を読むかも決める。
   // scene: 埋め込まれた画像の取得先。
   STATIC_MODEL_MATERIAL ConvertMaterial(const aiMaterial& material,const std::filesystem::path& modelFilePath,const aiScene& scene)
   {
-    // 拡散色と自発光の色を、取れたものだけ入れる。取れなければ、既定値（白・黒）のまま。
+    // 拡散色を、取れたら入れる。取れなければ、既定値（白）のまま。
     STATIC_MODEL_MATERIAL result{};
     aiColor4D diffuse{};
     if(material.Get(AI_MATKEY_COLOR_DIFFUSE,diffuse) == AI_SUCCESS){
       result.diffuseColor = XMFLOAT4{diffuse.r,diffuse.g,diffuse.b,1.0f};
     }
+
+    // 自発光色は、FBX以外だけ、取れたら入れる。FBXは、既定値が入りやすいため、黒（発光なし）のまま。
     aiColor3D emissive{};
-    if(material.Get(AI_MATKEY_COLOR_EMISSIVE,emissive) == AI_SUCCESS){
+    const bool is_fbx = _wcsicmp(modelFilePath.extension().c_str(),ns_FBX_EXTENSION) == 0;
+    if(!is_fbx && material.Get(AI_MATKEY_COLOR_EMISSIVE,emissive) == AI_SUCCESS){
       result.emissiveColor = XMFLOAT3{emissive.r,emissive.g,emissive.b};
     }
 
