@@ -222,8 +222,6 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClCompile Include="Source\Framework\3D\CPP\BasicColorPipeline.cpp" />
     <ClCompile Include="Source\Debug\CPP\DebugLineRenderer.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\PrimitiveMeshFactory.cpp" />
-    <ClCompile Include="Source\Framework\3D\CPP\ShadowDust.cpp" />
-    <ClCompile Include="Source\Framework\3D\CPP\ShadowLampGlow.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\ShadowLitPipeline.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\ShadowModel.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\ShadowModelRenderer.cpp" />
@@ -300,12 +298,6 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClCompile Include="Source\Scene\GameScene\CPP\ShopFlow.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\WeaponView.cpp" />
     <ClCompile Include="Source\Scene\ResultScene\CPP\ResultScene.cpp" />
-    <ClCompile Include="Source\Scene\ShadowDioramaScene\CPP\ShadowDioramaDebugUi.cpp" />
-    <ClCompile Include="Source\Scene\ShadowDioramaScene\CPP\ShadowDioramaGhost.cpp" />
-    <ClCompile Include="Source\Scene\ShadowDioramaScene\CPP\ShadowDioramaLayout.cpp" />
-    <ClCompile Include="Source\Scene\ShadowDioramaScene\CPP\ShadowDioramaRoom.cpp" />
-    <ClCompile Include="Source\Scene\ShadowDioramaScene\CPP\ShadowDioramaRoomLight.cpp" />
-    <ClCompile Include="Source\Scene\ShadowDioramaScene\CPP\ShadowDioramaScene.cpp" />
     <ClCompile Include="Source\Scene\TitleScene\CPP\TitleScene.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -325,8 +317,6 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClInclude Include="Source\Debug\H\DebugLineRenderer.h" />
     <ClInclude Include="Source\Framework\3D\H\CameraMatrices.h" />
     <ClInclude Include="Source\Framework\3D\H\PrimitiveMeshFactory.h" />
-    <ClInclude Include="Source\Framework\3D\H\ShadowDust.h" />
-    <ClInclude Include="Source\Framework\3D\H\ShadowLampGlow.h" />
     <ClInclude Include="Source\Framework\3D\H\ShadowLitPipeline.h" />
     <ClInclude Include="Source\Framework\3D\H\ShadowModel.h" />
     <ClInclude Include="Source\Framework\3D\H\ShadowModelRenderer.h" />
@@ -442,12 +432,6 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClInclude Include="Source\Scene\GameScene\H\ShopFlow.h" />
     <ClInclude Include="Source\Scene\GameScene\H\WeaponView.h" />
     <ClInclude Include="Source\Scene\ResultScene\H\ResultScene.h" />
-    <ClInclude Include="Source\Scene\ShadowDioramaScene\H\ShadowDioramaDebugUi.h" />
-    <ClInclude Include="Source\Scene\ShadowDioramaScene\H\ShadowDioramaGhost.h" />
-    <ClInclude Include="Source\Scene\ShadowDioramaScene\H\ShadowDioramaLayout.h" />
-    <ClInclude Include="Source\Scene\ShadowDioramaScene\H\ShadowDioramaRoom.h" />
-    <ClInclude Include="Source\Scene\ShadowDioramaScene\H\ShadowDioramaRoomLight.h" />
-    <ClInclude Include="Source\Scene\ShadowDioramaScene\H\ShadowDioramaScene.h" />
     <ClInclude Include="Source\Scene\TitleScene\H\TitleScene.h" />
   </ItemGroup>
   <ItemGroup>
@@ -511,20 +495,6 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)Shaders\HudVS.cso</ObjectFileOutput>
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)Shaders\HudVS.cso</ObjectFileOutput>
     </FxCompile>
-    <FxCompile Include="Source\Framework\Shaders\ShadowBeamPS.hlsl">
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
-      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">5.0</ShaderModel>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
-      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">5.0</ShaderModel>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
-      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
-      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
-      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(ProjectDir)Shaders\ShadowBeamPS.cso</ObjectFileOutput>
-      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(ProjectDir)Shaders\ShadowBeamPS.cso</ObjectFileOutput>
-      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)Shaders\ShadowBeamPS.cso</ObjectFileOutput>
-      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)Shaders\ShadowBeamPS.cso</ObjectFileOutput>
-    </FxCompile>
     <FxCompile Include="Source\Framework\Shaders\ShadowDepthViewPS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">5.0</ShaderModel>
@@ -566,14 +536,6 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(ProjectDir)Shaders\ShadowDepthVS.cso</ObjectFileOutput>
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)Shaders\ShadowDepthVS.cso</ObjectFileOutput>
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)Shaders\ShadowDepthVS.cso</ObjectFileOutput>
-    </FxCompile>
-    <FxCompile Include="Source\Framework\Shaders\ShadowDustPS.hlsl">
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
-      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5.0</ShaderModel>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
-      <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5.0</ShaderModel>
-      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)Shaders\ShadowDustPS.cso</ObjectFileOutput>
-      <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)Shaders\ShadowDustPS.cso</ObjectFileOutput>
     </FxCompile>
     <FxCompile Include="Source\Framework\Shaders\ShadowLitPS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>

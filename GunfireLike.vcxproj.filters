@@ -288,28 +288,10 @@
     <ClCompile Include="Source\Framework\DirectX\CPP\ShadowPass.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Scene\ShadowDioramaScene\CPP\ShadowDioramaDebugUi.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Scene\ShadowDioramaScene\CPP\ShadowDioramaScene.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Framework\3D\CPP\StaticModelLoader.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Source\Framework\3D\CPP\ShadowModel.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Scene\ShadowDioramaScene\CPP\ShadowDioramaRoom.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Framework\3D\CPP\ShadowLampGlow.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Scene\ShadowDioramaScene\CPP\ShadowDioramaLayout.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Scene\ShadowDioramaScene\CPP\ShadowDioramaGhost.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
   </ItemGroup>
@@ -698,12 +680,6 @@
     <ClInclude Include="Source\Framework\DirectX\H\ShadowPass.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Scene\ShadowDioramaScene\H\ShadowDioramaDebugUi.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Scene\ShadowDioramaScene\H\ShadowDioramaScene.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Framework\3D\H\StaticModelLoader.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -711,18 +687,6 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Source\Framework\3D\H\ShadowModel.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Scene\ShadowDioramaScene\H\ShadowDioramaRoom.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Framework\3D\H\ShadowLampGlow.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Scene\ShadowDioramaScene\H\ShadowDioramaLayout.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Scene\ShadowDioramaScene\H\ShadowDioramaGhost.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>
@@ -738,7 +702,6 @@
     <FxCompile Include="Source\Framework\Shaders\ShadowLitVS.hlsl" />
     <FxCompile Include="Source\Framework\Shaders\SkinnedPS.hlsl" />
     <FxCompile Include="Source\Framework\Shaders\SkinnedVS.hlsl" />
-    <FxCompile Include="Source\Framework\Shaders\ShadowBeamPS.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
