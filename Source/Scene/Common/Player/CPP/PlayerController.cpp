@@ -213,9 +213,7 @@ void PlayerController::UpdateActionState(const InputSystem& input,const PLAYER_M
   const bool is_shift_pressed = input.IsKeyPressed(VK_SHIFT);
   const bool is_crouch_pressed = input.IsKeyPressed(PLAYER_ACTION_TABLE::ns_CROUCH_KEY);
   // 左Shiftを離している間は、構えや射撃で終えたダッシュを、次の押下から再開できるようにする。
-  if(!is_shift_pressed){
-    m_isDashLocked = false;
-  }
+  if(!is_shift_pressed)m_isDashLocked = false;
 
   // 回避中・スライディング中・殴打中は、時間が経つまで、他の入力で状態を変えない（途中でやめられない）。
   if(UpdateTimedAction(is_crouch_pressed))return;
@@ -235,25 +233,19 @@ bool PlayerController::UpdateTimedAction(bool isCrouchPressed)
     // 回避は、長さを超えたら通常へ戻る。
   case PLAYER_ACTION_STATE::e_DODGE:
   // 回避の長さを超えていれば、通常へ戻る。
-  if(m_stateElapsedSeconds >= PLAYER_ACTION_TABLE::ns_DODGE_SECONDS){
-    EnterState(PLAYER_ACTION_STATE::e_NORMAL);
-  }
+  if(m_stateElapsedSeconds >= PLAYER_ACTION_TABLE::ns_DODGE_SECONDS)EnterState(PLAYER_ACTION_STATE::e_NORMAL);
   return true;
 
   // スライディングは、長さを超えたら、Cキーを押し続けていればしゃがみ、そうでなければ通常へ戻る。
   case PLAYER_ACTION_STATE::e_SLIDE:
   // スライディングの長さを超えていれば、Cキーの押下状態に応じた状態へ移る。
-  if(m_stateElapsedSeconds >= PLAYER_ACTION_TABLE::ns_SLIDE_SECONDS){
-    EnterState(isCrouchPressed ? PLAYER_ACTION_STATE::e_CROUCH : PLAYER_ACTION_STATE::e_NORMAL);
-  }
+  if(m_stateElapsedSeconds >= PLAYER_ACTION_TABLE::ns_SLIDE_SECONDS)EnterState(isCrouchPressed ? PLAYER_ACTION_STATE::e_CROUCH : PLAYER_ACTION_STATE::e_NORMAL);
   return true;
 
   // 殴打は、長さを超えたら通常へ戻る。
   case PLAYER_ACTION_STATE::e_PUNCH:
   // 殴打の長さを超えていれば、通常へ戻る。
-  if(m_stateElapsedSeconds >= PLAYER_ACTION_TABLE::ns_PUNCH_SECONDS){
-    EnterState(PLAYER_ACTION_STATE::e_NORMAL);
-  }
+  if(m_stateElapsedSeconds >= PLAYER_ACTION_TABLE::ns_PUNCH_SECONDS)EnterState(PLAYER_ACTION_STATE::e_NORMAL);
   return true;
 
   // 通常・ダッシュ・しゃがみは、時間で終わらない。入力による切替へ進む。

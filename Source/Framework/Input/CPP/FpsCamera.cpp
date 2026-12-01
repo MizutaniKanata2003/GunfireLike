@@ -65,13 +65,10 @@ void FpsCamera::UpdateRecoil(float deltaTime)
     m_recoilTargetPitch -= m_recoilTargetPitch * recovery_blend;
 
     // 十分に小さくなった目標は0へ揃え、完全に元の視線へ戻す。
-    if(std::fabs(m_recoilTargetYaw) < ns_RECOIL_SNAP_EPSILON){
-      m_recoilTargetYaw = 0.0f;
-    }
+    if(std::fabs(m_recoilTargetYaw) < ns_RECOIL_SNAP_EPSILON)m_recoilTargetYaw = 0.0f;
+
     // Pitchの目標も同様に、十分に小さければ0へ揃える。
-    if(std::fabs(m_recoilTargetPitch) < ns_RECOIL_SNAP_EPSILON){
-      m_recoilTargetPitch = 0.0f;
-    }
+    if(std::fabs(m_recoilTargetPitch) < ns_RECOIL_SNAP_EPSILON)m_recoilTargetPitch = 0.0f;
   }
 
   // 実際のずれを、目標へ滑らかに近づける。1回の更新で差を超えないよう、近づく割合は1以下に制限する。
@@ -80,13 +77,10 @@ void FpsCamera::UpdateRecoil(float deltaTime)
   m_recoilPitch += (m_recoilTargetPitch - m_recoilPitch) * follow_blend;
 
   // 目標が0で、実際のずれも十分に小さければ、0へ揃える。目標が残っている間は揃えない。
-  if(m_recoilTargetYaw == 0.0f && std::fabs(m_recoilYaw) < ns_RECOIL_SNAP_EPSILON){
-    m_recoilYaw = 0.0f;
-  }
+  if(m_recoilTargetYaw == 0.0f && std::fabs(m_recoilYaw) < ns_RECOIL_SNAP_EPSILON)m_recoilYaw = 0.0f;
+
   // Pitchも同様に、目標が0で十分に小さければ0へ揃える。
-  if(m_recoilTargetPitch == 0.0f && std::fabs(m_recoilPitch) < ns_RECOIL_SNAP_EPSILON){
-    m_recoilPitch = 0.0f;
-  }
+  if(m_recoilTargetPitch == 0.0f && std::fabs(m_recoilPitch) < ns_RECOIL_SNAP_EPSILON)m_recoilPitch = 0.0f;
 }
 
 // 反動の目標へ、引数の回転量を加え、上限を超えないよう制限して、待ち時間の経過を0へ戻す。
