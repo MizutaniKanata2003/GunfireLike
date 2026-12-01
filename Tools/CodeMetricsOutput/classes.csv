@@ -24,6 +24,8 @@ Source/Framework/3D/CPP/ObjModelRenderer.cpp,OBJ_INDEX,28,3,3
 Source/Framework/3D/CPP/ObjModelRenderer.cpp,OBJ_PARSE_STATE,39,3,3
 Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,FACE_SPEC,19,7,7
 Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,CYLINDER_SPEC,39,3,3
+Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,TRIANGLE_SPEC,51,4,4
+Source/Framework/3D/CPP/ShadowLitPipeline.cpp,SHADER_SOURCE,50,2,2
 Source/Framework/3D/H/BasicColorPipeline.h,BASIC_COLOR_VERTEX,18,2,2
 Source/Framework/3D/H/BasicColorPipeline.h,BASIC_COLOR_APPEARANCE,27,3,3
 Source/Framework/3D/H/BasicColorPipeline.h,BasicColorPipeline,38,16,6
@@ -33,9 +35,6 @@ Source/Framework/3D/H/BasicMeshRenderer.h,BasicMeshRenderer,21,31,8
 Source/Framework/3D/H/CameraMatrices.h,CAMERA_MATRICES,11,2,2
 Source/Framework/3D/H/ObjModelRenderer.h,ObjModelRenderer,25,16,6
 Source/Framework/3D/H/PrimitiveMeshFactory.h,PrimitiveMeshFactory,13,6,0
-Source/Framework/3D/H/ShadowDust.h,DUST_PARTICLE,48,7,7
-Source/Framework/3D/H/ShadowDust.h,ShadowDust,22,19,3
-Source/Framework/3D/H/ShadowLampGlow.h,ShadowLampGlow,20,10,3
 Source/Framework/3D/H/ShadowLitPipeline.h,SHADOW_MATERIAL_CONSTANTS,23,2,2
 Source/Framework/3D/H/ShadowLitPipeline.h,SHADOW_DRAW_PARAMS,32,6,6
 Source/Framework/3D/H/ShadowLitPipeline.h,ShadowLitPipeline,49,22,10
@@ -250,17 +249,4 @@ Source/Scene/GameScene/H/WeaponView.h,WEAPON_VIEW_PLACEMENT,28,4,4
 Source/Scene/GameScene/H/WeaponView.h,WEAPON_VIEW_ASSETS,78,7,7
 Source/Scene/GameScene/H/WeaponView.h,WeaponView,41,23,3
 Source/Scene/ResultScene/H/ResultScene.h,ResultScene,21,13,5
-Source/Scene/ShadowDioramaScene/CPP/ShadowDioramaLayout.cpp,STATIC_MODEL_PLACEMENT,39,5,5
-Source/Scene/ShadowDioramaScene/CPP/ShadowDioramaRoomLight.cpp,CEILING_LEVEL,15,4,4
-Source/Scene/ShadowDioramaScene/H/ShadowDioramaDebugUi.h,SHADOW_DEBUG_SETTINGS,16,7,7
-Source/Scene/ShadowDioramaScene/H/ShadowDioramaDebugUi.h,ShadowDioramaDebugUi,40,4,0
-Source/Scene/ShadowDioramaScene/H/ShadowDioramaGhost.h,ShadowDioramaGhost,17,6,1
-Source/Scene/ShadowDioramaScene/H/ShadowDioramaLayout.h,ShadowDioramaLayout,19,12,2
-Source/Scene/ShadowDioramaScene/H/ShadowDioramaRoom.h,SHADOW_ROOM_PARAMS,21,7,7
-Source/Scene/ShadowDioramaScene/H/ShadowDioramaRoom.h,ShadowDioramaRoom,40,15,8
-Source/Scene/ShadowDioramaScene/H/ShadowDioramaRoomLight.h,e_ROOM_LIGHT_MODE,18,3,0
-Source/Scene/ShadowDioramaScene/H/ShadowDioramaRoomLight.h,ROOM_LIGHT_SETTINGS,26,3,3
-Source/Scene/ShadowDioramaScene/H/ShadowDioramaRoomLight.h,ROOM_LIGHT_BLEND,37,6,6
-Source/Scene/ShadowDioramaScene/H/ShadowDioramaRoomLight.h,ShadowDioramaRoomLight,54,12,0
-Source/Scene/ShadowDioramaScene/H/ShadowDioramaScene.h,ShadowDioramaScene,44,49,29
 Source/Scene/TitleScene/H/TitleScene.h,TitleScene,21,13,5

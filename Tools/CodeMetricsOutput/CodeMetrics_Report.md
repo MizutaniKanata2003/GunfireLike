@@ -1,6 +1,6 @@
 # コード指標レポート（I1）
 
-対象: ファイル 231 個、関数 1025 個、クラス・構造体 265 個
+対象: ファイル 215 個、関数 950 個、クラス・構造体 251 個
 
 ## 1. 基準を超えた件数
 
@@ -8,10 +8,10 @@
 |---|---|---|
 | 関数の本体の行数 | 50行 | 1 |
 | ネストの深さ | 3段 | 0 |
-| 関数の引数の数 | 4個 | 2 |
-| クラスの行数・メンバー数 | 400行・15個 | 2 |
+| 関数の引数の数 | 4個 | 0 |
+| クラスの行数・メンバー数 | 400行・15個 | 1 |
 | ファイルの物理行数 | 500行 | 0 |
-| 重複（同じ並び） | 10行以上 | 16 |
+| 重複（同じ並び） | 10行以上 | 15 |
 
 
 ## 2. 関数の本体の行数（上位30）
@@ -28,17 +28,13 @@
 
 ## 4. 引数の数（上位30）
 
-| ファイル | 関数 | 行 | 引数 |
-|---|---|---|---|
-| Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp | AppendTriangle | 53 | 5 |
-| Source/Framework/3D/CPP/ShadowLitPipeline.cpp | CreateVertexShader | 55 | 5 |
+（なし）
 
 
 ## 5. クラス・構造体
 
 | ファイル | 名前 | 行 | 本体の行数 | メンバー数 |
 |---|---|---|---|---|
-| Source/Scene/ShadowDioramaScene/H/ShadowDioramaScene.h | ShadowDioramaScene | 44 | 49 | 29 |
 | Source/Debug/H/GameDebugUi.h | GAME_DEBUG_INFO | 17 | 28 | 28 |
 
 
@@ -52,9 +48,9 @@
 | 行数 | 場所（ファイル:開始行） |
 |---|---|
 | 22 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp:328<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:69 |
+| 20 | Source/Scene/ResultScene/CPP/ResultScene.cpp:15<br>Source/Scene/TitleScene/CPP/TitleScene.cpp:18 |
 | 17 | Source/Framework/DirectX/CPP/RenderStateSet.cpp:146<br>Source/Framework/DirectX/CPP/ShadowPass.cpp:142 |
 | 16 | Source/Debug/CPP/GameDebugController.cpp:47<br>Source/Scene/Common/Combat/CPP/PlayerCombatController.cpp:40<br>Source/Scene/GameScene/CPP/SessionDamageFlow.cpp:33 |
-| 14 | Source/Scene/ResultScene/CPP/ResultScene.cpp:15<br>Source/Scene/TitleScene/CPP/TitleScene.cpp:22 |
 | 14 | Source/Scene/ResultScene/H/ResultScene.h:20<br>Source/Scene/TitleScene/H/TitleScene.h:20 |
 | 13 | Source/Scene/GameScene/H/GameScene.h:18<br>Source/Scene/ResultScene/H/ResultScene.h:11<br>Source/Scene/TitleScene/H/TitleScene.h:11 |
 | 12 | Source/Framework/3D/CPP/SkinnedAnimationLoader.cpp:32<br>Source/Framework/3D/CPP/SkinnedModelLoader.cpp:45<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:48 |
@@ -63,8 +59,7 @@
 | 11 | Source/Scene/Common/Enemy/CPP/AreaTelegraph.cpp:15<br>Source/Scene/GameScene/CPP/EffectController.cpp:98 |
 | 10 | Source/Scene/Common/Enemy/CPP/BossController.cpp:44<br>Source/Scene/GameScene/CPP/SessionEconomyFlow.cpp:34 |
 | 10 | Source/Debug/CPP/GameDebugUi.cpp:18<br>Source/Debug/CPP/GameDebugUi.cpp:54<br>Source/Debug/CPP/GameDebugUi.cpp:82 |
-| 10 | Source/Debug/CPP/ShadowDepthViewer.cpp:113<br>Source/Framework/3D/CPP/ShadowLitPipeline.cpp:258 |
-| 10 | Source/Framework/3D/CPP/BasicColorPipeline.cpp:40<br>Source/Framework/3D/CPP/ShadowLitPipeline.cpp:109 |
+| 10 | Source/Framework/3D/CPP/BasicColorPipeline.cpp:40<br>Source/Framework/3D/CPP/ShadowLitPipeline.cpp:138 |
 | 10 | Source/Framework/3D/CPP/ObjModelRenderer.cpp:345<br>Source/Framework/3D/CPP/SkinnedModelRenderer.cpp:281 |
 | 10 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp:430<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:243 |
 
