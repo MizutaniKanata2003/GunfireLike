@@ -57,6 +57,13 @@ using DirectX::SoundEffectInstance;
 // AudioEngineへ渡す外部ライブラリ既定の初期化設定名。独自定数へ複製せず、元の識別子を使用する。
 using DirectX::AudioEngine_Default;
 
+//========= 数学定数=========
+// 以下は元の定数を修飾なしで参照するための宣言であり、独自の定数や単位の換算を追加するものではない。
+// 円周率π(約3.14159)。ラジアンで半周(180度)を表す。
+using DirectX::XM_PI;
+// 2π(約6.28319)。ラジアンで一周(360度)を表す。円周の分割や、周期の運動の角度を求めるために使用する。
+using DirectX::XM_2PI;
+
 //========= 行列生成関数=========
 // 以下は元の関数を修飾なしで参照するための宣言であり、独自関数や引数検証を追加するものではない。
 // X・Y・Z各軸の倍率から拡大縮小行列を生成する。距離や角度ではなく、各軸のScaleを受け取る。
@@ -65,6 +72,14 @@ using DirectX::XMMatrixScaling;
 using DirectX::XMMatrixScalingFromVector;
 // Pitch・Yaw・Rollの各角度をラジアンで受け取り、回転行列を生成する。度からの変換は利用側で行う。
 using DirectX::XMMatrixRotationRollPitchYaw;
+// X軸まわりの回転行列を生成する。角度はラジアンで受け取る。度からの変換は利用側で行う。
+using DirectX::XMMatrixRotationX;
+// Y軸まわりの回転行列を生成する。角度はラジアンで受け取る。度からの変換は利用側で行う。
+using DirectX::XMMatrixRotationY;
+// Z軸まわりの回転行列を生成する。角度はラジアンで受け取る。度からの変換は利用側で行う。
+using DirectX::XMMatrixRotationZ;
+// 任意の軸ベクトルまわりの回転行列を生成する。軸は単位の長さであること。角度はラジアンで受け取る。
+using DirectX::XMMatrixRotationAxis;
 // クォータニオンから回転行列を生成する。入力は単位の長さであること。スキニングのアニメーションの回転のキーから、行列を作るために使用する。
 using DirectX::XMMatrixRotationQuaternion;
 // X・Y・Zの移動量から平行移動行列を生成する。どの座標系で使うかは合成する利用側が決める。
@@ -99,6 +114,8 @@ using DirectX::XMConvertToRadians;
 //========= ベクトル生成・入出力関数=========
 // X・Y・Z・Wの4成分から演算用ベクトルを生成する。位置・方向などのWの選択は利用側が行う。
 using DirectX::XMVectorSet;
+// 全成分が0の演算用ベクトルを生成する。合計や平均などの計算の初期値、ゼロの位置・方向を表す値に使用する。
+using DirectX::XMVectorZero;
 // 有効なXMFLOAT3のXYZを演算用ベクトルへ読み込む。元データを所有したり位置へ自動変換したりしない。
 using DirectX::XMLoadFloat3;
 // 有効なXMFLOAT4のXYZWを演算用ベクトルへ読み込む。クォータニオンや色を、計算へ渡すために使用する。
@@ -119,10 +136,20 @@ using DirectX::XMVectorGetZ;
 using DirectX::XMVector3Normalize;
 // XYZの外積を求める。引数順を逆にすると符号が反転するため、利用側で左右方向との対応を維持する。
 using DirectX::XMVector3Cross;
-// 2つのベクトルの間を、割合で直線補間する。割合0で第1引数、1で第2引数。位置・拡大のキーの補間に使用する。
-using DirectX::XMVectorLerp;
+// XYZの内積を求める。結果は、全成分に同じ値を持つベクトルで返る。単位ベクトル同士では、2つの向きの近さ（cos）になる。
+using DirectX::XMVector3Dot;
+// XYZのベクトルの長さを求める。結果は、全成分に同じ値を持つベクトルで返る。ゼロ長の判定は利用側で行う。
+using DirectX::XMVector3Length;
+// XYZのベクトルの長さの2乗を求める。平方根を取らないため、長さの比較だけなら、Lengthより軽い。結果は、全成分に同じ値を持つベクトルで返る。
+using DirectX::XMVector3LengthSq;
 // 2つのベクトルを、成分ごとに足す。スキニングで、ノードの位置へ、水平のずれの補正量を足すために使用する。
 using DirectX::XMVectorAdd;
+// 第1引数から第2引数を、成分ごとに引く。2点の差から向きや距離を求めるために使用する。
+using DirectX::XMVectorSubtract;
+// ベクトルの全成分に、同じ倍率を掛ける。向きは変えず、長さだけを変える。
+using DirectX::XMVectorScale;
+// 2つのベクトルの間を、割合で直線補間する。割合0で第1引数、1で第2引数。位置・拡大のキーの補間に使用する。
+using DirectX::XMVectorLerp;
 // ベクトルを、行列の拡大・回転だけで変換する（移動は加えない）。位置ではなく、ずれの量や方向を、別の空間へ直すために使用する。
 using DirectX::XMVector3TransformNormal;
 
@@ -131,20 +158,3 @@ using DirectX::XMVector3TransformNormal;
 using DirectX::XMQuaternionNormalize;
 // 2つのクォータニオンの間を、割合で球面補間する。割合0で第1引数、1で第2引数。回転のキーの補間に使用する。
 using DirectX::XMQuaternionSlerp;
-
-//========= 既存の重複using宣言=========
-// 原本末尾にある同じ関数の再宣言を維持する。重複整理は今回混ぜず、新しい別名や関数実装も追加しない。
-using DirectX::XMMatrixPerspectiveFovLH;
-
-using DirectX::XMMatrixRotationX;
-using DirectX::XMMatrixRotationZ;
-using DirectX::XMVector3Dot;
-using DirectX::XMMatrixRotationAxis;
-using DirectX::XMVectorSubtract;
-using DirectX::XMVectorScale;
-using DirectX::XMMatrixRotationY;
-using DirectX::XM_PI;
-using DirectX::XM_2PI;
-using DirectX::XMVectorZero;
-using DirectX::XMVector3Length;
-using DirectX::XMVector3LengthSq;
