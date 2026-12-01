@@ -116,8 +116,8 @@ namespace
   }
 
   // 有効な重みを持つボーンかを調べる。制御用ノードなど、頂点を動かさないボーンは共有表へ追加しない。
- // bone: 調べるメッシュ側のボーン。
- // 戻り値: 正の重みが1つでもあればtrue。
+  // bone: 調べるメッシュ側のボーン。
+  // 戻り値: 正の重みが1つでもあればtrue。
   bool HasPositiveSkinWeight(const aiBone& bone)
   {
     // 頂点に影響する重みを先頭から探す。
@@ -138,14 +138,14 @@ namespace
   {
     // 行ベクトルでは C * O_shared = O_mesh なので、C = O_mesh * inverse(O_shared) とする。
     const XMFLOAT4X4 mesh_offset = ConvertMatrix(bone.mOffsetMatrix);
-    DirectX::XMVECTOR determinant{};
-    const DirectX::XMMATRIX shared_inverse = DirectX::XMMatrixInverse(&determinant,DirectX::XMLoadFloat4x4(&sharedBone.offsetMatrix));
-    const float determinant_value = DirectX::XMVectorGetX(determinant);
+    XMVECTOR determinant{};
+    const XMMATRIX shared_inverse = XMMatrixInverse(&determinant,XMLoadFloat4x4(&sharedBone.offsetMatrix));
+    const float determinant_value = XMVectorGetX(determinant);
     // 特異行列では補正できないため、部分データを呼出側へ失敗として返す。
     if(determinant_value == 0.0f)return false;
 
     XMFLOAT4X4 candidate{};
-    DirectX::XMStoreFloat4x4(&candidate,DirectX::XMMatrixMultiply(DirectX::XMLoadFloat4x4(&mesh_offset),shared_inverse));
+    XMStoreFloat4x4(&candidate,XMMatrixMultiply(XMLoadFloat4x4(&mesh_offset),shared_inverse));
     // 最初に頂点へ影響するボーンを、このメッシュの座標補正の基準にする。
     if(!hasCorrection){
       correction = candidate;
@@ -206,19 +206,19 @@ namespace
   void CorrectMeshCoordinates(const aiMesh& mesh,unsigned int baseVertex,const XMFLOAT4X4& correction,SKINNED_MODEL_DATA& model)
   {
     // 法線には、位置の変換の逆転置を使う。移動成分はTransformNormalにより使われない。
-    const DirectX::XMMATRIX transform = DirectX::XMLoadFloat4x4(&correction);
-    const DirectX::XMMATRIX normal_transform = DirectX::XMMatrixTranspose(DirectX::XMMatrixInverse(nullptr,transform));
+    const XMMATRIX transform = XMLoadFloat4x4(&correction);
+    const XMMATRIX normal_transform = XMMatrixTranspose(XMMatrixInverse(nullptr,transform));
     // 頂点を1回だけ補正し、GPU側では従来の共有ボーン行列をそのまま使う。
     for(unsigned int vertex_index = 0; vertex_index < mesh.mNumVertices; ++vertex_index){
       SKINNED_VERTEX& vertex = model.vertices[static_cast<std::size_t>(baseVertex) + vertex_index];
-      const DirectX::XMVECTOR position = DirectX::XMVector3TransformCoord(DirectX::XMLoadFloat3(&vertex.position),transform);
-      const DirectX::XMVECTOR normal = DirectX::XMVector3TransformNormal(DirectX::XMLoadFloat3(&vertex.normal),normal_transform);
-      DirectX::XMStoreFloat3(&vertex.position,position);
-      DirectX::XMStoreFloat3(&vertex.normal,DirectX::XMVector3Normalize(normal));
+      const XMVECTOR position = XMVector3TransformCoord(XMLoadFloat3(&vertex.position),transform);
+      const XMVECTOR normal = XMVector3TransformNormal(XMLoadFloat3(&vertex.normal),normal_transform);
+      XMStoreFloat3(&vertex.position,position);
+      XMStoreFloat3(&vertex.normal,XMVector3Normalize(normal));
     }
 
     // 反転を含まなければ、既存の三角形の頂点順を維持する。
-    if(DirectX::XMVectorGetX(DirectX::XMMatrixDeterminant(transform)) >= 0.0f)return;
+    if(XMVectorGetX(XMMatrixDeterminant(transform)) >= 0.0f)return;
 
     // AppendMeshが最後に追加した描画範囲の各三角形を反転し、表面の向きを維持する。
     const SKINNED_SUBMESH& submesh = model.submeshes.back();

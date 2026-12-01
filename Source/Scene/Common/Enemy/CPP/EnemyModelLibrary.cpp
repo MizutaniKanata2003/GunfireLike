@@ -24,8 +24,8 @@ namespace
   // 倍率0.01は、Mixamoのセンチメートルを、メートルへ直し、高さ約2.0にする。足元の補正-1.5は、球の中心の高さ1.0から、床の上面-0.5までの差。
   constexpr ENEMY_APPEARANCE_PARAMS ns_APPEARANCE_TABLE[ENEMY_MODEL::ns_APPEARANCE_COUNT]
   {
-    {L"Assets/Models/Enemy/Melee/Model/MeleeA.fbx",L"Assets/Models/Enemy/Melee/Animation/",0.01f,DirectX::XM_PI,-1.5f},
-    {L"Assets/Models/Enemy/Melee/Model/MeleeB.fbx",L"Assets/Models/Enemy/Melee/Animation/",0.01f,DirectX::XM_PI,-1.5f}
+    {L"Assets/Models/Enemy/Melee/Model/MeleeA.fbx",L"Assets/Models/Enemy/Melee/Animation/",0.01f,XM_PI,-1.5f},
+    {L"Assets/Models/Enemy/Melee/Model/MeleeB.fbx",L"Assets/Models/Enemy/Melee/Animation/",0.01f,XM_PI,-1.5f}
   };
 
   //========= 動きのファイル名=========

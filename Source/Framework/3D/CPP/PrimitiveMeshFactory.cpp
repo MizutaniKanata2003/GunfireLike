@@ -45,27 +45,38 @@ namespace
     unsigned int segmentCount{};
   };
 
+  //========= 三角形の指定=========
+  // 三角形1つの指定。補助関数の引数の数を減らすためにまとめる。
+  struct TRIANGLE_SPEC
+  {
+    // 三角形の頂点の添字。メッシュへ、追加済みであること。
+    unsigned int a{};
+    unsigned int b{};
+    unsigned int c{};
+    // 面の外側を向く向き。三角形の実際の向きと比べ、逆なら、bとcを入れ替える。
+    XMFLOAT3 referenceNormal{};
+  };
+
   // 三角形のIndexを、外側から見て時計回りになる順で追加する。
-  // mesh: 追加先。頂点a・b・cは、既に追加済みであること。
-  // a, b, c: 三角形の頂点の添字。
-  // referenceNormal: 面の外側を向く向き。三角形の実際の向きと比べ、逆なら、bとcを入れ替える。
-  void AppendTriangle(STATIC_MESH_DATA& mesh,unsigned int a,unsigned int b,unsigned int c,const XMFLOAT3& referenceNormal)
+  // mesh: 追加先。三角形の頂点は、既に追加済みであること。
+  // triangle: 三角形の頂点の添字と、面の外側を向く向き。
+  void AppendTriangle(STATIC_MESH_DATA& mesh,const TRIANGLE_SPEC& triangle)
   {
     // 辺ABと辺ACの外積で、三角形の向きを求める。左手系で、外側から見て時計回りなら、外積は外側を向く（内積が正になる）。
-    const XMFLOAT3& point_a = mesh.vertices[a].position;
-    const XMFLOAT3& point_b = mesh.vertices[b].position;
-    const XMFLOAT3& point_c = mesh.vertices[c].position;
+    const XMFLOAT3& point_a = mesh.vertices[triangle.a].position;
+    const XMFLOAT3& point_b = mesh.vertices[triangle.b].position;
+    const XMFLOAT3& point_c = mesh.vertices[triangle.c].position;
     const XMFLOAT3 edge_ab{point_b.x - point_a.x,point_b.y - point_a.y,point_b.z - point_a.z};
     const XMFLOAT3 edge_ac{point_c.x - point_a.x,point_c.y - point_a.y,point_c.z - point_a.z};
     const float cross_x = edge_ab.y * edge_ac.z - edge_ab.z * edge_ac.y;
     const float cross_y = edge_ab.z * edge_ac.x - edge_ab.x * edge_ac.z;
     const float cross_z = edge_ab.x * edge_ac.y - edge_ab.y * edge_ac.x;
-    const float facing = cross_x * referenceNormal.x + cross_y * referenceNormal.y + cross_z * referenceNormal.z;
+    const float facing = cross_x * triangle.referenceNormal.x + cross_y * triangle.referenceNormal.y + cross_z * triangle.referenceNormal.z;
 
     // 向きが外側なら、そのままの順で追加する。逆向きなら、bとcを入れ替えて、表裏を揃える。
-    mesh.indices.push_back(a);
-    mesh.indices.push_back(facing >= 0.0f ? b : c);
-    mesh.indices.push_back(facing >= 0.0f ? c : b);
+    mesh.indices.push_back(triangle.a);
+    mesh.indices.push_back(facing >= 0.0f ? triangle.b : triangle.c);
+    mesh.indices.push_back(facing >= 0.0f ? triangle.c : triangle.b);
   }
 
   // 長方形の面を1つ、4頂点と2つの三角形として追加する。
@@ -92,8 +103,8 @@ namespace
     }
 
     // 四角形を、2つの三角形に分ける。
-    AppendTriangle(mesh,base_index,base_index + 1,base_index + 2,face.normal);
-    AppendTriangle(mesh,base_index,base_index + 2,base_index + 3,face.normal);
+    AppendTriangle(mesh,TRIANGLE_SPEC{base_index,base_index + 1,base_index + 2,face.normal});
+    AppendTriangle(mesh,TRIANGLE_SPEC{base_index,base_index + 2,base_index + 3,face.normal});
   }
 
   // 円柱の側面を、分割数ぶんの四角形として追加する。各四角形は、角ごとに、外側を向く滑らかな法線を持つ。
@@ -105,8 +116,8 @@ namespace
 
     // 円周を一周し、隣り合う2つの角度の間に、四角形を1つ作る。
     for(unsigned int segment = 0; segment < spec.segmentCount; ++segment){
-      const float angle_start = DirectX::XM_2PI * static_cast<float>(segment) / static_cast<float>(spec.segmentCount);
-      const float angle_end = DirectX::XM_2PI * static_cast<float>(segment + 1) / static_cast<float>(spec.segmentCount);
+      const float angle_start = XM_2PI * static_cast<float>(segment) / static_cast<float>(spec.segmentCount);
+      const float angle_end = XM_2PI * static_cast<float>(segment + 1) / static_cast<float>(spec.segmentCount);
       const float angles[4]{angle_start,angle_start,angle_end,angle_end};
       const float heights[4]{-half_height,half_height,half_height,-half_height};
       const float uv_u[4]{static_cast<float>(segment) / static_cast<float>(spec.segmentCount),static_cast<float>(segment) / static_cast<float>(spec.segmentCount),
@@ -126,8 +137,8 @@ namespace
       // 四角形の向きの判定には、2つの角度の中間の、外側を向く向きを使う。
       const float angle_middle = (angle_start + angle_end) * 0.5f;
       const XMFLOAT3 middle_normal{std::cos(angle_middle),0.0f,std::sin(angle_middle)};
-      AppendTriangle(mesh,base_index,base_index + 1,base_index + 2,middle_normal);
-      AppendTriangle(mesh,base_index,base_index + 2,base_index + 3,middle_normal);
+      AppendTriangle(mesh,TRIANGLE_SPEC{base_index,base_index + 1,base_index + 2,middle_normal});
+      AppendTriangle(mesh,TRIANGLE_SPEC{base_index,base_index + 2,base_index + 3,middle_normal});
     }
   }
 
@@ -148,7 +159,7 @@ namespace
 
     // 円周の頂点を、分割数 + 1個（始点と終点を重ねる）追加する。UVは、円の画像の位置。
     for(unsigned int segment = 0; segment <= spec.segmentCount; ++segment){
-      const float angle = DirectX::XM_2PI * static_cast<float>(segment) / static_cast<float>(spec.segmentCount);
+      const float angle = XM_2PI * static_cast<float>(segment) / static_cast<float>(spec.segmentCount);
       const float cos_angle = std::cos(angle);
       const float sin_angle = std::sin(angle);
       mesh.vertices.push_back(STATIC_MESH_VERTEX{XMFLOAT3{cos_angle * spec.radius,cap_height,sin_angle * spec.radius},cap_normal,
@@ -157,7 +168,7 @@ namespace
 
     // 隣り合う円周の頂点と、中心で、三角形を作る。
     for(unsigned int segment = 0; segment < spec.segmentCount; ++segment){
-      AppendTriangle(mesh,center_index,center_index + 1 + segment,center_index + 2 + segment,cap_normal);
+      AppendTriangle(mesh,TRIANGLE_SPEC{center_index,center_index + 1 + segment,center_index + 2 + segment,cap_normal});
     }
   }
 }

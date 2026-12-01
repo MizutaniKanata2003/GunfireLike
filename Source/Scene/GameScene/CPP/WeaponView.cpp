@@ -84,20 +84,20 @@ namespace
     XMFLOAT3 maximum{-FLT_MAX,-FLT_MAX,-FLT_MAX};
     for(const SKINNED_VERTEX& vertex : model.vertices){
       // 頂点を、重みの付いたボーンの行列で動かし、重みで混ぜる。重みがない頂点は、動かさない。
-      const DirectX::XMVECTOR source = DirectX::XMLoadFloat3(&vertex.position);
-      DirectX::XMVECTOR blended = DirectX::XMVectorZero();
+      const XMVECTOR source = XMLoadFloat3(&vertex.position);
+      XMVECTOR blended = XMVectorZero();
       float total_weight = 0.0f;
       for(std::size_t slot = 0; slot < SKINNED_MODEL::ns_BONES_PER_VERTEX; ++slot){
         if(vertex.boneWeights[slot] <= 0.0f)continue;
-        const DirectX::XMVECTOR moved = DirectX::XMVector3Transform(source,DirectX::XMLoadFloat4x4(&boneMatrices[vertex.boneIndices[slot]]));
-        blended = DirectX::XMVectorAdd(blended,DirectX::XMVectorScale(moved,vertex.boneWeights[slot]));
+        const XMVECTOR moved = XMVector3Transform(source,XMLoadFloat4x4(&boneMatrices[vertex.boneIndices[slot]]));
+        blended = XMVectorAdd(blended,XMVectorScale(moved,vertex.boneWeights[slot]));
         total_weight += vertex.boneWeights[slot];
       }
       if(total_weight <= 0.0f)blended = source;
 
       // 最小と最大を更新する。
       XMFLOAT3 position{};
-      DirectX::XMStoreFloat3(&position,blended);
+      XMStoreFloat3(&position,blended);
       minimum = XMFLOAT3{std::min(minimum.x,position.x),std::min(minimum.y,position.y),std::min(minimum.z,position.z)};
       maximum = XMFLOAT3{std::max(maximum.x,position.x),std::max(maximum.y,position.y),std::max(maximum.z,position.z)};
     }
@@ -127,16 +127,16 @@ namespace
     std::vector<XMFLOAT3> positions;
     player.EvaluateNodePositions(poseSeconds,std::vector<int>{eye_node_index,target_node_index},positions);
     const XMVECTOR eye_position = XMLoadFloat3(&positions[0]);
-    const XMVECTOR forward = DirectX::XMVectorSubtract(XMLoadFloat3(&positions[1]),eye_position);
+    const XMVECTOR forward = XMVectorSubtract(XMLoadFloat3(&positions[1]),eye_position);
     Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,
                   L"銃の視点（待機の姿勢） 武器 " + std::to_wstring(weaponIndex)
                   + L" | 視点 X " + std::to_wstring(positions[0].x) + L" Y " + std::to_wstring(positions[0].y) + L" Z " + std::to_wstring(positions[0].z)
                   + L" | 注視点 X " + std::to_wstring(positions[1].x) + L" Y " + std::to_wstring(positions[1].y) + L" Z " + std::to_wstring(positions[1].z)
-                  + L" | 距離 " + std::to_wstring(XMVectorGetX(DirectX::XMVector3Length(forward))));
+                  + L" | 距離 " + std::to_wstring(XMVectorGetX(XMVector3Length(forward))));
 
     // 見る向きが長さ0、または、上の向きと平行に近いと、画面の向きが決まらないため、視点を使わない。
     const XMVECTOR up_direction = XMLoadFloat3(&ns_MODEL_UP_DIRECTION);
-    if(XMVectorGetX(DirectX::XMVector3LengthSq(XMVector3Cross(forward,up_direction))) <= ns_MIN_EYE_CROSS_LENGTH_SQ){
+    if(XMVectorGetX(XMVector3LengthSq(XMVector3Cross(forward,up_direction))) <= ns_MIN_EYE_CROSS_LENGTH_SQ){
       Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_ASSET,L"銃の視点の向きが決まりません。視点を使わずに置きます: 武器 " + std::to_wstring(weaponIndex));
       return XMMatrixIdentity();
     }
@@ -198,7 +198,7 @@ void WeaponView::Draw(GraphicsSystem& graphicsSystem,const XMMATRIX& projectionM
   SKINNED_DRAW_PARAMS draw_params{};
   XMStoreFloat4x4(&draw_params.worldMatrix,BuildWorldMatrix());
   draw_params.boneMatrices = &assets.idleBoneMatrices;
-  const CAMERA_MATRICES camera{DirectX::XMMatrixIdentity(),projectionMatrix};
+  const CAMERA_MATRICES camera{XMMatrixIdentity(),projectionMatrix};
   assets.renderer.Draw(graphicsSystem,camera,draw_params);
 }
 
