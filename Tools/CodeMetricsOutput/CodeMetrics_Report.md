@@ -104,7 +104,7 @@
 | T1 | error | 暫定のコメント（仮値など） | 規約02の9節 | 72 | 0 |
 | T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 57 | 0 |
 | T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 14 | 0 |
-| T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 19 | 0 |
+| T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 15 | 0 |
 | T5 | warn | 工程名・タスクIDらしい記述のコメント | 規約02の9節（2026-12-03） | 8 | 0 |
 | T6 | warn | 将来の予定のコメント | 規約02の9節（2026-12-03） | 6 | 0 |
 | T7 | error | 13.10の範囲外で、例外を主張するコメント | 規約02の13.10 | 11 | 0 |
@@ -119,7 +119,7 @@
 | N8 | warn | 略語が、大文字で維持されていない（略語の一覧は、このツールの仮定） | 規約03の3節 | 64 | 0 |
 | N9 | warn | 関数の引数名が、ローワーキャメルケースでない | 規約03の2節 | 0 | 0 |
 | U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 69 | 0 |
-| D1 | error | 依存の向きが逆（下位から上位へのinclude） | 06の依存関係 | 6 | 0 |
+| D1 | error | 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く） | 06の依存関係 | 1 | 0 |
 | D2 | info | Scene配下から、Debugへの依存 | 判断が必要 | 4 | 0 |
 
 ### F3 関数の中に、連続した空行（2行以上）がある（1件）
@@ -318,9 +318,9 @@
 | Source/Framework/Input/CPP/FpsCamera.cpp | 115 | Z: Yaw=0かつPitch=0で+Zを向く。追加の正規化は行わない。 |  |
 | Source/Framework/SceneParts/CPP/FadeOverlay.cpp | 99 | 比率0で透明、1で黒となる線形の変化。イージング等の新しい式は追加しない。 |  |
 
-### T4 経緯・作成過程のコメント（19件）
+### T4 経緯・作成過程のコメント（15件）
 
-上位のファイル: `Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 3件、`Source/Framework/2D/CPP/HudTextRenderer.cpp` 2件、`Source/Framework/Etc/H/AppConfig.h` 2件、`Source/Framework/Input/CPP/FpsCamera.cpp` 2件、`Source/Framework/Input/H/FpsCamera.h` 2件
+上位のファイル: `Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 3件、`Source/Framework/2D/CPP/HudTextRenderer.cpp` 2件、`Source/Framework/Etc/H/AppConfig.h` 2件、`Source/Framework/2D/H/HudCanvas.h` 1件、`Source/Framework/DirectX/H/GraphicsConstants.h` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
@@ -334,8 +334,8 @@
 | Source/Framework/Etc/H/AppConfig.h | 19 | 1280×720を採用した経緯は未確認。ここで値を変えてもHudCanvasの基準サイズは自動では変 |  |
 | Source/Framework/Etc/H/AppConfig.h | 31 | 具体値0.1の採用経緯は未確認。処理の用途と単位を示し、性能・安全性の保証は追加しない。 |  |
 | Source/Framework/Input/CPP/FpsCamera.cpp | 22 | ±90度を超える視線反転を避ける範囲。89という具体値の採用経緯は未確認。 |  |
-| Source/Framework/Input/CPP/FpsCamera.cpp | 67 | 十分に小さくなった目標は0へ揃え、完全に元の視線へ戻す。 |  |
-| Source/Framework/Input/H/FpsCamera.h | 13 | 反動によるずれを、いつ元の視線へ戻すかの方式。 |  |
+| Source/Framework/SceneParts/H/FadeOverlay.h | 71 | 0.35という具体値の採用経緯は未確認。初期停止状態なので、値があるだけで自動再生は始まらない。 |  |
+| Source/Scene/Common/Combat/CPP/JustDodgeJudge.cpp | 16 | 予告を取り消す。 |  |
 
 ### T5 工程名・タスクIDらしい記述のコメント（8件）
 
@@ -487,18 +487,13 @@
 | Source/Framework/3D/H/StaticModelLoader.h | 15 | StaticModelLoader | 他のファイルに、名前の出現がない |
 | Source/Framework/DirectX/H/GraphicsConstants.h | 67 | POST_PROCESS_CONSTANTS | 他のファイルに、名前の出現がない |
 
-### D1 依存の向きが逆（下位から上位へのinclude）（6件）
+### D1 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く）（1件）
 
-上位のファイル: `Source/Scene/GameScene/CPP/GameScene.cpp` 2件、`Source/Scene/Common/Core/CPP/SceneManager.cpp` 1件、`Source/Scene/Common/UI/CPP/ButtonMenuView.cpp` 1件、`Source/Scene/ResultScene/CPP/ResultScene.cpp` 1件、`Source/Scene/TitleScene/CPP/TitleScene.cpp` 1件
+上位のファイル: `Source/Scene/Common/UI/CPP/ButtonMenuView.cpp` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Scene/Common/Core/CPP/SceneManager.cpp | 16 | Scene/TitleScene/H/TitleScene.h | Scene/Common→Scene/TitleScene |
 | Source/Scene/Common/UI/CPP/ButtonMenuView.cpp | 23 | Scene/GameScene/H/GameInputHelper.h | Scene/Common→Scene/GameScene |
-| Source/Scene/GameScene/CPP/GameScene.cpp | 14 | Scene/ResultScene/H/ResultScene.h | Scene/GameScene→Scene/ResultScene |
-| Source/Scene/GameScene/CPP/GameScene.cpp | 15 | Scene/TitleScene/H/TitleScene.h | Scene/GameScene→Scene/TitleScene |
-| Source/Scene/ResultScene/CPP/ResultScene.cpp | 8 | Scene/TitleScene/H/TitleScene.h | Scene/ResultScene→Scene/TitleScene |
-| Source/Scene/TitleScene/CPP/TitleScene.cpp | 11 | Scene/GameScene/H/GameScene.h | Scene/TitleScene→Scene/GameScene |
 
 ### D2 Scene配下から、Debugへの依存（4件）
 
@@ -518,7 +513,7 @@
 - C1・C2: 直前の空でない行が、コメントだけの行かを見る。行末のコメントは、直前のコメントに数えない（規約02の9節の「直前」）。同じ処理を共有する連続したcaseは、1つの説明で足りる。
 - I1〜I4: 対応Header・Windows・C++標準・外部・Debug・Framework・Sceneの順位で比べる。`<名前>` で `.` を含まないものを標準、含むものを外部（Windows Headerの一覧を除く）と判断する。`wincodec.h`・`wrl/client.h` は、外部として扱う。外部ライブラリの用途コメントは、検査しない。cppの最初の `../H/` のincludeは、対応Headerとして扱う。`pch.h`・`pch.cpp` は、対象外。
 - H1: cppの、`クラス::関数` の形で、本体が `return 値;`（値は、メンバー・`==`・`!=`・論理積・論理和程度。計算・大小の比較・関数の呼出しを含まない）または `メンバー = 値;` の1文のものを挙げる。H2: Headerのクラス内の関数のうち、制御構造・2文以上のものを挙げる。テンプレートを含むHeaderは、除く。
-- T1〜T8: コメントの本文の、語句の一致。誤検出を含む。T3は、「今回は〜しない」「新しい〜は追加しない」「機能・修正・変更を混ぜない」に限る（動作の契約の説明は、対象外）。T4は、採用経緯・復元元・撤回・前回の変更・工程名の適用前・以前や従来や元の実装へ戻す、に限る（「初期状態へ戻す」「前回との差分」は、動作の説明のため、対象外）。T5は、1〜2文字の英大文字と数字の語（F・VKなどの、技術用語を除く）を挙げる。T7は、13.10の範囲にあるファイルで、本文に13.10がある場合は、除く。
+- T1〜T8: コメントの本文の、語句の一致。誤検出を含む。T3は、「今回は〜しない」「新しい〜は追加しない」「機能・修正・変更を混ぜない」に限る（動作の契約の説明は、対象外）。T4は、採用経緯・復元元・撤回・前回の変更・工程名の適用前・以前や従来の実装へ戻す・元の実装や処理へ戻す、に限る（「初期状態へ戻す」「元の視線へ戻す」「前回との差分」は、動作の説明のため、対象外）。T5は、1〜2文字の英大文字と数字の語（F・VKなどの、技術用語を除く）を挙げる。T7は、13.10の範囲にあるファイルで、本文に13.10がある場合は、除く。
 - N1〜N9: 宣言された名前だけを検査する（型・列挙子・メンバー・関数・namespace・namespace内の定数・関数の引数）。ローカル変数は、対象外。`operator` の宣言は、除く。N8の略語の一覧は、規約03に一覧がないため、このツールの仮定（`RuleChecks.py` の `ABBREVIATIONS`）。クラスの定数メンバーは、`constexpr`、または `static` かつ `const` のものを、定数と見なす。
 - U1: 全ファイルの識別子の出現数による。同じ名前の別の関数・変数があると、使用箇所を見逃す。名前が、コメントや文字列の中だけにある場合は、数えない。クラス・構造体は、他のファイルに名前がないものを挙げる（自分のファイルの中だけで使うものを含む）。仮想関数のoverrideの呼出しは、基底クラスの宣言の出現で、使われているものと見なされる。結果は、全検索で確かめる。
-- D1・D2: `Framework`→`Debug`・`Scene` と、`Scene/<名前>` どうし（`Scene/Common` への依存を除く）を、D1（error）、`Scene/<名前>`→`Debug` を、D2（info）とする。Sceneの遷移（`RequestSceneChange<T>()`）による、Scene間のincludeも、D1に含む。層の判断は、includeの文字列による。
+- D1・D2: `Framework`→`Debug`・`Scene` と、`Scene/<名前>` どうし（`Scene/Common` への依存を除く）を、D1（error）、`Scene/<名前>`→`Debug` を、D2（info）とする。ただし、cppが、遷移先のSceneのHeader（`Scene/<名前>/H/<名前>.h`。Headerの名前が、Sceneの名前と同じもの）をincludeする場合は、Sceneの遷移（`RequestSceneChange<T>()` が、テンプレートで、遷移先の完全な型を必要とする）のため、D1から除く（M24の案A）。`SceneManager.cpp` が、最初のSceneをincludeする場合も、同じ。`GameInputHelper.h` のように、Headerの名前が、Sceneの名前と違うものは、D1に残す。層の判断は、includeの文字列による。
