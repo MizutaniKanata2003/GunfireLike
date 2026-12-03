@@ -77,8 +77,8 @@ BOSS_UPDATE_RESULT BossController::Update(Enemy& boss,std::size_t slotIndex,floa
   // 参照先が未登録の場合は、何も更新しない。
   if(m_playerController == nullptr || m_playerHealth == nullptr || m_collisionWorld == nullptr || m_areaTelegraph == nullptr)return result;
 
-  // ボスが死亡・転倒している、またはプレイヤーが死亡している場合は、予告を取り消し、範囲の表示を消して戻る。怯みでは、取り消さない。
-  if(!boss.IsAlive() || boss.IsKnockedDown() || m_playerHealth->IsDead()){
+  // ボスが死亡している、またはプレイヤーが死亡している場合は、予告を取り消し、範囲の表示を消して戻る。怯みでは、取り消さない。
+  if(!boss.IsAlive() || m_playerHealth->IsDead()){
     CancelAttack(slotIndex);
     return result;
   }
@@ -93,10 +93,11 @@ BOSS_UPDATE_RESULT BossController::Update(Enemy& boss,std::size_t slotIndex,floa
   // 予告中は、その場に立ち止まり、予告を進める。判定の瞬間だけ、結果が返る。
   if(m_judge.HasIncomingAttack())return UpdateAttack(slotIndex,boss_position,player_position,worldDeltaTime);
 
-  // 待ち時間を、敵側の時間で減らす。残り時間が負にならないようにする。待ち時間が終わっていて、攻撃を選べる距離なら、予告を始めて戻る。
+  // 待ち時間を、敵側の時間で減らす。残り時間が負にならないようにする。待ち時間が終わっていて、攻撃を選べる距離なら、攻撃を選ぶ。
   m_recoverySeconds = std::max(0.0f,m_recoverySeconds - worldDeltaTime);
   const float distance = GetHorizontalDistance(boss_position,player_position);
   const BOSS_ATTACK next_attack = m_recoverySeconds <= 0.0f ? ChooseAttack(distance) : BOSS_ATTACK::e_NONE;
+  // 攻撃を選べた場合は、予告を始めて戻る。移動はしない。
   if(next_attack != BOSS_ATTACK::e_NONE){
     StartAttack(next_attack,slotIndex,player_position);
     return result;
@@ -113,9 +114,7 @@ BOSS_UPDATE_RESULT BossController::Update(Enemy& boss,std::size_t slotIndex,floa
 BOSS_ATTACK BossController::ChooseAttack(float horizontalDistance) const
 {
   // 近い距離で、直前の攻撃が振り下ろしでなければ、振り下ろしを選ぶ。振り下ろしが続かないよう、直前が振り下ろしなら、次の判断へ進む。
-  if(horizontalDistance <= BOSS_TABLE::ns_SWING_ENGAGE_DISTANCE && m_lastAttack != BOSS_ATTACK::e_SWING){
-    return BOSS_ATTACK::e_SWING;
-  }
+  if(horizontalDistance <= BOSS_TABLE::ns_SWING_ENGAGE_DISTANCE && m_lastAttack != BOSS_ATTACK::e_SWING)return BOSS_ATTACK::e_SWING;
 
   // 叩きつけを始められる距離の内なら、叩きつけを選ぶ。近い距離で、直前が振り下ろしだった場合も、ここで叩きつけになる。
   if(horizontalDistance <= BOSS_TABLE::ns_SLAM_ENGAGE_DISTANCE)return BOSS_ATTACK::e_SLAM;
@@ -163,6 +162,7 @@ BOSS_UPDATE_RESULT BossController::UpdateAttack(std::size_t slotIndex,const XMFL
   // 叩きつけの範囲の表示は、判定の瞬間に消す。しゃがんでも、範囲の内にいれば避けられない。
   bool is_in_range = false;
   float damage = BOSS_TABLE::ns_SWING_DAMAGE;
+  // 振り下ろしは、ボスの中心からの水平距離で、範囲の内かを調べる。
   if(finished_attack == BOSS_ATTACK::e_SWING){
     is_in_range = GetHorizontalDistance(bossPosition,playerPosition) <= BOSS_TABLE::ns_SWING_REACH;
   }
@@ -195,9 +195,8 @@ void BossController::CancelAttack(std::size_t slotIndex)
     m_recoverySeconds = BOSS_TABLE::ns_INTERRUPT_RECOVERY_SECONDS;
   }
 
-  // 攻撃の状態と範囲の表示を消す。範囲を表示していない場合も、呼出可能。
+  // 攻撃の状態を消す。
   m_currentAttack = BOSS_ATTACK::e_NONE;
-  if(m_areaTelegraph != nullptr){
-    m_areaTelegraph->End(slotIndex);
-  }
+  // 範囲の表示先がある場合は、範囲の表示を消す。範囲を表示していない場合も、呼出可能。
+  if(m_areaTelegraph != nullptr)m_areaTelegraph->End(slotIndex);
 }
