@@ -1,7 +1,7 @@
 ﻿#include "../H/GameSession.h"
 
 // 1回のプレイの初期化、入力に応じた状態更新、プレイの終了の判定、射撃・近接攻撃・回避・回復の更新、部屋のクリア後の報酬選択とショップへの入力の受渡し（SessionEconomyFlowへ任せる）、
-// 被弾とジャスト回避の効果の反映（SessionDamageFlowへ任せる）、部屋ごとの敵と敵の弾と範囲の予告と出口、描画とデバッグUIの呼出し、Resource終了を実装する。
+// 被弾とジャスト回避の効果の反映（SessionDamageFlowへ任せる）、部屋ごとの敵と敵の弾と範囲の予告と出口、描画とデバッグUIの呼出し（Debug構成だけ）、Resource終了を実装する。
 
 //========= Windows インクルード=========
 #include <windows.h> // VK_F1・VK_F2・VK_F4・VK_LBUTTONの仮想キーコードで、Capture切替・タイトルへ戻る要求・再開・クリックを指定する。
@@ -50,7 +50,9 @@ void GameSession::Initialize()
   m_stage.Initialize();
 
   // 判定・時間・表示の状態を既定へ戻す。
+#ifdef _DEBUG // Debug構成だけで使う、デバッグ操作の状態。
   m_debugController.Reset();
+#endif // _DEBUG
   m_enemyController.ResetAttackState();
   m_timeScale.Reset();
 
@@ -130,9 +132,11 @@ GAME_SESSION_RESULT GameSession::Update(float deltaTime)
   // F2の確認・F1のCapture切替・F4の再開を先に処理する。F2が押された場合は、同じフレームの後続の更新を行わず、タイトルへ戻る要求を返す。
   if(UpdateSessionInput())return GAME_SESSION_RESULT::e_RETURN_TO_TITLE;
 
+#ifdef _DEBUG // Debug構成だけで行う、デバッグ操作。
   // F3・F5・F6・F9・Insertのデバッグ操作を反映する。F11が押された場合は、現在のウェーブの敵を全て倒して、次のウェーブまたは出口の開放へ進める。
   // Capture解除中も操作できるよう、Captureの判定より前に処理する。
   if(m_debugController.UpdateCommands())SkipCurrentWave();
+#endif // _DEBUG
 
   // 報酬選択中とショップが開いている間は、時間を進めない。
   // ヒットストップ・スロー・回復アイテムの間隔・表示の時間も、この更新では0を渡して、画面を閉じるまで止める。
@@ -182,7 +186,7 @@ GAME_SESSION_RESULT GameSession::Update(float deltaTime)
   return GAME_SESSION_RESULT::e_CONTINUE;
 }
 
-// 現在の描画先サイズと視点から3D描画とHUDを行い、操作状態をデバッグUIへ表示する。
+// 現在の描画先サイズと視点から3D描画とHUDを行い、Debug構成では、操作状態をデバッグUIへ表示する。
 void GameSession::Draw()
 {
   // 描画先の現在サイズをpixel単位で取得する。
@@ -197,10 +201,14 @@ void GameSession::Draw()
   const XMMATRIX projection_matrix = XMMatrixPerspectiveFovLH(XMConvertToRadians(m_player.GetFovDegrees()),aspect_ratio,ns_NEAR_CLIP,ns_FAR_CLIP);
   const XMMATRIX view_matrix = m_player.GetCamera().GetViewMatrix();
 
-  // 3D・画像のHUD・デバッグUIの順に描画する。デバッグUIはゲームの状態を変更しない。
+  // 3D・画像のHUDの順に描画する。
   m_renderer.DrawWorld(m_graphicsSystem,view_matrix,projection_matrix);
   DrawHud();
+
+#ifdef _DEBUG // Debug構成だけで出す、デバッグUI。
+  // 最後に、デバッグUIを描画する。デバッグUIはゲームの状態を変更しない。
   m_debugController.DrawUi(m_stage.HasWaveSpawnFailed());
+#endif // _DEBUG
 }
 
 // 所有する敵・敵の弾・範囲の予告・プレイヤー側・ステージ・描画を終了する。
@@ -208,7 +216,9 @@ void GameSession::Finalize()
 {
   // 遷移先のInit後に呼ばれても、遷移先が設定したCaptureやBGMを上書きしない。
   // 各Controllerの参照を先に手放し、敵・敵の弾・範囲の予告は、Collisionと共有Rendererを借用しているため、ステージを解放する前に先に終了する。
+#ifdef _DEBUG // Debug構成だけで使う、デバッグ操作の参照。
   m_debugController.Uninit();
+#endif // _DEBUG
   m_sessionDamage.Unlink();
   m_sessionEconomy.Unlink();
   m_shopFlow.Unlink();
@@ -256,13 +266,14 @@ bool GameSession::InitEnemyController()
 bool GameSession::InitPlayerAndDebug()
 {
   // プレイヤー側一式に使う参照と、ヒットストップの通知先を用意する。ヒットストップは、すでに残っている場合は長い方を使う。
-  CollisionDebugView& collision_debug_view = m_renderer.GetCollisionDebugView();
   PLAYER_SUITE_LINKS player_links{};
   player_links.inputSystem = &m_inputSystem;
   player_links.collisionWorld = &m_stage.GetCollisionWorld();
   player_links.enemyManager = &m_enemyController.GetEnemyManager();
-  player_links.collisionDebugView = &collision_debug_view;
   player_links.onHitStopRequested = [this](float hitStopSeconds){m_timeScale.RequestHitStop(hitStopSeconds); };
+#ifdef _DEBUG // Debug構成だけで使う、弾道の通知先。
+  player_links.collisionDebugView = &m_renderer.GetCollisionDebugView();
+#endif // _DEBUG
 
   // ショップが、支払いと反映に使う通貨と射撃を用意する。
   SHOP_FLOW_LINKS shop_links{};
@@ -278,10 +289,15 @@ bool GameSession::InitPlayerAndDebug()
   economy_flow_links.shotController = &m_player.GetShotController();
   economy_flow_links.playerCombat = &m_player.GetPlayerCombat();
 
+  // プレイヤー側一式、ショップ、報酬とショップの入力の受渡し、被弾の反映の順に登録する。最初に失敗した対象のメッセージだけをログへ記録し、後続は実行せずfalseを返す。
+  // プレイヤー側一式の失敗のログは、PlayerSuiteが、ショップの失敗のログは、ShopFlowが、入力の受渡しの失敗のログは、SessionEconomyFlowが、被弾の反映の失敗のログは、SessionDamageFlowが記録する。
+  bool is_initialized = m_player.Init(player_links) && m_shopFlow.Link(shop_links) && m_sessionEconomy.Link(economy_flow_links) && LinkSessionDamage();
+
+#ifdef _DEBUG // Debug構成だけで行う、デバッグ操作の初期化。
   // デバッグ操作とデバッグUIに使う参照を用意する。ゲームの状態は、各クラスの公開関数を通じてだけ変更される。
   GAME_DEBUG_CONTROLLER_LINKS debug_links{};
   debug_links.inputSystem = &m_inputSystem;
-  debug_links.collisionDebugView = &collision_debug_view;
+  debug_links.collisionDebugView = &m_renderer.GetCollisionDebugView();
   debug_links.playerController = &m_player.GetPlayerController();
   debug_links.playerHealth = &m_player.GetPlayerHealth();
   debug_links.healItems = &m_player.GetHealItems();
@@ -291,20 +307,16 @@ bool GameSession::InitPlayerAndDebug()
   debug_links.shotController = &m_player.GetShotController();
   debug_links.timeScale = &m_timeScale;
 
-  // プレイヤー側一式、ショップ、報酬とショップの入力の受渡し、被弾の反映、デバッグ操作の順に登録する。最初に失敗した対象のメッセージだけをログへ記録し、後続は実行せずfalseを返す。
-  // プレイヤー側一式の失敗のログは、PlayerSuiteが、ショップの失敗のログは、ShopFlowが、入力の受渡しの失敗のログは、SessionEconomyFlowが、被弾の反映の失敗のログは、SessionDamageFlowが記録する。
-  return m_player.Init(player_links)
-    && m_shopFlow.Link(shop_links)
-    && m_sessionEconomy.Link(economy_flow_links)
-    && LinkSessionDamage()
-    // 参照先の登録に失敗した場合は、デバッグ操作の登録が失敗する。
-    && InitCheck::Succeeded(m_debugController.Initialize(debug_links),e_LogCategory::e_SCENE,L"GameSessionのデバッグ操作の初期化に失敗しました。");
+  // 参照先の登録に失敗した場合は、デバッグ操作の登録が失敗する。
+  is_initialized = is_initialized && InitCheck::Succeeded(m_debugController.Initialize(debug_links),e_LogCategory::e_SCENE,L"GameSessionのデバッグ操作の初期化に失敗しました。");
+#endif // _DEBUG
+  return is_initialized;
 }
 
 // 被弾とジャスト回避の効果の反映へ、使用する参照を渡す。
 bool GameSession::LinkSessionDamage()
 {
-  // ジャスト回避のスロー・演出・回避反撃と、被弾の反応に使う、時間・演出・プレイヤー・射撃・報酬・デバッグ操作を用意する。
+  // ジャスト回避のスロー・演出・回避反撃と、被弾の反応に使う、時間・演出・プレイヤー・射撃・報酬・デバッグ操作（Debug構成だけ）を用意する。
   // 参照先は、このクラスが所有するため、Finalizeまで有効。
   SESSION_DAMAGE_FLOW_LINKS damage_links{};
   damage_links.timeScale = &m_timeScale;
@@ -313,7 +325,9 @@ bool GameSession::LinkSessionDamage()
   damage_links.playerCombat = &m_player.GetPlayerCombat();
   damage_links.shotController = &m_player.GetShotController();
   damage_links.economyController = &m_economy;
+#ifdef _DEBUG // Debug構成だけで使う、判定結果の記録先。
   damage_links.debugController = &m_debugController;
+#endif // _DEBUG
   return m_sessionDamage.Link(damage_links);
 }
 
@@ -357,12 +371,15 @@ void GameSession::UpdateWorldAndRoom(float worldDeltaTime)
   m_stage.UpdateProgress(m_enemyController.GetEnemyManager().HasLivingEnemies());
 }
 
-// 回復アイテムの間隔・Collision可視化の表示時間・命中表示・反動のずれ・演出の粒と砂煙を、Captureに関係なく更新する。
+// 回復アイテムの間隔・Collision可視化の表示時間（Debug構成だけ）・命中表示・反動のずれ・演出の粒と砂煙を、Captureに関係なく更新する。
 void GameSession::UpdateTimers(float deltaTime,float gameplayDeltaTime)
 {
-  // プレイヤー側の回復アイテムの間隔・命中表示・反動のずれを進める。Collision可視化の表示用の残り時間は、実時間で進め、0未満にしない。
+  // プレイヤー側の回復アイテムの間隔・命中表示・反動のずれを進める。
   m_player.UpdateTimers(deltaTime,gameplayDeltaTime);
+#ifdef _DEBUG // Debug構成だけで行う、Collision可視化の更新。
+  // Collision可視化の表示用の残り時間は、実時間で進め、0未満にしない。
   m_renderer.GetCollisionDebugView().Update(deltaTime);
+#endif // _DEBUG
 
   // 演出の粒の位置と残り時間を、実時間で進める。報酬選択中とショップが開いている間は、deltaTimeが0のため、止まる。
   m_renderer.GetEffectController().Update(deltaTime);
@@ -386,7 +403,7 @@ void GameSession::UpdatePlayer(float deltaTime,float gameplayDeltaTime)
   m_player.UpdateView(deltaTime);
 }
 
-// プレイヤーの戦闘・射撃・敵の行動と弾を更新し、発射と撃破の演出を出し、Collision可視化の視線のRayを更新する。
+// プレイヤーの戦闘・射撃・敵の行動と弾を更新し、発射と撃破の演出を出し、Collision可視化の視線のRay（Debug構成だけ）を更新する。
 void GameSession::UpdateCombat(float gameplayDeltaTime,float worldDeltaTime)
 {
   // 近接攻撃・接触・回復・射撃を、この順に更新する。
@@ -401,8 +418,10 @@ void GameSession::UpdateCombat(float gameplayDeltaTime,float worldDeltaTime)
   // 当フレームの回避・移動・敵への怯みを反映してから、敵の行動と、敵の弾の命中を判定する。
   m_enemyController.Update(worldDeltaTime);
 
+#ifdef _DEBUG // Debug構成だけで行う、Collision可視化の視線のRayの更新。
   // 更新後のカメラから、Collision可視化の視線のRayを更新する。非表示の間は判定を行わない。
   m_renderer.GetCollisionDebugView().UpdateRay(m_player.GetCamera(),m_stage.GetCollisionWorld());
+#endif // _DEBUG
 }
 
 // 現在の部屋とウェーブをEnemyControllerへ生成させ、成功した場合だけ転倒の記録と進行状態を新しい編成に合わせる。
@@ -424,6 +443,7 @@ bool GameSession::TrySpawnCurrentWave()
   return true;
 }
 
+#ifdef _DEBUG // Debug構成だけで使う、F11の操作。
 // 生きている全ての敵を、残りHPと同じダメージで倒し、敵の予告・弾・範囲の予告を消す。
 void GameSession::SkipCurrentWave()
 {
@@ -438,6 +458,7 @@ void GameSession::SkipCurrentWave()
   // 倒された敵の予告・飛行中の弾・範囲の予告を消す。全滅の判定は、次の更新で進行管理が行う。
   m_enemyController.ResetAttackState();
 }
+#endif // _DEBUG
 
 // 出口を通過したプレイヤーを、次の部屋の開始位置へ移す。
 void GameSession::UpdateExitPass()
