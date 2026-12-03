@@ -129,9 +129,7 @@ int ShopFlow::ResolveKeyChoice(const SHOP_FLOW_INPUT& input) const
   if(input.numberKeyIndex < 0)return -1;
 
   // 強化のページは、強化の項目の数まで、数字キーを強化のボタンの添字へ変換する。範囲外のキーは、対応するボタンがない。
-  if(m_shop.GetPage() == SHOP_PAGE::e_UPGRADE){
-    return input.numberKeyIndex < SHOP_TABLE::ns_UPGRADE_COUNT ? SHOP_TABLE::ns_UPGRADE_BUTTON_OFFSET + input.numberKeyIndex : -1;
-  }
+  if(m_shop.GetPage() == SHOP_PAGE::e_UPGRADE)return input.numberKeyIndex < SHOP_TABLE::ns_UPGRADE_COUNT ? SHOP_TABLE::ns_UPGRADE_BUTTON_OFFSET + input.numberKeyIndex : -1;
 
   // 売買のページは、武器と弾薬のボタンの数（強化のボタンの手前まで）まで、数字キーをそのままボタンの添字にする。
   return input.numberKeyIndex < SHOP_TABLE::ns_UPGRADE_BUTTON_OFFSET ? input.numberKeyIndex : -1;
@@ -182,9 +180,7 @@ void ShopFlow::ApplySale()
     const int next_weapon_index = m_inventory.FindFirstOwnedIndex();
 
     // 代わりの武器が見つかった場合だけ、装備する。
-    if(next_weapon_index >= 0){
-      EquipOwnedWeapon(next_weapon_index);
-    }
+    if(next_weapon_index >= 0)EquipOwnedWeapon(next_weapon_index);
   }
   Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_SCENE,std::wstring{L"武器を売却しました: "} + SHOP_TABLE::ns_WEAPON_NAMES[row_index]);
 }
@@ -218,13 +214,15 @@ void ShopFlow::ApplyAmmoPurchase()
 // 強化の購入を反映する。
 void ShopFlow::ApplyUpgrade()
 {
-  // 強化する項目と、強化の対象（装備中の武器）を求める。装備中の武器が判別できない場合は、何も変えずに戻る。
+  // 強化する項目と、強化の対象（装備中の武器）を求める。
   const int item_index = m_shop.GetLastPurchaseIndex();
   const int weapon_index = FindEquippedWeaponIndex();
+  // 装備中の武器が判別できない場合は、強化の対象がないため、何も変えずに戻る。
   if(weapon_index < 0)return;
 
-  // 次の段階へ上げる価格を求め、通貨を支払う。足りない場合は、何も変えずに戻る。
+  // 次の段階へ上げる価格を求める。
   const int price = WEAPON_UPGRADE_TABLE::GetPrice(item_index,m_inventory.GetUpgradeLevel(weapon_index,item_index));
+  // 通貨を支払う。足りない場合は、何も変えずに戻る。
   if(!m_wallet->TrySpend(price))return;
 
   // 段階を1つ上げる。上げられなかった場合（上限など）は、支払った通貨を戻して、何も変えない。
@@ -242,8 +240,9 @@ void ShopFlow::ApplyUpgrade()
 // 装備中の武器の弾薬を保存してから、別の武器へ持ち替える。
 void ShopFlow::SwitchToWeapon(int weaponIndex)
 {
-  // 装備中の武器を求める。同じ武器への持ち替えは、弾薬の保存と復元が不要なため、何もしない。
+  // 装備中の武器を求める。
   const int current_weapon_index = FindEquippedWeaponIndex();
+  // 同じ武器への持ち替えは、弾薬の保存と復元が不要なため、何もしない。
   if(current_weapon_index == weaponIndex)return;
 
   // 持ち替える前の武器が判別できる場合だけ、その弾薬を保存する。同じ武器へ戻った時に、この弾薬が戻る。
