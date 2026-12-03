@@ -703,7 +703,7 @@ C1,error,Source/Scene/GameScene/CPP/GameScene.cpp,101,if(m_isPlaying){,
 C1,error,Source/Scene/GameScene/CPP/GameScene.cpp,104,else{,
 C1,error,Source/Scene/GameScene/CPP/GameScene.cpp,126,for(int step_index = 0; step_index < GameSession::GetInitSte,
 C1,error,Source/Scene/GameScene/CPP/GameScene.cpp,140,if(!m_fadeOverlay.IsFadeOutFinished())return;,
-N8,warn,Source/Scene/GameScene/CPP/GameSession.cpp,470,DrawHud,
+N8,warn,Source/Scene/GameScene/CPP/GameSession.cpp,471,DrawHud,
 D2,info,Source/Scene/GameScene/CPP/SessionDamageFlow.cpp,7,Debug/H/GameDebugController.h,Scene/GameScene→Debug
 C2,warn,Source/Scene/GameScene/CPP/ShopFlow.cpp,71,case SHOP_UPDATE_RESULT::e_PURCHASE_REQUESTED: ApplyPurchase,
 N8,warn,Source/Scene/GameScene/CPP/ShopFlow.cpp,100,FillHudState,

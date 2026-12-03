@@ -187,7 +187,8 @@ Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp,148,86,0
 Source/Scene/GameScene/CPP/GameHudShop.cpp,284,157,0
 Source/Scene/GameScene/CPP/GameRenderer.cpp,128,58,0
 Source/Scene/GameScene/CPP/GameScene.cpp,166,95,0
-Source/Scene/GameScene/CPP/GameSession.cpp,492,255,0
+Source/Scene/GameScene/CPP/GameSession.cpp,474,237,0
+Source/Scene/GameScene/CPP/HUDStateBuilder.cpp,35,22,0
 Source/Scene/GameScene/CPP/SessionDamageFlow.cpp,95,40,0
 Source/Scene/GameScene/CPP/SessionEconomyFlow.cpp,101,54,0
 Source/Scene/GameScene/CPP/SessionInitPlan.cpp,74,34,0
@@ -202,6 +203,7 @@ Source/Scene/GameScene/H/GameInputHelper.h,59,26,0
 Source/Scene/GameScene/H/GameRenderer.h,112,34,0
 Source/Scene/GameScene/H/GameScene.h,81,26,0
 Source/Scene/GameScene/H/GameSession.h,172,56,0
+Source/Scene/GameScene/H/HUDStateBuilder.h,24,7,0
 Source/Scene/GameScene/H/RunController.h,87,43,0
 Source/Scene/GameScene/H/SessionDamageFlow.h,64,28,0
 Source/Scene/GameScene/H/SessionEconomyFlow.h,67,29,0
