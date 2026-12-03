@@ -26,7 +26,7 @@
 #include "Scene/Common/Player/H/PlayerController.h"
 #include "Scene/Common/Weapon/H/WeaponTable.h"
 
-// 射撃の表示に使用する固定設定と、弾道の終点・怯みの判定を求める補助関数をまとめる。
+// 射撃の表示に使用する固定設定と、参照先の検査・弾道の終点・怯みの判定を求める補助関数をまとめる。
 namespace
 {
 #ifdef _DEBUG // Debug構成だけで使う、弾道の表示の設定。
@@ -40,6 +40,20 @@ namespace
   //========= 頭の判定=========
   // 命中点が、敵の球の中心より、この高さ以上に高い場合を、頭に当たったとみなす。単位はワールド距離単位。専用のColliderを作らず、高さだけで決める。
   constexpr float ns_HEADSHOT_HEIGHT_OFFSET = 0.2f;
+
+  //========= 参照先の検査=========
+  // 参照先が全て揃っているかを調べる。欠けている場合は、以後の更新で空の参照を使ってしまう。
+  // links: 調べる参照先。
+  // 戻り値: 全て揃っていればtrue。Debug構成では、弾道の通知先も必要とする。
+  bool HasAllLinks(const SHOT_CONTROLLER_LINKS& links)
+  {
+    bool has_all_links = links.playerController != nullptr && links.camera != nullptr && links.inputSystem != nullptr && links.collisionWorld != nullptr &&
+      links.enemyManager != nullptr && links.playerCombat != nullptr;
+#ifdef _DEBUG // Debug構成では、弾道の通知先も必要とする。
+    has_all_links = has_all_links && links.collisionDebugView != nullptr;
+#endif // _DEBUG
+    return has_all_links;
+  }
 
 #ifdef _DEBUG // Debug構成だけで使う、弾道の終点の補助関数。
   //========= 弾道の補助関数=========
@@ -79,47 +93,24 @@ namespace
 // 参照先を登録し、使用中の武器の反動の設定をカメラへ渡す。
 bool ShotController::Initialize(const SHOT_CONTROLLER_LINKS& links)
 {
-  // 参照先が1つでも欠けているかを調べる。欠けている場合は、以後の更新で空の参照を使ってしまう。
-  bool has_all_links = links.playerController != nullptr && links.camera != nullptr && links.inputSystem != nullptr && links.collisionWorld != nullptr &&
-    links.enemyManager != nullptr && links.playerCombat != nullptr;
-#ifdef _DEBUG // Debug構成では、弾道の通知先も必要とする。
-  has_all_links = has_all_links && links.collisionDebugView != nullptr;
-#endif // _DEBUG
-
-  // 欠けている場合は、何も登録せず失敗を返す。
-  if(!has_all_links){
+  // 参照先が1つでも欠けている場合は、何も登録せず失敗を返す。
+  if(!HasAllLinks(links)){
     Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"ShotControllerの参照先の登録に失敗しました。");
     return false;
   }
 
-  // 参照先を登録する。以後の更新は、この参照先を使う。
-  m_playerController = links.playerController;
-  m_camera = links.camera;
-  m_inputSystem = links.inputSystem;
-  m_collisionWorld = links.collisionWorld;
-  m_enemyManager = links.enemyManager;
-  m_playerCombat = links.playerCombat;
-#ifdef _DEBUG // Debug構成だけで使う通知先。
-  m_collisionDebugView = links.collisionDebugView;
-#endif // _DEBUG
+  // 参照先を、まとめて登録する。以後の更新は、この参照先を使う。
+  m_links = links;
 
   // 使用中の武器の反動の設定を、カメラへ渡す。カメラは、登録の前の準備で作り直されているため、ここで渡し直す。
-  m_camera->SetRecoilProfile(m_weaponSystem.GetWeaponData().recoilProfile);
+  m_links.camera->SetRecoilProfile(m_weaponSystem.GetWeaponData().recoilProfile);
   return true;
 }
 
 // 参照先を手放す。
 void ShotController::Uninit()
 {
-  m_playerController = nullptr;
-  m_camera = nullptr;
-  m_inputSystem = nullptr;
-  m_collisionWorld = nullptr;
-  m_enemyManager = nullptr;
-  m_playerCombat = nullptr;
-#ifdef _DEBUG // Debug構成だけで使う通知先。
-  m_collisionDebugView = nullptr;
-#endif // _DEBUG
+  m_links = SHOT_CONTROLLER_LINKS{};
 }
 
 // 初期武器を満タンの弾薬で装備し直し、命中表示と、取り出していない発射の結果を消し、特殊強化の効果を通常へ戻す。
@@ -143,8 +134,8 @@ void ShotController::Update(float gameplayDeltaTime)
 
   // 射撃を更新する。リロード・連射間隔・弾薬の処理と、弾ごとの命中判定は武器が行い、ダメージの反映だけをここで行う。
   // 経過時間・構えているか・射撃してよいかを、1つの構造体にまとめて渡す。回避・殴打の間は射撃できない
-  const WEAPON_UPDATE_REQUEST weapon_request{gameplayDeltaTime,m_playerController->IsAiming(),m_playerController->IsShootingAllowed()};
-  const WEAPON_UPDATE_RESULT weapon_result = m_weaponSystem.Update(weapon_request,*m_inputSystem,*m_camera,*m_collisionWorld);
+  const WEAPON_UPDATE_REQUEST weapon_request{gameplayDeltaTime,m_links.playerController->IsAiming(),m_links.playerController->IsShootingAllowed()};
+  const WEAPON_UPDATE_RESULT weapon_result = m_weaponSystem.Update(weapon_request,*m_links.inputSystem,*m_links.camera,*m_links.collisionWorld);
 
   // 発射していない更新は、弾道の通知もダメージもないため、ここで戻る。
   if(!weapon_result.didFire)return;
@@ -154,7 +145,7 @@ void ShotController::Update(float gameplayDeltaTime)
 
 #ifdef _DEBUG // Debug構成だけで行う、弾道の通知。
   // 弾道の終点を可視化へ伝える。可視化は弾道を1本だけ表示するため、複数の弾を撃つ武器では、先頭の弾の終点を使う。
-  m_collisionDebugView->NotifyShot(GetShotTraceEnd(weapon_result.pellets[0]));
+  m_links.collisionDebugView->NotifyShot(GetShotTraceEnd(weapon_result.pellets[0]));
 #endif // _DEBUG
 
   // 弾ごとに、敵レイヤーへ命中した場合だけ、ダメージを与える。ダメージは、使用中の武器の弾1つあたりの値（強化を含む）に、
@@ -168,15 +159,15 @@ void ShotController::Update(float gameplayDeltaTime)
     if(!pellet.didHit || pellet.hitInfo.layer != COLLISION_LAYER::ns_ENEMY)continue;
 
     // Colliderの識別値から、ダメージを与える相手を探す。
-    Enemy* const hit_enemy = m_enemyManager->FindLivingEnemy(pellet.hitInfo.userData);
+    Enemy* const hit_enemy = m_links.enemyManager->FindLivingEnemy(pellet.hitInfo.userData);
     // 対応する生存中の敵がいなければ、次の弾へ進む。
     if(hit_enemy == nullptr)continue;
 
     // ダメージを決め、怯むかを確率で判定してから、敵へ反映する。
     const float weapon_damage = m_weaponSystem.GetWeaponData().damage * boost_scale * hit_enemy->GetShotDamageScale();
-    const float damage = m_playerCombat->GetAttackDamage(weapon_damage,*hit_enemy);
+    const float damage = m_links.playerCombat->GetAttackDamage(weapon_damage,*hit_enemy);
     const bool should_flinch = DecideShotFlinch(*hit_enemy,pellet,damage);
-    hit_enemy->ApplyDamage(damage,*m_collisionWorld,m_flinchScale,should_flinch);
+    hit_enemy->ApplyDamage(damage,*m_links.collisionWorld,m_flinchScale,should_flinch);
     m_hitMarkerRemainingSeconds = ns_HIT_MARKER_SECONDS;
   }
 }
@@ -229,5 +220,5 @@ void ShotController::EquipWeapon(WEAPON_TYPE weaponType,const WEAPON_DATA& weapo
   m_equippedWeaponType = weaponType;
 
   // 参照先の登録後なら、この武器の反動の設定を、カメラへ渡す。登録の前（Reset）では、Initializeが渡す。
-  if(m_camera != nullptr)m_camera->SetRecoilProfile(weaponData.recoilProfile);
+  if(m_links.camera != nullptr)m_links.camera->SetRecoilProfile(weaponData.recoilProfile);
 }

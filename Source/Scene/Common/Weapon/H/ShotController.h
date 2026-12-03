@@ -117,22 +117,8 @@ public:
 
 private:
   //========= 参照先=========
-  // 構え・射撃の可否の読み取り元。非所有。未登録はnullptr。
-  const PlayerController* m_playerController{};
-  // 発射の始点・方向と、反動の加算先。非所有。未登録はnullptr。
-  FpsCamera* m_camera{};
-  // 射撃・リロードの入力の取得元。非所有。未登録はnullptr。
-  const InputSystem* m_inputSystem{};
-  // 命中判定とColliderの解除に使うCollisionWorld。非所有。未登録はnullptr。
-  CollisionWorld* m_collisionWorld{};
-  // 敵の検索とダメージの対象。非所有。未登録はnullptr。
-  EnemyManager* m_enemyManager{};
-  // ダメージの取得元。非所有。未登録はnullptr。
-  const PlayerCombatController* m_playerCombat{};
-#ifdef _DEBUG // Debug構成だけで使う通知先。
-  // 弾道の終点の通知先。非所有。未登録はnullptr。
-  CollisionDebugView* m_collisionDebugView{};
-#endif // _DEBUG
+  // 登録した参照先。全て非所有。未登録の間は、全てnullptr。Uninitで空に戻る。
+  SHOT_CONTROLLER_LINKS m_links{};
 
   //========= 射撃の状態=========
   // 弾薬・連射・リロード・射撃判定を管理する武器。
