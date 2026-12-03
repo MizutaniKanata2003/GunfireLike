@@ -95,7 +95,7 @@
 | C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 305 | 0 |
 | C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 16 | 0 |
 | I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 8 | 0 |
-| I2 | error | includeグループの見出しコメントがない | 規約02の3節 | 4 | 4 |
+| I2 | error | includeグループの見出しコメントがない | 規約02の3節 | 0 | 0 |
 | I3 | error | C++標準・Windows Headerの、用途コメントがない | 規約02の3節・9節 | 9 | 0 |
 | I4 | warn | 対応Header以外の、相対パスのinclude | 規約02の3節 | 2 | 0 |
 | H1 | warn | Getter・Setterに近い1文の関数を、cppに定義している | 規約02の8節 | 8 | 0 |
@@ -192,17 +192,6 @@
 | Source/Framework/DirectX/CPP/TextureLoader.cpp | 12 | vector | 順位3が、順位4の後にある |
 | Source/Framework/DirectX/H/MeshBuffers.h | 11 | cstddef | 順位3が、順位4の後にある |
 | Source/Framework/Etc/CPP/Logger.cpp | 9 | string | 順位3が、順位4の後にある |
-
-### I2 includeグループの見出しコメントがない（4件）
-
-上位のファイル: `Source/Scene/Common/Weapon/CPP/ShotController.cpp` 1件、`Source/Scene/GameScene/CPP/SessionDamageFlow.cpp` 1件、`Source/Scene/GameScene/H/GameRenderer.h` 1件、`Source/Scene/GameScene/H/GameSession.h` 1件
-
-| ファイル | 行 | 名前・該当の行 | 補足 |
-|---|---|---|---|
-| Source/Scene/Common/Weapon/CPP/ShotController.cpp | 10 | Debug/H/CollisionDebugView.h |  |
-| Source/Scene/GameScene/CPP/SessionDamageFlow.cpp | 7 | Debug/H/GameDebugController.h |  |
-| Source/Scene/GameScene/H/GameRenderer.h | 9 | Debug/H/CollisionDebugView.h |  |
-| Source/Scene/GameScene/H/GameSession.h | 9 | Debug/H/GameDebugController.h |  |
 
 ### I3 C++標準・Windows Headerの、用途コメントがない（9件）
 

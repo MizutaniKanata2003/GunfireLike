@@ -629,7 +629,6 @@ D1,error,Source/Scene/Common/UI/CPP/ButtonMenuView.cpp,23,Scene/GameScene/H/Game
 H2,warn,Source/Scene/Common/UI/H/UiButton.h,18,Initialize,
 H2,warn,Source/Scene/Common/UI/H/UiButton.h,30,Update,
 N8,warn,Source/Scene/Common/UI/H/UiButton.h,11,UiButton,
-I2,error,Source/Scene/Common/Weapon/CPP/ShotController.cpp,10,Debug/H/CollisionDebugView.h,
 D2,info,Source/Scene/Common/Weapon/CPP/ShotController.cpp,10,Debug/H/CollisionDebugView.h,Scene/Common→Debug
 H2,warn,Source/Scene/Common/Weapon/H/ShotController.h,97,ActivateDamageBoost,
 B1,error,Source/Scene/Common/Weapon/H/WeaponInventory.h,42,for(WEAPON_UPGRADE_LEVELS& levels : m_upgradeLevels){,
@@ -718,7 +717,6 @@ C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,117,if(stepIndex == weapon_e
 C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,118,if(stepIndex == weapon_end + 3)return TrySpawnCurrentWave();,
 C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,414,if(m_player.GetShotController().TryTakeShotResult(shot_resul,
 N8,warn,Source/Scene/GameScene/CPP/GameSession.cpp,477,DrawHud,
-I2,error,Source/Scene/GameScene/CPP/SessionDamageFlow.cpp,7,Debug/H/GameDebugController.h,
 D2,info,Source/Scene/GameScene/CPP/SessionDamageFlow.cpp,7,Debug/H/GameDebugController.h,Scene/GameScene→Debug
 C2,warn,Source/Scene/GameScene/CPP/ShopFlow.cpp,71,case SHOP_UPDATE_RESULT::e_PURCHASE_REQUESTED: ApplyPurchase,
 N8,warn,Source/Scene/GameScene/CPP/ShopFlow.cpp,100,FillHudState,
@@ -735,13 +733,11 @@ B1,error,Source/Scene/GameScene/H/GameInputHelper.h,53,if(inputSystem.IsKeyTrigg
 C1,error,Source/Scene/GameScene/H/GameInputHelper.h,35,if(canvas_scale <= 0.0f)return XMFLOAT2{ns_CURSOR_OUTSIDE_CA,
 C1,error,Source/Scene/GameScene/H/GameInputHelper.h,52,for(int item_index = 0; item_index < count; ++item_index){,
 C1,error,Source/Scene/GameScene/H/GameInputHelper.h,53,if(inputSystem.IsKeyTriggered(static_cast<unsigned char>(ns_,
-I2,error,Source/Scene/GameScene/H/GameRenderer.h,9,Debug/H/CollisionDebugView.h,
 N8,warn,Source/Scene/GameScene/H/GameRenderer.h,103,m_gameHud,
 N8,warn,Source/Scene/GameScene/H/GameRenderer.h,69,DrawHud,
 D2,info,Source/Scene/GameScene/H/GameRenderer.h,9,Debug/H/CollisionDebugView.h,Scene/GameScene→Debug
 T6,warn,Source/Scene/GameScene/H/GameScene.h,4,初期化・更新・描画・終了の中身は、GameSessionが担当する。読込画面の部品は、Loading,
 T7,error,Source/Scene/GameScene/H/GameScene.h,23,IScene実装の骨組み（4つの前方宣言・同じ4つの参照を受ける生成関数・5つのoverride宣言,
-I2,error,Source/Scene/GameScene/H/GameSession.h,9,Debug/H/GameDebugController.h,
 N8,warn,Source/Scene/GameScene/H/GameSession.h,127,DrawHud,
 D2,info,Source/Scene/GameScene/H/GameSession.h,9,Debug/H/GameDebugController.h,Scene/GameScene→Debug
 C1,error,Source/Scene/GameScene/H/RunController.h,67,if(is_final_room && is_room_cleared){,
