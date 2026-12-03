@@ -1,12 +1,14 @@
 ﻿#include "../H/ShotController.h"
 
-// 射撃の更新、武器の装備、弾道の終点の通知、命中した敵へのダメージと怯み（弾ごと。怯みは確率で決め、特殊強化の効果を含む）、命中表示の時間管理、発射の結果の保持と取り出しを実装する。
+// 射撃の更新、武器の装備、弾道の終点の通知（Debug構成だけ）、命中した敵へのダメージと怯み（弾ごと。怯みは確率で決め、特殊強化の効果を含む）、命中表示の時間管理、発射の結果の保持と取り出しを実装する。
 
 //========= C++標準ライブラリ インクルード=========
 #include <algorithm> // std::maxで、命中表示とダメージの増加の残り時間を0未満にしない。
 
 //========= Debug インクルード=========
+#ifdef _DEBUG // Debug構成だけで使う、弾道の通知先。
 #include "Debug/H/CollisionDebugView.h"
+#endif // _DEBUG
 
 //========= Framework インクルード=========
 #include "Framework/Collision/H/CollisionShapes.h"
@@ -27,9 +29,11 @@
 // 射撃の表示に使用する固定設定と、弾道の終点・怯みの判定を求める補助関数をまとめる。
 namespace
 {
+#ifdef _DEBUG // Debug構成だけで使う、弾道の表示の設定。
   //========= 射撃の表示設定=========
   // 命中しない場合に、弾道の線を伸ばす長さ。単位はワールド距離単位。
   constexpr float ns_SHOT_TRACE_DISPLAY_LENGTH = 30.0f;
+#endif // _DEBUG
   // 命中を示す表示を続ける時間。単位は秒。
   constexpr float ns_HIT_MARKER_SECONDS = 0.3f;
 
@@ -37,6 +41,7 @@ namespace
   // 命中点が、敵の球の中心より、この高さ以上に高い場合を、頭に当たったとみなす。単位はワールド距離単位。専用のColliderを作らず、高さだけで決める。
   constexpr float ns_HEADSHOT_HEIGHT_OFFSET = 0.2f;
 
+#ifdef _DEBUG // Debug構成だけで使う、弾道の終点の補助関数。
   //========= 弾道の補助関数=========
   // 弾1つの弾道の終点を求める。命中していれば命中点、していなければ弾の方向へ表示用の長さだけ進んだ点。
   // pellet: 終点を求める弾の結果。
@@ -52,6 +57,7 @@ namespace
     return XMFLOAT3{origin.x + direction.x * ns_SHOT_TRACE_DISPLAY_LENGTH,origin.y + direction.y * ns_SHOT_TRACE_DISPLAY_LENGTH,
       origin.z + direction.z * ns_SHOT_TRACE_DISPLAY_LENGTH};
   }
+#endif // _DEBUG
 
   //========= 怯みの補助関数=========
   // 命中した弾で、敵が怯むかを、確率で決める。すでに怯んでいる敵と、怯みの耐性中の敵は、怯まない（怯みを延ばさず、続けて怯み続けないようにする）。
@@ -73,9 +79,15 @@ namespace
 // 参照先を登録し、使用中の武器の反動の設定をカメラへ渡す。
 bool ShotController::Initialize(const SHOT_CONTROLLER_LINKS& links)
 {
-  // 参照先が1つでも欠けている場合は、以後の更新で空の参照を使ってしまうため、何も登録せず失敗を返す。
-  if(links.playerController == nullptr || links.camera == nullptr || links.inputSystem == nullptr || links.collisionWorld == nullptr ||
-     links.enemyManager == nullptr || links.playerCombat == nullptr || links.collisionDebugView == nullptr){
+  // 参照先が1つでも欠けているかを調べる。欠けている場合は、以後の更新で空の参照を使ってしまう。
+  bool has_all_links = links.playerController != nullptr && links.camera != nullptr && links.inputSystem != nullptr && links.collisionWorld != nullptr &&
+    links.enemyManager != nullptr && links.playerCombat != nullptr;
+#ifdef _DEBUG // Debug構成では、弾道の通知先も必要とする。
+  has_all_links = has_all_links && links.collisionDebugView != nullptr;
+#endif // _DEBUG
+
+  // 欠けている場合は、何も登録せず失敗を返す。
+  if(!has_all_links){
     Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"ShotControllerの参照先の登録に失敗しました。");
     return false;
   }
@@ -87,7 +99,9 @@ bool ShotController::Initialize(const SHOT_CONTROLLER_LINKS& links)
   m_collisionWorld = links.collisionWorld;
   m_enemyManager = links.enemyManager;
   m_playerCombat = links.playerCombat;
+#ifdef _DEBUG // Debug構成だけで使う通知先。
   m_collisionDebugView = links.collisionDebugView;
+#endif // _DEBUG
 
   // 使用中の武器の反動の設定を、カメラへ渡す。カメラは、登録の前の準備で作り直されているため、ここで渡し直す。
   m_camera->SetRecoilProfile(m_weaponSystem.GetWeaponData().recoilProfile);
@@ -103,7 +117,9 @@ void ShotController::Uninit()
   m_collisionWorld = nullptr;
   m_enemyManager = nullptr;
   m_playerCombat = nullptr;
+#ifdef _DEBUG // Debug構成だけで使う通知先。
   m_collisionDebugView = nullptr;
+#endif // _DEBUG
 }
 
 // 初期武器を満タンの弾薬で装備し直し、命中表示と、取り出していない発射の結果を消し、特殊強化の効果を通常へ戻す。
@@ -136,8 +152,10 @@ void ShotController::Update(float gameplayDeltaTime)
   // 発射の結果を、呼出側（演出）が取り出せるよう保持する。取り出されていない前回の結果は、新しい結果で置き換える。
   m_pendingShotResult = weapon_result;
 
+#ifdef _DEBUG // Debug構成だけで行う、弾道の通知。
   // 弾道の終点を可視化へ伝える。可視化は弾道を1本だけ表示するため、複数の弾を撃つ武器では、先頭の弾の終点を使う。
   m_collisionDebugView->NotifyShot(GetShotTraceEnd(weapon_result.pellets[0]));
+#endif // _DEBUG
 
   // 弾ごとに、敵レイヤーへ命中した場合だけ、ダメージを与える。ダメージは、使用中の武器の弾1つあたりの値（強化を含む）に、
   // ジャスト回避の後の増加（回避反撃）と、敵に付いた印（殴打追撃）の倍率を掛ける。怯みは、ダメージの割合と、頭に当たったかから決めた確率で起こし、怯み時間は、制圧射撃の倍率を掛ける。

@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 // 射撃の更新（弾薬・連射・リロードの進行と、命中判定の結果の反映）と、命中表示を担当する。
-// 武器1丁の状態はWeaponSystemが持ち、このクラスが所有する。弾道の終点をCollisionの可視化へ伝え、敵レイヤーへ命中した場合に、敵へダメージと怯みを与える。
+// 武器1丁の状態はWeaponSystemが持ち、このクラスが所有する。弾道の終点をCollisionの可視化へ伝え（Debug構成だけ）、敵レイヤーへ命中した場合に、敵へダメージと怯みを与える。
 // 発射した更新の結果（弾ごとの方向・命中点）は、演出などの呼出側が取り出せるよう、1回分だけ保持する。
 // 武器の装備、購入した予備弾薬の加算、持ち替えた時の弾薬の復元、強化後の性能値への差し替えを受け付ける。装備中の武器の種類（WEAPON_TYPE）も保持し、呼出側が取り出せるようにする。武器の切替の入力・所持・購入・強化の段階の管理は担当しない（ShopFlowが行う）。
 // 特殊強化の効果（敵へ与える怯み時間の倍率、ジャスト回避の後の射撃ダメージの増加）は、呼出側から受け取る。強化の取得数は管理しない。
@@ -11,7 +11,9 @@
 #include "Scene/Common/Weapon/H/WeaponSystem.h"
 
 //========= 前方宣言=========
+#ifdef _DEBUG // Debug構成だけで使う型。
 class CollisionDebugView;
+#endif // _DEBUG
 class CollisionWorld;
 class EnemyManager;
 class FpsCamera;
@@ -34,8 +36,10 @@ struct SHOT_CONTROLLER_LINKS
   EnemyManager* enemyManager{};
   // 一撃で倒す設定を反映した、プレイヤーの攻撃のダメージの取得元。読み取りだけを行う。
   const PlayerCombatController* playerCombat{};
-  // 弾道の終点の通知先。
+#ifdef _DEBUG // Debug構成だけで使う通知先。
+  // 弾道の終点の通知先。Debug構成では、1つでも欠けると登録に失敗する。
   CollisionDebugView* collisionDebugView{};
+#endif // _DEBUG
 };
 
 // 射撃を更新し、命中した敵へダメージと怯みを与え、命中表示の時間を管理する。
@@ -125,8 +129,10 @@ private:
   EnemyManager* m_enemyManager{};
   // ダメージの取得元。非所有。未登録はnullptr。
   const PlayerCombatController* m_playerCombat{};
+#ifdef _DEBUG // Debug構成だけで使う通知先。
   // 弾道の終点の通知先。非所有。未登録はnullptr。
   CollisionDebugView* m_collisionDebugView{};
+#endif // _DEBUG
 
   //========= 射撃の状態=========
   // 弾薬・連射・リロード・射撃判定を管理する武器。

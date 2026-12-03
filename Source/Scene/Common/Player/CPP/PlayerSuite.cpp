@@ -66,13 +66,18 @@ bool PlayerSuite::Init(const PLAYER_SUITE_LINKS& links)
   shot_links.collisionWorld = links.collisionWorld;
   shot_links.enemyManager = links.enemyManager;
   shot_links.playerCombat = &m_playerCombat;
+#ifdef _DEBUG // Debug構成だけで使う通知先。
   shot_links.collisionDebugView = links.collisionDebugView;
+#endif // _DEBUG
+
+  // 参照先が1つでも欠けているかを調べる。欠けている場合は、以後の更新で空の参照を使ってしまう。
+  bool has_all_links = links.inputSystem != nullptr && links.collisionWorld != nullptr && links.enemyManager != nullptr && links.onHitStopRequested;
+#ifdef _DEBUG // Debug構成では、弾道の通知先も必要とする。
+  has_all_links = has_all_links && links.collisionDebugView != nullptr;
+#endif // _DEBUG
 
   // 参照先の確認、プレイヤーの戦闘、射撃の順に登録する。最初に失敗した対象のメッセージだけをログへ記録し、後続は実行せずfalseを返す。
-  // 参照先が1つでも欠けている場合は、以後の更新で空の参照を使ってしまうため、失敗にする。
-  return InitCheck::Succeeded(links.inputSystem != nullptr && links.collisionWorld != nullptr && links.enemyManager != nullptr &&
-                              links.collisionDebugView != nullptr && links.onHitStopRequested,
-                              e_LogCategory::e_SCENE,L"PlayerSuiteの参照先の登録に失敗しました。")
+  return InitCheck::Succeeded(has_all_links,e_LogCategory::e_SCENE,L"PlayerSuiteの参照先の登録に失敗しました。")
     // 参照先の登録に失敗した場合は、プレイヤーの戦闘の登録が失敗する。
     && InitCheck::Succeeded(m_playerCombat.Initialize(player_combat_links),e_LogCategory::e_SCENE,L"PlayerSuiteのプレイヤー戦闘の初期化に失敗しました。")
     // 参照先の登録に失敗した場合は、射撃の登録が失敗する。
@@ -112,11 +117,10 @@ void PlayerSuite::UpdateMovement(float gameplayDeltaTime)
 // 動作の状態の記録・殴打でのリロードのキャンセル・視野角を更新する。
 void PlayerSuite::UpdateView(float deltaTime)
 {
-  // 現在の動作の状態を取得し、殴打を始めた更新では、リロードをキャンセルする。弾は補充しない。殴打の開始は、1回前の状態が殴打ではなかったことで検出する。
+  // 現在の動作の状態を取得する。
   const PLAYER_ACTION_STATE action_state = m_playerController.GetActionState();
-  if(action_state == PLAYER_ACTION_STATE::e_PUNCH && m_previousActionState != PLAYER_ACTION_STATE::e_PUNCH){
-    m_shotController.CancelReload();
-  }
+  // 殴打を始めた更新では、リロードをキャンセルする。弾は補充しない。殴打の開始は、1回前の状態が殴打ではなかったことで検出する。
+  if(action_state == PLAYER_ACTION_STATE::e_PUNCH && m_previousActionState != PLAYER_ACTION_STATE::e_PUNCH)m_shotController.CancelReload();
   m_previousActionState = action_state;
 
   // 動作の状態と構えに応じた視野角の目標値へ、滑らかに近づける。

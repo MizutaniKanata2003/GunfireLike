@@ -19,7 +19,9 @@
 #include "Scene/Common/Weapon/H/ShotController.h"
 
 //========= 前方宣言=========
+#ifdef _DEBUG // Debug構成だけで使う型。
 class CollisionDebugView;
+#endif // _DEBUG
 class CollisionWorld;
 class EnemyManager;
 class InputSystem;
@@ -33,8 +35,10 @@ struct PLAYER_SUITE_LINKS
   CollisionWorld* collisionWorld{};
   // 近接攻撃・接触・射撃の対象検索と、ダメージの反映先となる敵の所有者。
   EnemyManager* enemyManager{};
-  // 弾道の終点の通知先。
+#ifdef _DEBUG // Debug構成だけで使う通知先。
+  // 弾道の終点の通知先。Debug構成では、欠けていると登録に失敗する。
   CollisionDebugView* collisionDebugView{};
+#endif // _DEBUG
   // ヒットストップの通知先。引数は求めるヒットストップの長さ（単位は秒）。空のままではInitが失敗する。
   std::function<void(float)> onHitStopRequested{};
 };
