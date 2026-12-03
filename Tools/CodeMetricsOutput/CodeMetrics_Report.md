@@ -1,6 +1,6 @@
 # コード指標レポート（I1。M19で、例外の自動分類を追加。M22で、規約チェックを追加）
 
-対象: ファイル 215 個、関数 950 個、クラス・構造体 222 個
+対象: ファイル 215 個、関数 948 個、クラス・構造体 222 個
 
 例外のパス（規約02の13.10）: `Source/main.cpp`、`Source/Debug/`
 
@@ -78,7 +78,7 @@
 | 項目 | ファイル | 名前 | 内容 |
 |---|---|---|---|
 | 関数の行数 | Source/main.cpp | WinMain | 102行 |
-| クラス・構造体 | Source/Debug/H/GameDebugUi.h | GAME_DEBUG_INFO | 28行・28個 |
+| クラス・構造体 | Source/Debug/H/GameDebugUi.h | GAME_DEBUG_INFO | 26行・26個 |
 | 重複 | Source/Debug/CPP/GameDebugUi.cpp:18<br>Source/Debug/CPP/GameDebugUi.cpp:54<br>Source/Debug/CPP/GameDebugUi.cpp:82 |  | 10行 |
 
 
@@ -91,9 +91,9 @@
 |---|---|---|---|---|---|
 | F1 | error | タブ文字がある | 規約02の2節 | 0 | 0 |
 | F2 | error | 1行が180文字を超える | 規約02の2節 | 0 | 0 |
-| F3 | error | 関数の中に、連続した空行（2行以上）がある | 規約02の7節 | 1 | 0 |
-| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 109 | 0 |
-| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 347 | 0 |
+| F3 | error | 関数の中に、連続した空行（2行以上）がある | 規約02の7節 | 0 | 0 |
+| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 93 | 0 |
+| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 321 | 1 |
 | C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 16 | 0 |
 | I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 8 | 0 |
 | I2 | error | includeグループの見出しコメントがない | 規約02の3節 | 0 | 0 |
@@ -101,13 +101,13 @@
 | I4 | warn | 対応Header以外の、相対パスのinclude | 規約02の3節 | 2 | 0 |
 | H1 | warn | Getter・Setterに近い1文の関数を、cppに定義している | 規約02の8節 | 8 | 0 |
 | H2 | warn | Header内の関数に、制御構造または複数文がある | 規約02の8節 | 59 | 0 |
-| T1 | error | 暫定のコメント（仮値など） | 規約02の9節 | 72 | 0 |
-| T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 57 | 0 |
-| T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 14 | 0 |
-| T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 15 | 0 |
+| T1 | error | 暫定のコメント（仮値など） | 規約02の9節 | 68 | 0 |
+| T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 56 | 0 |
+| T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 13 | 1 |
+| T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 15 | 1 |
 | T5 | warn | 工程名・タスクIDらしい記述のコメント | 規約02の9節（2026-12-03） | 8 | 0 |
 | T6 | warn | 将来の予定のコメント | 規約02の9節（2026-12-03） | 6 | 0 |
-| T7 | error | 13.10の範囲外で、例外を主張するコメント | 規約02の13.10 | 11 | 0 |
+| T7 | error | 13.10の範囲外で、例外を主張するコメント | 規約02の13.10 | 11 | 1 |
 | T8 | warn | 別プロジェクトの具体物・メートルの断定のコメント | 規約02の9節 | 8 | 0 |
 | N1 | error | 列挙型名が、アッパースネークケースでない | 規約03の2節 | 4 | 0 |
 | N2 | error | 列挙子が、e_ + アッパースネークケースでない | 規約03の2節 | 4 | 0 |
@@ -118,21 +118,13 @@
 | N7 | error | namespace内の定数に、ns_ がない（または形が違う） | 規約03の2節 | 5 | 0 |
 | N8 | warn | 略語が、大文字で維持されていない（略語の一覧は、このツールの仮定） | 規約03の3節 | 64 | 0 |
 | N9 | warn | 関数の引数名が、ローワーキャメルケースでない | 規約03の2節 | 0 | 0 |
-| U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 69 | 0 |
+| U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 70 | 1 |
 | D1 | error | 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く） | 06の依存関係 | 1 | 0 |
 | D2 | info | Scene配下から、Debugへの依存 | 判断が必要 | 4 | 0 |
 
-### F3 関数の中に、連続した空行（2行以上）がある（1件）
+### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（93件）
 
-上位のファイル: `Source/Debug/CPP/GameDebugController.cpp` 1件
-
-| ファイル | 行 | 名前・該当の行 | 補足 |
-|---|---|---|---|
-| Source/Debug/CPP/GameDebugController.cpp | 101 | GameDebugController::UpdateCommands |  |
-
-### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（109件）
-
-上位のファイル: `Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 7件、`Source/Scene/Common/Enemy/CPP/EnemyController.cpp` 7件、`Source/Scene/GameScene/CPP/GameHudShop.cpp` 6件、`Source/Scene/Common/Combat/CPP/PlayerCombatController.cpp` 5件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 5件
+上位のファイル: `Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 7件、`Source/Scene/Common/Enemy/CPP/EnemyController.cpp` 7件、`Source/Scene/GameScene/CPP/GameHudShop.cpp` 6件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 5件、`Source/Scene/Common/Enemy/H/EnemyManager.h` 5件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
@@ -149,7 +141,7 @@
 | Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp | 211 | if(name.size() >= suffix.size() && name.compare(name.size()  |  |
 | Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp | 239 | if(static_cast<int>(node_index) == lock_node_index){ |  |
 
-### C1 条件・繰り返しの直前に、コメントがない（347件）
+### C1 条件・繰り返しの直前に、コメントがない（321件）
 
 上位のファイル: `Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 29件、`Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp` 25件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 23件、`Source/Scene/Common/Shop/H/ShopController.h` 22件、`Source/Framework/3D/CPP/StaticModelLoader.cpp` 20件
 
@@ -200,7 +192,7 @@
 | Source/Framework/DirectX/CPP/TextureLoader.cpp | 11 | string | 順位3が、順位4の後にある |
 | Source/Framework/DirectX/CPP/TextureLoader.cpp | 12 | vector | 順位3が、順位4の後にある |
 | Source/Framework/DirectX/H/MeshBuffers.h | 11 | cstddef | 順位3が、順位4の後にある |
-| Source/Framework/Etc/CPP/Logger.cpp | 10 | string | 順位3が、順位4の後にある |
+| Source/Framework/Etc/CPP/Logger.cpp | 9 | string | 順位3が、順位4の後にある |
 
 ### I3 C++標準・Windows Headerの、用途コメントがない（9件）
 
@@ -261,14 +253,12 @@
 | Source/Scene/Common/Combat/H/PlayerCombatController.h | 82 | SetFollowUpStrike |  |
 | Source/Scene/Common/Enemy/H/EnemyManager.h | 37 | SpawnWave |  |
 
-### T1 暫定のコメント（仮値など）（72件）
+### T1 暫定のコメント（仮値など）（68件）
 
 上位のファイル: `Source/Scene/Common/Enemy/H/EnemyAnimationTable.h` 14件、`Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 10件、`Source/Scene/Common/Reward/H/RewardController.h` 6件、`Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp` 6件、`Source/Scene/Common/Camera/CPP/CameraFovController.cpp` 5件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Debug/CPP/GameDebugController.cpp | 92 | F7が押された瞬間は、回避とジャスト回避の確認のため、一定時間後に当たる攻撃を予告する。敵の攻撃の実 |  |
-| Source/Debug/CPP/GameDebugController.cpp | 95 | F8が押された瞬間は、回復アイテムを1個増やす。入手の実装までの暫定の操作。上限を超えない。 |  |
 | Source/Framework/Etc/H/FrameMonitor.h | 40 | この値より低いFPSに相当する長いフレーム（1000 / この値 ミリ秒より長いフレーム）を、低FP |  |
 | Source/Framework/Input/H/FpsCamera.h | 21 | 既定値は、D1より前の固定値（企画書で未確定の仮値）と同じ。 |  |
 | Source/Framework/SceneParts/CPP/LoadingScreen.cpp | 3 | 読込の工程の順次の実行、表示の進み具合の更新、確認待ちの完了判定、右下のバーと文字の描画を実装する。 |  |
@@ -279,8 +269,10 @@
 | Source/Scene/Common/Camera/CPP/CameraFovController.cpp | 20 | しゃがみ中の垂直方向の視野角。単位は度。通常より少し狭くして、慎重な状態を示し、スライディングとの違 |  |
 | Source/Scene/Common/Camera/CPP/CameraFovController.cpp | 22 | 視野角が目標値へ近づく速さ。1秒あたりに差の何倍を縮めるかを表し、大きいほど速い。仮値。 |  |
 | Source/Scene/Common/Camera/H/CameraFovController.h | 4 | 視野角の値を保持するだけで、投影行列の生成・Clip面の距離・描画は担当しない。数値は企画書で未確定 |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 23 | 見た目ごとの読込元と補正値。添字は、ENEMY_APPEARANCEの値。数値は、見た目を確認して、 |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 45 | 速度の表を滑らかにする、移動平均の、片側の幅（サンプル数）。足を持ち替える瞬間の、速度の飛びをならす |  |
 
-### T2 既存維持・互換性のための維持を書くコメント（57件）
+### T2 既存維持・互換性のための維持を書くコメント（56件）
 
 上位のファイル: `Source/main.cpp` 7件、`Source/Framework/Etc/H/AppConfig.h` 5件、`Source/Framework/DirectX/CPP/RenderStateSet.cpp` 4件、`Source/Framework/DirectX/CPP/TextureLoader.cpp` 4件、`Source/Framework/2D/H/HudCanvas.h` 3件
 
@@ -299,9 +291,9 @@
 | Source/Framework/3D/CPP/ObjModelRenderer.cpp | 336 | Index Bufferの指定。unsigned intの要素幅とR32_UINTを対応させる。総バ |  |
 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp | 220 | 反転を含まなければ、既存の三角形の頂点順を維持する。 |  |
 
-### T3 今回は行わない・新しい処理は追加しない旨の宣言のコメント（14件）
+### T3 今回は行わない・新しい処理は追加しない旨の宣言のコメント（13件）
 
-上位のファイル: `Source/Framework/DirectX/CPP/GraphicsSystem.cpp` 3件、`Source/Framework/2D/H/HudSpriteRenderer.h` 1件、`Source/Framework/2D/H/HudTextRenderer.h` 1件、`Source/Framework/3D/CPP/ObjModelRenderer.cpp` 1件、`Source/Framework/3D/H/BasicMeshRenderer.h` 1件
+上位のファイル: `Source/Framework/DirectX/CPP/GraphicsSystem.cpp` 2件、`Source/Framework/2D/H/HudSpriteRenderer.h` 1件、`Source/Framework/2D/H/HudTextRenderer.h` 1件、`Source/Framework/3D/CPP/ObjModelRenderer.cpp` 1件、`Source/Framework/3D/H/BasicMeshRenderer.h` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
@@ -309,14 +301,14 @@
 | Source/Framework/2D/H/HudTextRenderer.h | 47 | scale: Font元寸法に掛ける倍率。0以下なら(0,0)、既定は1。追加の有限性検証は行わない |  |
 | Source/Framework/3D/CPP/ObjModelRenderer.cpp | 4 | 解析やサイズ検証の制限をコメントで明示するが、新しい検証・例外捕捉・復旧処理は追加しない。 |  |
 | Source/Framework/3D/H/BasicMeshRenderer.h | 61 | 必須Resource・Context・Index数がなければ何もしない。追加の行列や有限値検証は行わ |  |
-| Source/Framework/DirectX/CPP/GraphicsSystem.cpp | 4 | 既存設定・API順・失敗経路を維持し、Flip Model化やResizeのBind解除などの修正は |  |
-| Source/Framework/DirectX/CPP/GraphicsSystem.cpp | 63 | 要求は11_0の1要素。別Levelへの新しい分岐は追加しない。 |  |
-| Source/Framework/DirectX/CPP/GraphicsSystem.cpp | 228 | 既存警告を記録して同じ設定で再試行する。ここに新しいResetやAdapter選択は追加しない。 |  |
+| Source/Framework/DirectX/CPP/GraphicsSystem.cpp | 62 | 要求は11_0の1要素。別Levelへの新しい分岐は追加しない。 |  |
+| Source/Framework/DirectX/CPP/GraphicsSystem.cpp | 231 | 警告を記録して同じ設定で再試行する。ここに新しいResetやAdapter選択は追加しない。 |  |
 | Source/Framework/DirectX/CPP/MeshBuffers.cpp | 4 | 既存のBuffer記述（ByteWidth・Usage・BindFlags以外は0）を維持し、新しい |  |
 | Source/Framework/DirectX/H/ShaderBinaryLoader.h | 21 | 巨大ファイルの型変換上限や、サイズ取得後のファイル変化に対する追加の整合検証・再試行は行わない。 |  |
 | Source/Framework/Etc/H/GameTimer.h | 35 | timeScale: 単位なしの進行倍率。負値は0へ制限する。上限の設定や追加の有限値検証は行わない |  |
 | Source/Framework/Input/CPP/FpsCamera.cpp | 115 | Z: Yaw=0かつPitch=0で+Zを向く。追加の正規化は行わない。 |  |
 | Source/Framework/SceneParts/CPP/FadeOverlay.cpp | 99 | 比率0で透明、1で黒となる線形の変化。イージング等の新しい式は追加しない。 |  |
+| Source/Framework/SceneParts/H/FadeOverlay.h | 30 | duration: 指定する秒数。std::maxで最小0.01秒を適用する。値の追加の有限性検証は |  |
 
 ### T4 経緯・作成過程のコメント（15件）
 
@@ -373,7 +365,7 @@
 |---|---|---|---|
 | Source/Debug/CPP/GameDebugController.cpp | 31 | 13.8の例外：参照先の検査と登録の並びは、PlayerCombatController::Init |  |
 | Source/Debug/CPP/GameDebugUi.cpp | 9 | 3つの関数は、列挙型の値ごとにcaseで名前を返す同じ形になり、重複として検出されるが、例外とする（ |  |
-| Source/Debug/H/GameDebugUi.h | 15 | 13.3の例外：デバッグ表示の値を運ぶだけの構造体で、振る舞いを持たない。メンバーは28個で15個を |  |
+| Source/Debug/H/GameDebugUi.h | 15 | 13.3の例外：デバッグ表示の値を運ぶだけの構造体で、振る舞いを持たない。メンバーは26個で15個を |  |
 | Source/Framework/3D/CPP/StaticModelLoader.cpp | 6 | 画像のファイルを探す補助関数は、SkinnedModelLoader.cppと同じ作りになり、重複と |  |
 | Source/main.cpp | 101 | 13.1の例外：COM・Class登録・Window生成・Graphics・Audio・ImGuiの |  |
 | Source/Scene/Common/Combat/CPP/PlayerCombatController.cpp | 27 | 13.8の例外：参照先の検査と登録の並びは、GameDebugController::Initial |  |
@@ -455,9 +447,9 @@
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Debug/CPP/GameDebugController.cpp | 129 | DrawUi |  |
-| Source/Debug/H/GameDebugController.h | 76 | DrawUi |  |
-| Source/Debug/H/GameDebugUi.h | 91 | GameDebugUi |  |
+| Source/Debug/CPP/GameDebugController.cpp | 109 | DrawUi |  |
+| Source/Debug/H/GameDebugController.h | 72 | DrawUi |  |
+| Source/Debug/H/GameDebugUi.h | 87 | GameDebugUi |  |
 | Source/Framework/2D/CPP/HudCanvas.cpp | 12 | HudCanvas |  |
 | Source/Framework/2D/H/HudCanvas.h | 12 | HudCanvas |  |
 | Source/Framework/2D/H/HudRenderer.h | 21 | HudRenderer |  |
@@ -468,7 +460,7 @@
 | Source/Framework/3D/H/BasicColorPipeline.h | 31 | uvTiling |  |
 | Source/Framework/3D/H/ObjModelRenderer.h | 25 | ObjModelRenderer |  |
 
-### U1 使用箇所のない可能性（要確認。全検索で確かめる）（69件）
+### U1 使用箇所のない可能性（要確認。全検索で確かめる）（70件）
 
 上位のファイル: `Source/Framework/Audio/CPP/AudioSystem.cpp` 9件、`Source/Framework/3D/H/ShadowModel.h` 4件、`Source/Debug/H/ShadowDepthViewer.h` 3件、`Source/Framework/DirectX/H/ShadowLight.h` 3件、`Source/Framework/Etc/H/GameObject.h` 3件
 
