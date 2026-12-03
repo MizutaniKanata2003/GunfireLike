@@ -1,6 +1,6 @@
 ﻿#include "../H/WeaponSystem.h"
 
-// 連射間隔・リロード・弾薬の管理と、発射の要求の判定（連射できる武器は長押し、連射しない武器は押した瞬間と先行入力）、Rayによる射撃の判定（弾ごと）、視線の反動を実装する。
+// 連射間隔・リロード（Rキーと、弾切れの自動）・弾薬の管理と、発射の要求の判定（連射できる武器は長押し、連射しない武器は押した瞬間と先行入力）、Rayによる射撃の判定（弾ごと）、視線の反動を実装する。
 // ダメージの適用は呼出側が行う。数値は性能値の表から受け取り、このファイルでは固定しない。
 
 //========= Windows インクルード=========
@@ -79,23 +79,28 @@ WEAPON_UPDATE_RESULT WeaponSystem::Update(const WEAPON_UPDATE_REQUEST& request,c
     return result;
   }
 
-  // Rキーを押した瞬間に、装填弾数が満タンでなく、予備弾薬が残っている場合だけリロードを始める。始めたフレームは発射しない。
-  if(input.IsKeyTriggered('R') && m_magazineAmmo < m_weaponData.magazineSize && m_reserveAmmo > 0){
+  // リロードの開始を求める操作を調べる。Rキーを押した瞬間と、弾切れ（装填弾数が0）の自動リロード。
+  // 自動リロードは、射撃が許可されている間だけ始める。回避・殴打の間は始めず、殴打によるリロードの中断が、すぐ取り消されないようにする。
+  // 弾薬を消費しないデバッグ設定が有効な間は、弾切れにならないため、始めない。
+  const bool is_manual_reload = input.IsKeyTriggered('R');
+  const bool is_auto_reload = m_magazineAmmo <= 0 && !m_isInfiniteAmmo && request.isShootingAllowed;
+
+  // リロードを求められ、装填弾数が満タンでなく、予備弾薬が残っている場合だけリロードを始める。始めたフレームは発射しない。
+  if((is_manual_reload || is_auto_reload) && m_magazineAmmo < m_weaponData.magazineSize && m_reserveAmmo > 0){
     m_isReloading = true;
     m_reloadElapsedSeconds = 0.0f;
     return result;
   }
 
   // 射撃が許可されていない、発射が求められていない、連射間隔が残っている場合は発射しない。
-  // 装填弾がない場合も発射しないが、弾薬を消費しないデバッグ設定が有効なら、装填弾数に関係なく発射できる。
   if(!request.isShootingAllowed || !is_fire_requested || m_fireCooldownSeconds > 0.0f)return result;
+
+  // 装填弾がない場合も発射しない。弾薬を消費しないデバッグ設定が有効なら、装填弾数に関係なく発射できる。
   if(m_magazineAmmo <= 0 && !m_isInfiniteAmmo)return result;
 
   // 弾薬を1つ消費し、次の発射までの連射間隔を設定する。弾薬を消費しないデバッグ設定が有効なら、弾は減らさない。
   // 複数の弾（ペレット）を撃つ武器でも、減るのは1回の発射につき1つ。覚えていた左クリックは、この発射で使い切る。
-  if(!m_isInfiniteAmmo){
-    --m_magazineAmmo;
-  }
+  if(!m_isInfiniteAmmo)--m_magazineAmmo;
   m_fireCooldownSeconds = m_weaponData.fireIntervalSeconds;
   m_fireBufferSeconds = 0.0f;
 
@@ -128,8 +133,9 @@ bool WeaponSystem::UpdateFireRequest(const WEAPON_UPDATE_REQUEST& request,const 
   // 連射できる武器は、左クリックを押している間、発射を求め続ける。
   if(m_weaponData.isAutomatic)return input.IsKeyPressed(VK_LBUTTON);
 
-  // 連射しない武器は、覚えている時間を進める。射撃してよい時に、左クリックを押した瞬間だけ、先行入力の時間まで覚え直す。長押しでは、覚え直さない。
+  // 連射しない武器は、覚えている時間を進める。
   m_fireBufferSeconds = std::max(0.0f,m_fireBufferSeconds - request.deltaTime);
+  // 射撃してよい時に、左クリックを押した瞬間だけ、先行入力の時間まで覚え直す。長押しでは、覚え直さない。
   if(request.isShootingAllowed && input.IsKeyTriggered(VK_LBUTTON))m_fireBufferSeconds = WEAPON_TABLE::ns_FIRE_INPUT_BUFFER_SECONDS;
 
   return m_fireBufferSeconds > 0.0f;
