@@ -253,7 +253,6 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClCompile Include="Source\Framework\3D\CPP\BasicMeshRenderer.cpp" />
     <ClCompile Include="Source\Framework\2D\CPP\HudRenderer.cpp" />
     <ClCompile Include="Source\Framework\2D\CPP\HudTextRenderer.cpp" />
-    <ClCompile Include="Source\Framework\3D\CPP\ObjModelRenderer.cpp" />
     <ClCompile Include="Source\Framework\SceneParts\CPP\LoadingScreen.cpp" />
     <ClCompile Include="Source\Scene\Common\Enemy\CPP\AreaTelegraph.cpp" />
     <ClCompile Include="Source\Scene\Common\Enemy\CPP\BossController.cpp" />
@@ -362,7 +361,6 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClInclude Include="Source\Framework\3D\H\BasicMeshRenderer.h" />
     <ClInclude Include="Source\Framework\2D\H\HudRenderer.h" />
     <ClInclude Include="Source\Framework\2D\H\HudTextRenderer.h" />
-    <ClInclude Include="Source\Framework\3D\H\ObjModelRenderer.h" />
     <ClInclude Include="Source\Framework\SceneParts\H\LoadingScreen.h" />
     <ClInclude Include="Source\Scene\Common\Combat\H\FlinchJudge.h" />
     <ClInclude Include="Source\Scene\Common\Enemy\H\AreaTelegraph.h" />

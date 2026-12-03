@@ -72,9 +72,6 @@
     <ClCompile Include="Source\Framework\Audio\CPP\AudioSystem.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Framework\3D\CPP\ObjModelRenderer.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Framework\Etc\CPP\Logger.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -345,9 +342,6 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Source\Framework\Audio\H\AudioSystem.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Framework\3D\H\ObjModelRenderer.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Source\Framework\Etc\H\Logger.h">
