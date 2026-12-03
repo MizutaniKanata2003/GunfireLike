@@ -1,7 +1,6 @@
 ﻿#include "../H/GraphicsSystem.h"
 
 // Device・SwapChainと描画先を生成し、Bind/Clear/Present、Resize、解放を実装する。描画Stateの生成・設定はRenderStateSetが担当する。
-// 既存設定・API順・失敗経路を維持し、Flip Model化やResizeのBind解除などの修正は混ぜない。
 // 描画領域は、BackBufferの内側に収めた16:9のViewportとして生成する。
 
 //========= 外部ライブラリ インクルード=========
@@ -133,7 +132,7 @@ void GraphicsSystem::BeginFrame(const float clearColor[4])
   SetRenderPass(e_RenderPass::e_OPAQUE);
 }
 
-// 既存の同期間隔1・FlagなしでPresentを要求する。
+// 同期間隔1・FlagなしでPresentを要求する。
 void GraphicsSystem::EndFrame()
 {
   // SwapChain未生成・終了後は表示APIを呼ばない。
@@ -145,18 +144,22 @@ void GraphicsSystem::EndFrame()
   if(FAILED(present_result))GraphicsErrorLog::Write(L"IDXGISwapChain::Present",present_result);
 }
 
-// 旧Viewを手放してからBufferをResizeし、新サイズの描画先を生成する。
+// ContextのBindを外し、旧Viewを手放してからBufferをResizeし、新サイズの描画先を生成する。
 void GraphicsSystem::Resize(unsigned int width,unsigned int height)
 {
   // 0寸法やSwapChainなしでは何も変更しない。最小化時でも、この経路だけで保持サイズを0にはしない。
   if(width == 0 || height == 0 || !m_swapChain)return;
 
-  // メンバーViewと保持サイズを先に解除する。Contextの旧Bind参照解除はここでは行わない既存構成。
+  // BeginFrameがBindした描画先を、Contextから外す。Bindされたままの描画先はBackBufferへの参照を保持し、ResizeBuffersを失敗させるため、Viewの解放より先に行う。
+  // Viewport・Shader・描画Stateは変更しない。次のBeginFrameが描画先を、改めてBindする。
+  if(m_context)m_context->OMSetRenderTargets(0,nullptr,nullptr);
+
+  // メンバーViewと保持サイズを解除する。
   ReleaseRenderTargets();
 
   // Buffer数0で既存数を維持し、Format UNKNOWNで既存形式を維持する。Flag 0も既存値のまま。
   const HRESULT resize_buffers_result = m_swapChain->ResizeBuffers(0,width,height,DXGI_FORMAT_UNKNOWN,0);
-  // ResizeBuffers失敗時は旧Viewを復元せず戻る。保持サイズは既に0だが、Context側の参照は別に残り得る。
+  // ResizeBuffers失敗時は旧Viewを復元せず戻る。保持サイズは既に0で、ContextへのBindも外れている。
   if(FAILED(resize_buffers_result)){
     GraphicsErrorLog::Write(L"IDXGISwapChain::ResizeBuffers",resize_buffers_result);
     return;
@@ -166,7 +169,7 @@ void GraphicsSystem::Resize(unsigned int width,unsigned int height)
   if(!CreateRenderTargets(width,height))ReleaseRenderTargets();
 }
 
-// 所有参照とContextのBind状態を、既存の明示終了順で解除する。
+// 所有参照とContextのBind状態を、明示した順で解除する。
 void GraphicsSystem::Uninit()
 {
   // 先にViewの所有参照と保持サイズを解除する。Context側のBind解除は次のClearStateで扱う。
@@ -225,7 +228,7 @@ bool GraphicsSystem::CreateDevice(HWND windowHandle,unsigned int width,unsigned 
   HRESULT result = CreateDeviceAndSwapChain(swap_chain_desc,D3D11_CREATE_DEVICE_DEBUG,device_outputs);
   // Debug生成が失敗した場合は原因を限定せず通常生成へ再試行する。SDK Layers不足だけを判別する条件ではない。
   if(FAILED(result)){
-    // 既存警告を記録して同じ設定で再試行する。ここに新しいResetやAdapter選択は追加しない。
+    // 警告を記録して同じ設定で再試行する。ここに新しいResetやAdapter選択は追加しない。
     Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_GRAPHICS,L"D3D11 Debug Layerの有効化に失敗しました。通常Device作成へ再試行します。");
     result = CreateDeviceAndSwapChain(swap_chain_desc,ns_NO_DEVICE_FLAGS,device_outputs);
   }
