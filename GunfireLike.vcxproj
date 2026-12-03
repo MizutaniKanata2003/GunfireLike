@@ -293,6 +293,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClCompile Include="Source\Scene\GameScene\CPP\GameSession.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\SessionDamageFlow.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\SessionEconomyFlow.cpp" />
+    <ClCompile Include="Source\Scene\GameScene\CPP\SessionInitPlan.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\ShopFlow.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\WeaponView.cpp" />
     <ClCompile Include="Source\Scene\ResultScene\CPP\ResultScene.cpp" />
@@ -425,6 +426,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClInclude Include="Source\Scene\GameScene\H\RunController.h" />
     <ClInclude Include="Source\Scene\GameScene\H\SessionDamageFlow.h" />
     <ClInclude Include="Source\Scene\GameScene\H\SessionEconomyFlow.h" />
+    <ClInclude Include="Source\Scene\GameScene\H\SessionInitPlan.h" />
     <ClInclude Include="Source\Scene\GameScene\H\ShopFlow.h" />
     <ClInclude Include="Source\Scene\GameScene\H\WeaponView.h" />
     <ClInclude Include="Source\Scene\ResultScene\H\ResultScene.h" />

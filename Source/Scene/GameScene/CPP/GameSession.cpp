@@ -67,56 +67,35 @@ void GameSession::Initialize()
 // 工程の、バーの進み具合への重みを返す。
 float GameSession::GetInitStepWeight(int stepIndex)
 {
-  // Debugの実測で、銃のモデルの読込は4種で約10秒、敵のモデルの読込は見た目1つで約0.5秒だった。重みは、その時間に比例させている。バーの進み具合は、見た目を確認して調整する。
-  constexpr float render_weight = 1.0f;
-  constexpr float model_weight = 5.0f;
-  constexpr float weapon_weight = 25.0f;
-  constexpr float enemy_controller_weight = 0.2f;
-  constexpr float player_weight = 0.5f;
-  constexpr float wave_weight = 0.5f;
-
-  // 工程の並びは、RunInitStepと同じ。描画、敵の見た目ごとの読込、銃の武器ごとの読込、敵の更新への参照の登録、プレイヤー側、第1ウェーブの順。
-  const int model_count = static_cast<int>(ENEMY_MODEL::ns_APPEARANCE_COUNT);
-  const int weapon_end = model_count + static_cast<int>(WEAPON_TABLE::ns_WEAPON_COUNT);
-  // 各工程の番号の範囲を先頭から調べ、最初に当てはまった工程の重みを返す。
-  if(stepIndex == 0)return render_weight;
-  if(stepIndex <= model_count)return model_weight;
-  if(stepIndex <= weapon_end)return weapon_weight;
-  if(stepIndex == weapon_end + 1)return enemy_controller_weight;
-  if(stepIndex == weapon_end + 2)return player_weight;
-  if(stepIndex == weapon_end + 3)return wave_weight;
-  // どの工程にも当てはまらない番号は、重み1として扱う。
-  return 1.0f;
+  return CreateInitPlan().GetStepWeight(stepIndex);
 }
 
 // 初期化の工程を、番号の順に1つ実行する。
 bool GameSession::RunInitStep(int stepIndex)
 {
-  // 工程の並び: 描画Resource、敵の見た目ごとの読込、銃の武器ごとの読込、敵の更新への参照の登録、プレイヤー側とデバッグ、第1ウェーブ。順序は、後の対象が前の対象の参照を借用するため変えない。
-  const int model_count = static_cast<int>(ENEMY_MODEL::ns_APPEARANCE_COUNT);
-  const int weapon_end = model_count + static_cast<int>(WEAPON_TABLE::ns_WEAPON_COUNT);
-  if(stepIndex == 0)return InitRenderResources();
-
-  // 敵の見た目を1つ読み込む。読み込めなくても、ゲームは続ける。失敗した場合は、全て解放し、敵の更新の初期化（InitModelLibrary）が、もう一度、読み込みを試みる。
-  if(stepIndex >= 1 && stepIndex <= model_count){
-    EnemyModelLibrary& model_library = m_enemyController.GetModelLibrary();
-    if(!model_library.LoadAppearanceStep(m_graphicsSystem,static_cast<std::size_t>(stepIndex - 1))){
-      Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_SCENE,L"GameSessionの敵のモデルの読込に失敗しました。Cubeで描画します。工程の番号: " + std::to_wstring(stepIndex));
-      model_library.Uninit();
-    }
-    return true;
-  }
-
+  // 工程の番号を、種類と、種類の中の番号に分けて、種類ごとの処理を実行する。順序は、後の対象が前の対象の参照を借用するため変えない。
+  const SESSION_INIT_STEP step = CreateInitPlan().Classify(stepIndex);
+  // 工程の種類ごとに、実行する処理を選ぶ。
+  switch(step.kind){
+    // 描画Resourceの初期化。ステージの後に、描画を初期化する。
+  case SESSION_INIT_STEP_KIND::e_RENDER:return InitRenderResources();
+    // 敵の見た目を1つ読み込む。読み込めなくても、ゲームは続ける。
+  case SESSION_INIT_STEP_KIND::e_ENEMY_MODEL:
+  LoadEnemyModelStep(step.itemIndex);
+  return true;
   // 銃の武器を1種類読み込む。読み込めない武器は、描かないだけで、ゲームは続ける。失敗の理由は、WeaponViewと各Loaderがログへ記録する。
-  if(stepIndex > model_count && stepIndex <= weapon_end){
-    static_cast<void>(m_renderer.LoadWeaponStep(m_graphicsSystem,stepIndex - model_count - 1));
-    return true;
+  case SESSION_INIT_STEP_KIND::e_WEAPON_MODEL:
+  static_cast<void>(m_renderer.LoadWeaponStep(m_graphicsSystem,step.itemIndex));
+  return true;
+  // 敵の更新への参照の登録。
+  case SESSION_INIT_STEP_KIND::e_ENEMY_CONTROLLER:return InitEnemyController();
+    // プレイヤー側・ショップ・入力の受渡し・被弾の反映・デバッグ操作の登録。
+  case SESSION_INIT_STEP_KIND::e_PLAYER:return InitPlayerAndDebug();
+    // 第1ウェーブの敵の生成。
+  case SESSION_INIT_STEP_KIND::e_FIRST_WAVE:return TrySpawnCurrentWave();
+    // 範囲外の番号は、実行せず、失敗を返す。
+  default:return false;
   }
-
-  if(stepIndex == weapon_end + 1)return InitEnemyController();
-  if(stepIndex == weapon_end + 2)return InitPlayerAndDebug();
-  if(stepIndex == weapon_end + 3)return TrySpawnCurrentWave();
-  return false;
 }
 
 // 全ての工程が成功した後にだけ、ゲーム操作とBGMへ切り替える。
@@ -231,6 +210,19 @@ void GameSession::Finalize()
 }
 
 //========= 初期化の補助関数=========
+// 敵の見た目を1つ読み込む。
+void GameSession::LoadEnemyModelStep(int appearanceIndex)
+{
+  // 敵の見た目を1つ読み込む。読み込めなくても、ゲームは続ける。
+  EnemyModelLibrary& model_library = m_enemyController.GetModelLibrary();
+  const bool is_loaded = model_library.LoadAppearanceStep(m_graphicsSystem,static_cast<std::size_t>(appearanceIndex));
+  // 読み込めなかった場合は、警告を記録し、読み込み済みのモデルも全て解放する。敵の更新の初期化（InitModelLibrary）が、もう一度、読み込みを試みる。
+  if(!is_loaded){
+    Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_SCENE,L"GameSessionの敵のモデルの読込に失敗しました。Cubeで描画します。工程の番号: " + std::to_wstring(appearanceIndex + 1));
+    model_library.Uninit();
+  }
+}
+
 // ステージ・描画（HUDとCollision可視化）を初期化する。
 bool GameSession::InitRenderResources()
 {
@@ -411,6 +403,7 @@ void GameSession::UpdateCombat(float gameplayDeltaTime,float worldDeltaTime)
 
   // 発射があった場合だけ、その結果から、マズルフラッシュと命中の火花を出す。マズルフラッシュは、装備中の武器の銃口の位置へ出す。結果は、取り出すと捨てられ、同じ発射の演出を二度出さない。
   WEAPON_UPDATE_RESULT shot_result{};
+  // 取り出せた（前回の取り出しの後に発射があった）場合だけ、演出を出す。
   if(m_player.GetShotController().TryTakeShotResult(shot_result))m_renderer.GetEffectController().SpawnShotEffects(shot_result,m_renderer.GetMuzzleOffset());
 
   // 射撃・近接攻撃で倒された敵の破片を出す。倒された敵が、次のウェーブの生成で入れ替わる前に出すため、ここで呼ぶ。

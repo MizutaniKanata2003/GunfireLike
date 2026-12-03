@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 // 1回のプレイの流れを担当する。初期化・更新・描画・終了の中で、ステージ・プレイヤー側一式・敵・時間（ヒットストップとスロー）・通貨と報酬・ショップと武器の所持・プレイの終了・デバッグ（Debug構成だけ）・描画の順序と仲介を行う。
-// 移動・戦闘・射撃などの個別の規則は、各クラスが持つ。被弾とジャスト回避の効果の反映は、SessionDamageFlowへ任せる。
+// 移動・戦闘・射撃などの個別の規則は、各クラスが持つ。被弾とジャスト回避の効果の反映は、SessionDamageFlowへ任せる。初期化の工程の並びと重みは、SessionInitPlanが定める。
 // Scene遷移は担当せず、タイトルへ戻る・やり直す・クリアした、という要求を、更新の結果として呼出側へ返す。
 
 #ifdef _DEBUG // Debug構成だけで使う、デバッグ操作とデバッグUI。
@@ -22,6 +22,7 @@
 #include "Scene/GameScene/H/RunController.h"
 #include "Scene/GameScene/H/SessionDamageFlow.h"
 #include "Scene/GameScene/H/SessionEconomyFlow.h"
+#include "Scene/GameScene/H/SessionInitPlan.h"
 #include "Scene/GameScene/H/ShopFlow.h"
 
 //========= 前方宣言=========
@@ -53,7 +54,7 @@ public:
   // プレイヤー側一式・ステージ・判定の状態・通貨と報酬・ショップと武器の所持と強化・プレイの状態・敵の弾と範囲の予告・デバッグ設定を初期状態へ戻し、カメラをプレイヤー位置へ合わせる。
   void Initialize();
   // プレイの初期化の工程の数を返す。呼出側は、0から、この数より1小さい番号まで、順にRunInitStepを呼ぶ。敵の見た目・銃の種類を足すと、その分だけ、工程が増える。
-  [[nodiscard]] static constexpr int GetInitStepCount() { return static_cast<int>(ENEMY_MODEL::ns_APPEARANCE_COUNT) + static_cast<int>(WEAPON_TABLE::ns_WEAPON_COUNT) + 4; }
+  [[nodiscard]] static constexpr int GetInitStepCount() { return CreateInitPlan().GetStepCount(); }
   // 工程の、バーの進み具合への重みを返す。時間のかかる工程ほど、大きい。全工程の重みの合計に対する割合で、バーが進む。
   // stepIndex: 工程の番号。範囲外の番号は、重み1として扱う。
   [[nodiscard]] static float GetInitStepWeight(int stepIndex);
@@ -79,6 +80,15 @@ public:
 
 private:
   //========= 初期化の補助関数=========
+  // 敵の見た目の数と武器の種類の数から、初期化の工程の並びを作る。
+  // 戻り値: 工程の並び。
+  [[nodiscard]] static constexpr SessionInitPlan CreateInitPlan()
+  {
+    return SessionInitPlan{static_cast<int>(ENEMY_MODEL::ns_APPEARANCE_COUNT),static_cast<int>(WEAPON_TABLE::ns_WEAPON_COUNT)};
+  }
+  // 敵の見た目を1つ読み込む。読み込めなくても、ゲームは続ける。失敗した場合は、警告を出し、敵のモデルを全て解放する。
+  // appearanceIndex: 読み込む見た目の番号。0以上、ENEMY_MODEL::ns_APPEARANCE_COUNT未満。
+  void LoadEnemyModelStep(int appearanceIndex);
   // ステージ・描画（HUDとCollision可視化）を初期化する。失敗の後始末は、呼出側のInitがFinalizeで行う。
   // 戻り値: 全て成功したらtrue。失敗した場合は、失敗した対象をログへ記録してfalse。
   [[nodiscard]] bool InitRenderResources();
