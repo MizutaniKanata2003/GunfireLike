@@ -115,7 +115,7 @@ void GameDebugUi::Draw(const GAME_DEBUG_INFO& info)
   ImGui::TextUnformatted("WASD: Move / Mouse: Look / Left click: Shoot / Right click (hold): Aim / R: Reload / Q: Heal");
   ImGui::TextUnformatted("Shift (hold): Dash / C (hold): Crouch / C while dashing: Slide / Space + WASD: Dodge");
   ImGui::TextUnformatted("E: Punch (cancels reload, knocks down)");
-  ImGui::TextUnformatted("F1: Capture / F2: Title / F3: Collision / F4: Restart rooms / F5: Damage / F6: Heal full / F7: Incoming attack / F8: +Heal item");
+  ImGui::TextUnformatted("F1: Capture / F2: Title / F3: Collision / F4: Restart rooms / F5: Damage / F6: Heal full / F7: Incoming attack");
   ImGui::TextUnformatted("F9: One-hit kill ON/OFF / F11: Skip wave (defeat all enemies)");
 
   // 部屋・ウェーブの進行と、生成失敗の有無と、一撃で倒す設定を表示する。

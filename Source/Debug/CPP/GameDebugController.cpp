@@ -3,7 +3,7 @@
 // デバッグ操作の反映、確認用の攻撃の判定、デバッグUIの情報の組立と描画を実装する。
 
 //========= Windows インクルード=========
-#include <windows.h> // VK_F3・VK_F5〜VK_F9・VK_F11・VK_INSERTの仮想キーコードで、デバッグ操作のキーを指定する。
+#include <windows.h> // VK_F3・VK_F5〜VK_F7・VK_F9・VK_F11・VK_INSERTの仮想キーコードで、デバッグ操作のキーを指定する。
 
 //========= Debug インクルード=========
 #include "Debug/H/CollisionDebugView.h"
@@ -77,7 +77,7 @@ void GameDebugController::Reset()
 }
 
 //========= 更新関数=========
-// F3・F5〜F9・Insertのデバッグ操作を反映し、F11が押されたかを返す。
+// F3・F5〜F7・F9・Insertのデバッグ操作を反映し、F11が押されたかを返す。
 bool GameDebugController::UpdateCommands()
 {
   // F3が押された瞬間は、Collision可視化の表示を反転する。Capture解除中も切り替えられるよう、呼出側はCaptureの判定より前に呼ぶ。
@@ -91,9 +91,6 @@ bool GameDebugController::UpdateCommands()
 
   // F7が押された瞬間は、回避とジャスト回避の確認のため、一定時間後に当たる攻撃を予告する。敵の攻撃の実装までの暫定の操作。
   if(m_inputSystem->IsKeyTriggered(VK_F7)) m_dodgeJudge.StartIncomingAttack(COMBAT_TABLE::ns_SIMULATED_ATTACK_DELAY_SECONDS);
-
-  // F8が押された瞬間は、回復アイテムを1個増やす。入手の実装までの暫定の操作。上限を超えない。
-  if(m_inputSystem->IsKeyTriggered(VK_F8)) m_healItems->Add(1);
 
   // F9が押された瞬間は、デバッグ用に、一撃で敵を倒す設定を切り替える。Capture解除中も切り替えられるよう、呼出側はCaptureの判定より前に呼ぶ。
   if(m_inputSystem->IsKeyTriggered(VK_F9)) m_playerCombat->ToggleOneHitKill();
