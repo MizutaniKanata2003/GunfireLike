@@ -1,7 +1,7 @@
-# Framework 規約照合・コメント点検（全89ファイル読了。2026-12-03 規約の再読込による訂正済み）
+# Framework 規約照合・コメント点検（全89ファイル読了。2026-12-03 規約の再読込による訂正済み。同日、M22の規約チェックの結果と照合済み）
 
 作成日: 2026-12-03 / 基準: GitHub `MizutaniKanata2003/GunfireLike` ブランチ `ShadowTask`（基準コミットSHAは未確定）
-照合した規約: 規約01_運用ルール_v2.0、規約02_コーディング規約_v2.0、規約03_命名規則_v2.0（2026-12-01版）。**訂正版は、3文書の本文を再読込して照合した**（初版は、記憶で照合したため、誤りがあった）。
+照合した規約: 規約01_運用ルール_v2.0、規約02_コーディング規約_v2.0、規約03_命名規則_v2.0（2026-12-01版。規約02は、2026-12-03に、9節へ「コメントに書かない内容」を追加）。**訂正版は、3文書の本文を再読込して照合した**（初版は、記憶で照合したため、誤りがあった）。
 本書は点検の記録であり、コード・企画書・規約の変更を含まない。対応は、ユーザーの承認後に、別タスクとして行う。
 読んだ内容は、リポジトリの `ShadowTask` ブランチの本文で、ビルド・実機の確認は行っていない。
 
@@ -17,6 +17,10 @@
 | C6: クラスの定数の名前は、要照合 | 規約03の2節: 定数メンバーは、`m_` + アッパースネークケース | `HudCanvas::VIRTUAL_WIDTH` が違反、`ViewportFit::m_ASPECT_WIDTH` が適合 |
 | C9: `[[nodiscard]]` の不統一 | 規約に規定がない | 規約違反ではなく、規約の抜け。C9を「規約外の提案」へ移す |
 | 2章の冒頭: 規約が、経緯・工程名・将来の予定の記述を禁じる | 規約02の9節が禁じるのは、「仮値」などの暫定の説明。規約01の3章7節は、実装と矛盾する古い説明がないことを確認する。経緯・工程名・将来予定の明文の禁止は、現行の本文にない（2026-12-03に、規約02の9節へ追加する） | 2章を、「実態と矛盾する（違反）」と、「新しい規定の対象」に分ける |
+| C3: 欠落を見つけていないファイルに、`ObjModelRenderer.cpp`・`ShadowLitPipeline.cpp`・`PrimitiveMeshFactory.cpp` を挙げた | M22の規約チェック（`rules.csv` のC1）が、`ObjModelRenderer.cpp` に6件、`ShadowLitPipeline.cpp` に4件、`PrimitiveMeshFactory.cpp` に3件を検出 | 誤り。3章のC3を訂正した |
+| C4: includeの並びの違反は、`MeshBuffers.h`・`SkinnedModelRenderer.h` の2件 | M22のI1が、8件を検出（`windows.h` がC++標準より後にある3つのcpp、`TextureLoader.cpp` の2件、`Logger.cpp`、`MeshBuffers.h`、`SkinnedModelRenderer.h`） | 漏れ。3章のC4へ追加した |
+| C5: cppの1文の関数は、`CollisionWorld::Clear` だけ | M22のH1が、`BasicColorPipeline::IsValid`・`ShadowLitPipeline::IsValid` も検出 | 漏れ。3章のC5へ追加した |
+| C6: N8（略語）は、`uv`・`uvTiling` だけ | M22のN8が、`PrimitiveMeshFactory.cpp` の `uvScale`・`uvRepeat`、`BasicColorPipeline.h` の `uvTiling` も検出 | 漏れ。3章のC6へ追加した |
 
 ## 0. 読込状況
 
@@ -33,6 +37,8 @@
 - 対象外: `Imgui/`（外部ライブラリ）、`Shaders/`（HLSL）。`ImGuiManager` の所在は、未確認
 
 注意: GitHubのコード検索（`search_code`）は、既定ブランチ（旧い構成）を検索するため、`ShadowTask` ブランチの内容を反映しない。使用箇所の確認は、リポジトリを手元でフォルダー全体検索して行うこと。
+
+M22の規約チェック（`Tools/CodeMetrics.py`。`RuleChecks.py` 第3版。`rules.csv`）との照合結果は、各項目へ反映し、7章に表にまとめた。`rules.csv` のうち、レポートに載るのは、各規則の先頭12件だけのため、全件の照合は、未実施。
 
 ## 1. 挙動・設計に関わる点
 
@@ -133,7 +139,7 @@
 ## 3. 規約違反
 
 ### C1 暫定的なコメント（規約02の9節・規約01の2章。違反）
-`LoadingScreen.cpp`（「数値と画像の配置は、このファイルの定数にまとめた仮値」「見た目を確認して調整する仮値」）、`FrameMonitor.h`（`ns_LOW_FPS` の「仮値」）、`FpsCamera.h`（`RECOIL_PROFILE` の既定値が「企画書で未確定の仮値」）。
+`LoadingScreen.cpp`（「数値と画像の配置は、このファイルの定数にまとめた仮値」「見た目を確認して調整する仮値」）、`FrameMonitor.h`（`ns_LOW_FPS` の「仮値」）、`FpsCamera.h`（`RECOIL_PROFILE` の既定値が「企画書で未確定の仮値」）。M22のT1が、`LoadingScreen.cpp:3・15`・`FrameMonitor.h:40`・`FpsCamera.h:21` を検出し、一致する。
 
 ### C2 `{}` の省略（規約02の4節。2026-12-01の改訂後の未適用。既存差異）
 本体が1文で、1行に収まる条件・繰り返しに、`{}` を付けている。
@@ -147,7 +153,9 @@
 - `SkinnedAnimationPlayer.cpp`: `ComputeGlobalTransforms` の `if(static_cast<int>(node_index) == lock_node_index){ ApplyHorizontalLock(...); }`、`FindNodeIndexBySuffix` の `if(...){ return ...; }`。
 - `ShadowPass.cpp`: `End` の `if(m_hasSavedViewport){ context.RSSetViewports(...); }`、`CreateComparisonSampler` の `for(...){ sampler_desc.BorderColor[...] = ...; }`。
 - `SkinnedAnimationLoader.cpp`: `LogSummary` の `if(!channel.rotationKeys.empty()){ ... }`。
-- `PrimitiveMeshFactory.cpp`: `CreateBox` の `for(...){ AppendFace(mesh,face); }`、`AppendCylinderCap` の最後の `for(...){ AppendTriangle(...); }`。
+- `PrimitiveMeshFactory.cpp`: `CreateBox` の `for(...){ AppendFace(mesh,face); }`、`AppendCylinderCap` の最後の `for(...){ AppendTriangle(...); }`（M22のB1: 199行 `for(const FACE_SPEC& face : faces){`）。
+- M22のB1が検出した、上の一覧にない行（今回追加）: `ObjModelRenderer.cpp:167`（`for(const OBJ_INDEX& OBJ_index : triangle){`）・`312`（`while(std::getline(file,line)){`）、`SkinnedAnimationLoader.cpp:83`（`for(unsigned int channel_index = 0; ...){`）、`SkinnedAnimationPlayer.cpp:94`（`for(std::size_t channel_index = 0; ...){`）・`112`（`for(const SKINNED_BONE& bone : model.bones){`）。
+- M22のB1は、`SkinnedModelLoader.cpp` に7件を検出している（全体の1位）。**`AppendMesh` の `if(mesh.HasNormals()){...}`・`if(mesh.HasTextureCoords(0)){...}` と、`StaticModelLoader.cpp` の `ConvertMaterial`・`AppendPart` の記載は、本体が1文か複数行かを、コードで再確認する**（レポートの一覧に、これらの行がないため、確認できていない）。複数行の場合は、B1の対象外で、この章から削除する。
 
 ### C3 条件・繰り返しの先頭コメントの欠落（規約02の9節。違反）
 - `AudioSystem.cpp`: 各 `Play...Bgm` の `if(!m_impl->m_BGMInstance)return;`。
@@ -159,20 +167,30 @@
 - `SkinnedModelRenderer.cpp`: `CreateMissingTextureView` の `if(FAILED(...))` 2つ、`CreateMaterialTextures` の `if(material.diffuseImageData.empty())continue;`・`if(found != ...)`・`if(view)continue;`、`Initialize` の `if(device == nullptr)return false;`。
 - `TextureLoader.cpp`: `LoadWicTextureFromMemory` の `if(device == nullptr)`・`if(image.data == nullptr ...)`・`if(!OpenFirstFrameFromMemory(...))` など、メモリ版の関数のほぼ全ての分岐（ファイル版の関数には、コメントがある）。
 - `ShadowModel.cpp`: `CalculateAxisShift` の `if` 2つ、`FindTopPoint` の `if(vertex.position.y <= top_height)continue;`、`CreateMaterialTextures` の `if(material.diffuseImageData.empty())continue;`、`Initialize` の `if(!draw_part.renderer.Initialize(device,part.mesh))`。
-- 欠落を見つけていないファイル: `ObjModelRenderer.cpp`・`ShadowLitPipeline.cpp`・`ShadowPass.cpp`・`ShadowMap.cpp`・`ShadowLight.cpp`・`BasicColorPipeline.cpp`・`ShadowModelRenderer.cpp`・`PrimitiveMeshFactory.cpp`・`MeshBuffers.cpp`・`ShaderBinaryLoader.cpp`・`SamplerFactory.cpp`・`HudCanvas.cpp`。
+- M22のC1が検出した、上の一覧にない欠落（今回追加）: `ObjModelRenderer.cpp` 6件（133行 `if(OBJIndex.UVIndex > 0){`、136行 `if(UV_index < 0 || UV_index >= ...` ほか）、`ShadowLitPipeline.cpp` 4件、`PrimitiveMeshFactory.cpp` 3件、`HudRenderer.cpp:246`（`if(!ShaderBinaryLoader::Load(ns_HUD_PIXEL_SHADER_PATH,pixel_...`）、`HudSpriteRenderer.cpp:74・75`（`if(rectangle.width <= 0.0f || ...`・`if(texture == 0 || texture > m_textures.size())return;`）。
+- 件数の目安（M22のC1の全体の上位）: `SkinnedModelLoader.cpp` 29件、`SkinnedAnimationPlayer.cpp` 25件、`StaticModelLoader.cpp` 20件。
+- `switch` の `case`・`default` の先頭コメントの欠落（M22のC2。今回追加）: `BasicMeshRenderer.cpp` の188・190・192・194行（`TextureType` の4つのcase）。
+- 欠落を見つけていないファイル（初版の目視。M22のC1の全件との照合は、未実施）: `ShadowPass.cpp`・`ShadowMap.cpp`・`ShadowLight.cpp`・`BasicColorPipeline.cpp`・`ShadowModelRenderer.cpp`・`MeshBuffers.cpp`・`ShaderBinaryLoader.cpp`・`SamplerFactory.cpp`・`HudCanvas.cpp`。（初版が挙げていた `ObjModelRenderer.cpp`・`ShadowLitPipeline.cpp`・`PrimitiveMeshFactory.cpp` は、上のとおり、欠落があるため、削除した。）
 
 ### C4 includeの用途コメントと、並び（規約02の3節・9節。違反）
-- 用途コメントの欠落（C++標準ライブラリ・Windows Headerだけが対象）: `AudioSystem.h` の `#include <memory>`、`AudioSystem.cpp` の `<windows.h>`・`<exception>`・`<memory>`。外部ライブラリ（Assimp・DirectXTKの `Audio.h` など）は、対象外（初版の誤りを訂正）。
-- 並びの違反（Windows → C++標準 → 外部ライブラリ → Debug → Framework → Scene）: `MeshBuffers.h`・`SkinnedModelRenderer.h` は、外部ライブラリ（`d3d11.h`）が、C++標準より先。
+- 用途コメントの欠落（C++標準ライブラリ・Windows Headerだけが対象。M22のI3: `AudioSystem.h:7`、`AudioSystem.cpp:7・10・11` と一致）: `AudioSystem.h` の `#include <memory>`、`AudioSystem.cpp` の `<windows.h>`・`<exception>`・`<memory>`。外部ライブラリ（Assimp・DirectXTKの `Audio.h` など）は、対象外（初版の誤りを訂正）。
+- 並びの違反（Windows → C++標準 → 外部ライブラリ → Debug → Framework → Scene）: `MeshBuffers.h`・`SkinnedModelRenderer.h` は、外部ライブラリ（`d3d11.h`）が、C++標準より先。M22のI1は、次の8件を検出している（今回、6件を追加）:
+  - `SkinnedAnimationLoader.cpp:10`・`SkinnedModelLoader.cpp:13`・`StaticModelLoader.cpp:18`: `windows.h` が、C++標準ライブラリより後にある。
+  - `TextureLoader.cpp:11・12`: `string`・`vector` が、外部ライブラリより後にある。
+  - `Logger.cpp:10`: `string` が、外部ライブラリより後にある。
+  - `MeshBuffers.h:11`: `cstddef`、`SkinnedModelRenderer.h:12`: `vector` が、外部ライブラリより後にある（初版の記載と一致）。
 - 相対パス: `GameTimer.cpp` の `#include "../H/AppConfig.h"`。他は `Framework/...` の完全なパス（規約02の3節は、cppの対応Headerだけを、相対パスの例にしている。他は、規定がなく、確認が必要）。
 
 ### C5 Header内のロジックと、cppの1文の関数（規約02の8節。違反）
 - Header内に、条件分岐・繰り返し・計算・複数文を含む関数がある: `FrameMonitor.h`（クラス全体。cppがなく、183物理行）、`InputSystem.h`（`IsKeyTriggered`・`GetCursorClientPosition`）、`GraphicsSystem.h`（`ClearDepth`）、`InitCheck.h`（`Succeeded`）、`GameTimer.h`（`SetTimeScale`）、`ViewportArea.h`（`ViewportFit::Calculate`）、`FadeOverlay.h`（`IsFadeOutFinished`）、`ShadowMap.h`（`GetTexelSize`）。`ConstantBuffer.h` は、テンプレートのため、Headerに実装を置く。
-- cppに、1文だけの関数がある（Headerへ移す）: `CollisionWorld::Clear`（`m_colliders.clear();` だけ）。
+- cppに、1文だけの関数がある（Headerへ移す）: `CollisionWorld::Clear`（`m_colliders.clear();` だけ）。M22のH1は、`BasicColorPipeline::IsValid`（`BasicColorPipeline.cpp:63`）と `ShadowLitPipeline::IsValid`（`ShadowLitPipeline.cpp:161`）を検出している（今回追加）。H1が検出するのは、`return 値;` または `メンバー = 値;` の1文で、計算・大小の比較・関数の呼出しを含まないものだけのため、`CollisionWorld::Clear`（メンバーの関数の呼出し）は、検出されない。範囲に含めるかは、判断が必要（SceneCommon版のC4と同じ）。
+- Header内の関数のM22のH2（全体59件）の上位: `FrameMonitor.h` 6件（`Initialize`・`BeginFrame`・`EndPhase`・`EndFrame`・`UpdateTitle`・`WriteSlowFrameLog`）、`GraphicsSystem.h:69`（`ClearDepth`）、`ViewportArea.h:38`（`Calculate`）、`InitCheck.h:25`（`Succeeded`）、`InputSystem.h:55`（`GetCursorClientPosition`）。上の記載と一致する。
 cppへの移動・Headerへの移動は、別タスク（ファイル追加と、プロジェクト登録を伴う）。
 
 ### C6 命名（規約03。訂正後）
 - 違反: `e_LogLevel`・`e_LogCategory`・`e_RenderPass`（列挙型名は、アッパースネークケース。`LOG_LEVEL` など）。`BasicMeshRenderer::TextureType`（型名）と列挙子 `Floor`・`Wall`・`Object`・`Color`（列挙子は、`e_` + アッパースネークケース）。`HudCanvas::VIRTUAL_WIDTH`・`VIRTUAL_HEIGHT`（定数メンバーは、`m_` + アッパースネークケース）。`AppConfig.h` の `Config`（名前付きnamespaceは、アッパースネークケース）と、`ns_` のない定数。`SKINNED_VERTEX::uv`・`STATIC_MESH_VERTEX::uv`・`MATERIAL_CONSTANTS::uvTiling` ほか（A35）。`SkinnedModelLoader.cpp` の `UpdateMeshCorrection` の中の `constexpr float MATRIX_COMPARE_TOLERANCE`（`ns_` なし。関数内のconstexprの扱いは、規約03に明記がなく、確認が必要）。
+- M22のN8（warn。略語の一覧は、規約03になく、ツールの仮定）が、上の `uv`・`uvTiling` に加えて、`PrimitiveMeshFactory.cpp:33` の `uvScale`、同 `:207` の `uvRepeat`（`CreatePlane` の引数）、`BasicColorPipeline.h:31` の `uvTiling` を検出している（今回追加。A35の改名の候補へ含める）。`HudCanvas`・`HudRenderer`・`HudSpriteRenderer`・`HudTextRenderer`・`ObjModelRenderer` の型名（`Hud`・`Obj`）も検出されるが、「HUD」・「OBJ」を略語として扱うかは、規約03に一覧がないため、判断が必要。
+- M22の他の命名の規則は、本文と一致する: N1（4件。`TextureType`・`e_RenderPass`・`e_LogLevel`・`e_LogCategory`）、N2（4件。`Floor`・`Wall`・`Object`・`Color`）、N4（2件。`VIRTUAL_WIDTH`・`VIRTUAL_HEIGHT`）、N6（`Config`）、N7（5件。`AppConfig.h`）。
 - コメントが、命名の例外を、自己宣言している: `AppConfig.h`・`HudCanvas.h`・`BasicMeshRenderer.h`・`Logger.h`・`RenderStateSet.h`（「公開名…は互換性のため維持する」）。規約03の6節は、改名を、別タスクとする。例外を認める条文は、ない。
 - 規約03に規定のない事項: `Initialize` と `Init` の使い分け（`IScene.h` のコメントだけが区別を定める。Frameworkでは、`GraphicsSystem::Init` と、他の `Initialize` が混在する）。引数が、`GraphicsSystem&`・`ID3D11Device*`・`ID3D11Device&` の3通り。
 - 適合（初版の誤りを訂正）: 型エイリアス（`BoneMatrixArray`・`HudTextureHandle`・`CameraConstants` など）、略語始まりのローカル変数（`HUD_canvas`・`HP_ratio`・`OBJ_index`・`UV_index`）、`ViewportFit::m_ASPECT_WIDTH`、`BASIC_COLOR_VERTEX::UV`・`CUBE_APPEARANCE::UVTiling`。
@@ -229,3 +247,30 @@ A3（`AudioSystem` の11関数）、A13（`ns_TWO_PI`）、A20（単位Quad）�
 2. 承認が必要な判断: A1・A6・A11・A14・A15・A23・A25・A29・A36、C6（命名の例外の扱い、`uv` の改名）、C9（`[[nodiscard]]`・略語の一覧）。
 3. コメントの修正（挙動を変えない）: 2-1の全て（違反）を先に、次に2-2（新しい規定の対象）。コードファイルが5ファイル以上になる場合は、規約01の2章により、4ファイル以内ずつに分ける。
 4. 整形・重複の解消（別タスク。本書がその記録）: C2〜C5、A3・A13・A20〜A24・A30・A33（`重複解消_細分化タスク一覧.md` のR1〜R9と対応）。整形・命名の既存差異は、本書と、SceneCommon・TitleScene・ResultScene・Debugの点検mdに記録済みのため、別の台帳は作らない（ユーザー判断、2026-12-03）。
+5. 先頭コメントの追加（C3）と、includeの並びの修正（C4。`windows.h` の位置）は、挙動を変えない修正に属する。ファイルが多いため、Frameworkの `3D/`・`DirectX/`・`2D/` 単位で、4ファイル以内ごとのタスクに分ける（規約01の2章）。
+6. `RuleChecks.py` 第4版へ差し替え、基準を取り直した後は、`--baseline` と `--fail-on-rule` で、新規のerrorがないことを確認する。
+
+## 7. M22の規約チェックとの照合（2026-12-03。`rules.csv`、`RuleChecks.py` 第3版）
+
+`Source/Framework/` について、レポートの一覧で確認できた分を、本書と照合した。
+
+| 規則 | `Framework/` の該当（一覧で確認できた分） | 本書 |
+|---|---|---|
+| B1 | `ObjModelRenderer.cpp` 2件、`PrimitiveMeshFactory.cpp:199`、`SkinnedAnimationLoader.cpp` 2件、`SkinnedAnimationPlayer.cpp` 4件、`SkinnedModelLoader.cpp` 7件ほか | C2（`ObjModelRenderer.cpp`・`SkinnedAnimationLoader.cpp:83`・`SkinnedAnimationPlayer.cpp:94・112` は、今回追加。`AppendMesh`・`ConvertMaterial` は、要再確認） |
+| C1 | `SkinnedModelLoader.cpp` 29件・`SkinnedAnimationPlayer.cpp` 25件・`StaticModelLoader.cpp` 20件、`ObjModelRenderer.cpp` 6件・`ShadowLitPipeline.cpp` 4件・`PrimitiveMeshFactory.cpp` 3件ほか | C3（後者3ファイルは、今回追加） |
+| C2（case） | `BasicMeshRenderer.cpp` 4件 | C3（`BasicMeshRenderer.cpp` は、今回追加） |
+| I1 | 8件 | C4（6件は、今回追加） |
+| I3・I4 | `AudioSystem.h:7`・`AudioSystem.cpp:7・10・11`／`GameTimer.cpp:10` | C4と一致 |
+| H1 | `BasicColorPipeline::IsValid`・`ShadowLitPipeline::IsValid` | C5（今回追加） |
+| H2 | `FrameMonitor.h` 6件・`GraphicsSystem.h:69`・`ViewportArea.h:38`・`InitCheck.h:25`・`InputSystem.h:55` ほか | C5と一致 |
+| T1 | `LoadingScreen.cpp:3・15`・`FrameMonitor.h:40`・`FpsCamera.h:21` | C1と一致 |
+| T2〜T6・T8 | `HudRenderer.cpp`・`HudCanvas.h`・`AppConfig.h`・`GraphicsSystem.cpp`・`HudTextRenderer.cpp`・`SkinnedModelLoader.cpp` ほか | 2-2（B1〜B34）と一致。`FpsCamera.cpp:67`・`FpsCamera.h:13` の「元の視線へ戻す」は、第3版の誤検出（第4版で解消） |
+| T7 | `StaticModelLoader.cpp:6` | B18・A23と一致 |
+| N1・N2・N4・N6・N7 | 4・4・2・1・5件 | C6と一致 |
+| N8 | `PrimitiveMeshFactory.cpp:33・207`・`BasicColorPipeline.h:31`・`Hud`・`Obj` を含む型 | C6（今回追加。warn） |
+| U1 | `HudRenderer`・`PrimitiveMeshFactory`・`ShadowModel`・`StaticModelLoader`・`SHADOW_MATERIAL_CONSTANTS`・`ANIMATION_NODE_POSE`・`BONE_CONSTANTS`・`POST_PROCESS_CONSTANTS` ほか | A10・A16・A36・A37と同じ方向の指摘。手元の全検索で確認する |
+| D1・D2 | `Framework/` に該当なし | 依存の向きは、06の記述と矛盾しない（A39の `2D`→`3D` は、`Framework` の内部） |
+| F1・F2 | 該当なし | 適合 |
+
+重複（`CodeMetrics_Report.md` の7章）: A23は #1（22行）・#7（12行）・#15（10行）、A24は #9（11行）、A3・A20は `RenderStateSet.cpp:146`・`ShadowPass.cpp:142`（#3。17行）、`BasicColorPipeline.cpp:40`・`ShadowLitPipeline.cpp:138`（#13。10行）、`ObjModelRenderer.cpp:345`・`SkinnedModelRenderer.cpp:281`（#14。10行）と、台帳（`コード指標_例外台帳.md` の3章）が対応する。
+
