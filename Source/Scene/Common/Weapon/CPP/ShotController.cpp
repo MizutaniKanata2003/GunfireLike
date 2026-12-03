@@ -109,6 +109,7 @@ void ShotController::Uninit()
 void ShotController::Reset()
 {
   m_weaponSystem.Initialize(WEAPON_TABLE::ns_PISTOL);
+  m_equippedWeaponType = WEAPON_TYPE::e_PISTOL;
   m_hitMarkerRemainingSeconds = 0.0f;
   m_pendingShotResult = WEAPON_UPDATE_RESULT{};
   m_flinchScale = 1.0f;
@@ -198,12 +199,11 @@ void ShotController::EquipWeapon(WEAPON_TYPE weaponType,const WEAPON_DATA& weapo
   // 弾薬を消費しないデバッグ設定は、武器を切り替えても引き継ぐ。Initializeは、この設定を無効へ戻すため、切替の前の状態を覚えて、戻す。
   const bool was_infinite_ammo = m_weaponSystem.IsInfiniteAmmoEnabled();
   m_weaponSystem.Initialize(weaponData);
-  if(was_infinite_ammo){
-    m_weaponSystem.ToggleInfiniteAmmo();
-  }
+  if(was_infinite_ammo)m_weaponSystem.ToggleInfiniteAmmo();
+
+  // 装備した武器の種類を保持する。装備中の武器の判別は、この値で行う。
+  m_equippedWeaponType = weaponType;
 
   // 参照先の登録後なら、この武器の反動の設定を、カメラへ渡す。登録の前（Reset）では、Initializeが渡す。
-  if(m_camera != nullptr){
-    m_camera->SetRecoilProfile(weaponData.recoilProfile);
-  }
+  if(m_camera != nullptr)m_camera->SetRecoilProfile(weaponData.recoilProfile);
 }

@@ -3,7 +3,7 @@
 // 射撃の更新（弾薬・連射・リロードの進行と、命中判定の結果の反映）と、命中表示を担当する。
 // 武器1丁の状態はWeaponSystemが持ち、このクラスが所有する。弾道の終点をCollisionの可視化へ伝え、敵レイヤーへ命中した場合に、敵へダメージと怯みを与える。
 // 発射した更新の結果（弾ごとの方向・命中点）は、演出などの呼出側が取り出せるよう、1回分だけ保持する。
-// 武器の装備、購入した予備弾薬の加算、持ち替えた時の弾薬の復元、強化後の性能値への差し替えを受け付ける。武器の切替の入力・所持・購入・強化の段階の管理は担当しない（GameSessionが行う）。
+// 武器の装備、購入した予備弾薬の加算、持ち替えた時の弾薬の復元、強化後の性能値への差し替えを受け付ける。装備中の武器の種類（WEAPON_TYPE）も保持し、呼出側が取り出せるようにする。武器の切替の入力・所持・購入・強化の段階の管理は担当しない（ShopFlowが行う）。
 // 特殊強化の効果（敵へ与える怯み時間の倍率、ジャスト回避の後の射撃ダメージの増加）は、呼出側から受け取る。強化の取得数は管理しない。
 // プレイヤーの動作の更新・視線の更新・近接攻撃・敵の行動・ヒットストップの管理は担当しない。
 
@@ -62,14 +62,14 @@ public:
   void UpdateHitMarker(float deltaTime);
   // リロードを途中でやめる。弾は補充しない。殴打など、リロードをキャンセルする動作から呼ぶ。
   void CancelReload() { m_weaponSystem.CancelReload(); }
-  // 武器を、表の基本の性能値で装備する。武器の強化は反映されない。弾薬は、装備した武器の初期値になる。弾薬を消費しないデバッグ設定は、引き継ぐ。
+  // 武器を、表の基本の性能値で装備する。武器の強化は反映されない。弾薬は、装備した武器の初期値になる。弾薬を消費しないデバッグ設定は、引き継ぐ。装備した種類を保持する。
   // weaponType: 装備する武器の種類。表の範囲内であること。
   void EquipWeapon(WEAPON_TYPE weaponType);
-  // 武器を、指定した性能値（強化後の値など）で装備する。武器の性能値と、カメラの反動の設定を切り替える。弾薬は、渡した性能値の装弾数で満タンになり、予備弾薬は、性能値の初期値になる。弾薬を消費しないデバッグ設定は、引き継ぐ。
+  // 武器を、指定した性能値（強化後の値など）で装備する。武器の性能値と、カメラの反動の設定を切り替える。弾薬は、渡した性能値の装弾数で満タンになり、予備弾薬は、性能値の初期値になる。弾薬を消費しないデバッグ設定は、引き継ぐ。装備した種類を保持する。
   // weaponType: 装備する武器の種類。表の範囲内であること。反動の設定は、この種類の表の値を使う。
   // weaponData: 装備する性能値。この武器の、強化を反映した値であること。値をコピーする。
   void EquipWeapon(WEAPON_TYPE weaponType,const WEAPON_DATA& weaponData);
-  // 使用中の武器の性能値を、強化後の値へ差し替える。弾薬とリロードの進行は、引き継ぐ。
+  // 使用中の武器の性能値を、強化後の値へ差し替える。弾薬とリロードの進行は、引き継ぐ。装備中の種類は変わらない。
   // weaponData: 差し替える性能値。使用中の武器の、強化を反映した値であること。
   void ApplyUpgradedData(const WEAPON_DATA& weaponData) { m_weaponSystem.ReplaceWeaponData(weaponData); }
   // 使用中の武器の装填弾数と予備弾薬を、指定した値へ設定する。持ち替える前に保存した弾薬を、装備の直後に戻すために使う。
@@ -102,6 +102,8 @@ public:
   //========= Getter関数=========
   // 武器の読み取り専用参照を返す。HUDの弾薬・リロード表示に使う。戻り値の参照は、このControllerの寿命を超えて保持しない。
   [[nodiscard]] const WeaponSystem& GetWeaponSystem() const { return m_weaponSystem; }
+  // 装備中の武器の種類を返す。値は表（WEAPON_TABLE::ns_WEAPONS）の添字と同じ。強化で性能値が変わっても、種類は変わらない。
+  [[nodiscard]] WEAPON_TYPE GetEquippedWeaponType() const { return m_equippedWeaponType; }
   // 直近の命中を表示中かを返す。
   [[nodiscard]] bool IsHitMarkerActive() const { return m_hitMarkerRemainingSeconds > 0.0f; }
   // 弾薬を消費しないデバッグ設定が有効かを返す。
@@ -129,6 +131,8 @@ private:
   //========= 射撃の状態=========
   // 弾薬・連射・リロード・射撃判定を管理する武器。
   WeaponSystem m_weaponSystem{};
+  // 装備中の武器の種類。Resetで拳銃になり、EquipWeaponで装備した種類になる。
+  WEAPON_TYPE m_equippedWeaponType{WEAPON_TYPE::e_PISTOL};
   // 直近の命中を表示する残り時間。単位は秒。0より大きい間、命中した旨を表示する。
   float m_hitMarkerRemainingSeconds{};
   // 取り出していない、発射した更新の結果。didFireがtrueの間だけ有効で、TryTakeShotResultで取り出すと、発射なしの状態へ戻る。

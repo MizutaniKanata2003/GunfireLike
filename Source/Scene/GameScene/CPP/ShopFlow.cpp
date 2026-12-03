@@ -12,28 +12,6 @@
 #include "Scene/Common/Player/H/Wallet.h"
 #include "Scene/Common/Weapon/H/ShotController.h"
 
-// 装備中の武器の判別に使う補助関数をまとめる。
-namespace
-{
-  // 装備中の武器の性能値から、武器の種類の値（表の添字）を求める。表示名の文字列の指す先が、表の同じ武器の表示名と一致するかで判別する。
-  // 武器の性能値は、表の値をコピーし、強化でも表示名は変わらないため、表示名のポインターも、表のものと同じになる。
-  // weaponData: 装備中の武器の性能値。
-  // 戻り値: 武器の種類の値。表にない場合は-1。
-  int FindWeaponIndex(const WEAPON_DATA& weaponData)
-  {
-    // 表の全ての武器を先頭から調べ、表示名のポインターが一致する武器の添字を返す。
-    for(int weapon_index = 0; weapon_index < WEAPON_TABLE::ns_WEAPON_COUNT; ++weapon_index){
-      // 表示名の指す先が同じなら、この武器が装備中の武器。
-      if(WEAPON_TABLE::ns_WEAPONS[weapon_index].displayName == weaponData.displayName){
-        return weapon_index;
-      }
-    }
-
-    // どの武器とも一致しない場合は、判別できない。
-    return -1;
-  }
-}
-
 //========= 初期化・終了関数=========
 // 武器の所持・強化・保存した弾薬を初期状態へ戻し、ショップを閉じる。
 void ShopFlow::Initialize()
@@ -296,5 +274,6 @@ int ShopFlow::FindEquippedWeaponIndex() const
   // 射撃が未登録の場合は、判別できない。
   if(m_shotController == nullptr)return -1;
 
-  return FindWeaponIndex(m_shotController->GetWeaponSystem().GetWeaponData());
+  // 射撃が保持する、装備した武器の種類を、表の添字としてそのまま返す。
+  return static_cast<int>(m_shotController->GetEquippedWeaponType());
 }
