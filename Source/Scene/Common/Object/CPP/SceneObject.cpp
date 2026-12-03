@@ -20,13 +20,10 @@ bool SceneObject::Initialize(const OBJECT_CONFIG& config,ModelRegistry& registry
   // 画像選択・見た目・初期Transformをコピーする。
   m_cubeTexture = config.cubeTexture;
   m_color = config.color;
-  m_uvTiling = config.uvTiling;
+  m_UVTiling = config.uvTiling;
   m_transform.SetPosition(config.position);
   m_transform.SetRotation(config.rotation);
   m_transform.SetScale(config.scale);
-
-  // Cube以外の形状は、対応するRendererがないため、失敗として戻す。
-  if(config.meshKind != OBJECT_MESH_KIND::e_CUBE)return false;
 
   // Cubeは全Objectで共通の1個を借用する。Registry未初期化ならnullptrが返り、失敗として戻す。
   m_cubeRenderer = registry.GetCubeRenderer();
@@ -47,6 +44,6 @@ void SceneObject::Draw(GraphicsSystem& graphicsSystem,const XMMATRIX& viewMatrix
   const CAMERA_MATRICES camera{viewMatrix,projectionMatrix};
 
   // 色・UV倍率・画像選択を、1つの構造体にまとめて描画する。
-  const BasicMeshRenderer::CUBE_APPEARANCE appearance{m_color,m_uvTiling,m_cubeTexture};
+  const BasicMeshRenderer::CUBE_APPEARANCE appearance{m_color,m_UVTiling,m_cubeTexture};
   m_cubeRenderer->DrawCube(graphicsSystem,world_matrix,camera,appearance);
 }

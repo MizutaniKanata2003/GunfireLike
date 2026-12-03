@@ -21,9 +21,9 @@ class SceneObject final
 public:
   //========= 初期化関数=========
   // 設定から状態をコピーし、共有Rendererを借用する。
-  // config: 生成設定。参照と、設定内の文字列ポインターは保持しない。
+  // config: 生成設定。参照は保持しない。
   // registry: 共有Rendererの取得先。Initialize済みであること。このObjectより長く生存させる。
-  // 戻り値: Rendererを借用できればtrue。未初期化のRegistryと、Cube以外の形状の指定ではfalse。
+  // 戻り値: Rendererを借用できればtrue。未初期化のRegistryではfalse。
   // 失敗時もTransformや色は設定済みで、借用ポインターだけが空になる。失敗したObjectは描画しても何も行わない。
   bool Initialize(const OBJECT_CONFIG& config,ModelRegistry& registry);
 
@@ -48,7 +48,7 @@ private:
   // 乗算するRGBA色。既定は不透明な白。
   XMFLOAT4 m_color{1.0f,1.0f,1.0f,1.0f};
   // Cube描画時のUV倍率。
-  XMFLOAT2 m_uvTiling{1.0f,1.0f};
+  XMFLOAT2 m_UVTiling{1.0f,1.0f};
 
   //========= 配置=========
   // 位置・回転・倍率を保持し、描画時のWorld行列を生成するTransform。

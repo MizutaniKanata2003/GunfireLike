@@ -26,9 +26,7 @@ namespace
     if(collisionWorld == nullptr)return;
 
     // 記録した全ての識別値を解除する。登録順と逆順にする必要はない。
-    for(const ColliderHandle handle : handles){
-      collisionWorld->Remove(handle);
-    }
+    for(const ColliderHandle handle : handles)collisionWorld->Remove(handle);
   }
 }
 
@@ -36,9 +34,9 @@ namespace
 // 設定表を順にObjectへ変換し、全件成功した場合だけ出力配列へ追加する。
 bool SceneObjectFactory::Build(const OBJECT_CONFIG_LIST& configList,ModelRegistry& registry,CollisionWorld* collisionWorld,std::vector<SceneObject>& objects)
 {
-  // 配列の先頭がなければ要素を読めないため、要素数に関係なく失敗として戻す。
   const OBJECT_CONFIG* const configs = configList.configs;
   const std::size_t configCount = configList.configCount;
+  // 配列の先頭がなければ要素を読めないため、要素数に関係なく失敗として戻す。
   if(configs == nullptr)return false;
 
   // 全件成功するまでobjectsを変更しないため、いったんローカル配列へ生成する。登録したColliderの識別値も、失敗時の解除用に記録する。
@@ -59,14 +57,6 @@ bool SceneObjectFactory::Build(const OBJECT_CONFIG_LIST& configList,ModelRegistr
 
     // Colliderの指定があり、登録先がある行だけ、AABB Colliderを登録する。指定がない行や、登録先がない場合は何もしない。
     if(configs[index].collisionLayer != 0 && collisionWorld != nullptr){
-      // OBJのAABBはモデル形状から作る必要があり、現行では未対応のため、この行の生成を失敗とする。
-      if(configs[index].meshKind != OBJECT_MESH_KIND::e_CUBE){
-        Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,
-                      L"CubeではないObjectのCollider登録は未対応です。表の行番号: " + std::to_wstring(index));
-        RemoveColliders(collisionWorld,added_handles);
-        return false;
-      }
-
       // Cubeは1辺1で中心が原点のため、位置を中心に、各軸の倍率の半分を左右に取ったAABBになる。回転は反映しない。
       const OBJECT_CONFIG& config = configs[index];
       COLLISION_AABB aabb{};
