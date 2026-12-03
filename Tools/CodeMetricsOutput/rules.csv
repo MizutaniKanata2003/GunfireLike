@@ -47,17 +47,6 @@ C2,warn,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,190,case TextureType::Wall
 C2,warn,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,192,case TextureType::Object:,
 C2,warn,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,194,case TextureType::Color:,
 T2,error,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,162,Vertex Bufferの指定。ByteWidthは配列の総バイト数。DEFAULT・頂点用途、C,
-B1,error,Source/Framework/3D/CPP/ObjModelRenderer.cpp,167,for(const OBJ_INDEX& OBJ_index : triangle){,
-B1,error,Source/Framework/3D/CPP/ObjModelRenderer.cpp,312,"while(std::getline(file,line)){",
-C1,error,Source/Framework/3D/CPP/ObjModelRenderer.cpp,133,if(OBJIndex.UVIndex > 0){,
-C1,error,Source/Framework/3D/CPP/ObjModelRenderer.cpp,136,if(UV_index < 0 || UV_index >= static_cast<int>(state.UVs.si,
-C1,error,Source/Framework/3D/CPP/ObjModelRenderer.cpp,168,"if(!AppendVertex(OBJ_index,state,vertices,indices))return fa",
-C1,error,Source/Framework/3D/CPP/ObjModelRenderer.cpp,209,if(face_indices.size() < 3)return true;,
-C1,error,Source/Framework/3D/CPP/ObjModelRenderer.cpp,271,if(context == nullptr)return;,
-C1,error,Source/Framework/3D/CPP/ObjModelRenderer.cpp,312,"while(std::getline(file,line)){",
-T3,warn,Source/Framework/3D/CPP/ObjModelRenderer.cpp,4,解析やサイズ検証の制限をコメントで明示するが、新しい検証・例外捕捉・復旧処理は追加しない。,
-T2,error,Source/Framework/3D/CPP/ObjModelRenderer.cpp,302,出力は呼出側が空にする前提。先頭でclearせず、既存データへの追記動作を維持する。,
-T2,error,Source/Framework/3D/CPP/ObjModelRenderer.cpp,336,Index Bufferの指定。unsigned intの要素幅とR32_UINTを対応させる。総バ,
 B1,error,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,199,for(const FACE_SPEC& face : faces){,
 C1,error,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,182,if(size.x <= 0.0f || size.y <= 0.0f || size.z <= 0.0f)return,
 C1,error,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,210,if(size.x <= 0.0f || size.y <= 0.0f || uvRepeat.x <= 0.0f ||,
@@ -218,7 +207,6 @@ N2,error,Source/Framework/3D/H/BasicMeshRenderer.h,26,Floor,TextureType
 N2,error,Source/Framework/3D/H/BasicMeshRenderer.h,26,Wall,TextureType
 N2,error,Source/Framework/3D/H/BasicMeshRenderer.h,26,Object,TextureType
 N2,error,Source/Framework/3D/H/BasicMeshRenderer.h,26,Color,TextureType
-N8,warn,Source/Framework/3D/H/ObjModelRenderer.h,25,ObjModelRenderer,
 N8,warn,Source/Framework/3D/H/ShadowLitPipeline.h,38,uvTiling,
 T8,warn,Source/Framework/3D/H/ShadowModel.h,59,モデルの空間での、最も高い（Yが最大の）頂点の位置を返す。デスクライトの頭の位置を推定する起点に使う,
 N8,warn,Source/Framework/3D/H/SkinnedModelData.h,34,uv,
@@ -512,7 +500,6 @@ B1,error,Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp,82,"if(AdvanceProject
 T1,error,Source/Scene/Common/Enemy/H/AreaTelegraph.h,26,範囲の中心から辺までの距離。範囲は、X・Z方向とも中心から±この値の正方形。単位はワールド距離単位。,
 T1,error,Source/Scene/Common/Enemy/H/AreaTelegraph.h,32,表示する板の厚み。単位はワールド距離単位。床と重なって見えなくならない薄さの仮値。,
 T4,error,Source/Scene/Common/Enemy/H/BossController.h,117,怯みでは、攻撃も移動も止まらない。ボスの死亡と、プレイヤーの死亡では、予告を取り消す。,
-N8,warn,Source/Scene/Common/Enemy/H/Enemy.h,34,enemyId,
 N8,warn,Source/Scene/Common/Enemy/H/Enemy.h,210,m_enemyId,
 N8,warn,Source/Scene/Common/Enemy/H/Enemy.h,147,GetEnemyId,
 T1,error,Source/Scene/Common/Enemy/H/EnemyAnimationTable.h,4,数値の定義だけを持ち、アニメーションの計算や描画は担当しない。Cubeの描画では、骨格のアニメーショ,
@@ -555,16 +542,6 @@ T1,error,Source/Scene/Common/Enemy/H/EnemyRangedBehavior.h,33,発射のタイミ
 T1,error,Source/Scene/Common/Enemy/H/EnemyTable.h,4,数値の定義と取得だけを持ち、敵の行動や状態は担当しない。企画書で未確定の数値は、プレイ確認後に調整す,
 T1,error,Source/Scene/Common/Enemy/H/EnemyTable.h,45,HPは、連射銃の無強化（1発10）で約60発、単発高威力銃の無強化（1発60）で10発に当たる仮値。,
 T1,error,Source/Scene/Common/Enemy/H/EnemyWaveTable.h,4,編成の数値は、企画書で未確定の試遊用の仮値。表を変えるだけで、編成と難度を調整できる。座標・距離の単,
-N8,warn,Source/Scene/Common/Object/CPP/ModelRegistry.cpp,53,AcquireObjModel,
-B1,error,Source/Scene/Common/Object/CPP/SceneObjectFactory.cpp,29,for(const ColliderHandle handle : handles){,
-C1,error,Source/Scene/Common/Object/CPP/SceneObjectFactory.cpp,42,if(configs == nullptr)return false;,
-N8,warn,Source/Scene/Common/Object/H/ModelRegistry.h,61,m_objModels,
-N8,warn,Source/Scene/Common/Object/H/ModelRegistry.h,50,AcquireObjModel,
-N8,warn,Source/Scene/Common/Object/H/ObjectConfig.h,45,uvTiling,
-N8,warn,Source/Scene/Common/Object/H/SceneObject.h,54,m_uvTiling,
-N8,warn,Source/Scene/Common/Object/H/SceneObject.h,64,m_objRenderer,
-B1,error,Source/Scene/Common/Player/CPP/PlayerSuite.cpp,117,if(action_state == PLAYER_ACTION_STATE::e_PUNCH && m_previou,
-C1,error,Source/Scene/Common/Player/CPP/PlayerSuite.cpp,117,if(action_state == PLAYER_ACTION_STATE::e_PUNCH && m_previou,
 B1,error,Source/Scene/Common/Player/H/HealItems.h,30,if(m_cooldownRemainingSeconds < 0.0f){,
 B1,error,Source/Scene/Common/Player/H/HealItems.h,58,if(m_count > m_maxCount){,
 H2,warn,Source/Scene/Common/Player/H/HealItems.h,15,Initialize,
@@ -576,8 +553,8 @@ B1,error,Source/Scene/Common/Player/H/PlayerHealth.h,44,if(m_currentHP > m_maxHP
 H2,warn,Source/Scene/Common/Player/H/PlayerHealth.h,14,Initialize,
 H2,warn,Source/Scene/Common/Player/H/PlayerHealth.h,23,ApplyDamage,
 H2,warn,Source/Scene/Common/Player/H/PlayerHealth.h,37,Heal,
-N8,warn,Source/Scene/Common/Player/H/PlayerSuite.h,110,m_cameraFov,
-N8,warn,Source/Scene/Common/Player/H/PlayerSuite.h,87,GetFovDegrees,
+N8,warn,Source/Scene/Common/Player/H/PlayerSuite.h,114,m_cameraFov,
+N8,warn,Source/Scene/Common/Player/H/PlayerSuite.h,91,GetFovDegrees,
 C1,error,Source/Scene/Common/Player/H/Wallet.h,35,if(reward_index < 0 || reward_index >= ns_KILL_REWARD_COUNT),
 H2,warn,Source/Scene/Common/Player/H/Wallet.h,56,Add,
 H2,warn,Source/Scene/Common/Player/H/Wallet.h,67,TrySpend,
@@ -646,16 +623,15 @@ H1,warn,Source/Scene/Common/Stage/CPP/RoomController.cpp,75,RoomController::GetP
 B1,error,Source/Scene/Common/Stage/CPP/StageController.cpp,105,for(const SceneObject& object : m_stageObjects){,
 H1,warn,Source/Scene/Common/Stage/CPP/StageController.cpp,69,StageController::RecordSpawnResult,
 T1,error,Source/Scene/Common/Stage/H/ExitDoor.h,19,出口の位置・大きさ・色・通過範囲をまとめる。値は、奥壁（中心Z=18、厚み0.2）の手前に収まるよう,
-T5,warn,Source/Scene/Common/Stage/H/StageLayout.h,4,以前のStageFieldが持っていた配置・倍率・色・描画順を、値を変えずに表へ移したもの。壁のUV,
-T2,error,Source/Scene/Common/Stage/H/StageLayout.h,19,描画順は床→左壁→右壁→手前壁→奥壁。StageFieldの既存順序を維持する。,
 C1,error,Source/Scene/Common/UI/CPP/ButtonMenuView.cpp,48,if(!InitCheck::Succeeded(m_spriteRenderer.Initialize(graphic,
 T2,error,Source/Scene/Common/UI/CPP/ButtonMenuView.cpp,111,呼出前のPassへ戻す方式には変えず、既存どおりOPAQUEを明示的に設定する。,
 D1,error,Source/Scene/Common/UI/CPP/ButtonMenuView.cpp,23,Scene/GameScene/H/GameInputHelper.h,Scene/Common→Scene/GameScene
 H2,warn,Source/Scene/Common/UI/H/UiButton.h,18,Initialize,
 H2,warn,Source/Scene/Common/UI/H/UiButton.h,30,Update,
 N8,warn,Source/Scene/Common/UI/H/UiButton.h,11,UiButton,
-D2,info,Source/Scene/Common/Weapon/CPP/ShotController.cpp,9,Debug/H/CollisionDebugView.h,Scene/Common→Debug
-H2,warn,Source/Scene/Common/Weapon/H/ShotController.h,93,ActivateDamageBoost,
+I2,error,Source/Scene/Common/Weapon/CPP/ShotController.cpp,10,Debug/H/CollisionDebugView.h,
+D2,info,Source/Scene/Common/Weapon/CPP/ShotController.cpp,10,Debug/H/CollisionDebugView.h,Scene/Common→Debug
+H2,warn,Source/Scene/Common/Weapon/H/ShotController.h,97,ActivateDamageBoost,
 B1,error,Source/Scene/Common/Weapon/H/WeaponInventory.h,42,for(WEAPON_UPGRADE_LEVELS& levels : m_upgradeLevels){,
 B1,error,Source/Scene/Common/Weapon/H/WeaponInventory.h,144,for(int weapon_index = 0; weapon_index < WEAPON_TABLE::ns_WE,
 B1,error,Source/Scene/Common/Weapon/H/WeaponInventory.h,185,if(is_owned){,
@@ -723,27 +699,27 @@ B1,error,Source/Scene/GameScene/CPP/GameHudShop.cpp,263,for(int item_index = 0; 
 C2,warn,Source/Scene/GameScene/CPP/GameHudShop.cpp,64,"case SHOP_ROW_STATE::e_AVAILABLE: return L"" "" + std::to_wstr",
 C2,warn,Source/Scene/GameScene/CPP/GameHudShop.cpp,84,"case SHOP_AMMO_STATE::e_AVAILABLE: return L"" "" + std::to_wst",
 C2,warn,Source/Scene/GameScene/CPP/GameHudShop.cpp,102,"case SHOP_UPGRADE_STATE::e_AVAILABLE: return L"" "" + std::to_",
-N8,warn,Source/Scene/GameScene/CPP/GameRenderer.cpp,101,DrawHud,
-N8,warn,Source/Scene/GameScene/CPP/GameRenderer.cpp,101,hudState,GameRenderer::DrawHud
+N8,warn,Source/Scene/GameScene/CPP/GameRenderer.cpp,108,DrawHud,
+N8,warn,Source/Scene/GameScene/CPP/GameRenderer.cpp,108,hudState,GameRenderer::DrawHud
 B1,error,Source/Scene/GameScene/CPP/GameScene.cpp,51,if(!m_fadeOverlay.Initialize(m_graphicsSystem)){,
 C1,error,Source/Scene/GameScene/CPP/GameScene.cpp,101,if(m_isPlaying){,
 C1,error,Source/Scene/GameScene/CPP/GameScene.cpp,104,else{,
 C1,error,Source/Scene/GameScene/CPP/GameScene.cpp,126,for(int step_index = 0; step_index < GameSession::GetInitSte,
 C1,error,Source/Scene/GameScene/CPP/GameScene.cpp,140,if(!m_fadeOverlay.IsFadeOutFinished())return;,
-C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,81,if(stepIndex <= model_count)return model_weight;,
-C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,82,if(stepIndex <= weapon_end)return weapon_weight;,
-C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,83,if(stepIndex == weapon_end + 1)return enemy_controller_weigh,
-C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,84,if(stepIndex == weapon_end + 2)return player_weight;,
-C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,85,if(stepIndex == weapon_end + 3)return wave_weight;,
-C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,96,if(stepIndex == 0)return InitRenderResources();,
-C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,101,"if(!model_library.LoadAppearanceStep(m_graphicsSystem,static",
-C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,114,if(stepIndex == weapon_end + 1)return InitEnemyController();,
-C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,115,if(stepIndex == weapon_end + 2)return InitPlayerAndDebug();,
-C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,116,if(stepIndex == weapon_end + 3)return TrySpawnCurrentWave();,
-C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,397,if(m_player.GetShotController().TryTakeShotResult(shot_resul,
-N8,warn,Source/Scene/GameScene/CPP/GameSession.cpp,456,DrawHud,
-C1,error,Source/Scene/GameScene/CPP/SessionDamageFlow.cpp,84,if(damage_scale > 1.0f)m_shotController->ActivateDamageBoost,
-D2,info,Source/Scene/GameScene/CPP/SessionDamageFlow.cpp,6,Debug/H/GameDebugController.h,Scene/GameScene→Debug
+C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,83,if(stepIndex <= model_count)return model_weight;,
+C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,84,if(stepIndex <= weapon_end)return weapon_weight;,
+C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,85,if(stepIndex == weapon_end + 1)return enemy_controller_weigh,
+C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,86,if(stepIndex == weapon_end + 2)return player_weight;,
+C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,87,if(stepIndex == weapon_end + 3)return wave_weight;,
+C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,98,if(stepIndex == 0)return InitRenderResources();,
+C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,103,"if(!model_library.LoadAppearanceStep(m_graphicsSystem,static",
+C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,116,if(stepIndex == weapon_end + 1)return InitEnemyController();,
+C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,117,if(stepIndex == weapon_end + 2)return InitPlayerAndDebug();,
+C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,118,if(stepIndex == weapon_end + 3)return TrySpawnCurrentWave();,
+C1,error,Source/Scene/GameScene/CPP/GameSession.cpp,414,if(m_player.GetShotController().TryTakeShotResult(shot_resul,
+N8,warn,Source/Scene/GameScene/CPP/GameSession.cpp,477,DrawHud,
+I2,error,Source/Scene/GameScene/CPP/SessionDamageFlow.cpp,7,Debug/H/GameDebugController.h,
+D2,info,Source/Scene/GameScene/CPP/SessionDamageFlow.cpp,7,Debug/H/GameDebugController.h,Scene/GameScene→Debug
 C2,warn,Source/Scene/GameScene/CPP/ShopFlow.cpp,71,case SHOP_UPDATE_RESULT::e_PURCHASE_REQUESTED: ApplyPurchase,
 N8,warn,Source/Scene/GameScene/CPP/ShopFlow.cpp,100,FillHudState,
 N8,warn,Source/Scene/GameScene/CPP/ShopFlow.cpp,100,hudState,ShopFlow::FillHudState
@@ -759,13 +735,15 @@ B1,error,Source/Scene/GameScene/H/GameInputHelper.h,53,if(inputSystem.IsKeyTrigg
 C1,error,Source/Scene/GameScene/H/GameInputHelper.h,35,if(canvas_scale <= 0.0f)return XMFLOAT2{ns_CURSOR_OUTSIDE_CA,
 C1,error,Source/Scene/GameScene/H/GameInputHelper.h,52,for(int item_index = 0; item_index < count; ++item_index){,
 C1,error,Source/Scene/GameScene/H/GameInputHelper.h,53,if(inputSystem.IsKeyTriggered(static_cast<unsigned char>(ns_,
-N8,warn,Source/Scene/GameScene/H/GameRenderer.h,99,m_gameHud,
-N8,warn,Source/Scene/GameScene/H/GameRenderer.h,67,DrawHud,
-D2,info,Source/Scene/GameScene/H/GameRenderer.h,8,Debug/H/CollisionDebugView.h,Scene/GameScene→Debug
+I2,error,Source/Scene/GameScene/H/GameRenderer.h,9,Debug/H/CollisionDebugView.h,
+N8,warn,Source/Scene/GameScene/H/GameRenderer.h,103,m_gameHud,
+N8,warn,Source/Scene/GameScene/H/GameRenderer.h,69,DrawHud,
+D2,info,Source/Scene/GameScene/H/GameRenderer.h,9,Debug/H/CollisionDebugView.h,Scene/GameScene→Debug
 T6,warn,Source/Scene/GameScene/H/GameScene.h,4,初期化・更新・描画・終了の中身は、GameSessionが担当する。読込画面の部品は、Loading,
 T7,error,Source/Scene/GameScene/H/GameScene.h,23,IScene実装の骨組み（4つの前方宣言・同じ4つの参照を受ける生成関数・5つのoverride宣言,
-N8,warn,Source/Scene/GameScene/H/GameSession.h,123,DrawHud,
-D2,info,Source/Scene/GameScene/H/GameSession.h,8,Debug/H/GameDebugController.h,Scene/GameScene→Debug
+I2,error,Source/Scene/GameScene/H/GameSession.h,9,Debug/H/GameDebugController.h,
+N8,warn,Source/Scene/GameScene/H/GameSession.h,127,DrawHud,
+D2,info,Source/Scene/GameScene/H/GameSession.h,9,Debug/H/GameDebugController.h,Scene/GameScene→Debug
 C1,error,Source/Scene/GameScene/H/RunController.h,67,if(is_final_room && is_room_cleared){,
 H2,warn,Source/Scene/GameScene/H/RunController.h,37,Initialize,
 H2,warn,Source/Scene/GameScene/H/RunController.h,50,Update,
@@ -802,7 +780,6 @@ U1,warn,Source/Scene/Common/Enemy/H/EnemyModelPlayback.h,48,ENEMY_CLIP_BLEND,他
 U1,warn,Source/Scene/Common/Enemy/H/EnemyWaveTable.h,24,ENEMY_SPAWN,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/Common/Player/H/PlayerController.h,29,PLAYER_MOVE_INPUT,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/Common/Player/H/PlayerController.h,44,PLAYER_MOTION,他のファイルに、名前の出現がない
-U1,warn,Source/Scene/Common/Stage/H/StageField.h,18,StageField,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/GameScene/H/EffectController.h,32,EFFECT_SPAWN_PARAMS,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/GameScene/H/GameHud.h,26,HUD_VITALS_STATE,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/GameScene/H/GameHud.h,40,HUD_AMMO_STATE,他のファイルに、名前の出現がない
@@ -845,6 +822,5 @@ U1,warn,Source/Framework/Etc/H/GameTimer.h,29,GetTotalTime,全体の出現数 1
 U1,warn,Source/Framework/Etc/H/GameTimer.h,31,GetFrameRate,全体の出現数 1
 U1,warn,Source/Framework/Etc/H/GameTimer.h,36,SetTimeScale,全体の出現数 1
 U1,warn,Source/Framework/Input/CPP/InputSystem.cpp,109,InputSystem::ConsumeMouseWheelDelta,全体の出現数 2
-U1,warn,Source/Scene/Common/Combat/H/JustDodgeJudge.h,38,GetSecondsUntilHit,全体の出現数 1
 U1,warn,Source/Scene/Common/Enemy/CPP/Enemy.cpp,332,Enemy::Respawn,全体の出現数 2
 U1,warn,Source/Scene/Common/Player/H/HealItems.h,67,GetMaxCount,全体の出現数 1
