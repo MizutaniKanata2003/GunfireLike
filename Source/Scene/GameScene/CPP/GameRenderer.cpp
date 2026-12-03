@@ -65,6 +65,7 @@ bool GameRenderer::LoadWeaponStep(GraphicsSystem& graphicsSystem,int weaponIndex
   // 読込は、WeaponViewが行う。範囲外の武器の値や、読込の失敗は、WeaponViewがログへ記録し、falseを返す。
   return m_weaponView.LoadWeapon(graphicsSystem,weaponIndex);
 }
+
 //========= 描画関数=========
 // 床・壁・範囲の予告・出口・敵・敵の弾・演出・Collisionの線・一人称の銃を、この順に3Dで描画する。
 void GameRenderer::DrawWorld(GraphicsSystem& graphicsSystem,const XMMATRIX& viewMatrix,const XMMATRIX& projectionMatrix)
@@ -108,7 +109,7 @@ void GameRenderer::DrawHud(GraphicsSystem& graphicsSystem,const GAME_HUD_STATE& 
 void GameRenderer::DrawWeaponView(GraphicsSystem& graphicsSystem,const XMMATRIX& projectionMatrix)
 {
   // 装備中の武器を選び、深度を消して、不透明用のPassで描く。深度を消すことで、壁や敵に近づいても、銃が、めり込んだり、隠れたりしない。
-  m_weaponView.SelectWeapon(m_shotController->GetWeaponSystem().GetWeaponData());
+  m_weaponView.SelectWeapon(m_shotController->GetEquippedWeaponType());
   graphicsSystem.ClearDepth();
   graphicsSystem.SetRenderPass(e_RenderPass::e_OPAQUE);
   m_weaponView.Draw(graphicsSystem,projectionMatrix);

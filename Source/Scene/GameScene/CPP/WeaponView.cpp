@@ -64,11 +64,13 @@ namespace
   {
     const std::string target{name};
     const std::string target_with_separator = "|" + target;
+    // 全てのアニメーションを先頭から調べ、名前が一致する最初のものを探す。
     for(std::size_t clip_index = 0; clip_index < clips.size(); ++clip_index){
       const std::string& clip_name = clips[clip_index].name;
       const bool is_exact = clip_name == target;
       const bool is_suffix = clip_name.size() > target_with_separator.size()
         && clip_name.compare(clip_name.size() - target_with_separator.size(),target_with_separator.size(),target_with_separator) == 0;
+      // 名前そのもの、または末尾が一致したら、その添字を返す。
       if(is_exact || is_suffix)return static_cast<int>(clip_index);
     }
     return -1;
@@ -82,17 +84,21 @@ namespace
   {
     XMFLOAT3 minimum{FLT_MAX,FLT_MAX,FLT_MAX};
     XMFLOAT3 maximum{-FLT_MAX,-FLT_MAX,-FLT_MAX};
+    // 全ての頂点を先頭から調べ、最小と最大を更新する。
     for(const SKINNED_VERTEX& vertex : model.vertices){
       // 頂点を、重みの付いたボーンの行列で動かし、重みで混ぜる。重みがない頂点は、動かさない。
       const XMVECTOR source = XMLoadFloat3(&vertex.position);
       XMVECTOR blended = XMVectorZero();
       float total_weight = 0.0f;
+      // 1つの頂点に付くボーンの枠を先頭から調べ、重みのある枠だけを混ぜる。
       for(std::size_t slot = 0; slot < SKINNED_MODEL::ns_BONES_PER_VERTEX; ++slot){
+        // 重みが0以下の枠は、頂点に影響しないため、次の枠へ進む。
         if(vertex.boneWeights[slot] <= 0.0f)continue;
         const XMVECTOR moved = XMVector3Transform(source,XMLoadFloat4x4(&boneMatrices[vertex.boneIndices[slot]]));
         blended = XMVectorAdd(blended,XMVectorScale(moved,vertex.boneWeights[slot]));
         total_weight += vertex.boneWeights[slot];
       }
+      // 重みが1つもない頂点は、動かさず、元の位置を使う。
       if(total_weight <= 0.0f)blended = source;
 
       // 最小と最大を更新する。
@@ -118,6 +124,7 @@ namespace
     // 視点と注視点のノードを探す。どちらかがなければ、視点を使わず、表示の位置だけで置く。
     const int eye_node_index = player.FindNodeIndexBySuffix(ns_EYE_NODE_NAME);
     const int target_node_index = player.FindNodeIndexBySuffix(ns_EYE_TARGET_NODE_NAME);
+    // どちらかのノードが見つからない場合は、警告を記録し、視点を使わない単位行列を返す。
     if(eye_node_index < 0 || target_node_index < 0){
       Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_ASSET,L"銃の視点のノードが見つかりません。視点を使わずに置きます: 武器 " + std::to_wstring(weaponIndex));
       return XMMatrixIdentity();
@@ -134,8 +141,8 @@ namespace
                   + L" | 注視点 X " + std::to_wstring(positions[1].x) + L" Y " + std::to_wstring(positions[1].y) + L" Z " + std::to_wstring(positions[1].z)
                   + L" | 距離 " + std::to_wstring(XMVectorGetX(XMVector3Length(forward))));
 
-    // 見る向きが長さ0、または、上の向きと平行に近いと、画面の向きが決まらないため、視点を使わない。
     const XMVECTOR up_direction = XMLoadFloat3(&ns_MODEL_UP_DIRECTION);
+    // 見る向きが長さ0、または、上の向きと平行に近いと、画面の向きが決まらないため、視点を使わない。
     if(XMVectorGetX(XMVector3LengthSq(XMVector3Cross(forward,up_direction))) <= ns_MIN_EYE_CROSS_LENGTH_SQ){
       Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_ASSET,L"銃の視点の向きが決まりません。視点を使わずに置きます: 武器 " + std::to_wstring(weaponIndex));
       return XMMatrixIdentity();
@@ -165,6 +172,7 @@ void WeaponView::Prepare()
 // 全てのResourceを解放し、選択を先頭へ戻す。
 void WeaponView::Uninit()
 {
+  // 全ての武器の所有物を先頭から順に解放する。
   for(WEAPON_VIEW_ASSETS& assets : m_assets){
     // 描画部と再生部を先に解放し、その後、モデルとアニメーションのデータごと、初期状態へ戻す。
     assets.renderer.Uninit();
@@ -175,23 +183,21 @@ void WeaponView::Uninit()
 }
 
 //========= 更新・描画関数=========
-// 表示名の指す先で、描く武器を選ぶ。
-void WeaponView::SelectWeapon(const WEAPON_DATA& weaponData)
+// 武器の種類で、描く武器を選ぶ。
+void WeaponView::SelectWeapon(WEAPON_TYPE weaponType)
 {
-  // 表の全ての武器を先頭から調べ、表示名の指す先が同じ武器を選ぶ。武器の性能値は、表の値のコピーで、強化でも、表示名の指す先は変わらない。
-  for(int weapon_index = 0; weapon_index < WEAPON_TABLE::ns_WEAPON_COUNT; ++weapon_index){
-    if(WEAPON_TABLE::ns_WEAPONS[weapon_index].displayName == weaponData.displayName){
-      m_selectedWeaponIndex = weapon_index;
-      return;
-    }
-  }
+  const int weapon_index = static_cast<int>(weaponType);
+  // 表の範囲外の種類は、配列の外を指すため、選択を変えずに戻る。通常は、呼出側が範囲内の値を渡す。
+  if(weapon_index < 0 || weapon_index >= WEAPON_TABLE::ns_WEAPON_COUNT)return;
+
+  m_selectedWeaponIndex = weapon_index;
 }
 
 // 選んだ武器を、待機の姿勢で描く。
 void WeaponView::Draw(GraphicsSystem& graphicsSystem,const XMMATRIX& projectionMatrix)
 {
-  // 選んだ武器を読み込めていない場合は、描かない。
   WEAPON_VIEW_ASSETS& assets = m_assets[m_selectedWeaponIndex];
+  // 選んだ武器を読み込めていない場合は、描かない。
   if(!assets.isLoaded)return;
 
   // カメラは原点に固定する。銃は、カメラの空間に置くため、ワールドの視点の動きに、そのまま、付いてくる。
@@ -269,11 +275,11 @@ bool WeaponView::LoadWeapon(GraphicsSystem& graphicsSystem,int weaponIndex)
   // 待機の動きを探す。なければ、持ち替えで出す動きの、最後の姿勢を、待機の姿勢にする。
   int pose_clip_index = FindClipIndex(assets.clips,ns_IDLE_CLIP_NAME);
   float pose_seconds = ns_IDLE_POSE_SECONDS;
+  // 待機の動きがない場合は、代わりの動きを探す。
   if(pose_clip_index < 0){
     pose_clip_index = FindClipIndex(assets.clips,ns_FALLBACK_POSE_CLIP_NAME);
-    if(pose_clip_index >= 0){
-      pose_seconds = assets.clips[static_cast<std::size_t>(pose_clip_index)].durationSeconds;
-    }
+    // 代わりの動きが見つかった場合は、その動きの最後の時刻を、待機の姿勢の時刻にする。
+    if(pose_clip_index >= 0)pose_seconds = assets.clips[static_cast<std::size_t>(pose_clip_index)].durationSeconds;
   }
 
   // 再生部と描画部を初期化する。

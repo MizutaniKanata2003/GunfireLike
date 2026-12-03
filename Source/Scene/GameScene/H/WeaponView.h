@@ -47,9 +47,9 @@ public:
   void Uninit();
 
   //========= 更新・描画関数=========
-  // 描く武器を、性能値から選ぶ。表示名の指す先が、表の同じ武器と一致する武器を選ぶ。どの武器とも一致しない場合は、選択を変えない。
-  // weaponData: 装備中の武器の性能値。
-  void SelectWeapon(const WEAPON_DATA& weaponData);
+  // 描く武器を、武器の種類から選ぶ。表の範囲外の種類は、選択を変えない。
+  // weaponType: 装備中の武器の種類。ShotController::GetEquippedWeaponTypeの値を渡す。
+  void SelectWeapon(WEAPON_TYPE weaponType);
   // 選んだ武器を、待機の姿勢で描く。カメラは原点に固定し、モデルの視点の行列と、武器ごとの表示の位置から、配置を作る。
   // 選んだ武器を読み込めていない場合は、何もしない。
   // graphicsSystem: 描画基盤。Render Passと、深度の準備は、呼出側が済ませておくこと。
