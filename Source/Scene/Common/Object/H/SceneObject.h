@@ -14,22 +14,21 @@
 //========= 前方宣言=========
 class GraphicsSystem;
 class ModelRegistry;
-class ObjModelRenderer;
 
 // 位置・回転・倍率・色を持ち、共有Rendererで描画される3D Object。
 class SceneObject final
 {
 public:
   //========= 初期化関数=========
-  // 設定から状態をコピーし、種別に応じた共有Rendererを借用する。
-  // config: 生成設定。参照と、設定内の文字列ポインターは保持しない。OBJの場合はmodelPathが必須。
+  // 設定から状態をコピーし、共有Rendererを借用する。
+  // config: 生成設定。参照と、設定内の文字列ポインターは保持しない。
   // registry: 共有Rendererの取得先。Initialize済みであること。このObjectより長く生存させる。
-  // 戻り値: Rendererを借用できればtrue。未初期化のRegistry、OBJパスなし、OBJ生成失敗ではfalse。
+  // 戻り値: Rendererを借用できればtrue。未初期化のRegistryと、Cube以外の形状の指定ではfalse。
   // 失敗時もTransformや色は設定済みで、借用ポインターだけが空になる。失敗したObjectは描画しても何も行わない。
   bool Initialize(const OBJECT_CONFIG& config,ModelRegistry& registry);
 
   //========= 描画関数=========
-  // 種別に応じた共有Rendererへ、現在のWorld行列と色を渡して描画する。Transformは変更しない。
+  // 共有Rendererへ、現在のWorld行列と色を渡して描画する。Transformは変更しない。
   // graphicsSystem: RendererがContextなどを取得する描画基盤。非所有で、参照は保持しない。
   // viewMatrix: World空間からView空間への変換行列。参照は保持しない。
   // projectionMatrix: View空間からClip空間への変換行列。参照は保持しない。
@@ -44,13 +43,11 @@ public:
 
 private:
   //========= 描画設定=========
-  // 描画に使う形状の種別。既定はCube。
-  OBJECT_MESH_KIND m_meshKind{OBJECT_MESH_KIND::e_CUBE};
   // Cube描画時の画像選択。既定は画像なしの単色。
   BasicMeshRenderer::TextureType m_cubeTexture{BasicMeshRenderer::TextureType::Color};
   // 乗算するRGBA色。既定は不透明な白。
   XMFLOAT4 m_color{1.0f,1.0f,1.0f,1.0f};
-  // Cube描画時のUV倍率。OBJ描画では使用しない。
+  // Cube描画時のUV倍率。
   XMFLOAT2 m_uvTiling{1.0f,1.0f};
 
   //========= 配置=========
@@ -60,6 +57,4 @@ private:
   //========= 借用するRenderer=========
   // Cube描画に使う共有Renderer。非所有で、ModelRegistryが所有する。未取得はnullptr。
   BasicMeshRenderer* m_cubeRenderer{};
-  // OBJ描画に使う共有Renderer。非所有で、ModelRegistryが所有する。未取得はnullptr。
-  ObjModelRenderer* m_objRenderer{};
 };

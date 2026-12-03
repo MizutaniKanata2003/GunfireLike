@@ -1,10 +1,7 @@
 ﻿#include "../H/ModelRegistry.h"
 
-// Cube・OBJの共有Rendererの初期化・取得・解放を実装する。
+// Cubeの共有Rendererの初期化・取得・解放を実装する。
 // Rendererの描画やObjectの配置は担当しない。生成失敗は戻り値で返し、例外の捕捉や再試行は行わない。
-
-//========= C++標準ライブラリ インクルード=========
-#include <utility> // std::moveで生成済みOBJ Rendererのunique_ptrの所有をmapへ移す。
 
 //========= Framework インクルード=========
 #include "Framework/DirectX/H/GraphicsSystem.h"
@@ -22,7 +19,7 @@ bool ModelRegistry::Initialize(GraphicsSystem& graphicsSystem)
     return false;
   }
 
-  // 成功後にだけ描画基盤を登録し、以後のOBJ取得で同じDeviceを使えるようにする。
+  // 成功後にだけ描画基盤を登録し、以後の取得で初期化済みと判定できるようにする。
   m_graphicsSystem = &graphicsSystem;
   return true;
 }
@@ -30,9 +27,6 @@ bool ModelRegistry::Initialize(GraphicsSystem& graphicsSystem)
 // 借用されているRendererを解放する。呼出前に、借用しているObjectを破棄または無効化しておく必要がある。
 void ModelRegistry::Uninit()
 {
-  // OBJ Rendererを全て破棄し、各Rendererが所有するCOM参照を解放する。Context側の別参照は残り得る。
-  m_objModels.clear();
-
   // Cube用Rendererの所有参照を解放し、未初期化と同じ状態へ戻す。
   m_cubeRenderer.Uninit();
   m_graphicsSystem = nullptr;
@@ -46,27 +40,4 @@ BasicMeshRenderer* ModelRegistry::GetCubeRenderer()
   if(m_graphicsSystem == nullptr)return nullptr;
 
   return &m_cubeRenderer;
-}
-
-// OBJと画像のパスの組から共有Rendererを取得し、未登録の組だけ生成する。
-ObjModelRenderer* ModelRegistry::AcquireObjModel(const std::wstring& OBJFilePath,const std::wstring& textureFilePath)
-{
-  // 描画基盤の登録がなければRendererを生成できないため、未初期化として取得を断る。
-  if(m_graphicsSystem == nullptr)return nullptr;
-
-  // OBJと画像のパスを区切り文字で連結し、共有判定のKeyにする。パスが同じ組だけが同じRendererを共有する。
-  const std::wstring key = OBJFilePath + L"|" + textureFilePath;
-  const auto found = m_objModels.find(key);
-  // 同じ組が登録済みなら、読込を省いて既存Rendererの借用ポインターを返す。
-  if(found != m_objModels.end())return found->second.get();
-
-  // 未登録の組のRendererを生成し、OBJ・画像・Shaderを読み込んで初期化する。
-  std::unique_ptr<ObjModelRenderer> renderer = std::make_unique<ObjModelRenderer>();
-  // OBJ Rendererの初期化失敗を検出したら、登録せずnullptrを返す。部分Resourceは初期化関数が解放し、ログも記録済み。
-  if(!renderer->Initialize(*m_graphicsSystem,OBJFilePath,textureFilePath))return nullptr;
-
-  // 成功したRendererをmapへ登録し、所有を移した後も同じアドレスの借用ポインターを返す。
-  ObjModelRenderer* borrowed_renderer = renderer.get();
-  m_objModels.emplace(key,std::move(renderer));
-  return borrowed_renderer;
 }
