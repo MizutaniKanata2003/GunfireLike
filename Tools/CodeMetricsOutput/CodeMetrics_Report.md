@@ -1,6 +1,6 @@
 # コード指標レポート（I1。M19で、例外の自動分類を追加。M22で、規約チェックを追加）
 
-対象: ファイル 211 個、関数 933 個、クラス・構造体 218 個
+対象: ファイル 213 個、関数 939 個、クラス・構造体 220 個
 
 例外のパス（規約02の13.10）: `Source/main.cpp`、`Source/Debug/`
 
@@ -81,7 +81,7 @@
 
 ## 10. 規約チェック（形式・コメント・命名・include・依存）
 
-対象ファイル 211 個。全件は `rules.csv`。重要度: error＝規約の明文の検出、warn＝目安（要確認）、info＝判断の材料。
+対象ファイル 213 個。全件は `rules.csv`。重要度: error＝規約の明文の検出、warn＝目安（要確認）、info＝判断の材料。
 「新規」は、`--baseline` で渡した以前の `rules.csv` にない件数（基準なしは「-」）。
 
 | 規則 | 重要度 | 内容 | 根拠 | 件数 | 新規 |
@@ -90,7 +90,7 @@
 | F2 | error | 1行が180文字を超える | 規約02の2節 | 0 | 0 |
 | F3 | error | 関数の中に、連続した空行（2行以上）がある | 規約02の7節 | 0 | 0 |
 | B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 89 | 0 |
-| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 305 | 0 |
+| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 294 | 0 |
 | C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 16 | 0 |
 | I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 8 | 0 |
 | I2 | error | includeグループの見出しコメントがない | 規約02の3節 | 0 | 0 |
@@ -138,7 +138,7 @@
 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp | 77 | for(unsigned int child_index = 0; child_index < node.mNumChi |  |
 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp | 85 | for(std::size_t node_index = 0; node_index < nodes.size(); + |  |
 
-### C1 条件・繰り返しの直前に、コメントがない（305件）
+### C1 条件・繰り返しの直前に、コメントがない（294件）
 
 上位のファイル: `Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 29件、`Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp` 25件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 23件、`Source/Scene/Common/Shop/H/ShopController.h` 22件、`Source/Framework/3D/CPP/StaticModelLoader.cpp` 20件
 

@@ -203,12 +203,14 @@ Source/Scene/GameScene/H/GameHudStyle.h,HUD_TEXT_AREA,11,3,3,0
 Source/Scene/GameScene/H/GameRenderer.h,GAME_RENDERER_LINKS,29,4,4,0
 Source/Scene/GameScene/H/GameRenderer.h,GameRenderer,42,19,8,0
 Source/Scene/GameScene/H/GameScene.h,GameScene,28,19,9,0
-Source/Scene/GameScene/H/GameSession.h,GameSession,43,38,14,0
+Source/Scene/GameScene/H/GameSession.h,GameSession,44,43,14,0
 Source/Scene/GameScene/H/RunController.h,RunController,32,30,2,0
 Source/Scene/GameScene/H/SessionDamageFlow.h,SESSION_DAMAGE_FLOW_LINKS,20,7,7,0
 Source/Scene/GameScene/H/SessionDamageFlow.h,SessionDamageFlow,41,7,1,0
 Source/Scene/GameScene/H/SessionEconomyFlow.h,SESSION_ECONOMY_FLOW_LINKS,18,6,6,0
 Source/Scene/GameScene/H/SessionEconomyFlow.h,SessionEconomyFlow,35,12,6,0
+Source/Scene/GameScene/H/SessionInitPlan.h,SESSION_INIT_STEP,21,2,2,0
+Source/Scene/GameScene/H/SessionInitPlan.h,SessionInitPlan,30,8,2,0
 Source/Scene/GameScene/H/ShopFlow.h,SHOP_FLOW_LINKS,21,2,2,0
 Source/Scene/GameScene/H/ShopFlow.h,SHOP_FLOW_INPUT,30,5,5,0
 Source/Scene/GameScene/H/ShopFlow.h,ShopFlow,46,23,4,0
