@@ -1,28 +1,28 @@
-# Framework 規約照合・コメント点検（途中版：89ファイル中30ファイル読込）
+# Framework 規約照合・コメント点検（途中版：89ファイル中36ファイル読込）
 
-作成日: 2026-12-03（追記: 同日、2回目の読込） / 基準: GitHub `MizutaniKanata2003/GunfireLike` ブランチ `ShadowTask`（基準コミットSHAは未確定）
+作成日: 2026-12-03（追記: 同日、3回目の読込） / 基準: GitHub `MizutaniKanata2003/GunfireLike` ブランチ `ShadowTask`（基準コミットSHAは未確定）
 照合した規約: 規約01_運用ルール_v2.0、規約02_コーディング規約_v2.0、規約03_命名規則_v2.0（規約の本文は、今回は再読込していない。以前の点検で用いた基準に従う。規約03の個別の条文との照合が必要な項目は、「要照合」と記す）
 本書は点検の記録であり、コード・企画書・規約の変更を含まない。対応は、ユーザーの承認後に、別タスクとして行う。
 
 ## 0. 読込状況（重要）
 
-`Source/Framework/` は、`Tools/CodeMetricsOutput/files.csv` で、89ファイル（`Imgui/` の外部ライブラリ、`Shaders/` のHLSLは含まない）。**今回までに読んだのは、30ファイル**（約3分の1）。残りの59ファイルは、未読で、本書の指摘には含まれない。未読のファイルを、「問題なし」とは扱わない。
+`Source/Framework/` は、`Tools/CodeMetricsOutput/files.csv` で、89ファイル（`Imgui/` の外部ライブラリ、`Shaders/` のHLSLは含まない）。**今回までに読んだのは、36ファイル**（約4割）。残りの53ファイルは、未読で、本書の指摘には含まれない。未読のファイルを、「問題なし」とは扱わない。
 
-### 読んだ30ファイル
+### 読んだ36ファイル
 - `SceneParts`（3）: `LoadingScreen.h`・`LoadingScreen.cpp`・`FadeOverlay.cpp`
 - `Etc`（8）: `Logger.cpp`・`FrameMonitor.h`・`MathTypes.h`・`GameTimer.h`・`GameTimer.cpp`・`GameObject.h`・`InitCheck.h`・`AppConfig.h`
 - `Audio`（2）: `AudioSystem.h`・`AudioSystem.cpp`
 - `Input`（4）: `InputSystem.h`・`InputSystem.cpp`・`FpsCamera.h`・`FpsCamera.cpp`
 - `Collision`（5）: `CollisionWorld.h`・`CollisionWorld.cpp`・`CollisionShapes.h`・`CollisionResolver.cpp`・`CollisionMath.cpp`
 - `2D`（4）: `HudRenderer.cpp`・`HudSpriteRenderer.cpp`・`HudTextRenderer.cpp`・`HudCanvas.h`
-- `DirectX`（3）: `GraphicsSystem.h`・`GraphicsSystem.cpp`・`RenderStateSet.cpp`
-- `3D`（1）: `BasicMeshRenderer.cpp`
+- `DirectX`（5）: `GraphicsSystem.h`・`GraphicsSystem.cpp`・`RenderStateSet.cpp`・`TextureLoader.cpp`・`GraphicsErrorLog.cpp`
+- `3D`（5）: `BasicMeshRenderer.cpp`・`SkinnedModelLoader.cpp`・`SkinnedAnimationPlayer.cpp`・`SkinnedModelRenderer.cpp`・`StaticModelLoader.cpp`
 
-### 未読の59ファイル（ディレクトリ別）
+### 未読の53ファイル（ディレクトリ別）
 - `2D`（5）: `HudCanvas.cpp`・`HudRect.h`・`HudRenderer.h`・`HudSpriteRenderer.h`・`HudTextRenderer.h`
-- `3D`（28）: `BasicColorPipeline`・`ObjModelRenderer`・`PrimitiveMeshFactory`・`ShadowLitPipeline`・`ShadowModel`・`ShadowModelRenderer`・`SkinnedAnimationLoader`・`SkinnedAnimationPlayer`・`SkinnedModelLoader`（474行）・`SkinnedModelRenderer`・`StaticModelLoader` の cpp・h（`ObjModelRenderer`・`PrimitiveMeshFactory` ほか全て、cppとh）、`BasicMeshRenderer.h`・`CameraMatrices.h`・`SkinnedAnimationData.h`・`SkinnedModelData.h`・`StaticMeshData.h`・`StaticModelData.h`
+- `3D`（24）: `BasicColorPipeline`（cpp・h）・`ObjModelRenderer`（cpp・h）・`PrimitiveMeshFactory`（cpp・h）・`ShadowLitPipeline`（cpp・h）・`ShadowModel`（cpp・h）・`ShadowModelRenderer`（cpp・h）・`SkinnedAnimationLoader`（cpp・h）、`BasicMeshRenderer.h`・`CameraMatrices.h`・`SkinnedAnimationData.h`・`SkinnedAnimationPlayer.h`・`SkinnedModelData.h`・`SkinnedModelLoader.h`・`SkinnedModelRenderer.h`・`StaticMeshData.h`・`StaticModelData.h`・`StaticModelLoader.h`
 - `Collision`（2）: `CollisionMath.h`・`CollisionResolver.h`
-- `DirectX`（22）: `TextureLoader`・`ShadowPass`・`ShadowMap`・`ShadowLight`・`ShaderBinaryLoader`・`SamplerFactory`・`MeshBuffers`・`GraphicsErrorLog` の cpp・h（`GraphicsErrorLog`・`MeshBuffers` ほかを含む）、`RenderStateSet.h`・`ConstantBuffer.h`・`GraphicsConstants.h`・`ShadowConstants.h`・`VertexFormat.h`・`ViewportArea.h`
+- `DirectX`（20）: cpp 6つ（`MeshBuffers`・`SamplerFactory`・`ShaderBinaryLoader`・`ShadowLight`・`ShadowMap`・`ShadowPass`）、Header 14（`ConstantBuffer`・`GraphicsConstants`・`GraphicsErrorLog`・`MeshBuffers`・`RenderStateSet`・`SamplerFactory`・`ShaderBinaryLoader`・`ShadowConstants`・`ShadowLight`・`ShadowMap`・`ShadowPass`・`TextureLoader`・`VertexFormat`・`ViewportArea`）
 - `Etc`（1）: `Logger.h`
 - `SceneParts`（1）: `FadeOverlay.h`
 - 対象外: `Imgui/`（外部ライブラリ）、`Shaders/`（HLSL）。`ImGuiManager` の所在は、未確認
@@ -53,6 +53,12 @@
 | A20 | 低 | 単位Quadの生成が、2つのRendererで、同じ形になっている | `HudRenderer.cpp`・`HudSpriteRenderer.cpp`: `ns_QUAD_INDICES`（同じ配列）と `CreateQuadBuffers`。規約02の13.8 | 共通の部品（`PrimitiveMeshFactory` の可能性。未読）へまとめる |
 | A21 | 低 | `ns_FULLY_OPAQUE_ALPHA`（Alphaの定数）を、HPバーの比率の上限に流用している | `HudRenderer.cpp`: `std::clamp(currentHP / maxHP,0.0f,ns_FULLY_OPAQUE_ALPHA)`、コメントは「既存コードではHP比率の上限1にも使用する」。同名の定数が `FadeOverlay.cpp` にもある。A8と同じ型の問題 | 比率の上限の定数を、別に用意する |
 | A22 | 低 | 近接判定の計算が、2か所にある | 「球の中心に最も近いAABB上の点」の計算が、`CollisionMath::IntersectSphereAABB` と `CollisionResolver::PushOutSphereFromAABB` にある。`AddSphere`・`AddAABB`（`CollisionWorld.cpp`）も、ほぼ同じ形 | 小さな重複。判断は、後回しでよい |
+| A23 | 中 | 2つのModel Loaderの、画像を探す補助関数が、重複していて、コメントが、規約にない「例外」を主張している | `StaticModelLoader.cpp` の先頭: 「画像のファイルを探す補助関数は、SkinnedModelLoader.cppと同じ作りになり、重複として検出されるが、例外とする（規約02の13.8）」。重複は、`ToUtf8`・`ToWide`・`ExtractEmbeddedImage`・`ReadFileBytes`・`LoadExternalImage`・`FindDiffuseTexturePath` の6関数と、`ns_TEXTURE_FOLDER_NAME`。規約02の13.10は、例外を `main.cpp`・`Debug/` に限り、例外を追加しない。理由に、「`SkinnedModelLoader.cpp` が500行の上限に近い」と書き、「共通化は、Framework整理（S22）で別に扱う」と書くが、`S22` は、現行のタスク一覧（`md整理_細分化タスク一覧.md`・`重複解消_細分化タスク一覧.md`・`H・I_細分化タスク一覧.md`）に見つかっていない | 重複解消のR1〜R9へ組み込み、共通の部品（例: モデル読込の補助）にまとめる。コメントの「例外」は、解消か規約の改定の後に、削除（C1と同じ判断） |
+| A24 | 低 | `HRESULT` を文字列にする関数が、2つの実装で、重複している | `TextureLoader.cpp` の `GetHRESULTText`（桁を手作業で並べる）と、`GraphicsErrorLog.cpp` の `GetHRESULTText`（`wostringstream`）。同じ出力。`TextureLoader.cpp` の `WriteTextureAssetError` と `WriteTextureGraphicsError` も、分類だけが違う、同じ本体 | `GraphicsErrorLog` へ寄せる（`TextureLoader` は、分類つきの記録を持つため、引数で分類を受ける形） |
+| A25 | 中 | `SkinnedModelLoader::Load` の失敗メッセージが、原因と合わない場合がある | `AppendMesh` が `false` を返す原因は、3つ（ボーン数の上限・対応ノードなし・座標補正の不一致）。座標補正の不一致は、先に、専用のログ（メッシュ名つき）を出すが、`Load` は、いずれも、「ボーンの数が上限(128)を超えたか、ボーンに対応するノードがありません。」と記録する。上限の数値128は、`SKINNED_MODEL::ns_MAX_BONE_COUNT` を使わず、文字列に直書き | 原因を区別して記録し、上限は定数から作る |
+| A26 | 低 | 床・壁・Objectの画像（Cube用）は、Mipなしで読まれる | `BasicMeshRenderer.cpp` は `TextureLoader::LoadWicTexture`（Mipなし）。敵・銃の画像は、`LoadWicTextureFromMemory`（`generateMips=true`）で、Mipあり。床のUVは(10,10)、壁は(6,1)で、遠方の繰返しの模様に、ちらつきが出る可能性（実機の確認は、未実施） | H1a（床・壁の画像の差替え）の時に、あわせて判断 |
+| A27 | 低 | 光の設定が、Rendererの中に、直書きされている | `SkinnedModelRenderer.cpp`: 向き(0.2,-0.7,0.7)、平行光の強さ0.8、環境光0.45、色(1.0,0.97,0.92)。`Cube`（`BasicMeshRenderer`）には、光の設定がない。シーンの光を、1か所で持つ構造ではない | 05へ記載。光を使うモデルが増える時に、まとめる |
+| A28 | 低 | `SkinnedModelLoader.cpp` が、474物理行で、上限（500）に近い | `files.csv`。`StaticModelLoader.cpp` のコメントは、この近さを、共通化しない理由にしている（A23）。次の追加の前に、分割が必要 | A23の共通化で、行数にも余裕ができる |
 
 ## 2. 古い・実態と合わないコメント（経緯・作成過程の記述）
 
@@ -76,6 +82,9 @@
 | B14 | `HudRenderer.cpp` | 「配置・色・判定・生成失敗時の終了順は維持し」「既存外観を維持する」「既存の赤寄りの色」「既存コードではHP比率の上限1にも使用する」「既存構成を維持する」 |
 | B15 | `GraphicsSystem.cpp`・`RenderStateSet.cpp`・`BasicMeshRenderer.cpp`・`HudSpriteRenderer.cpp` | 「既存設定・API順・失敗経路を維持し、Flip Model化やResizeのBind解除などの修正は混ぜない」「既存のBlt Model」「既存の設定値・生成順…を維持する」「原本の頂点・Index・UV・API設定と失敗経路を維持し」「既存値」 |
 | B16 | `GraphicsSystem.cpp` | `Init` の中のコメント「ログ後（CreateDevice内）に部分ResourceをUninitしてfalseを返す」は、`CreateDevice` のコメント「部分Resourceの解放は、呼出側が行う」と、実態（`Init` 側が `Uninit`）が合わない。どちらも、`Init` が `Uninit` する、が正しい |
+| B17 | `SkinnedModelLoader.cpp` | 「ボーン名による共有を、H4a-2a-4適用前の実装へ戻す。」「従来のデータ構造と共有方法へ戻し、前回変更による登録数の増加を取り消す。」「FindOrAddBoneは復旧後の名前による共有版を使う」「Loadの既存処理」「既存の読込失敗処理へ戻す」。工程ID（H4a-2a-4）と、撤回の経緯が、コードのコメントに残っている。`FindOrAddBone` の関数コメントの、`bone:`・`boneLookup:`・`model:`・`戻り値:` の行は、先頭の空白が、1つ（規約の字下げは2つ）。H・Iの記録では、H4a-2a-4は、撤回済みで、採用コードではない |
+| B18 | `StaticModelLoader.cpp` | 「例外とする（規約02の13.8）」（A23）、「共通化のために、既存の読込を変更すると、スキニングのモデル（敵・銃）の回帰を招くこと」「Framework整理（S22）で別に扱う」。例外の主張と、参照先の不明な工程ID |
+| B19 | `TextureLoader.cpp`・`GraphicsErrorLog.cpp` | 「既存の形式・設定・条件・ログ・出力Reset順を維持する」「既存の桁表記を維持」「既存のUINT乗算のままでオーバーフロー検証はしない」「既存設定を維持する」 |
 
 ## 3. 規約違反
 
@@ -89,15 +98,23 @@
 - `LoadingScreen::Update` の `if{...}else if{...}`（各分岐が1文）。
 - `CollisionMath.cpp` の `ClipSlab`（`if(std::fabs(...)){ return ...; }`・`if(slab_far < ...){ ... }`）と `RaycastAABB`（`if(!ClipSlab(...)...){ return false; }`）。
 - `CollisionWorld::OverlapSphere` の `if(is_overlapping){ hits.push_back(...); }`。
+- `SkinnedModelLoader.cpp`: `AppendNode` の子の繰返し、`AppendMesh` の `if(mesh.HasNormals()){...}`・`if(mesh.HasTextureCoords(0)){...}`、`AppendMaterials` の `if(material.diffuseImageData.empty()){...}`、`NormalizeWeights` の内側の繰返し。
+- `StaticModelLoader.cpp`: `ConvertMaterial` の `if(material.Get(...)){...}`・`if(!result.diffuseImageData.empty()){...}`、`AppendPart` の `if(mesh.HasNormals()){...}`・`if(mesh.HasTextureCoords(0)){...}`。
+- `SkinnedAnimationPlayer.cpp`: `ComputeGlobalTransforms` の `if(static_cast<int>(node_index) == lock_node_index){ ApplyHorizontalLock(...); }`、`FindNodeIndexBySuffix` の `if(...){ return ...; }`。
 
 ### C3 先頭コメントの欠落（規約02の9節）
 - `AudioSystem.cpp`: 各 `Play...Bgm` の `if(!m_impl->m_BGMInstance)return;`。
 - `LoadingScreen.cpp`: `Update` の `if(m_state == ...)`・`else if`。
-- 今回読んだ `Collision`・`2D`・`FpsCamera`・`GraphicsSystem`・`RenderStateSet`・`BasicMeshRenderer` では、欠落を見つけていない。
+- `SkinnedModelLoader.cpp`: `ToUtf8`・`ToWide` の `if(text.empty())`、`FindNodeIndex` の繰返しと `if`、`AppendMesh` の `if(!mesh.HasPositions() ...)` と各繰返し、`ReadFileBytes`・`ExtractEmbeddedImage` の `if`。
+- `StaticModelLoader.cpp`: 同じ種類の `if`・繰返し（`ToUtf8`・`ToWide`・`AppendPart` の `if(!mesh.HasPositions() ...)` ほか）。
+- `SkinnedAnimationPlayer.cpp`: `Initialize` の `if(model.nodes.empty())`・`if(found == ...)continue;`・`if(matched_node_count == 0)`、`Evaluate` の `if(m_model == nullptr)return;` ほか。
+- `SkinnedModelRenderer.cpp`: `CreateMissingTextureView` の `if(FAILED(...))` 2つ、`CreateMaterialTextures` の `if(material.diffuseImageData.empty())continue;`・`if(found != ...)`・`if(view)continue;`、`Initialize` の `if(device == nullptr)return false;`。
+- `TextureLoader.cpp`: `LoadWicTextureFromMemory` の `if(device == nullptr)`・`if(image.data == nullptr ...)`・`if(!OpenFirstFrameFromMemory(...))` など、メモリ版の関数のほぼ全ての分岐（ファイル版の関数には、コメントがある）。
 
 ### C4 includeの用途コメント（規約02の3節・9節）
 - `AudioSystem.h`: `#include <memory>`。
 - `AudioSystem.cpp`: `<windows.h>`・`<exception>`・`<memory>`・`<Audio.h>`。
+- `SkinnedModelLoader.cpp`: Assimpの4つのHeader（`Importer.hpp`・`config.h`・`postprocess.h`・`scene.h`）。`StaticModelLoader.cpp`: 同じ4つと `material.h`。
 - `GameTimer.cpp`: `#include "../H/AppConfig.h"` が、相対パス。他は `Framework/...` の完全なパス。
 
 ### C5 Header内のロジックと、cppの1文の関数（規約02の8節）
@@ -109,20 +126,23 @@ cppへの移動・Headerへの移動は、別タスク（ファイル追加と�
 - `AppConfig.h`: 名前空間 `Config`（大文字始まりのCamelCase）と、`ns_` のない定数（`WINDOW_WIDTH` など）。コメントは、「命名例外」と宣言している。
 - `HudCanvas.h`: `VIRTUAL_WIDTH`・`VIRTUAL_HEIGHT`（`ns_` のない定数）。コメントは、「m_付き定数名への移行は今回行わない」。`AppConfig.h` と同じ種類の、自己宣言の命名の例外。規約に、命名の例外を認める条文があるかの照合が必要（コード指標の例外は、`main.cpp` と `Debug/` だけ。規約02の13.10）。
 - 列挙型の名前: `e_LogLevel`・`e_LogCategory`・`e_RenderPass` は、型名に `e_` が付く。他の列挙型は、`FRAME_PHASE`・`LOADING_STATE`・`COLLISION_SHAPE_TYPE`・`RECOIL_CONTROL` などの大文字。型名の表記が不統一。
-- 初期化関数の名前: `GraphicsSystem::Init`（成否を返す）に対して、`AudioSystem::Initialize`・`LoadingScreen::Initialize`・`FadeOverlay::Initialize`・`HudRenderer::Initialize`・`HudSpriteRenderer::Initialize`・`HudTextRenderer::Initialize`・`BasicMeshRenderer::Initialize`（いずれも成否を返す）、`InputSystem::Initialize`（`void`）。`IScene.h` のコメントは、`Initialize` を「失敗しない初期状態の準備」、`Init` を「失敗する可能性のある初期化」と定義している。この区別が、Frameworkと `Scene/Common` の一部（`ModelRegistry`・`ExitDoor`）で、守られていない。
+- 初期化関数の名前: `GraphicsSystem::Init`（成否を返す）に対して、`AudioSystem::Initialize`・`LoadingScreen::Initialize`・`FadeOverlay::Initialize`・`HudRenderer::Initialize`・`HudSpriteRenderer::Initialize`・`HudTextRenderer::Initialize`・`BasicMeshRenderer::Initialize`・`SkinnedModelRenderer::Initialize`・`SkinnedAnimationPlayer::Initialize`（いずれも成否を返す）、`InputSystem::Initialize`（`void`）。`IScene.h` のコメントは、`Initialize` を「失敗しない初期状態の準備」、`Init` を「失敗する可能性のある初期化」と定義している。この区別が、Frameworkと `Scene/Common` の一部（`ModelRegistry`・`ExitDoor`）で、守られていない。
 - ローカル変数の、略語始まり: `HudRenderer.cpp` の `HUD_canvas`・`HUD_buffer`・`HUD_buffer_result`・`HP_ratio`、`HudTextRenderer.cpp` の `HUD_canvas`。スネークケースの先頭に、大文字の略語を使っている。`HudSpriteRenderer.cpp` は、`canvas` で、不統一。
 - メンバー名の不統一: `BasicMeshRenderer::CUBE_APPEARANCE` の `UVTiling` と、`OBJECT_CONFIG`・`MATERIAL_CONSTANTS` の `uvTiling`。
+- 関数内の定数: `SkinnedModelLoader.cpp` の `UpdateMeshCorrection` の中の `constexpr float MATRIX_COMPARE_TOLERANCE`（`ns_` なし。無名namespaceの定数ではない）。同じ関数で、絶対値を、`std::fabs` を使わず、条件演算子で手計算している。
 
 ### C7 重複（規約02の13.8）
-A3（`AudioSystem` の11関数）、A13（`ns_TWO_PI`）、A20（単位Quad）、A21（`ns_FULLY_OPAQUE_ALPHA`）、A22（最近点の計算）、A17（基準Canvasの数値）。
+A3（`AudioSystem` の11関数）、A13（`ns_TWO_PI`）、A20（単位Quad）、A21（`ns_FULLY_OPAQUE_ALPHA`）、A22（最近点の計算）、A17（基準Canvasの数値）、A23（2つのModel Loaderの6関数）、A24（`GetHRESULTText`・`Write...Error`）。`SkinnedAnimationPlayer.cpp` の `Evaluate` と `EvaluateBlended` の、単位行列で埋める前処理も、同じ形（小さな重複）。
 
 ### C8 規模（規約02の13節）
-読んだファイルは、全て、基準内（最大は `AudioSystem.cpp` 359物理行、`GraphicsSystem.cpp` 336物理行、`HudRenderer.cpp` 302物理行）。関数の長さ・ネスト・引数の数は、`Tools/CodeMetrics.py` の結果（超過0件）による。
+読んだファイルは、全て、基準内。最大は、`SkinnedModelLoader.cpp` 474物理行（上限500に近い。A28）、`TextureLoader.cpp` 377物理行、`AudioSystem.cpp` 359物理行、`GraphicsSystem.cpp` 336物理行、`SkinnedAnimationPlayer.cpp` 325物理行。関数の長さ・ネスト・引数の数は、`Tools/CodeMetrics.py` の結果（超過0件）による。
 
 ## 4. 良い点（記録）
 - `CollisionWorld`・`CollisionShapes`・`CollisionMath`・`CollisionResolver`: 形状・レイヤー・結果の型と、問い合わせの契約（命中の同距離の扱い、識別値を再利用しないこと、更新の失敗条件、slab法の入口・出口の扱い）が、明確で、コメントと実態が一致している。作成の経緯の記述が、ほぼない。
 - `HudSpriteRenderer`: 失敗の契約（`false`・部分解放）、座標変換、画像の識別値（1から始まり、0が無効）が、明確。
 - `LoadingScreen`: 状態の遷移（開始前・読込中・確認待ち・完了・失敗）、「工程の間に、必ず1回描画する」規則、失敗時のログが、ヘッダーに、明記されている。05の記述（スペースか10秒で完了）と一致。
+- `SkinnedAnimationPlayer`: 姿勢の補間・合成の順序、水平位置の固定、「親が先に並ぶ」前提が、コメントで、明確。作成の経緯の記述が、ほぼない。
+- `SkinnedModelRenderer`: 画像のない材質が、透明になって消えないよう、灰色の1画素の画像で補う理由と、条件（画像が1枚でもあるモデルだけ）が、明記されている。
 - `InitCheck`: 失敗を、1か所でログへ出す補助。`ButtonMenuView::Initialize` が使っている。
 
 ## 5. 05_現状リファレンスへの反映が必要な点
@@ -131,16 +151,21 @@ A3（`AudioSystem` の11関数）、A13（`ns_TWO_PI`）、A20（単位Quad）�
 - 低FPSのログ: 1フレームが30FPS相当（約33.3ms）より長い時、段階ごとの内訳をWarningで出す。出力は、最短1秒に1回。FPSは、0.5秒ごとにWindowのタイトルへ表示する。
 - 描画基盤: Direct3D 11、Feature Levelは11_0だけ。SwapChainは、Buffer 2枚・RGBA各8bit・Windowed・`DXGI_SWAP_EFFECT_DISCARD`、`Present(1,0)`（垂直同期あり）。Debug構成では、Debug Layer付きの生成を試し、失敗すると通常生成へ再試行する。深度は `D24_UNORM_S8_UINT`。3D・HUD・文字は、BackBufferの内側の16:9の領域（Viewport）へ描き、比率が違うWindowでは、領域の外を黒帯にする。
 - Render Pass（`e_RenderPass`）: `OPAQUE`（既定Depth・背面Cull・Blendなし）、`TRANSPARENT`（Depth読取専用・Alpha Blend・背面Cull）、`SKY`（Depth無効・Cullなし・Blendなし）、`SCREEN_UI`（Depth無効・Cullなし・Alpha Blend）。以前のStateは、保存・復元しない。
-- 実行時に読むファイル（作業ディレクトリ基準の相対パス）: 画像 `Assets/Textures/Floor.png`・`Wall.png`・`Object.png`・`FadeBlack.png`・`UI/LoadingBar*.png`・`UI/LoadingLabel*.png`、フォント `Assets/Fonts/GunfireFont.spritefont`、音声 `Assets/Audio/BGM/Bgm_*.wav`・`Assets/Audio/SE/Se_*.wav`、シェーダー `Shaders/HudVS.cso`・`HudPS.cso` ほか。単独起動の確認は、未実施（G3の項目の裏付け）。
+- 実行時に読むファイル（作業ディレクトリ基準の相対パス）: 画像 `Assets/Textures/Floor.png`・`Wall.png`・`Object.png`・`FadeBlack.png`・`UI/LoadingBar*.png`・`UI/LoadingLabel*.png`、フォント `Assets/Fonts/GunfireFont.spritefont`、音声 `Assets/Audio/BGM/Bgm_*.wav`・`Assets/Audio/SE/Se_*.wav`、シェーダー `Shaders/HudVS.cso`・`HudPS.cso`・`SkinnedVS.cso`・`SkinnedPS.cso` ほか。単独起動の確認は、未実施（G3の項目の裏付け）。
 - Window設定: 初期のクライアント領域は1280×720、タイトルは「GunfireLike DX11」。1フレームの経過時間の上限は0.1秒（`TimeScale` を掛ける前）。
 - HUDの座標: 基準Canvas 1280×720。縦横共通の倍率で、描画先へ収め、余白を均等に配る。位置には倍率とOffset、大きさには倍率だけを掛ける。
 - 入力: キーは `GetKeyboardState`、マウスのボタンもキー状態（`VK_LBUTTON` など）で判定する。Captureが有効な間は、カーソルを隠し、中央へ戻す。フォーカスを失うと、Captureは解除される。ホイールの回転量を取得する関数は、あるが、使用箇所は、未確認。
 - 視点（`FpsCamera`）: マウス感度は、1pixelあたり0.0025ラジアン。Pitchは、±89度に制限。回転量に、経過時間は掛けない。反動は、目標（上限: Pitch 12度・Yaw 6度）へ、実際のずれが、1秒あたり差の16倍の割合で近づく。戻りは、待ち時間0.15秒の後、1秒あたり残りの6倍の割合。制御方式は2つ（`e_TIMED_RETURN`: 最後の反動から待つ。`e_HOLD_UNTIL_RELEASE`: 射撃をやめてから待つ）。数値は、武器の表（`WeaponTable`）が渡す。
 - 衝突（`Collision`）: レイヤーは5つ（STATIC・PLAYER・ENEMY・PLAYER_ATTACK・ENEMY_ATTACK）。形状は、球とAABB。問い合わせは、全Colliderの線形探索（Rayの命中・球の重なり）。球とAABBの押し戻しは、最大4回の繰り返し。
 - 読込画面: 右下のバー（420×28）。表示は、最大で、1秒に満タンの2倍の速さ（最短0.5秒で満タン）。確認待ちの文字は、1.2回/秒で点滅。
+- FBXの読込（`SkinnedModelLoader`）: Assimpで、三角形化・同じ頂点の統合・ボーンの影響を4本までに制限・法線の生成・左手系への変換を行う。ボーン数の上限は128。FBXの軸の補助ノード（Pivot）は、保持しない。画像は、FBXに埋め込まれたものを先に探し、なければ、FBXのフォルダー、その中の `Textures`、親フォルダーの中の `Textures` の順に、ファイル名だけで探す。メッシュごとの座標系の差は、頂点を補正して合わせる（ボーンは、名前で共有し、増やさない）。同一メッシュで補正が一致しない場合は、読込を失敗にする。
+- 静的モデルの読込（`StaticModelLoader`）: 階層を頂点へ反映し、材質ごとにメッシュをまとめる。Y方向の厚みが0.0001以下の水平な部品（足元の板など）は、描かずに除く。材質の自発光色は、FBX以外（OBJのmtlなど）だけ読む。
+- アニメーション（`SkinnedAnimationPlayer`）: 位置・拡大は直線補間、回転は球面補間。最後のキー以降は、最後の値で止める。2つの動きの混ぜ合わせ（クロスフェード）に対応。指定したノード（接近型は、腰＝名前の末尾が `Hips`）の水平位置（XとZ）を、原点に固定できる。
+- スキニングの描画（`SkinnedModelRenderer`）: ボーン行列は、定数バッファのスロットb5。光は、スロットb3で、向き(0.2,-0.7,0.7)、平行光の強さ0.8、環境光0.45。画像は、WICで読み、Mipを生成する（モデルの画像）。画像のない材質は、灰色（不透明）の1画素の画像で描く。Cubeの画像（床・壁・Object）は、Mipなし。
+- 画像の読込（`TextureLoader`）: WICで、先頭のフレームを、32bit BGRAへ変換して、GPUのTextureにする。
 
 ## 6. 推奨する進め方
-1. 残り59ファイルの点検の続行（今回までで、約3分の1）。優先は、`3D` のLoader・Player・Renderer（`SkinnedModelLoader.cpp` は474行）、`DirectX` の `TextureLoader`・`Shadow*`、`2D` のHeader、`Logger.h`、`FadeOverlay.h`。
-2. 承認が必要な判断: A1（ログの改行）、A6（フェードの画像の失敗の扱い）、A11（`MathTypes.h` の分割）、A14（Resizeの実機確認）、A15（Font読込の失敗の扱い）、C6（命名の例外と初期化関数の命名）。
-3. 承認が不要なコメントの修正: B1〜B16（コードの挙動を変えない）。コードファイルが5ファイル以上になる場合は、規約01の2章により、タスクを分ける。
-4. 別タスク: C2〜C5（整形・コメント・Headerの整理）、A3・A13・A20〜A22（重複の解消）、A4・A9・A10・A16・A18（未使用の確認と削除）。
+1. 残り53ファイルの点検の続行（今回までで、約4割）。優先は、`3D` の `ObjModelRenderer`・`ShadowLitPipeline`・`ShadowModel`・`BasicColorPipeline`・`SkinnedAnimationLoader`、`DirectX` の `Shadow*`・`MeshBuffers`・`ShaderBinaryLoader`、Headerの小さなファイル（`2D`・`3D`・`DirectX`）、`Logger.h`、`FadeOverlay.h`。
+2. 承認が必要な判断: A1（ログの改行）、A6（フェードの画像の失敗の扱い）、A11（`MathTypes.h` の分割）、A14（Resizeの実機確認）、A15（Font読込の失敗の扱い）、A23（2つのLoaderの重複と「例外」）、A25（失敗メッセージ）、C6（命名の例外と初期化関数の命名）。
+3. 承認が不要なコメントの修正: B1〜B19（コードの挙動を変えない）。コードファイルが5ファイル以上になる場合は、規約01の2章により、タスクを分ける。
+4. 別タスク: C2〜C5（整形・コメント・Headerの整理）、A3・A13・A20〜A24（重複の解消。重複解消のR1〜R9と対応）、A4・A9・A10・A16・A18（未使用の確認と削除）。
