@@ -21,6 +21,7 @@
 #include "Scene/Common/Combat/H/CombatResolver.h"
 #include "Scene/Common/Combat/H/CombatTable.h"
 #include "Scene/GameScene/H/GameInputHelper.h"
+#include "Scene/GameScene/H/HUDStateBuilder.h"
 
 // 投影面（Clip面）の距離をまとめる。戦闘の数値はCombatTableに、入力の補助はGameInputHelperにある。
 namespace
@@ -468,25 +469,6 @@ void GameSession::UpdateExitPass()
 // 現在の値を集めて、画像のHUDの描画をGameRendererへ求める。
 void GameSession::DrawHud()
 {
-  // 現在の値をHUDへ渡して描画する。弾薬とリロードの値は、射撃を担当するShotControllerの武器から読み取る。
-  // ショップと武器の所持に関する項目は、ShopFlowが書き込む。
-  const WeaponSystem& weapon = m_player.GetShotController().GetWeaponSystem();
-  const RewardController& reward = m_economy.GetReward();
-  GAME_HUD_STATE hud_state{};
-  hud_state.vitals.currentHP = m_player.GetPlayerHealth().GetCurrentHP();
-  hud_state.vitals.maxHP = m_player.GetPlayerHealth().GetMaxHP();
-  hud_state.vitals.healItemCount = m_player.GetHealItems().GetCount();
-  hud_state.ammo.magazineAmmo = weapon.GetMagazineAmmo();
-  hud_state.ammo.magazineSize = weapon.GetMagazineSize();
-  hud_state.ammo.reserveAmmo = weapon.GetReserveAmmo();
-  hud_state.ammo.isReloading = weapon.IsReloading();
-  hud_state.ammo.reloadProgress = weapon.GetReloadProgress();
-  hud_state.isAiming = m_player.GetPlayerController().IsAiming();
-  hud_state.isSliding = m_player.GetPlayerController().GetActionState() == PLAYER_ACTION_STATE::e_SLIDE;
-  hud_state.currency = m_economy.GetWallet().GetBalance();
-  hud_state.reward.isSelecting = reward.IsSelecting();
-  hud_state.reward.hoveredIndex = reward.GetHoveredIndex();
-  hud_state.reward.ownedCounts = reward.GetAcquiredCounts();
-  m_shopFlow.FillHudState(hud_state);
-  m_renderer.DrawHud(m_graphicsSystem,hud_state);
+  // 現在の値をHUDの状態にまとめ、描画をGameRendererへ求める。状態の組立は、HUD_STATE_BUILDERが行う。
+  m_renderer.DrawHud(m_graphicsSystem,HUD_STATE_BUILDER::Build(m_player,m_economy,m_shopFlow));
 }

@@ -291,6 +291,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClCompile Include="Source\Scene\GameScene\CPP\GameRenderer.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\GameScene.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\GameSession.cpp" />
+    <ClCompile Include="Source\Scene\GameScene\CPP\HUDStateBuilder.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\SessionDamageFlow.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\SessionEconomyFlow.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\SessionInitPlan.cpp" />
@@ -423,6 +424,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClInclude Include="Source\Scene\GameScene\H\GameRenderer.h" />
     <ClInclude Include="Source\Scene\GameScene\H\GameScene.h" />
     <ClInclude Include="Source\Scene\GameScene\H\GameSession.h" />
+    <ClInclude Include="Source\Scene\GameScene\H\HUDStateBuilder.h" />
     <ClInclude Include="Source\Scene\GameScene\H\RunController.h" />
     <ClInclude Include="Source\Scene\GameScene\H\SessionDamageFlow.h" />
     <ClInclude Include="Source\Scene\GameScene\H\SessionEconomyFlow.h" />
