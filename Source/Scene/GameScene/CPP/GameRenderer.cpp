@@ -1,6 +1,6 @@
 ﻿#include "../H/GameRenderer.h"
 
-// ゲーム中の3Dのワールド、一人称の銃、画像のHUD、Collision可視化、演出の初期化・描画・解放を実装する。
+// ゲーム中の3Dのワールド、一人称の銃、画像のHUD、Collision可視化（Debug構成だけ）、演出の初期化・描画・解放を実装する。
 
 //========= Framework インクルード=========
 #include "Framework/3D/H/CameraMatrices.h"
@@ -15,7 +15,7 @@
 #include "Scene/Common/Weapon/H/ShotController.h"
 
 //========= 初期化・終了関数=========
-// 参照先を登録し、Collision可視化とHUDと演出を初期化し、一人称の銃の表示の位置を設定する。
+// 参照先を登録し、Collision可視化（Debug構成だけ）とHUDと演出を初期化し、一人称の銃の表示の位置を設定する。
 bool GameRenderer::Initialize(GraphicsSystem& graphicsSystem,const GAME_RENDERER_LINKS& links)
 {
   // 参照先が1つでも欠けている場合は、以後の描画で空の参照を使ってしまうため、何も登録せず失敗を返す。
@@ -33,10 +33,13 @@ bool GameRenderer::Initialize(GraphicsSystem& graphicsSystem,const GAME_RENDERER
   // 一人称の銃の表示の位置を設定する。モデルの読込は、GPU Resourceを作る重い処理のため、ここでは行わず、LoadWeaponStepで、武器ごとに行う。
   m_weaponView.Prepare();
 
-  // 3つの初期化を、この順に実行する。最初に失敗した対象のメッセージだけをログへ記録し、後続は実行せずfalseを返す。
-  // 後始末は、呼出側のUninitで行う。
+  // 初期化を、この順に実行する。最初に失敗した対象のメッセージだけをログへ記録し、後続は実行せずfalseを返す。後始末は、呼出側のUninitで行う。
+  bool is_initialized = true;
+#ifdef _DEBUG // Debug構成だけで行う、Collision可視化の初期化。
   // Collision可視化の初期化失敗を検出する。
-  return InitCheck::Succeeded(m_collisionDebugView.Initialize(graphicsSystem),e_LogCategory::e_SCENE,L"GameRendererの線描画Renderer初期化に失敗しました。")
+  is_initialized = InitCheck::Succeeded(m_collisionDebugView.Initialize(graphicsSystem),e_LogCategory::e_SCENE,L"GameRendererの線描画Renderer初期化に失敗しました。");
+#endif // _DEBUG
+  return is_initialized
     // 画像のHUDの初期化失敗を検出する。個々の画像の読込失敗はここでは失敗にならない。
     && InitCheck::Succeeded(m_gameHud.Initialize(graphicsSystem),e_LogCategory::e_SCENE,L"GameRendererのHUD初期化に失敗しました。")
     // 演出のCube Renderer借用の失敗を検出する。ステージの初期化の後に呼ぶため、共有Registryは初期化済み。
@@ -50,7 +53,9 @@ void GameRenderer::Uninit()
   m_weaponView.Uninit();
   m_effectController.Uninit();
   m_gameHud.Uninit();
+#ifdef _DEBUG // Debug構成だけで使う、Collision可視化。
   m_collisionDebugView.Uninit();
+#endif // _DEBUG
 
   m_stage = nullptr;
   m_enemyController = nullptr;
@@ -67,7 +72,7 @@ bool GameRenderer::LoadWeaponStep(GraphicsSystem& graphicsSystem,int weaponIndex
 }
 
 //========= 描画関数=========
-// 床・壁・範囲の予告・出口・敵・敵の弾・演出・Collisionの線・一人称の銃を、この順に3Dで描画する。
+// 床・壁・範囲の予告・出口・敵・敵の弾・演出・Collisionの線（Debug構成だけ）・一人称の銃を、この順に3Dで描画する。
 void GameRenderer::DrawWorld(GraphicsSystem& graphicsSystem,const XMMATRIX& viewMatrix,const XMMATRIX& projectionMatrix)
 {
   // 参照先が未登録の場合は、描画しない。
@@ -88,9 +93,11 @@ void GameRenderer::DrawWorld(GraphicsSystem& graphicsSystem,const XMMATRIX& view
   // 敵と弾の後に、演出の粒を描画する。残っている粒がなければ、何も描かない。
   m_effectController.Draw(graphicsSystem,viewMatrix,projectionMatrix);
 
+#ifdef _DEBUG // Debug構成だけで行う、Collisionの線の描画。
   // 演出の後に、表示中ならCollisionの線を重ねる。View行列とProjection行列は、1つの構造体にまとめて渡す。
   const CAMERA_MATRICES camera_matrices{viewMatrix,projectionMatrix};
   m_collisionDebugView.Draw(graphicsSystem,m_stage->GetCollisionWorld(),*m_camera,camera_matrices);
+#endif // _DEBUG
 
   // 最後に、一人称の銃を、ワールドの上に重ねて描く。
   DrawWeaponView(graphicsSystem,projectionMatrix);
@@ -114,6 +121,8 @@ void GameRenderer::DrawWeaponView(GraphicsSystem& graphicsSystem,const XMMATRIX&
   graphicsSystem.SetRenderPass(e_RenderPass::e_OPAQUE);
   m_weaponView.Draw(graphicsSystem,projectionMatrix);
 
+#ifdef _DEBUG // Debug構成だけで出す、調整の画面。
   // 調整の画面を出す。表示の位置が決まったら、この呼出しを削除する。
   m_weaponView.DrawTuningUi();
+#endif // _DEBUG
 }

@@ -1,11 +1,13 @@
 ﻿#pragma once
 
 // ゲーム中の描画（3Dのワールド、一人称の銃、画像のHUD、Collisionの可視化）をまとめて担当する。
-// 画像のHUD（GameHud）と、Collision可視化（CollisionDebugView）と、演出（EffectController）と、一人称の銃（WeaponView）を所有し、床と壁・範囲の予告・出口・敵・敵の弾・演出・Collisionの線・銃を3Dで描画し、HUDを描画する。
+// 画像のHUD（GameHud）と、Collision可視化（CollisionDebugView。Debug構成だけ）と、演出（EffectController）と、一人称の銃（WeaponView）を所有し、床と壁・範囲の予告・出口・敵・敵の弾・演出・Collisionの線・銃を3Dで描画し、HUDを描画する。
 // 描画する値（HUDの状態）の決定・ゲームの進行・入力・演出を出す場面の判断は担当しない。ステージ・敵・カメラ・射撃は、借用する参照として受け取る。
 
 //========= Debug インクルード=========
+#ifdef _DEBUG // Debug構成だけで使う、Collisionの可視化。
 #include "Debug/H/CollisionDebugView.h"
+#endif // _DEBUG
 
 //========= Framework インクルード=========
 #include "Framework/Etc/H/MathTypes.h"
@@ -40,10 +42,10 @@ class GameRenderer final
 {
 public:
   //========= 初期化・終了関数=========
-    // 参照先を登録し、Collision可視化とHUDと演出を初期化し、一人称の銃の表示の位置を設定する。ステージの初期化の後に呼ぶ。銃のモデルは、ここでは読み込まない（LoadWeaponStepで、武器ごとに読み込む）。
-    // graphicsSystem: Resource生成に使う描画基盤。Uninitまで有効であること。
-    // links: 借用する参照先。1つでも欠けている場合は、何も登録せず失敗する。
-    // 戻り値: 登録と初期化に成功したらtrue。失敗した場合は、失敗した対象をログへ記録してfalse。後始末は、呼出側がUninitで行う。
+  // 参照先を登録し、Collision可視化（Debug構成だけ）とHUDと演出を初期化し、一人称の銃の表示の位置を設定する。ステージの初期化の後に呼ぶ。銃のモデルは、ここでは読み込まない（LoadWeaponStepで、武器ごとに読み込む）。
+  // graphicsSystem: Resource生成に使う描画基盤。Uninitまで有効であること。
+  // links: 借用する参照先。1つでも欠けている場合は、何も登録せず失敗する。
+  // 戻り値: 登録と初期化に成功したらtrue。失敗した場合は、失敗した対象をログへ記録してfalse。後始末は、呼出側がUninitで行う。
   [[nodiscard]] bool Initialize(GraphicsSystem& graphicsSystem,const GAME_RENDERER_LINKS& links);
   // HUDとCollision可視化と演出と一人称の銃を解放し、参照先を手放す。未初期化でも、繰り返しても呼出可能。
   void Uninit();
@@ -56,7 +58,7 @@ public:
   bool LoadWeaponStep(GraphicsSystem& graphicsSystem,int weaponIndex);
 
   //========= 描画関数=========
-  // 床・壁・範囲の予告・出口・敵・敵の弾・演出・Collisionの線・一人称の銃を、この順に3Dで描画する。参照先が未登録の場合は何もしない。
+  // 床・壁・範囲の予告・出口・敵・敵の弾・演出・Collisionの線（Debug構成だけ）・一人称の銃を、この順に3Dで描画する。参照先が未登録の場合は何もしない。
   // graphicsSystem: 描画基盤。この関数の中で、Render Passを不透明用へ設定する。
   // viewMatrix: World空間からView空間への変換行列。
   // projectionMatrix: View空間からClip空間への変換行列。
@@ -67,9 +69,11 @@ public:
   void DrawHud(GraphicsSystem& graphicsSystem,const GAME_HUD_STATE& hudState);
 
   //========= Getter関数=========
-    // Collision可視化を返す。表示の切替・弾道の通知・視線のRayの更新に、プレイヤー・デバッグ・GameSessionが使う。
-    // 戻り値の参照は、このGameRendererの寿命を超えて保持しない。
+#ifdef _DEBUG // Debug構成だけで使う、Collisionの可視化。
+  // Collision可視化を返す。表示の切替・弾道の通知・視線のRayの更新に、プレイヤー・デバッグ・GameSessionが使う。
+  // 戻り値の参照は、このGameRendererの寿命を超えて保持しない。
   [[nodiscard]] CollisionDebugView& GetCollisionDebugView() { return m_collisionDebugView; }
+#endif // _DEBUG
   // 演出を返す。粒の生成と更新を、GameSessionが行う。
   // 戻り値の参照は、このGameRendererの寿命を超えて保持しない。
   [[nodiscard]] EffectController& GetEffectController() { return m_effectController; }
@@ -97,8 +101,10 @@ private:
   //========= 所有Resource=========
   // 画像で描くHUD。
   GameHud m_gameHud{};
+#ifdef _DEBUG // Debug構成だけで使う、Collisionの可視化。
   // Collisionの可視化（Colliderの線・視線のRay・弾道）。F3で表示を切り替える。
   CollisionDebugView m_collisionDebugView{};
+#endif // _DEBUG
   // 演出の粒（発砲・命中・撃破などの小さなCube）。Cube Rendererは、ステージの共有Registryから借用する。
   EffectController m_effectController{};
   // 一人称の銃（腕を含む）。4種の武器のモデルを所有する。
