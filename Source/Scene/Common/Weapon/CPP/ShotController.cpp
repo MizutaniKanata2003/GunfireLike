@@ -61,6 +61,7 @@ namespace
   // 戻り値: 怯むならtrue。
   bool DecideShotFlinch(const Enemy& enemy,const SHOT_PELLET_RESULT& pellet,float damage)
   {
+    // すでに怯んでいる敵と、怯みの耐性中の敵は、確率を求めず、怯まない。
     if(enemy.IsFlinching() || enemy.IsFlinchImmune())return false;
 
     const bool is_headshot = pellet.rayHit.point.y >= enemy.GetBodySphere().center.y + ns_HEADSHOT_HEIGHT_OFFSET;
@@ -142,13 +143,15 @@ void ShotController::Update(float gameplayDeltaTime)
   // ジャスト回避の後の増加（回避反撃）と、敵に付いた印（殴打追撃）の倍率を掛ける。怯みは、ダメージの割合と、頭に当たったかから決めた確率で起こし、怯み時間は、制圧射撃の倍率を掛ける。
   // 全ての弾は、ダメージを与える前に判定済みで、先に倒した敵への弾は、生存中の敵として見つからず、何もしない。
   const float boost_scale = IsDamageBoostActive() ? m_damageBoostScale : 1.0f;
+  // 全ての弾について、順に、ダメージと怯みを反映する。
   for(int pellet_index = 0; pellet_index < weapon_result.pelletCount; ++pellet_index){
     const SHOT_PELLET_RESULT& pellet = weapon_result.pellets[pellet_index];
     // 命中しなかった弾と、敵以外（地形）へ命中した弾は、ダメージを与えず、次の弾へ進む。
     if(!pellet.didHit || pellet.hitInfo.layer != COLLISION_LAYER::ns_ENEMY)continue;
 
-    // Colliderの識別値から、ダメージを与える相手を探す。対応する生存中の敵がいなければ、次の弾へ進む。
+    // Colliderの識別値から、ダメージを与える相手を探す。
     Enemy* const hit_enemy = m_enemyManager->FindLivingEnemy(pellet.hitInfo.userData);
+    // 対応する生存中の敵がいなければ、次の弾へ進む。
     if(hit_enemy == nullptr)continue;
 
     // ダメージを決め、怯むかを確率で判定してから、敵へ反映する。
@@ -182,8 +185,9 @@ bool ShotController::TryTakeShotResult(WEAPON_UPDATE_RESULT& outResult)
 // 表の基本の性能値で、武器を装備する。
 void ShotController::EquipWeapon(WEAPON_TYPE weaponType)
 {
-  // 表の範囲外の種類は装備しない。通常は、呼出側が範囲内の値を渡す。
+  // 武器の種類を、表の番号へ変換する。
   const int weapon_index = static_cast<int>(weaponType);
+  // 表の範囲外の種類は装備しない。通常は、呼出側が範囲内の値を渡す。
   if(weapon_index < 0 || weapon_index >= WEAPON_TABLE::ns_WEAPON_COUNT)return;
 
   EquipWeapon(weaponType,WEAPON_TABLE::ns_WEAPONS[weapon_index]);
@@ -192,13 +196,15 @@ void ShotController::EquipWeapon(WEAPON_TYPE weaponType)
 // 指定した性能値で、武器を装備する。
 void ShotController::EquipWeapon(WEAPON_TYPE weaponType,const WEAPON_DATA& weaponData)
 {
-  // 表の範囲外の種類は装備しない。通常は、呼出側が範囲内の値を渡す。
+  // 武器の種類を、表の番号へ変換する。
   const int weapon_index = static_cast<int>(weaponType);
+  // 表の範囲外の種類は装備しない。通常は、呼出側が範囲内の値を渡す。
   if(weapon_index < 0 || weapon_index >= WEAPON_TABLE::ns_WEAPON_COUNT)return;
 
   // 弾薬を消費しないデバッグ設定は、武器を切り替えても引き継ぐ。Initializeは、この設定を無効へ戻すため、切替の前の状態を覚えて、戻す。
   const bool was_infinite_ammo = m_weaponSystem.IsInfiniteAmmoEnabled();
   m_weaponSystem.Initialize(weaponData);
+  // 切替の前に、設定が有効だった場合は、Initializeで無効へ戻った設定を、有効へ戻す。
   if(was_infinite_ammo)m_weaponSystem.ToggleInfiniteAmmo();
 
   // 装備した武器の種類を保持する。装備中の武器の判別は、この値で行う。

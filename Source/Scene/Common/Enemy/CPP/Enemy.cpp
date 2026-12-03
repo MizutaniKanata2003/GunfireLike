@@ -378,6 +378,7 @@ void Enemy::UpdateStatusTimers(float deltaTime)
   if(was_flinching && !IsFlinching()){
     m_animation.flinchImmuneRemainingSeconds = ns_FLINCH_IMMUNE_SECONDS;
   }
+  // 怯みが終わっていない場合は、怯みの耐性の残り時間を減らす。
   else{
     m_animation.flinchImmuneRemainingSeconds = CountDown(m_animation.flinchImmuneRemainingSeconds,deltaTime);
   }
