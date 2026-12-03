@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-// 戦闘に関する数値（近接攻撃・被弾・回復・確認用の攻撃・スロー）を1か所へまとめる。
+// 戦闘に関する数値（近接攻撃・被弾・回復・デバッグ操作・スロー）を1か所へまとめる。
 // 数値の定義だけを持ち、判定や状態は担当しない。単位は、特に記載がない限り、ワールド距離単位と秒。
 
 // 戦闘に使う数値をまとめる。
@@ -50,11 +50,7 @@ namespace COMBAT_TABLE
   // 所持できる回復アイテムの上限。
   inline constexpr int ns_HEAL_MAX_COUNT = 5;
 
-  //========= 確認用の攻撃とスロー=========
-  // F7で発生させる確認用の攻撃が、予告から当たるまでの時間。単位は秒。回避の入力を間に合わせられる長さ。
-  inline constexpr float ns_SIMULATED_ATTACK_DELAY_SECONDS = 0.8f;
-  // 確認用の攻撃が命中した場合に、プレイヤーへ与えるダメージ。
-  inline constexpr float ns_SIMULATED_ATTACK_DAMAGE = 10.0f;
+  //========= デバッグ操作とスロー=========
   // F5で与える確認用のダメージ量。HPバーと低HP警告の表示確認に使う。
   inline constexpr float ns_DEBUG_DAMAGE = 10.0f;
   // ジャスト回避で、スローを続ける時間。単位は実時間の秒。
