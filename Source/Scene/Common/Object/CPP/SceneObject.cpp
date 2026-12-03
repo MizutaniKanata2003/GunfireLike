@@ -20,7 +20,7 @@ bool SceneObject::Initialize(const OBJECT_CONFIG& config,ModelRegistry& registry
   // 画像選択・見た目・初期Transformをコピーする。
   m_cubeTexture = config.cubeTexture;
   m_color = config.color;
-  m_UVTiling = config.uvTiling;
+  m_UVTiling = config.UVTiling;
   m_transform.SetPosition(config.position);
   m_transform.SetRotation(config.rotation);
   m_transform.SetScale(config.scale);

@@ -119,7 +119,7 @@ bool Enemy::Initialize(ModelRegistry& registry,CollisionWorld& collisionWorld,co
   const ENEMY_PARAMS& params = ENEMY_TABLE::GetParams(initParams.kind);
   m_kind = initParams.kind;
   m_position = initParams.position;
-  m_enemyId = initParams.enemyId;
+  m_enemyId = initParams.enemyID;
   m_transform.SetPosition(initParams.position);
   m_transform.SetRotation(XMFLOAT3{});
   m_transform.SetScale(XMFLOAT3{params.cubeSize,params.cubeSize,params.cubeSize});
@@ -132,11 +132,11 @@ bool Enemy::Initialize(ModelRegistry& registry,CollisionWorld& collisionWorld,co
   m_shotDamageScale = 1.0f;
   m_isTelegraphing = false;
   m_isAlive = true;
-  m_colliderHandle = collisionWorld.AddSphere(COLLISION_SPHERE{initParams.position,params.colliderRadius},COLLISION_LAYER::ns_ENEMY,initParams.enemyId);
+  m_colliderHandle = collisionWorld.AddSphere(COLLISION_SPHERE{initParams.position,params.colliderRadius},COLLISION_LAYER::ns_ENEMY,initParams.enemyID);
 
   // 簡易アニメーションと向きと怯みの耐性の状態を初期値へ戻す。待機の揺れの位相の初期値は、敵の識別値から決め、同時に生成した敵が揃って揺れないよう、1周を等分した位置へずらす。
   m_animation = ENEMY_ANIMATION_STATE{};
-  const std::uint32_t phase_step = initParams.enemyId % ENEMY_ANIMATION::ns_IDLE_PHASE_STEP_COUNT;
+  const std::uint32_t phase_step = initParams.enemyID % ENEMY_ANIMATION::ns_IDLE_PHASE_STEP_COUNT;
   m_animation.idleBobPhase = static_cast<float>(phase_step) / static_cast<float>(ENEMY_ANIMATION::ns_IDLE_PHASE_STEP_COUNT);
 
   // モデルの動きを、移動の最初へ戻す。出現した敵は、待機せず、すぐに歩く。動きの開始位置は、揺れの位相と同じ段数で、敵ごとにずらし、同時に生成した敵が揃って動かないようにする。

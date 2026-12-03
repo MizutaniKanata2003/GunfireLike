@@ -31,7 +31,7 @@ struct ENEMY_INIT_PARAMS
   // 球の中心のワールド座標。
   XMFLOAT3 position{};
   // Colliderへ付ける識別値。命中結果のuserDataとして返る。
-  std::uint32_t enemyId{};
+  std::uint32_t enemyID{};
 };
 
 // 敵1体の簡易アニメーション（待機の揺れ・怯みの傾き・予告の前傾・攻撃の突進）と、向きの追従と、怯みの耐性の状態。Enemyのメンバー変数の数を抑えるため、1つにまとめる。
