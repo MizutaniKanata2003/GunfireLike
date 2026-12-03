@@ -98,22 +98,8 @@ private:
   void RequestHitStop(float hitStopSeconds) const;
 
   //========= 参照先=========
-  // 殴打の当たり・動作の状態・怯みの対象。非所有。未登録はnullptr。
-  PlayerController* m_playerController{};
-  // 被弾と回復の反映先となるHP。非所有。未登録はnullptr。
-  PlayerHealth* m_playerHealth{};
-  // 回復アイテムの所持状態。非所有。未登録はnullptr。
-  HealItems* m_healItems{};
-  // 敵の検索・ダメージ・転倒の対象。非所有。未登録はnullptr。
-  EnemyManager* m_enemyManager{};
-  // 敵の死亡時にColliderを解除する登録先。非所有。未登録はnullptr。
-  CollisionWorld* m_collisionWorld{};
-  // 視点と視線の取得元。非所有。未登録はnullptr。
-  const FpsCamera* m_camera{};
-  // 回復の入力の取得元。非所有。未登録はnullptr。
-  const InputSystem* m_inputSystem{};
-  // ヒットストップの通知先。未登録の間は空。
-  std::function<void(float)> m_onHitStopRequested{};
+  // 登録した参照先と通知先。参照先は全て非所有。未登録の間は、全てnullptrと空の通知先。Uninitで空に戻る。
+  PLAYER_COMBAT_LINKS m_links{};
 
   //========= 戦闘の状態=========
   // 敵への接触の反応が、次に起きるまでの残り時間。単位は秒。0なら起きる。

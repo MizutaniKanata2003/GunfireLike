@@ -73,26 +73,8 @@ public:
 
 private:
   //========= 参照先=========
-  // キー入力とCapture状態の取得元。非所有。未登録はnullptr。
-  InputSystem* m_inputSystem{};
-  // Collision可視化。非所有。未登録はnullptr。
-  CollisionDebugView* m_collisionDebugView{};
-  // プレイヤー。非所有。未登録はnullptr。
-  PlayerController* m_playerController{};
-  // プレイヤーのHP。非所有。未登録はnullptr。
-  PlayerHealth* m_playerHealth{};
-  // 回復アイテム。非所有。未登録はnullptr。
-  HealItems* m_healItems{};
-  // プレイヤーの戦闘。非所有。未登録はnullptr。
-  PlayerCombatController* m_playerCombat{};
-  // 部屋とウェーブの進行。非所有。未登録はnullptr。
-  RoomController* m_roomController{};
-  // 敵の更新。非所有。未登録はnullptr。
-  EnemyController* m_enemyController{};
-  // 射撃。弾薬を消費しない設定の切替と、命中表示の取得に使う。非所有。未登録はnullptr。
-  ShotController* m_shotController{};
-  // ヒットストップとスロー。非所有。未登録はnullptr。
-  const TimeScaleController* m_timeScale{};
+  // 登録した参照先。全て非所有。未登録の間は、全てnullptr。Uninitで空に戻る。
+  GAME_DEBUG_CONTROLLER_LINKS m_links{};
 
   //========= 判定の状態=========
   // 直近の判定結果。デバッグUIへの表示に使う。

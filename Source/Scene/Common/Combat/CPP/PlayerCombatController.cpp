@@ -22,42 +22,39 @@
 #include "Scene/Common/Player/H/PlayerController.h"
 #include "Scene/Common/Player/H/PlayerHealth.h"
 
+// 参照先と通知先の検査に使う補助関数をまとめる。
+namespace
+{
+  //========= 参照先の検査=========
+  // 参照先と通知先が全て揃っているかを調べる。欠けている場合は、以後の更新で空の参照を使ってしまう。
+  // links: 調べる参照先と通知先。
+  // 戻り値: 全て揃っていればtrue。
+  bool HasAllLinks(const PLAYER_COMBAT_LINKS& links)
+  {
+    return links.playerController != nullptr && links.playerHealth != nullptr && links.healItems != nullptr && links.enemyManager != nullptr &&
+      links.collisionWorld != nullptr && links.camera != nullptr && links.inputSystem != nullptr && static_cast<bool>(links.onHitStopRequested);
+  }
+}
+
 //========= 初期化・終了関数=========
 // 参照先と通知先を登録する。
-// 13.8の例外：参照先の検査と登録の並びは、GameDebugController::Initializeと、メンバー名と型だけが違う。
-// 参照先の型と個数がクラスごとに異なり、各クラスのメンバーへ直接代入するため、共通の関数にはまとめない。
 bool PlayerCombatController::Initialize(const PLAYER_COMBAT_LINKS& links)
 {
-  // 参照先または通知先が1つでも欠けている場合は、以後の更新で空の参照を使ってしまうため、何も登録せず失敗を返す。
-  if(links.playerController == nullptr || links.playerHealth == nullptr || links.healItems == nullptr || links.enemyManager == nullptr ||
-     links.collisionWorld == nullptr || links.camera == nullptr || links.inputSystem == nullptr || !links.onHitStopRequested){
+  // 参照先または通知先が1つでも欠けている場合は、何も登録せず失敗を返す。
+  if(!HasAllLinks(links)){
     Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"PlayerCombatControllerの参照先の登録に失敗しました。");
     return false;
   }
 
-  // 参照先と通知先を登録する。以後の更新は、この参照先を使う。
-  m_playerController = links.playerController;
-  m_playerHealth = links.playerHealth;
-  m_healItems = links.healItems;
-  m_enemyManager = links.enemyManager;
-  m_collisionWorld = links.collisionWorld;
-  m_camera = links.camera;
-  m_inputSystem = links.inputSystem;
-  m_onHitStopRequested = links.onHitStopRequested;
+  // 参照先と通知先を、まとめて登録する。以後の更新は、この参照先を使う。
+  m_links = links;
   return true;
 }
 
 // 参照先と通知先を手放す。
 void PlayerCombatController::Uninit()
 {
-  m_playerController = nullptr;
-  m_playerHealth = nullptr;
-  m_healItems = nullptr;
-  m_enemyManager = nullptr;
-  m_collisionWorld = nullptr;
-  m_camera = nullptr;
-  m_inputSystem = nullptr;
-  m_onHitStopRequested = nullptr;
+  m_links = PLAYER_COMBAT_LINKS{};
 }
 
 // 接触の反応の間隔・スライディングの転倒記録・一撃で倒す設定・殴打追撃の効果を、初期状態へ戻す。
@@ -84,10 +81,10 @@ void PlayerCombatController::Update(float gameplayDeltaTime)
 void PlayerCombatController::ApplyHitReaction(float damage,float hitStopSeconds)
 {
   // ダメージが正の場合だけHPを減らす。接触は0のため、HPは変わらない。
-  if(damage > 0.0f)m_playerHealth->ApplyDamage(damage);
+  if(damage > 0.0f)m_links.playerHealth->ApplyDamage(damage);
 
   // プレイヤーを怯ませ、ヒットストップを求める。すでに残っている場合に長い方を使うかどうかは、通知先が決める。
-  m_playerController->ApplyFlinch(COMBAT_TABLE::ns_PLAYER_FLINCH_SECONDS);
+  m_links.playerController->ApplyFlinch(COMBAT_TABLE::ns_PLAYER_FLINCH_SECONDS);
   RequestHitStop(hitStopSeconds);
 }
 
@@ -103,15 +100,15 @@ float PlayerCombatController::GetAttackDamage(float baseDamage,const Enemy& targ
 void PlayerCombatController::UpdateMelee()
 {
   // 当たりが発生していなければ、何もしない。
-  if(!m_playerController->TryConsumeMeleeImpact())return;
+  if(!m_links.playerController->TryConsumeMeleeImpact())return;
 
   // 当たる瞬間に、視点から射程と範囲の内で最も近い生存中の敵を選ぶ。いなければ空振りとして何もしない。
-  Enemy* const target_enemy = m_enemyManager->FindMeleeTarget(m_camera->GetPosition(),m_camera->GetForward());
+  Enemy* const target_enemy = m_links.enemyManager->FindMeleeTarget(m_links.camera->GetPosition(),m_links.camera->GetForward());
   // 対象がいない場合は、空振りとして効果を与えずに戻る。
   if(target_enemy == nullptr)return;
 
   // 殴打は、ダメージを与えた後に、転倒させ、殴打追撃を取得していれば、射撃のダメージの印を付ける。ダメージで死亡した場合、転倒と印は何も起こらない。範囲攻撃型とボスは、転倒しない。
-  target_enemy->ApplyDamage(GetAttackDamage(COMBAT_TABLE::ns_PUNCH_DAMAGE,*target_enemy),*m_collisionWorld);
+  target_enemy->ApplyDamage(GetAttackDamage(COMBAT_TABLE::ns_PUNCH_DAMAGE,*target_enemy),*m_links.collisionWorld);
   target_enemy->ApplyKnockdown();
 
   // 殴打追撃を取得している（倍率が1.0より大きい）場合だけ、印を付ける。死亡した敵には、Enemy側が付けない。
@@ -128,14 +125,14 @@ void PlayerCombatController::UpdateContact(float gameplayDeltaTime)
   m_contactCooldownRemainingSeconds = std::max(0.0f,m_contactCooldownRemainingSeconds - gameplayDeltaTime);
 
   // 現在の動作の状態を取得する。
-  const PLAYER_ACTION_STATE action_state = m_playerController->GetActionState();
+  const PLAYER_ACTION_STATE action_state = m_links.playerController->GetActionState();
   // スライディングでなくなったら、次のスライディングで再び転倒させられるよう、記録を戻す。
   if(action_state != PLAYER_ACTION_STATE::e_SLIDE)ClearSlideKnockdownRecord();
 
   // 全枠を出現順に調べ、体が重なった敵ごとに、スライディングの転倒か接触の反応を判定する。
-  for(Enemy& enemy : m_enemyManager->GetEnemies()){
+  for(Enemy& enemy : m_links.enemyManager->GetEnemies()){
     // 死亡中、または体が重なっていない敵は、接触していないため次の枠へ進む。
-    if(!enemy.IsAlive() || !CollisionMath::IntersectSphereSphere(m_playerController->GetBodySphere(),enemy.GetBodySphere()))continue;
+    if(!enemy.IsAlive() || !CollisionMath::IntersectSphereSphere(m_links.playerController->GetBodySphere(),enemy.GetBodySphere()))continue;
 
     // スライディング中は、この敵をまだ転倒させていない場合だけ転倒させる。接触の反応は与えず、他の敵の判定を続ける。範囲攻撃型とボスは、転倒しない。
     if(action_state == PLAYER_ACTION_STATE::e_SLIDE){
@@ -146,7 +143,7 @@ void PlayerCombatController::UpdateContact(float gameplayDeltaTime)
     }
 
     // 殴打中・無敵中・敵が転倒中・反応の間隔が残っている間は、接触の反応を与えない。
-    if(action_state == PLAYER_ACTION_STATE::e_PUNCH || m_playerController->IsInvincible() ||
+    if(action_state == PLAYER_ACTION_STATE::e_PUNCH || m_links.playerController->IsInvincible() ||
        enemy.IsKnockedDown() || m_contactCooldownRemainingSeconds > 0.0f)continue;
 
     // 条件を満たした接触は、ダメージなしの怯みとヒットストップを与え、間隔を設定する。以後の枠は、間隔が残るため反応しない。
@@ -159,20 +156,20 @@ void PlayerCombatController::UpdateContact(float gameplayDeltaTime)
 void PlayerCombatController::UpdateHeal()
 {
   // Qを押した瞬間でなければ、何もしない。
-  if(!m_inputSystem->IsKeyTriggered('Q'))return;
+  if(!m_links.inputSystem->IsKeyTriggered('Q'))return;
 
   // HPが満タンなら、使っても効果がないため、アイテムを消費しない。
-  if(m_playerHealth->IsFull())return;
+  if(m_links.playerHealth->IsFull())return;
 
   // アイテムを使えた（所持数があり、連続使用の間隔が空いている）場合だけ、HPを回復する。
-  if(m_healItems->TryUse(COMBAT_TABLE::ns_HEAL_COOLDOWN_SECONDS))m_playerHealth->Heal(COMBAT_TABLE::ns_HEAL_AMOUNT);
+  if(m_links.healItems->TryUse(COMBAT_TABLE::ns_HEAL_COOLDOWN_SECONDS))m_links.playerHealth->Heal(COMBAT_TABLE::ns_HEAL_AMOUNT);
 }
 
 // ヒットストップを通知先へ求める。
 void PlayerCombatController::RequestHitStop(float hitStopSeconds) const
 {
   // 通知先が空の場合は、空の関数を呼ぶと例外になるため、何もしない。
-  if(!m_onHitStopRequested)return;
+  if(!m_links.onHitStopRequested)return;
 
-  m_onHitStopRequested(hitStopSeconds);
+  m_links.onHitStopRequested(hitStopSeconds);
 }
