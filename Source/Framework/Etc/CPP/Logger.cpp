@@ -1,7 +1,6 @@
 ﻿#include "../H/Logger.h"
 
 // 列挙値を固定の表示名へ変換し、長さ付きviewから組み立てた終端付き文字列をWin32へ渡す。
-// 重要度・分類・出力文字列を維持し、整形とコメントだけを整理する。
 
 //========= Windows インクルード=========
 #include <Windows.h> // OutputDebugStringWで、組み立てたワイド文字列をデバッグ出力へ渡す。
@@ -79,14 +78,15 @@ namespace
 void Logger::Write(e_LogLevel logLevel,e_LogCategory logCategory,std::wstring_view message)
 {
   // [Level][Category] と半角空白、本文、改行の順で連結する。messageはviewの長さを使ってコピーする。
-  // 元のviewは保持せず、終端を持つローカルwstringへまとめる。空本文の特別扱いや末尾改行の重複除去はしない。
+  // 元のviewは保持せず、終端を持つローカルwstringへまとめる。末尾の改行は、本文の末尾に改行があるかを確認せず、常に1つ付ける。
+  // OutputDebugStringWは改行を自動で付けないため、この改行で、ログ1件を出力ウィンドウの1行にする。
   std::wstring log_message{L"["};
   log_message += GetLogLevelText(logLevel);
   log_message += L"][";
   log_message += GetLogCategoryText(logCategory);
   log_message += L"] ";
   log_message += message;
-  log_message += L"";
+  log_message += L"\n";
 
   // 生成したwstringの終端付きポインターを呼出中に渡す。メモリ確保などの例外を捕捉する処理は追加しない。
   // APIには長さを渡さないため、本文に埋込NULLがあればその位置までの文字列が渡る。保存先や到達の保証はしない。
