@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""GunfireLike コード指標の測定（フェーズI1。M19で、パスによる例外の自動分類を追加）。
+"""GunfireLike コード指標の測定（フェーズI1。M19で、パスによる例外の自動分類を追加。M22で、規約チェックを追加）。
 
 C++のソース（.h / .cpp）を静的に読み、規約02の13節の基準に対する超過を一覧にする。
   - 関数: 本体の行数、ネストの深さ、引数の数
   - クラス・構造体: 本体の行数、メンバー変数の数
   - ファイル: 物理行数（500行上限）
   - 重複: 10行以上の同じ並び（識別子と数値の違いを無視）
-ソースは変更しない。出力は、CSV 4つとMarkdownのレポート1つ。
+さらに、M22で、規約01〜03の、機械で検出できる範囲（RuleChecks.py）を検査する。
+  - 整形（タブ・180文字・連続した空行）、{}の省略、条件・繰り返しの先頭コメント
+  - include（並び・見出し・標準とWindowsの用途コメント・相対パス）
+  - Getter・Setterのcpp定義、Header内の複数文の関数
+  - コメントの内容（仮値・既存維持・経緯・工程名・将来予定・規約外の例外の主張）
+  - 命名（規約03）、使用箇所のない可能性、依存の向き
+ソースは変更しない。出力は、CSV 5つとMarkdownのレポート1つ。
 
-例外の自動分類（規約02の13.10）:
+例外の自動分類（規約02の13.10。コード指標だけに適用する。規約チェックの規則には、適用しない）:
   - 基準を超えた項目のうち、例外のパスにあるものを「例外」、それ以外を「解消が必要」と分ける。
   - 既定の例外のパス: Source/main.cpp、Source/Debug/ 以下。末尾が / のパスは、フォルダー（以下の全て）。
   - 重複は、全ての場所が例外のパスにある場合だけ、例外とする（1か所でも例外でない場所があれば、解消が必要）。
@@ -20,6 +26,9 @@ C++のソース（.h / .cpp）を静的に読み、規約02の13節の基準に�
   python Tools/CodeMetrics.py
   python Tools/CodeMetrics.py --root . --source Source --out Tools/CodeMetricsOutput
   python Tools/CodeMetrics.py --fail-on-violation   （解消が必要な超過があれば、終了コード2）
+  python Tools/CodeMetrics.py --baseline Tools/CodeMetricsOutput/rules_baseline.csv --fail-on-rule
+      （基準の rules.csv にない、重要度 error の規則違反があれば、終了コード3）
+  python Tools/CodeMetrics.py --no-rule-checks   （規約チェックを行わない）
 
 簡易的な字句解析で数えるため、結果は目安。数え方の限界は、レポートの末尾に記す。
 """
@@ -31,6 +40,9 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import RuleChecks  # noqa: E402
+
 # 規約02の13節の基準。引数で変更できる。
 DEFAULTS = {
     "max_function_lines": 50,
@@ -40,6 +52,7 @@ DEFAULTS = {
     "max_class_members": 15,
     "max_file_lines": 500,
     "duplicate_lines": 10,
+    "max_line_length": 180,
 }
 # 規約02の13.10の例外のパス（リポジトリーのルートからの相対パス）。末尾が / のパスは、フォルダー。
 DEFAULT_EXCEPTION_PATHS = ["Source/main.cpp", "Source/Debug/"]
@@ -55,6 +68,7 @@ KEYWORDS = {
     "public", "return", "short", "signed", "sizeof", "static", "struct", "switch", "template", "this", "true",
     "try", "typedef", "typename", "union", "unsigned", "using", "virtual", "void", "volatile", "while",
 }
+NOT_DECLARATION_WORDS = ("using", "typedef", "friend", "static_assert", "class", "struct", "enum", "public", "private", "protected", "template")
 
 
 def normalize_exception_paths(paths):
@@ -139,25 +153,47 @@ def strip_source(text):
     return "".join(out)
 
 
+def split_top_level(text):
+    """最上位のカンマで分けた、各部分の文字列を返す。"""
+    parts, depth, current = [], 0, ""
+    for ch in text:
+        if ch in "(<[{":
+            depth += 1
+        elif ch in ")>]}":
+            depth -= 1
+        if ch == "," and depth == 0:
+            parts.append(current)
+            current = ""
+        else:
+            current += ch
+    parts.append(current)
+    return parts
+
+
 def split_parameters(param_text):
     """括弧の中身を、最上位のカンマで分け、引数の数を返す。(void)と空は0個。"""
     body = param_text.strip()
     if body in ("", "void"):
         return 0
-    depth = 0
-    count = 1
-    for ch in body:
-        if ch in "(<[{":
-            depth += 1
-        elif ch in ")>]}":
-            depth -= 1
-        elif ch == "," and depth == 0:
-            count += 1
-    return count
+    return len(split_top_level(body))
+
+
+def parameter_names(param_text):
+    """引数の名前の一覧（型だけで名前のない引数は除く）。"""
+    body = param_text.strip()
+    if body in ("", "void"):
+        return []
+    names = []
+    for part in split_top_level(body):
+        part = re.sub(r"\[[^\]]*\]", "", part.split("=")[0])
+        identifiers = re.findall(r"[A-Za-z_]\w*", part)
+        if len(identifiers) >= 2:
+            names.append(identifiers[-1])
+    return names
 
 
 def parse_function_head(head):
-    """関数の頭（{の直前の文）から、名前と引数の数を取り出す。関数でなければNone。"""
+    """関数の頭（{の直前の文）から、名前・引数の数・引数の文字列を取り出す。関数でなければNone。"""
     for match in re.finditer(r"([~\w:]+(?:<[^<>()]*>)?(?:::~?\w+)*|operator\s*\S+?)\s*\(", head):
         name = match.group(1)
         if name in NOT_FUNCTION_WORDS:
@@ -169,7 +205,7 @@ def parse_function_head(head):
                 depth += 1
             elif head[k] == ")":
                 if depth == 0:
-                    return name, split_parameters(head[start:k])
+                    return name, split_parameters(head[start:k]), head[start:k]
                 depth -= 1
         return None
     return None
@@ -193,19 +229,72 @@ def count_code_lines(lines, first, last):
     return sum(1 for k in range(first, last + 1) if lines[k].strip())
 
 
+def statement_head(statement):
+    """文のうち、初期化子（= や {）より前の部分。"""
+    return re.sub(r"\{.*", "", statement.split("=")[0], flags=re.S)
+
+
+def record_class_statement(decls, rel, scope, text, line):
+    """クラス・構造体の直下の文から、メンバー変数と、関数の宣言を記録する（命名・未使用の検査用）。"""
+    words = text.split()
+    if not words or words[0] in NOT_DECLARATION_WORDS:
+        return
+    head = statement_head(text)
+    plain_head = re.sub(r"<[^<>]*>", "", head)  # テンプレート引数の中の括弧（std::function<void()> など）を、関数の括弧と区別する。
+    if "(" in plain_head:
+        before = plain_head.split("(")[0]
+        identifiers = re.findall(r"~?[A-Za-z_]\w*", before)
+        if identifiers and "operator" not in before and identifiers[-1] != scope["name"]:
+            decls["function_decls"].append({"file": rel, "name": identifiers[-1], "line": line})
+        return
+    identifiers = re.findall(r"[A-Za-z_]\w*", re.sub(r"\[[^\]]*\]", "", head))
+    if len(identifiers) < 2:
+        return
+    is_const = "constexpr" in text or bool(re.search(r"\bstatic\b", text) and re.search(r"\bconst\b", text))
+    decls["members"].append({"file": rel, "class": scope["name"], "keyword": scope["keyword"], "name": identifiers[-1],
+                             "is_const": is_const, "line": line})
+
+
+def record_namespace_statement(decls, rel, scope, text, line):
+    """namespace直下・グローバルの、定数（constexpr・const）の宣言を記録する（命名の検査用）。"""
+    words = text.split()
+    if not words or words[0] in NOT_DECLARATION_WORDS or not re.search(r"\b(constexpr|const)\b", text):
+        return
+    head = statement_head(text)
+    if "(" in head:
+        return
+    identifiers = re.findall(r"[A-Za-z_]\w*", re.sub(r"\[[^\]]*\]", "", head))
+    if len(identifiers) < 2:
+        return
+    decls["constants"].append({"file": rel, "name": identifiers[-1], "line": line,
+                               "where": "namespace" if scope else "global", "space": scope.get("name", "") if scope else ""})
+
+
+def record_enum(decls, rel, head_one, body, line):
+    """enumの名前と、列挙子を記録する（命名の検査用）。"""
+    name_match = re.search(r"\benum\s+(?:class\s+|struct\s+)?(\w+)", head_one)
+    items = []
+    for part in body.split(","):
+        item = re.match(r"\s*([A-Za-z_]\w*)", part)
+        if item:
+            items.append(item.group(1))
+    decls["enums"].append({"file": rel, "name": name_match.group(1) if name_match else "?", "line": line, "enumerators": items})
+
+
 def analyze_file(path, rel):
-    """1ファイルを走査し、関数・クラス・ファイルの指標を返す。"""
+    """1ファイルを走査し、関数・クラス・ファイルの指標と、宣言の記録（規約チェック用）を返す。"""
     raw = path.read_text(encoding="utf-8-sig", errors="replace")
     physical_lines = raw.count("\n") + (0 if raw.endswith("\n") or raw == "" else 1)
     code = strip_source(raw)
     lines = code.split("\n")
+    decls = {"raw": raw, "code_lines": lines, "enums": [], "namespaces": [], "constants": [], "members": [],
+             "function_decls": [], "classes": []}
     line_of = []  # 文字位置→行番号（0始まり）
     for number, text in enumerate(lines):
         line_of.extend([number] * (len(text) + 1))
     functions, classes = [], []
     scopes = []  # {kind, level, open, name, head_start, members}
     head_start = 0
-    max_level_in_function = 0
     function_info = None
     paren_depth = 0
     i = 0
@@ -220,6 +309,7 @@ def analyze_file(path, rel):
             pass  # for文の括弧内の;は、文の区切りではない
         elif c == ";":
             scope = scopes[-1] if scopes else None
+            line_number = line_of[min(i, len(line_of) - 1)] + 1
             if scope and scope["kind"] == "class":
                 statement = re.sub(r"\b(public|private|protected)\s*:", "", code[head_start:i])
                 stripped = re.sub(r"<[^<>]*>", "", statement)  # テンプレート引数内の括弧を除く
@@ -227,6 +317,9 @@ def analyze_file(path, rel):
                 if (stripped.strip() and "(" not in stripped and first_word not in
                         ("using", "typedef", "friend", "static_assert", "class", "struct", "enum", "public", "private", "protected")):
                     scope["members"] += 1
+                record_class_statement(decls, rel, scope, statement.strip(), line_number)
+            elif not scopes or scope["kind"] == "namespace":
+                record_namespace_statement(decls, rel, scope, code[head_start:i].strip(), line_number)
             head_start = i + 1
         elif c == "{":
             head = code[head_start:i]
@@ -242,21 +335,30 @@ def analyze_file(path, rel):
                 function_info["max_level"] = max(function_info["max_level"], level)
                 head_start = i + 1
             elif re.search(r"\bnamespace\b", head_one) or re.match(r'^extern\s+"', head_one):
-                scopes.append({"kind": "namespace", "open": i})
+                space_match = re.search(r"\bnamespace\s+(\w+)", head_one)
+                scopes.append({"kind": "namespace", "open": i, "name": space_match.group(1) if space_match else ""})
+                if space_match:
+                    decls["namespaces"].append({"file": rel, "name": space_match.group(1), "line": line_of[i] + 1})
                 head_start = i + 1
-            elif re.search(r"\b(class|struct|union)\b", head_one) and "(" not in head_one:
+            elif re.search(r"\b(class|struct|union)\b", head_one) and "(" not in head_one and not re.search(r"\benum\b", head_one):
                 name_match = re.search(r"\b(?:class|struct|union)\s+(?:\w+\s+)*?(\w+)\s*(?:final\s*)?(?::[^{]*)?$", head_one)
-                scopes.append({"kind": "class", "open": i, "name": name_match.group(1) if name_match else "?", "members": 0})
+                keyword = re.search(r"\b(class|struct|union)\b", head_one).group(1)
+                class_name = name_match.group(1) if name_match else "?"
+                nested = any(s["kind"] == "class" for s in scopes)
+                scopes.append({"kind": "class", "open": i, "name": class_name, "members": 0, "keyword": keyword, "nested": nested})
+                decls["classes"].append({"file": rel, "name": class_name, "keyword": keyword, "line": line_of[i] + 1, "nested": nested})
                 head_start = i + 1
             elif re.search(r"\benum\b", head_one):
                 end = find_matching_brace(code, i)
+                record_enum(decls, rel, head_one, code[i + 1:end] if end >= 0 else "", line_of[i] + 1)
                 i = end if end >= 0 else n
                 head_start = i + 1
             elif ("(" in re.sub(r"<[^<>]*>", "", head_one) and parse_function_head(head_one)
                   and not (re.search(r"\)\s*:", head_one) and re.search(r"\w\s*$", head_one))):
                 # コンストラクターの初期化リスト内の m_b{2} は、本体ではないため、上の条件で除く。
-                name, parameter_count = parse_function_head(head_one)
-                function_info = {"name": name, "params": parameter_count, "max_level": 0, "open": i}
+                name, parameter_count, parameter_text = parse_function_head(head_one)
+                function_info = {"name": name, "params": parameter_count, "max_level": 0, "open": i, "param_text": parameter_text,
+                                 "in_class": bool(scope and scope["kind"] == "class")}
                 scopes.append({"kind": "function", "level": 0, "open": i})
                 head_start = i + 1
             else:
@@ -275,16 +377,18 @@ def analyze_file(path, rel):
                     body = (count_code_lines(lines, first_line + 1, last_line - 1) if last_line > first_line else 1)
                     functions.append({
                         "file": rel, "name": function_info["name"], "line": first_line + 1, "lines": body,
-                        "nesting": function_info["max_level"], "params": function_info["params"]})
+                        "nesting": function_info["max_level"], "params": function_info["params"],
+                        "end_line": last_line + 1, "body": code[scope["open"] + 1:i], "in_class": function_info["in_class"],
+                        "param_names": parameter_names(function_info["param_text"])})
                     function_info = None
                 elif scope["kind"] == "class":
                     body = count_code_lines(lines, first_line + 1, last_line - 1) if last_line > first_line else 1
                     classes.append({"file": rel, "name": scope["name"], "line": first_line + 1, "lines": body,
-                                    "members": scope["members"]})
+                                    "members": scope["members"], "nested": scope["nested"]})
             head_start = i + 1
         i += 1
     return {"file": rel, "physical": physical_lines,
-            "code": sum(1 for t in lines if t.strip())}, functions, classes, lines
+            "code": sum(1 for t in lines if t.strip())}, functions, classes, lines, decls
 
 
 def normalize_for_duplicates(lines):
@@ -343,7 +447,7 @@ def mark_exceptions(files, functions, classes, duplicates, exception_paths):
 
 def write_csv(path, rows, fields):
     with open(path, "w", newline="", encoding="utf-8-sig") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -397,7 +501,7 @@ def build_report(limits, files, functions, classes, duplicates, exception_paths)
     must, exception = {}, {}
     for key, items in over_all.items():
         must[key], exception[key] = split_by_exception(items)
-    out = ["# コード指標レポート（I1。M19で、例外の自動分類を追加）", "",
+    out = ["# コード指標レポート（I1。M19で、例外の自動分類を追加。M22で、規約チェックを追加）", "",
            f"対象: ファイル {len(files)} 個、関数 {len(functions)} 個、クラス・構造体 {len(classes)} 個", "",
            "例外のパス（規約02の13.10）: " + "、".join(f"`{p}`" for p in exception_paths), "",
            "## 1. 基準を超えた件数", "",
@@ -446,7 +550,7 @@ def collect_files(source_root, excludes):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="GunfireLikeのコード指標を測定する。")
+    parser = argparse.ArgumentParser(description="GunfireLikeのコード指標と規約チェックを測定する。")
     parser.add_argument("--root", default=str(Path(__file__).resolve().parent.parent), help="リポジトリーのルート")
     parser.add_argument("--source", default="Source", help="ルートからのソースのフォルダー")
     parser.add_argument("--out", default="Tools/CodeMetricsOutput", help="ルートからの出力フォルダー")
@@ -454,6 +558,10 @@ def main():
     parser.add_argument("--exception", action="append", default=[],
                         help="例外のパスを足す（ルートからの相対パス。末尾が / ならフォルダー）。何回でも指定できる")
     parser.add_argument("--fail-on-violation", action="store_true", help="解消が必要な超過があれば、終了コード2で終える")
+    parser.add_argument("--no-rule-checks", action="store_true", help="規約チェック（RuleChecks.py）を行わない")
+    parser.add_argument("--baseline", default="", help="基準にする、以前の rules.csv のパス（これにない違反を、新規として数える）")
+    parser.add_argument("--fail-on-rule", action="store_true",
+                        help="重要度 error の規約違反（基準があれば、基準にないもの）があれば、終了コード3で終える")
     for key, value in DEFAULTS.items():
         parser.add_argument("--" + key.replace("_", "-"), type=int, default=value)
     args = parser.parse_args()
@@ -464,14 +572,15 @@ def main():
     if not source_root.is_dir():
         print(f"ソースのフォルダーが見つかりません: {source_root}", file=sys.stderr)
         return 1
-    files, functions, classes, file_lines = [], [], [], {}
+    files, functions, classes, file_lines, decls_by_file = [], [], [], {}, {}
     for path in collect_files(source_root, set(args.exclude)):
         rel = path.relative_to(root).as_posix()
-        file_info, file_functions, file_classes, lines = analyze_file(path, rel)
+        file_info, file_functions, file_classes, lines, decls = analyze_file(path, rel)
         files.append(file_info)
         functions += file_functions
         classes += file_classes
         file_lines[rel] = lines
+        decls_by_file[rel] = decls
     duplicates = find_duplicates(file_lines, limits["duplicate_lines"])
     mark_exceptions(files, functions, classes, duplicates, exception_paths)
     out_dir = root / args.out
@@ -483,14 +592,28 @@ def main():
                                            "is_exception": g["is_exception"]} for g in duplicates],
               ["length", "places", "is_exception"])
     report, must = build_report(limits, files, functions, classes, duplicates, exception_paths)
-    (out_dir / "CodeMetrics_Report.md").write_text(report, encoding="utf-8")
     must_count = sum(len(items) for items in must.values())
     over_count = sum(len(items) for items in collect_over_limit(limits, files, functions, classes, duplicates).values())
     print(f"ファイル {len(files)} 個、関数 {len(functions)} 個、クラス {len(classes)} 個、重複 {len(duplicates)} 件")
     print(f"基準を超えた項目 {over_count} 件: 解消が必要 {must_count} 件、例外（パスで分類） {over_count - must_count} 件")
+    new_error_count = 0
+    if not args.no_rule_checks:
+        results = RuleChecks.run_rule_checks(files, functions, classes, decls_by_file, limits["max_line_length"], exception_paths,
+                                             args.source, lambda rel: is_exception_path(rel, exception_paths))
+        baseline = RuleChecks.load_baseline(args.baseline) if args.baseline else None
+        new_items = RuleChecks.split_new(results, baseline)
+        RuleChecks.write_rules_csv(out_dir / "rules.csv", results)
+        report += "\n" + RuleChecks.build_rule_report(results, new_items, baseline is not None, len(files))
+        errors = [item for item in results if item["severity"] == "error"]
+        new_error_count = sum(1 for item in new_items if item["severity"] == "error")
+        print(f"規約チェック {len(results)} 件: error {len(errors)} 件（新規 {new_error_count if baseline is not None else '-'}）、"
+              f"warn {sum(1 for r in results if r['severity'] == 'warn')} 件、info {sum(1 for r in results if r['severity'] == 'info')} 件")
+    (out_dir / "CodeMetrics_Report.md").write_text(report, encoding="utf-8")
     print(f"出力: {out_dir}")
     if args.fail_on_violation and must_count > 0:
         return 2
+    if args.fail_on_rule and new_error_count > 0:
+        return 3
     return 0
 
 
