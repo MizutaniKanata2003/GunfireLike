@@ -40,7 +40,7 @@ RULES = {
     "H2": ("warn", "Header内の関数に、制御構造または複数文がある", "規約02の8節"),
     "T1": ("error", "暫定のコメント（仮値など）", "規約02の9節"),
     "T2": ("error", "既存維持・互換性のための維持を書くコメント", "規約02の9節（2026-12-03）"),
-    "T3": ("warn", "変更しない・追加しない旨の宣言のコメント", "規約02の9節（2026-12-03）"),
+    "T3": ("warn", "今回は行わない・新しい処理は追加しない旨の宣言のコメント", "規約02の9節（2026-12-03）"),
     "T4": ("error", "経緯・作成過程のコメント", "規約02の9節（2026-12-03）"),
     "T5": ("warn", "工程名・タスクIDらしい記述のコメント", "規約02の9節（2026-12-03）"),
     "T6": ("warn", "将来の予定のコメント", "規約02の9節（2026-12-03）"),
@@ -53,32 +53,37 @@ RULES = {
     "N5": ("error", "関数・メソッド名が、アッパーキャメルケースでない", "規約03の2節"),
     "N6": ("error", "名前付きnamespaceが、アッパースネークケースでない", "規約03の2節"),
     "N7": ("error", "namespace内の定数に、ns_ がない（または形が違う）", "規約03の2節"),
-    "N8": ("error", "略語が、大文字で維持されていない", "規約03の3節"),
+    "N8": ("warn", "略語が、大文字で維持されていない（略語の一覧は、このツールの仮定）", "規約03の3節"),
     "N9": ("warn", "関数の引数名が、ローワーキャメルケースでない", "規約03の2節"),
     "U1": ("warn", "使用箇所のない可能性（要確認。全検索で確かめる）", "規約02の13.4"),
     "D1": ("error", "依存の向きが逆（下位から上位へのinclude）", "06の依存関係"),
-    "D2": ("info", "Scene/Commonから、Debugへの依存", "判断が必要"),
+    "D2": ("info", "Scene配下から、Debugへの依存", "判断が必要"),
 }
 
-# 略語（規約03の3節）。単語として、全て大文字で書く。
-ABBREVIATIONS = {"UV", "UI", "HP", "GPU", "CPU", "FPS", "ID", "FOV", "OBJ", "SRV", "DSV", "RTV", "BGM", "HUD", "WIC", "CSO", "AABB"}
-# 外部が決める関数名（命名の検査から除く）
-EXTERNAL_FUNCTION_NAMES = {"main", "WinMain", "wWinMain", "WndProc", "DllMain"}
+# 略語（規約03の3節。規約は HP・UI・GPU・FPS を例に挙げるだけで、一覧はない。以下は、このツールの仮定）。単語として、全て大文字で書く。
+ABBREVIATIONS = {"UV", "UI", "HP", "GPU", "CPU", "FPS", "ID", "FOV", "OBJ", "SRV", "DSV", "RTV", "BGM", "HUD"}
+# 外部が決める関数名・予約語のような名前（命名の検査から除く）
+EXTERNAL_FUNCTION_NAMES = {"main", "WinMain", "wWinMain", "WndProc", "DllMain", "static_assert", "decltype", "sizeof", "alignas"}
 # 使用箇所の検査から除く名前
 UNUSED_EXCLUDE = EXTERNAL_FUNCTION_NAMES
 # 名前付きnamespaceの検査から除く、外部のnamespace
 EXTERNAL_NAMESPACES = {"std", "DirectX", "Microsoft", "Assimp"}
 # 別プロジェクトの具体物（T8）
 PROJECT_WORDS = ["ジオラマ", "デスクライト", "メートル"]
-WINDOWS_HEADERS = {"windows.h", "windowsx.h", "shellapi.h", "mmsystem.h", "objbase.h", "combaseapi.h", "wrl.h", "wrl/client.h"}
+WINDOWS_HEADERS = {"windows.h", "windowsx.h", "shellapi.h", "mmsystem.h", "objbase.h", "combaseapi.h", "imm.h", "wincodec.h", "shlobj.h",
+                   "dwmapi.h", "timeapi.h"}
+# includeの検査から除くファイル（プリコンパイル済みHeader）
+PCH_FILES = {"pch.h", "pch.cpp"}
+# 工程名らしい語から除く、技術用語（HP0・RT0・UV10など）
+TECHNICAL_TOKENS = {"HP", "RT", "UV", "PS", "VS", "SM", "VK", "XM", "IA", "OM", "RS", "CS", "GS", "DS", "HS", "BC", "SE", "UI", "X", "Y", "Z",
+                    "W", "U", "V", "T"}
 
-PROCESS_ID = re.compile(r"(?<![A-Za-z0-9_])(?![FfVv]\d)[A-Z]{1,2}\d{1,3}[a-z]?(?:-\d{1,3}[a-z]?)*(?![A-Za-z0-9_])")
+PROCESS_ID = re.compile(r"(?<![A-Za-z0-9_])(?![FfVv]\d)([A-Z]{1,2})\d{1,3}[a-z]?(?:-\d{1,3}[a-z]?)*(?![A-Za-z0-9_])")
 COMMENT_PATTERNS = [
     ("T1", re.compile(r"仮値|未確定だから|後で調整|暫定")),
     ("T2", re.compile(r"既存[^。、]{0,16}維持|既存[^。、]{0,8}(?:どおり|のまま|方式|設定|順序|処理順)|互換性のため|公開名[^。]*維持")),
-    ("T3", re.compile(r"今回は[^。]{0,20}(?:行わない|しない|含めない)|(?:新しい|追加の)[^。]{0,16}(?:追加しない|行わない)|追加しない"
-                      r"|(?:順序|演算|型|式|名前|値|列挙順|暗黙値)[^。]{0,10}変更しない")),
-    ("T4", re.compile(r"採用経緯|経緯は未確認|復元元|前回|撤回|復旧後|適用前|へ戻す|取り消す|誤置換")),
+    ("T3", re.compile(r"今回は[^。]{0,20}(?:行わない|しない|含めない)|(?:新しい|追加の)[^。]{0,16}(?:追加しない|行わない)|混ぜない")),
+    ("T4", re.compile(r"採用経緯|経緯は未確認|復元元|前回|撤回|復旧後|適用前|(?:以前|従来|元)の[^。、]{0,12}(?:へ|に)戻す|取り消す|誤置換")),
     ("T5", PROCESS_ID),
     ("T6", re.compile(r"将来|今後|別に扱う|別工程|予定")),
     ("T7", re.compile(r"例外とする|の例外[：:]|例外にする|13\.\d+の例外")),
@@ -91,6 +96,10 @@ HEADING_LINE = re.compile(r"^\s*//=+.*インクルード.*=+")
 UPPER_SNAKE = re.compile(r"^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$")
 UPPER_CAMEL = re.compile(r"^[A-Z][A-Za-z0-9]*$")
 SEGMENT = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
+# Getter・Setterに近い1文（値を返す／値を代入するだけ。計算・関数の呼出しを含まない）
+SIMPLE_VALUE = r"!?[\w.]+(?:->\w+)*(?:\(\))?"
+GETTER_BODY = re.compile(rf"^return\s+{SIMPLE_VALUE}(?:\s*(?:&&|\|\||==|!=|<=|>=|<|>)\s*{SIMPLE_VALUE})*;$")
+SETTER_BODY = re.compile(rf"^[\w.]+(?:->\w+)*\s*=\s*{SIMPLE_VALUE};$")
 
 
 def snippet(text, limit=60):
@@ -182,7 +191,7 @@ def find_close(code, open_index):
 
 
 def check_braces(rel, code_lines, results, line_limit):
-    """B1: if・for・whileの本体が1文で、1行に収まる場合に、{}を付けている箇所。elseを伴うものは除く。"""
+    """B1: if・for・whileの本体が1文で、1行に収まる場合に、{}を付けている箇所。elseを伴うもの（間にコメントがあっても）は除く。"""
     code = "\n".join(code_lines)
     offsets, total = [], 0
     for text in code_lines:
@@ -199,8 +208,8 @@ def check_braces(rel, code_lines, results, line_limit):
         body = code[open_index + 1:close_index]
         if "{" in body or body.count(";") != 1 or not body.strip().endswith(";"):
             continue
-        if re.match(r"\s*else\b", code[close_index + 1:close_index + 40]):
-            continue
+        if re.match(r"\s*else\b", code[close_index + 1:]):
+            continue  # コメントは、空白になっている。elseまでの距離に、制限はない。
         one_line = len(text.rstrip()[:-1].rstrip()) + len(re.sub(r"\s+", " ", body.strip()))
         if one_line <= line_limit:
             add(results, "B1", rel, index + 1, snippet(text))
@@ -224,7 +233,7 @@ def check_control_comments(rel, raw_lines, code_lines, results):
 
 
 def classify_include(kind, name, rel):
-    """includeの順位（規約02の3節）: 1=対応Header、2=Windows、3=C++標準、4=外部、5=Debug、6=Framework、7=Scene、0=相対パス等。"""
+    """includeの順位（規約02の3節）: 2=Windows、3=C++標準、4=外部、5=Debug、6=Framework、7=Scene、0=相対パス等。"""
     if kind == "<":
         if name in WINDOWS_HEADERS:
             return 2
@@ -238,33 +247,34 @@ def classify_include(kind, name, rel):
     if "/" not in name and "." in name and not name.startswith("."):
         return 4 if not re.match(r"^[A-Z]", name) else 0
     if name.startswith("../") or name.startswith("./"):
-        return 1 if Path(name).stem == Path(rel).stem else 0
+        return 0
     return 4
 
 
 def check_includes(rel, raw_lines, results):
-    """I1〜I4: includeの並び・見出し・用途コメント・相対パス。"""
+    """I1〜I4: includeの並び・見出し・用途コメント・相対パス。cppの最初のincludeが `../H/` の場合は、対応Headerとして扱う。"""
+    if Path(rel).name in PCH_FILES:
+        return
     includes = []
     for index, text in enumerate(raw_lines):
         match = INCLUDE_LINE.match(text)
         if match:
             includes.append((index, match.group(1), match.group(2), match.group(3) or ""))
     previous_rank, previous_group = 0, 0
-    for index, kind, name, trailing in includes:
+    is_cpp = rel.lower().endswith(".cpp")
+    for position, (index, kind, name, trailing) in enumerate(includes):
         rank = classify_include(kind, name, rel)
+        if is_cpp and position == 0 and kind == '"' and name.startswith("../H/"):
+            previous_rank = 1
+            continue
         if rank == 0:
             add(results, "I4", rel, index + 1, name)
-            continue
-        if rank == 1:
-            if previous_rank != 0:
-                add(results, "I1", rel, index + 1, name, "対応Headerは、先頭に置く")
-            previous_rank = max(previous_rank, 1)
             continue
         if rank < previous_rank:
             add(results, "I1", rel, index + 1, name, f"順位{rank}が、順位{previous_rank}の後にある")
         before = previous_nonblank(raw_lines, index)
         before_text = raw_lines[before] if before >= 0 else ""
-        if rank != previous_group and not HEADING_LINE.match(before_text) and not (before >= 0 and INCLUDE_LINE.match(before_text) and rank == previous_group):
+        if rank != previous_group and not HEADING_LINE.match(before_text):
             add(results, "I2", rel, index + 1, name)
         if rank in (2, 3):
             has_trailing = len(trailing.replace("//", "").strip()) >= 6
@@ -285,20 +295,27 @@ def check_headers(rel, functions, code, results):
             parts = function["name"].split("::")
             if parts[-1].startswith("~") or parts[-1] == parts[-2] or control.search(body) or body.count(";") != 1:
                 continue
-            if re.match(r"^return\b[^;]*;$", body) or re.match(r"^[\w.\->\[\]]+\s*=[^=][^;]*;$", body):
+            if GETTER_BODY.match(body) or SETTER_BODY.match(body):
                 add(results, "H1", rel, function["line"], function["name"])
         elif is_header and function["in_class"] and not re.search(r"\btemplate\s*<", code):
             if control.search(body) or body.count(";") > 1:
                 add(results, "H2", rel, function["line"], function["name"])
 
 
-def check_comments(rel, raw, exception_paths_hit, results):
+def process_id_found(text):
+    """工程名らしい語（技術用語を除く）があるか。"""
+    return any(match.group(1) not in TECHNICAL_TOKENS for match in PROCESS_ID.finditer(text))
+
+
+def check_comments(rel, raw, in_exception_paths, results):
     """T1〜T8: コメントの内容。"""
     for number, text in extract_comments(raw):
         for rule, pattern in COMMENT_PATTERNS:
             if not pattern.search(text):
                 continue
-            if rule == "T7" and exception_paths_hit and "13.10" in text:
+            if rule == "T5" and not process_id_found(text):
+                continue
+            if rule == "T7" and in_exception_paths and "13.10" in text:
                 continue
             add(results, rule, rel, number, snippet(text, 50))
 
@@ -404,7 +421,7 @@ def check_dependencies(rel, raw_lines, source, results):
             add(results, "D1", rel, index + 1, name, f"{mine}→{target}")
         elif mine.startswith("Scene/") and target.startswith("Scene/") and mine != target and target != "Scene/Common":
             add(results, "D1", rel, index + 1, name, f"{mine}→{target}")
-        elif mine == "Scene/Common" and target == "Debug":
+        elif mine.startswith("Scene/") and target == "Debug":
             add(results, "D2", rel, index + 1, name, f"{mine}→{target}")
 
 
@@ -527,10 +544,10 @@ def build_rule_report(results, new_items, has_baseline, file_count):
             "- 字句解析による簡易的な検査。マクロ・特殊な書き方・テンプレートでは、取り違えることがある。",
             "- B1: 本体が1文（`;` が1つで、波括弧を含まない）で、1行（180文字）に収まり、elseを伴わない if・for・while を検出する。条件が複数行の場合は、対象外。",
             "- C1・C2: 直前の空でない行が、コメントだけの行かを見る。行末のコメントは、直前のコメントに数えない（規約02の9節の「直前」）。同じ処理を共有する連続したcaseは、1つの説明で足りる。",
-            "- I1〜I4: 対応Header・Windows・C++標準・外部・Debug・Framework・Sceneの順位で比べる。`<名前>` で `.` を含まないものを標準、含むものを外部（Windows Headerの一覧を除く）と判断する。外部ライブラリの用途コメントは、検査しない。",
-            "- H1: cppの、`クラス::関数` の形で、本体が `return …;` または `代入;` の1文のものを挙げる（目安）。H2: Headerのクラス内の関数のうち、制御構造・2文以上のものを挙げる。テンプレートを含むHeaderは、除く。",
-            "- T1〜T8: コメントの本文の、語句の一致。誤検出を含む（例: 「変更しない」が、動作の契約の説明である場合）。T7は、13.10の範囲にあるファイルで、本文に13.10がある場合は、除く。T5は、1〜2文字の英大文字と数字の語（F+数字を除く）を挙げるため、略語を含むことがある。",
-            "- N1〜N9: 宣言された名前だけを検査する（型・列挙子・メンバー・関数・namespace・namespace内の定数・関数の引数）。ローカル変数は、対象外。クラスの定数メンバーは、`constexpr`、または `static` かつ `const` のものを、定数と見なす。外部ライブラリの識別子は、宣言の位置が、自作のファイルのものだけを検査する。",
+            "- I1〜I4: 対応Header・Windows・C++標準・外部・Debug・Framework・Sceneの順位で比べる。`<名前>` で `.` を含まないものを標準、含むものを外部（Windows Headerの一覧を除く）と判断する。外部ライブラリの用途コメントは、検査しない。cppの最初の `../H/` のincludeは、対応Headerとして扱う。`pch.h`・`pch.cpp` は、対象外。",
+            "- H1: cppの、`クラス::関数` の形で、本体が `return 値;`（値は、メンバー・比較・論理積程度。計算・関数の呼出しを含まない）または `メンバー = 値;` の1文のものを挙げる。H2: Headerのクラス内の関数のうち、制御構造・2文以上のものを挙げる。テンプレートを含むHeaderは、除く。",
+            "- T1〜T8: コメントの本文の、語句の一致。誤検出を含む。T3は、「今回は〜しない」「新しい〜は追加しない」「混ぜない」に限る（動作の契約の説明は、対象外）。T4の「戻す」は、以前・従来・元の実装へ戻す場合に限る。T5は、1〜2文字の英大文字と数字の語（F・VKなどの、技術用語を除く）を挙げる。T7は、13.10の範囲にあるファイルで、本文に13.10がある場合は、除く。",
+            "- N1〜N9: 宣言された名前だけを検査する（型・列挙子・メンバー・関数・namespace・namespace内の定数・関数の引数）。ローカル変数は、対象外。N8の略語の一覧は、規約03に一覧がないため、このツールの仮定（`RuleChecks.py` の `ABBREVIATIONS`）。クラスの定数メンバーは、`constexpr`、または `static` かつ `const` のものを、定数と見なす。",
             "- U1: 全ファイルの識別子の出現数による。同じ名前の別の関数・変数があると、使用箇所を見逃す。名前が、コメントや文字列の中だけにある場合は、数えない。仮想関数のoverrideの呼出しは、基底クラスの宣言の出現で、使われているものと見なされる。結果は、全検索で確かめる。",
-            "- D1・D2: `Framework`→`Debug`・`Scene` と、`Scene/<名前>` どうし（`Scene/Common` への依存を除く）を、D1（error）、`Scene/Common`→`Debug` を、D2（info）とする。層の判断は、includeの文字列による。", ""]
+            "- D1・D2: `Framework`→`Debug`・`Scene` と、`Scene/<名前>` どうし（`Scene/Common` への依存を除く）を、D1（error）、`Scene/<名前>`→`Debug` を、D2（info）とする。層の判断は、includeの文字列による。", ""]
     return "\n".join(out)
