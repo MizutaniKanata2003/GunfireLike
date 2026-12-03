@@ -84,9 +84,7 @@ void PlayerCombatController::Update(float gameplayDeltaTime)
 void PlayerCombatController::ApplyHitReaction(float damage,float hitStopSeconds)
 {
   // ダメージが正の場合だけHPを減らす。接触は0のため、HPは変わらない。
-  if(damage > 0.0f){
-    m_playerHealth->ApplyDamage(damage);
-  }
+  if(damage > 0.0f)m_playerHealth->ApplyDamage(damage);
 
   // プレイヤーを怯ませ、ヒットストップを求める。すでに残っている場合に長い方を使うかどうかは、通知先が決める。
   m_playerController->ApplyFlinch(COMBAT_TABLE::ns_PLAYER_FLINCH_SECONDS);
@@ -112,14 +110,12 @@ void PlayerCombatController::UpdateMelee()
   // 対象がいない場合は、空振りとして効果を与えずに戻る。
   if(target_enemy == nullptr)return;
 
-  // 殴打は、ダメージを与えた後に、転倒させ、殴打追撃を取得していれば、射撃のダメージの印を付ける。ダメージで死亡した場合、転倒と印は何も起こらない。範囲攻撃型は、転倒しない。
+  // 殴打は、ダメージを与えた後に、転倒させ、殴打追撃を取得していれば、射撃のダメージの印を付ける。ダメージで死亡した場合、転倒と印は何も起こらない。範囲攻撃型とボスは、転倒しない。
   target_enemy->ApplyDamage(GetAttackDamage(COMBAT_TABLE::ns_PUNCH_DAMAGE,*target_enemy),*m_collisionWorld);
   target_enemy->ApplyKnockdown();
 
   // 殴打追撃を取得している（倍率が1.0より大きい）場合だけ、印を付ける。死亡した敵には、Enemy側が付けない。
-  if(m_followUpDamageScale > 1.0f){
-    target_enemy->ApplyShotDamageMark(m_followUpDamageScale,m_followUpSeconds);
-  }
+  if(m_followUpDamageScale > 1.0f)target_enemy->ApplyShotDamageMark(m_followUpDamageScale,m_followUpSeconds);
 
   // 当たった手応えとして、短いヒットストップを求める。
   RequestHitStop(COMBAT_TABLE::ns_MELEE_HIT_STOP_SECONDS);
@@ -134,22 +130,18 @@ void PlayerCombatController::UpdateContact(float gameplayDeltaTime)
   // 現在の動作の状態を取得する。
   const PLAYER_ACTION_STATE action_state = m_playerController->GetActionState();
   // スライディングでなくなったら、次のスライディングで再び転倒させられるよう、記録を戻す。
-  if(action_state != PLAYER_ACTION_STATE::e_SLIDE){
-    ClearSlideKnockdownRecord();
-  }
+  if(action_state != PLAYER_ACTION_STATE::e_SLIDE)ClearSlideKnockdownRecord();
 
   // 全枠を出現順に調べ、体が重なった敵ごとに、スライディングの転倒か接触の反応を判定する。
   for(Enemy& enemy : m_enemyManager->GetEnemies()){
     // 死亡中、または体が重なっていない敵は、接触していないため次の枠へ進む。
     if(!enemy.IsAlive() || !CollisionMath::IntersectSphereSphere(m_playerController->GetBodySphere(),enemy.GetBodySphere()))continue;
 
-    // スライディング中は、この敵をまだ転倒させていない場合だけ転倒させる。接触の反応は与えず、他の敵の判定を続ける。範囲攻撃型は、転倒しない。
+    // スライディング中は、この敵をまだ転倒させていない場合だけ転倒させる。接触の反応は与えず、他の敵の判定を続ける。範囲攻撃型とボスは、転倒しない。
     if(action_state == PLAYER_ACTION_STATE::e_SLIDE){
       const std::uint32_t enemy_bit = 1u << enemy.GetEnemyId();
       // 未記録で、実際に転倒させられた場合だけ、この敵への記録を付ける。すでに転倒中や、転倒しない種類なら何もしない。
-      if((m_slideKnockedDownEnemyMask & enemy_bit) == 0 && enemy.ApplyKnockdown()){
-        m_slideKnockedDownEnemyMask |= enemy_bit;
-      }
+      if((m_slideKnockedDownEnemyMask & enemy_bit) == 0 && enemy.ApplyKnockdown())m_slideKnockedDownEnemyMask |= enemy_bit;
       continue;
     }
 
@@ -173,9 +165,7 @@ void PlayerCombatController::UpdateHeal()
   if(m_playerHealth->IsFull())return;
 
   // アイテムを使えた（所持数があり、連続使用の間隔が空いている）場合だけ、HPを回復する。
-  if(m_healItems->TryUse(COMBAT_TABLE::ns_HEAL_COOLDOWN_SECONDS)){
-    m_playerHealth->Heal(COMBAT_TABLE::ns_HEAL_AMOUNT);
-  }
+  if(m_healItems->TryUse(COMBAT_TABLE::ns_HEAL_COOLDOWN_SECONDS))m_playerHealth->Heal(COMBAT_TABLE::ns_HEAL_AMOUNT);
 }
 
 // ヒットストップを通知先へ求める。

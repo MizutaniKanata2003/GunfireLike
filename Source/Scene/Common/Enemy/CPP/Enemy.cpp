@@ -148,9 +148,7 @@ bool Enemy::Initialize(ModelRegistry& registry,CollisionWorld& collisionWorld,co
 void Enemy::Uninit(CollisionWorld& collisionWorld)
 {
   // 登録中のColliderがある場合だけ解除する。死亡中や未登録の場合は、解除済みのため何もしない。
-  if(m_colliderHandle != COLLIDER_HANDLE::ns_INVALID){
-    collisionWorld.Remove(m_colliderHandle);
-  }
+  if(m_colliderHandle != COLLIDER_HANDLE::ns_INVALID)collisionWorld.Remove(m_colliderHandle);
 
   // 借用した参照と状態を手放す。共有の読込への参照は、EnemyControllerが管理するため、ここでは変えない。
   m_colliderHandle = COLLIDER_HANDLE::ns_INVALID;
@@ -267,6 +265,7 @@ void Enemy::Draw(GraphicsSystem& graphicsSystem,const XMMATRIX& viewMatrix,const
 
   // 生きている間は、モデルで描く。射撃のダメージの印は、基準の色を置き換え、予告・転倒の色が、それより優先する。
   const XMFLOAT4 base_color = IsShotDamageMarked() ? ns_MARK_COLOR : ns_MODEL_BASE_COLOR;
+  // モデルで描けた場合は、Cubeを描かずに戻る。
   if(m_playback.Draw(graphicsSystem,camera,BuildPlaybackState(DecideStateColor(base_color))))return;
 
   // モデルを使えない場合は、Cubeで描く。
@@ -285,9 +284,8 @@ bool Enemy::ApplyDamage(float damage,CollisionWorld& collisionWorld,float flinch
 
   // 怯ませる場合だけ、怯みの時間を、倍率を掛けた長さで最初から数え直す。怯みが始まる被弾の時だけ、傾きの向きを反転し、続けて怯む間は向きを変えず、傾きが左右に細かく振れるのを避ける。
   if(shouldFlinch){
-    if(m_flinchRemainingSeconds <= 0.0f){
-      m_animation.flinchTiltSign = -m_animation.flinchTiltSign;
-    }
+    // 怯んでいない状態からの被弾なら、傾きの向きを反転する。
+    if(m_flinchRemainingSeconds <= 0.0f)m_animation.flinchTiltSign = -m_animation.flinchTiltSign;
     m_flinchRemainingSeconds = ns_FLINCH_SECONDS * flinchScale;
   }
 
@@ -306,11 +304,11 @@ bool Enemy::ApplyDamage(float damage,CollisionWorld& collisionWorld,float flinch
   return true;
 }
 
-// 転倒させ、怯みを解除する。範囲攻撃型は、転倒しない。
+// 転倒させ、怯みを解除する。範囲攻撃型とボスは、転倒しない。
 bool Enemy::ApplyKnockdown()
 {
-  // 死亡している、すでに転倒中、または範囲攻撃型（転倒しない種類）の場合は、転倒させず何もしない。
-  if(!m_isAlive || IsKnockedDown() || m_kind == ENEMY_KIND::e_AREA)return false;
+  // 死亡している、すでに転倒中、または転倒しない種類（範囲攻撃型・ボス）の場合は、転倒させず何もしない。
+  if(!m_isAlive || IsKnockedDown() || m_kind == ENEMY_KIND::e_AREA || m_kind == ENEMY_KIND::e_BOSS)return false;
 
   // 転倒の時間を設定し、怯みは転倒へ置き換えるため解除する。
   m_knockdownRemainingSeconds = ns_KNOCKDOWN_SECONDS;
@@ -376,6 +374,7 @@ void Enemy::UpdateStatusTimers(float deltaTime)
   // 怯みの残り時間を減らす。怯みが、この更新で終わった時だけ、怯みの耐性を始め、それ以外では、耐性の残り時間を減らす。
   const bool was_flinching = IsFlinching();
   m_flinchRemainingSeconds = CountDown(m_flinchRemainingSeconds,deltaTime);
+  // この更新で怯みが終わった場合は、怯みの耐性を始める。
   if(was_flinching && !IsFlinching()){
     m_animation.flinchImmuneRemainingSeconds = ns_FLINCH_IMMUNE_SECONDS;
   }
@@ -383,9 +382,10 @@ void Enemy::UpdateStatusTimers(float deltaTime)
     m_animation.flinchImmuneRemainingSeconds = CountDown(m_animation.flinchImmuneRemainingSeconds,deltaTime);
   }
 
-  // 転倒の残り時間を減らす。転倒が、この更新で終わった時は、最新の向きの目標へ、すぐ向け、起き上がりの間に、大きく旋回しないようにする。
+  // 転倒の残り時間を減らす。
   const bool was_knocked_down = IsKnockedDown();
   m_knockdownRemainingSeconds = CountDown(m_knockdownRemainingSeconds,deltaTime);
+  // 転倒が、この更新で終わった時は、最新の向きの目標へ、すぐ向け、起き上がりの間に、大きく旋回しないようにする。
   if(was_knocked_down && !IsKnockedDown() && m_animation.hasFacingTarget)m_transform.SetRotation(XMFLOAT3{0.0f,m_animation.targetYaw,0.0f});
 
   // 射撃のダメージの印の残り時間を、残り時間がある間だけ減らし、0未満にならないようにする。
@@ -449,8 +449,9 @@ ENEMY_PLAYBACK_STATE Enemy::BuildPlaybackState(const XMFLOAT4& color) const
 // 状態に応じた色を返す。
 XMFLOAT4 Enemy::DecideStateColor(const XMFLOAT4& baseColor) const
 {
-  // 転倒の表示を最優先にし、次に攻撃の予告とする。怯み中は、色を変えない。
+  // 転倒の表示を最優先にする。
   if(IsKnockedDown())return ns_KNOCKDOWN_COLOR;
+  // 転倒していなければ、攻撃の予告の色にする。怯み中は、色を変えない。
   if(m_isTelegraphing)return ns_TELEGRAPH_COLOR;
   return baseColor;
 }
