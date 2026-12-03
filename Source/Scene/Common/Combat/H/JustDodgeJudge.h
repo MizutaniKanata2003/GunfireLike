@@ -34,8 +34,6 @@ public:
   //========= Getter関数=========
   // 攻撃を予告中かを返す。
   [[nodiscard]] bool HasIncomingAttack() const { return m_hasIncomingAttack; }
-  // 攻撃が当たるまでの残り時間を返す。単位は秒。予告中でなければ0。
-  [[nodiscard]] float GetSecondsUntilHit() const { return m_hasIncomingAttack ? m_secondsUntilHit : 0.0f; }
 
 private:
   //========= 予告の状態=========

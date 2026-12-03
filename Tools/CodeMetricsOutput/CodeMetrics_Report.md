@@ -54,7 +54,7 @@
 | 14 | Source/Scene/ResultScene/H/ResultScene.h:20<br>Source/Scene/TitleScene/H/TitleScene.h:20 |
 | 13 | Source/Scene/GameScene/H/GameScene.h:18<br>Source/Scene/ResultScene/H/ResultScene.h:11<br>Source/Scene/TitleScene/H/TitleScene.h:11 |
 | 12 | Source/Framework/3D/CPP/SkinnedAnimationLoader.cpp:32<br>Source/Framework/3D/CPP/SkinnedModelLoader.cpp:45<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:48 |
-| 12 | Source/Scene/Common/Weapon/CPP/ShotController.cpp:73<br>Source/Scene/GameScene/CPP/SessionDamageFlow.cpp:23 |
+| 12 | Source/Scene/Common/Weapon/CPP/ShotController.cpp:74<br>Source/Scene/GameScene/CPP/SessionDamageFlow.cpp:23 |
 | 11 | Source/Framework/DirectX/CPP/TextureLoader.cpp:227<br>Source/Framework/DirectX/CPP/TextureLoader.cpp:274 |
 | 11 | Source/Scene/Common/Enemy/CPP/AreaTelegraph.cpp:15<br>Source/Scene/GameScene/CPP/EffectController.cpp:98 |
 | 10 | Source/Scene/Common/Enemy/CPP/BossController.cpp:44<br>Source/Scene/GameScene/CPP/SessionEconomyFlow.cpp:34 |
@@ -93,7 +93,7 @@
 | F2 | error | 1行が180文字を超える | 規約02の2節 | 0 | 0 |
 | F3 | error | 関数の中に、連続した空行（2行以上）がある | 規約02の7節 | 0 | 0 |
 | B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 93 | 0 |
-| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 321 | 1 |
+| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 314 | 0 |
 | C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 16 | 0 |
 | I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 8 | 0 |
 | I2 | error | includeグループの見出しコメントがない | 規約02の3節 | 0 | 0 |
@@ -103,11 +103,11 @@
 | H2 | warn | Header内の関数に、制御構造または複数文がある | 規約02の8節 | 59 | 0 |
 | T1 | error | 暫定のコメント（仮値など） | 規約02の9節 | 68 | 0 |
 | T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 56 | 0 |
-| T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 13 | 1 |
-| T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 15 | 1 |
+| T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 13 | 0 |
+| T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 15 | 0 |
 | T5 | warn | 工程名・タスクIDらしい記述のコメント | 規約02の9節（2026-12-03） | 8 | 0 |
 | T6 | warn | 将来の予定のコメント | 規約02の9節（2026-12-03） | 6 | 0 |
-| T7 | error | 13.10の範囲外で、例外を主張するコメント | 規約02の13.10 | 11 | 1 |
+| T7 | error | 13.10の範囲外で、例外を主張するコメント | 規約02の13.10 | 11 | 0 |
 | T8 | warn | 別プロジェクトの具体物・メートルの断定のコメント | 規約02の9節 | 8 | 0 |
 | N1 | error | 列挙型名が、アッパースネークケースでない | 規約03の2節 | 4 | 0 |
 | N2 | error | 列挙子が、e_ + アッパースネークケースでない | 規約03の2節 | 4 | 0 |
@@ -118,7 +118,7 @@
 | N7 | error | namespace内の定数に、ns_ がない（または形が違う） | 規約03の2節 | 5 | 0 |
 | N8 | warn | 略語が、大文字で維持されていない（略語の一覧は、このツールの仮定） | 規約03の3節 | 64 | 0 |
 | N9 | warn | 関数の引数名が、ローワーキャメルケースでない | 規約03の2節 | 0 | 0 |
-| U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 70 | 1 |
+| U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 70 | 0 |
 | D1 | error | 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く） | 06の依存関係 | 1 | 0 |
 | D2 | info | Scene配下から、Debugへの依存 | 判断が必要 | 4 | 0 |
 
@@ -141,7 +141,7 @@
 | Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp | 211 | if(name.size() >= suffix.size() && name.compare(name.size()  |  |
 | Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp | 239 | if(static_cast<int>(node_index) == lock_node_index){ |  |
 
-### C1 条件・繰り返しの直前に、コメントがない（321件）
+### C1 条件・繰り返しの直前に、コメントがない（314件）
 
 上位のファイル: `Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 29件、`Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp` 25件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 23件、`Source/Scene/Common/Shop/H/ShopController.h` 22件、`Source/Framework/3D/CPP/StaticModelLoader.cpp` 20件
 

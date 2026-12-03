@@ -122,7 +122,7 @@ Source/Scene/Common/Core/H/IScene.h,30,10,0
 Source/Scene/Common/Core/H/SceneManager.h,79,22,0
 Source/Scene/Common/Enemy/CPP/AreaTelegraph.cpp,107,54,0
 Source/Scene/Common/Enemy/CPP/BossController.cpp,202,113,0
-Source/Scene/Common/Enemy/CPP/Enemy.cpp,482,267,0
+Source/Scene/Common/Enemy/CPP/Enemy.cpp,483,267,0
 Source/Scene/Common/Enemy/CPP/EnemyController.cpp,486,281,0
 Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp,70,44,0
 Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp,367,228,0
@@ -177,7 +177,7 @@ Source/Scene/Common/UI/H/ButtonMenuFlow.h,45,13,0
 Source/Scene/Common/UI/H/ButtonMenuView.h,87,28,0
 Source/Scene/Common/UI/H/UiButton.h,53,22,0
 Source/Scene/Common/UI/H/UiLayout.h,153,62,0
-Source/Scene/Common/Weapon/CPP/ShotController.cpp,209,105,0
+Source/Scene/Common/Weapon/CPP/ShotController.cpp,215,105,0
 Source/Scene/Common/Weapon/CPP/WeaponSystem.cpp,195,99,0
 Source/Scene/Common/Weapon/H/ShotController.h,148,60,0
 Source/Scene/Common/Weapon/H/WeaponInventory.h,208,122,0
