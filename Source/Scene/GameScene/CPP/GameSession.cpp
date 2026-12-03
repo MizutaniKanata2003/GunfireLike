@@ -130,7 +130,7 @@ GAME_SESSION_RESULT GameSession::Update(float deltaTime)
   // F2の確認・F1のCapture切替・F4の再開を先に処理する。F2が押された場合は、同じフレームの後続の更新を行わず、タイトルへ戻る要求を返す。
   if(UpdateSessionInput())return GAME_SESSION_RESULT::e_RETURN_TO_TITLE;
 
-  // F3・F5〜F9・Insertのデバッグ操作を反映する。F11が押された場合は、現在のウェーブの敵を全て倒して、次のウェーブまたは出口の開放へ進める。
+  // F3・F5・F6・F9・Insertのデバッグ操作を反映する。F11が押された場合は、現在のウェーブの敵を全て倒して、次のウェーブまたは出口の開放へ進める。
   // Capture解除中も操作できるよう、Captureの判定より前に処理する。
   if(m_debugController.UpdateCommands())SkipCurrentWave();
 
@@ -142,7 +142,7 @@ GAME_SESSION_RESULT GameSession::Update(float deltaTime)
   // スロー中は、敵・判定側の時間だけが遅くなる。プレイヤーと武器は、スローの影響を受けない。
   const TIME_SCALE_DELTAS time_deltas = m_timeScale.Advance(frame_delta_time);
 
-  // 確認用の攻撃・敵の怯みと転倒・部屋の進行・出口の開閉と、各種の残り時間を、Captureに関係なく進める。
+  // 敵の怯みと転倒・部屋の進行・出口の開閉と、各種の残り時間を、Captureに関係なく進める。
   // その後、ここまでに倒された敵（デバッグ操作で倒した敵を含む）の撃破報酬を、通貨へ加える。
   UpdateWorldAndRoom(time_deltas.worldDeltaTime);
   UpdateTimers(frame_delta_time,time_deltas.gameplayDeltaTime);
@@ -343,11 +343,10 @@ bool GameSession::UpdateSessionInput()
   return false;
 }
 
-// 確認用の攻撃の判定と、敵の怯み・転倒・敵どうしの押し離し・部屋の進行・出口の開閉を、Captureに関係なく更新する。
+// 敵の怯み・転倒・敵どうしの押し離し・部屋の進行・出口の開閉を、Captureに関係なく更新する。
 void GameSession::UpdateWorldAndRoom(float worldDeltaTime)
 {
-  // 確認用の攻撃の判定、敵の怯み・転倒を、Captureに関係なく進める。続けて、重なった敵どうしを押し離す。
-  m_sessionDamage.UpdateDodgeJudge(worldDeltaTime);
+  // 敵の怯み・転倒を、Captureに関係なく進める。続けて、重なった敵どうしを押し離す。
   m_enemyController.GetEnemyManager().Update(worldDeltaTime);
   m_enemyController.GetEnemyManager().SeparateEnemies(m_stage.GetCollisionWorld());
 

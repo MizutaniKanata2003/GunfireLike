@@ -94,7 +94,7 @@ private:
   // F2の確認、F1のCapture切替、F4の最初の部屋からの再開を処理する。再開では、報酬選択とショップも解除する。
   // 戻り値: F2が押された場合はtrue。呼出側は、後続の更新を行わず戻る。
   [[nodiscard]] bool UpdateSessionInput();
-  // 確認用の攻撃の判定と、敵の怯み・転倒・敵どうしの押し離し・部屋の進行・出口の開閉を、Captureに関係なく更新する。
+  // 敵の怯み・転倒・敵どうしの押し離し・部屋の進行・出口の開閉を、Captureに関係なく更新する。
   // worldDeltaTime: スローを反映した経過時間。単位は秒。ヒットストップ中と、報酬選択中・ショップが開いている間は0。
   void UpdateWorldAndRoom(float worldDeltaTime);
   // 回復アイテムの間隔・Collision可視化の表示時間・命中表示・反動のずれ・演出の粒を、Captureに関係なく更新する。
@@ -137,7 +137,7 @@ private:
   EnemyController m_enemyController{};
   // ヒットストップとスローの残り時間を持ち、更新ごとに、プレイヤー側と、敵・判定側の経過時間を求める。
   TimeScaleController m_timeScale{};
-  // デバッグ操作・確認用の攻撃の判定・デバッグUIの情報の組立を担当する。ゲームの状態は、参照を通じてだけ変更する。
+  // デバッグ操作・デバッグUIの情報の組立を担当する。ゲームの状態は、参照を通じてだけ変更する。
   GameDebugController m_debugController{};
   // 共有Renderer・床と壁・出口・CollisionWorld・部屋の進行を所有する。敵の生成と全滅判定は、GameSessionが仲介する。
   StageController m_stage{};

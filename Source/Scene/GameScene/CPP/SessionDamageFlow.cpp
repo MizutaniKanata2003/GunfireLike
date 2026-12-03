@@ -1,6 +1,6 @@
 ﻿#include "../H/SessionDamageFlow.h"
 
-// 確認用の攻撃と敵の攻撃の結果を、プレイヤーへの被弾とジャスト回避の効果（スロー・演出・回避反撃）へ反映する処理を実装する。
+// 敵の攻撃の結果を、プレイヤーへの被弾とジャスト回避の効果（スロー・演出・回避反撃）へ反映する処理を実装する。
 
 //========= Debug インクルード=========
 #include "Debug/H/GameDebugController.h"
@@ -53,22 +53,6 @@ void SessionDamageFlow::Unlink()
 }
 
 //========= 更新関数=========
-// 確認用の攻撃が当たる瞬間の判定結果を、プレイヤーへのダメージとジャスト回避の効果へ反映する。
-void SessionDamageFlow::UpdateDodgeJudge(float worldDeltaTime)
-{
-  // 予告した攻撃が当たる瞬間だけ、結果が返る。結果の記録は、GameDebugControllerが行う。
-  const DODGE_JUDGE_RESULT judge_result = m_debugController->UpdateDodgeJudge(worldDeltaTime);
-
-  // 命中した場合は、ダメージ・怯み・ヒットストップを与える。
-  if(judge_result == DODGE_JUDGE_RESULT::e_HIT){
-    m_playerCombat->ApplyHitReaction(COMBAT_TABLE::ns_SIMULATED_ATTACK_DAMAGE,COMBAT_TABLE::ns_DAMAGE_HIT_STOP_SECONDS);
-  }
-  // ジャスト回避の場合は、スローと回避反撃を開始する。
-  else if(judge_result == DODGE_JUDGE_RESULT::e_JUST_DODGED){
-    StartJustDodgeEffects();
-  }
-}
-
 // 敵の攻撃イベントを、プレイヤーへの被弾・ジャスト回避の効果・表示用の記録へ反映する。
 void SessionDamageFlow::ApplyEnemyAttackEvent(const ENEMY_ATTACK_EVENT& attackEvent)
 {
