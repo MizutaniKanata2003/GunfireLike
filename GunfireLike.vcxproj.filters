@@ -177,9 +177,6 @@
     <ClCompile Include="Source\Scene\Common\Object\CPP\SceneObjectFactory.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Scene\Common\Stage\CPP\StageField.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Scene\Common\Weapon\CPP\WeaponSystem.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -292,6 +289,9 @@
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Source\Framework\3D\CPP\ShadowModel.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\pch.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
   </ItemGroup>
@@ -506,9 +506,6 @@
     <ClInclude Include="Source\Scene\Common\Object\H\SceneObjectFactory.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Scene\Common\Stage\H\StageField.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Scene\Common\Stage\H\StageLayout.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -689,6 +686,9 @@
     <ClInclude Include="Source\Framework\3D\H\ShadowModel.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Source\pch.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Source\Framework\Shaders\BasicColorPS.hlsl" />
@@ -705,6 +705,5 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
-    <None Include="..\..\..\..\..\Downloads\D7以降_細分化タスク一覧_2026-11-18.md" />
   </ItemGroup>
 </Project>

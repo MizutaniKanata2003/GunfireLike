@@ -282,7 +282,6 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClCompile Include="Source\Scene\Common\Core\CPP\SceneManager.cpp" />
     <ClCompile Include="Source\Scene\Common\Object\CPP\SceneObject.cpp" />
     <ClCompile Include="Source\Scene\Common\Object\CPP\SceneObjectFactory.cpp" />
-    <ClCompile Include="Source\Scene\Common\Stage\CPP\StageField.cpp" />
     <ClCompile Include="Source\Scene\Common\Weapon\CPP\WeaponSystem.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\EconomyController.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\EffectController.cpp" />
@@ -409,7 +408,6 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClInclude Include="Source\Scene\Common\Core\H\SceneManager.h" />
     <ClInclude Include="Source\Scene\Common\Object\H\SceneObject.h" />
     <ClInclude Include="Source\Scene\Common\Object\H\SceneObjectFactory.h" />
-    <ClInclude Include="Source\Scene\Common\Stage\H\StageField.h" />
     <ClInclude Include="Source\Scene\Common\Stage\H\StageLayout.h" />
     <ClInclude Include="Source\Scene\Common\UI\H\UiLayout.h" />
     <ClInclude Include="Source\Scene\Common\Weapon\H\WeaponInventory.h" />
