@@ -1,9 +1,9 @@
 ﻿#include "../H/GameDebugController.h"
 
-// デバッグ操作の反映、確認用の攻撃の判定、デバッグUIの情報の組立と描画を実装する。
+// デバッグ操作の反映、直近の判定結果の記録、デバッグUIの情報の組立と描画を実装する。
 
 //========= Windows インクルード=========
-#include <windows.h> // VK_F3・VK_F5〜VK_F7・VK_F9・VK_F11・VK_INSERTの仮想キーコードで、デバッグ操作のキーを指定する。
+#include <windows.h> // VK_F3・VK_F5・VK_F6・VK_F9・VK_F11・VK_INSERTの仮想キーコードで、デバッグ操作のキーを指定する。
 
 //========= Debug インクルード=========
 #include "Debug/H/CollisionDebugView.h"
@@ -69,15 +69,14 @@ void GameDebugController::Uninit()
   m_timeScale = nullptr;
 }
 
-// 確認用の攻撃の判定と、直近の判定結果を、初期状態へ戻す。
+// 直近の判定結果を、初期状態へ戻す。
 void GameDebugController::Reset()
 {
-  m_dodgeJudge.Initialize();
   m_lastJudgeResult = DODGE_JUDGE_RESULT::e_NONE;
 }
 
 //========= 更新関数=========
-// F3・F5〜F7・F9・Insertのデバッグ操作を反映し、F11が押されたかを返す。
+// F3・F5・F6・F9・Insertのデバッグ操作を反映し、F11が押されたかを返す。
 bool GameDebugController::UpdateCommands()
 {
   // F3が押された瞬間は、Collision可視化の表示を反転する。Capture解除中も切り替えられるよう、呼出側はCaptureの判定より前に呼ぶ。
@@ -89,12 +88,8 @@ bool GameDebugController::UpdateCommands()
   // F6が押された瞬間は、プレイヤーのHPを満タンへ戻す。
   if(m_inputSystem->IsKeyTriggered(VK_F6)) m_playerHealth->HealFull();
 
-  // F7が押された瞬間は、回避とジャスト回避の確認のため、一定時間後に当たる攻撃を予告する。敵の攻撃の実装までの暫定の操作。
-  if(m_inputSystem->IsKeyTriggered(VK_F7)) m_dodgeJudge.StartIncomingAttack(COMBAT_TABLE::ns_SIMULATED_ATTACK_DELAY_SECONDS);
-
   // F9が押された瞬間は、デバッグ用に、一撃で敵を倒す設定を切り替える。Capture解除中も切り替えられるよう、呼出側はCaptureの判定より前に呼ぶ。
   if(m_inputSystem->IsKeyTriggered(VK_F9)) m_playerCombat->ToggleOneHitKill();
-
 
   // Insertが押された瞬間は、デバッグ用に、弾薬を消費せずに撃ち続けられる設定を切り替え、切替後の状態をログへ記録する。
   // F10はWindowsのメニュー操作、F12はデバッガーの中断に使われるため、割り当てない。
@@ -106,18 +101,6 @@ bool GameDebugController::UpdateCommands()
 
   // F11が押された瞬間かを返す。現在のウェーブの敵を倒す処理は、敵の処理を持つ呼出側が行う。
   return m_inputSystem->IsKeyTriggered(VK_F11);
-}
-
-// 確認用の攻撃が当たる瞬間に、無敵かどうかと回避の開始からの経過時間で判定し、結果を記録して返す。
-DODGE_JUDGE_RESULT GameDebugController::UpdateDodgeJudge(float worldDeltaTime)
-{
-  // 予告した攻撃が当たる瞬間だけ、結果が返る。それ以外の更新では、何も返らない。
-  const DODGE_JUDGE_RESULT judge_result = m_dodgeJudge.Update(worldDeltaTime,m_playerController->IsInvincible(),
-                                                              m_playerController->GetSecondsSinceDodgeStart());
-  // 判定結果が出た場合だけ、表示用に記録する。
-  if(judge_result != DODGE_JUDGE_RESULT::e_NONE) m_lastJudgeResult = judge_result;
-
-  return judge_result;
 }
 
 //========= 描画関数=========
@@ -140,7 +123,7 @@ void GameDebugController::DrawUi(bool hasWaveSpawnFailed)
   debug_info.hasWaveSpawnFailed = hasWaveSpawnFailed;
   debug_info.isOneHitKillEnabled = m_playerCombat->IsOneHitKillEnabled();
 
-  // 先頭の敵の状態と、命中表示・ヒットストップ・スロー・確認用の攻撃の判定の状態を集める。
+  // 先頭の敵の状態と、命中表示・ヒットストップ・スロー・直近の判定結果の状態を集める。
   debug_info.isEnemyAlive = first_enemy.IsAlive();
   debug_info.enemyHP = first_enemy.GetCurrentHP();
   debug_info.enemyMaxHP = first_enemy.GetMaxHP();
@@ -150,8 +133,6 @@ void GameDebugController::DrawUi(bool hasWaveSpawnFailed)
   debug_info.isCaptureEnabled = m_inputSystem->IsMouseCaptureEnabled();
   debug_info.isHitStopActive = m_timeScale->IsHitStopActive();
   debug_info.isSlowMotionActive = m_timeScale->IsSlowMotionActive();
-  debug_info.hasIncomingAttack = m_dodgeJudge.HasIncomingAttack();
-  debug_info.secondsUntilHit = m_dodgeJudge.GetSecondsUntilHit();
   debug_info.lastJudgeResult = m_lastJudgeResult;
 
   // Collision可視化の状態を集め、デバッグUIへ渡す。

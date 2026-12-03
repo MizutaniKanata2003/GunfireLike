@@ -115,7 +115,7 @@ void GameDebugUi::Draw(const GAME_DEBUG_INFO& info)
   ImGui::TextUnformatted("WASD: Move / Mouse: Look / Left click: Shoot / Right click (hold): Aim / R: Reload / Q: Heal");
   ImGui::TextUnformatted("Shift (hold): Dash / C (hold): Crouch / C while dashing: Slide / Space + WASD: Dodge");
   ImGui::TextUnformatted("E: Punch (cancels reload, knocks down)");
-  ImGui::TextUnformatted("F1: Capture / F2: Title / F3: Collision / F4: Restart rooms / F5: Damage / F6: Heal full / F7: Incoming attack");
+  ImGui::TextUnformatted("F1: Capture / F2: Title / F3: Collision / F4: Restart rooms / F5: Damage / F6: Heal full");
   ImGui::TextUnformatted("F9: One-hit kill ON/OFF / F11: Skip wave (defeat all enemies)");
 
   // 部屋・ウェーブの進行と、生成失敗の有無と、一撃で倒す設定を表示する。
@@ -132,9 +132,7 @@ void GameDebugUi::Draw(const GAME_DEBUG_INFO& info)
   ImGui::Text("Capture: %s  Collision debug: %s  Hit stop: %s  Slow motion: %s",info.isCaptureEnabled ? "ON" : "OFF",
               info.isCollisionDebugVisible ? "ON" : "OFF",info.isHitStopActive ? "ON" : "OFF",info.isSlowMotionActive ? "ON" : "OFF");
 
-  // 確認用の攻撃を予告中の場合だけ、当たるまでの残り時間を表示する。判定結果は常に表示する。
-  if(info.hasIncomingAttack) ImGui::Text("Incoming attack in: %.2f s",info.secondsUntilHit);
-
+  // 直近の敵の攻撃の判定結果を、常に表示する。
   ImGui::Text("Last attack result: %s",GetJudgeResultName(info.lastJudgeResult));
 
   // 敵の状態を表示する。

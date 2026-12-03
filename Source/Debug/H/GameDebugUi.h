@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-// ゲーム画面のデバッグ情報を、ImGuiで読み取り専用の一覧として表示する。操作案内・プレイヤーと敵の状態・確認用の判定結果を表示する。
+// ゲーム画面のデバッグ情報を、ImGuiで読み取り専用の一覧として表示する。操作案内・プレイヤーと敵の状態・直近の敵の攻撃の判定結果を表示する。
 // ゲームの状態は変更しない。表示する値はGAME_DEBUG_INFOとして受け取り、このクラスは状態を持たない。
 
 //========= Framework インクルード=========
@@ -12,7 +12,7 @@
 #include "Scene/Common/Stage/H/RoomController.h"
 
 // デバッグ表示に必要な、ゲームの状態の値。
-// 13.3の例外：デバッグ表示の値を運ぶだけの構造体で、振る舞いを持たない。メンバーは28個で15個を超えるが、GameDebugController::DrawUiが一括で組み立て、GameDebugUi::Drawが読み取るだけである。
+// 13.3の例外：デバッグ表示の値を運ぶだけの構造体で、振る舞いを持たない。メンバーは26個で15個を超えるが、GameDebugController::DrawUiが一括で組み立て、GameDebugUi::Drawが読み取るだけである。
 struct GAME_DEBUG_INFO
 {
   //========= プレイヤー=========
@@ -67,11 +67,7 @@ struct GAME_DEBUG_INFO
   // 一撃で敵を倒す設定が有効か。有効の間、プレイヤーの射撃・蹴り・殴打が、敵の残りHPと同じダメージを与える。
   bool isOneHitKillEnabled{};
 
-  //========= 確認用の攻撃の判定=========
-  // 確認用の攻撃を予告中か。
-  bool hasIncomingAttack{};
-  // 確認用の攻撃が当たるまでの残り時間。単位は秒。予告中だけ有効。
-  float secondsUntilHit{};
+  //========= 敵の攻撃の判定=========
   // 直近の判定結果。
   DODGE_JUDGE_RESULT lastJudgeResult{DODGE_JUDGE_RESULT::e_NONE};
 
