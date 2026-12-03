@@ -4,8 +4,8 @@
 // 移動・戦闘・射撃などの個別の規則は、各クラスが持つ。被弾とジャスト回避の効果の反映は、SessionDamageFlowへ任せる。
 // Scene遷移は担当せず、タイトルへ戻る・やり直す・クリアした、という要求を、更新の結果として呼出側へ返す。
 
-//========= Debug インクルード=========
 #ifdef _DEBUG // Debug構成だけで使う、デバッグ操作とデバッグUI。
+//========= Debug インクルード=========
 #include "Debug/H/GameDebugController.h"
 #endif // _DEBUG
 

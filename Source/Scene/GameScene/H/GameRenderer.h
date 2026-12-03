@@ -4,8 +4,8 @@
 // 画像のHUD（GameHud）と、Collision可視化（CollisionDebugView。Debug構成だけ）と、演出（EffectController）と、一人称の銃（WeaponView）を所有し、床と壁・範囲の予告・出口・敵・敵の弾・演出・Collisionの線・銃を3Dで描画し、HUDを描画する。
 // 描画する値（HUDの状態）の決定・ゲームの進行・入力・演出を出す場面の判断は担当しない。ステージ・敵・カメラ・射撃は、借用する参照として受け取る。
 
-//========= Debug インクルード=========
 #ifdef _DEBUG // Debug構成だけで使う、Collisionの可視化。
+//========= Debug インクルード=========
 #include "Debug/H/CollisionDebugView.h"
 #endif // _DEBUG
 

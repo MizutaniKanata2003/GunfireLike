@@ -5,8 +5,8 @@
 //========= C++標準ライブラリ インクルード=========
 #include <algorithm> // std::maxで、命中表示とダメージの増加の残り時間を0未満にしない。
 
-//========= Debug インクルード=========
 #ifdef _DEBUG // Debug構成だけで使う、弾道の通知先。
+//========= Debug インクルード=========
 #include "Debug/H/CollisionDebugView.h"
 #endif // _DEBUG
 

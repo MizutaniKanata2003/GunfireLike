@@ -2,8 +2,8 @@
 
 // 敵の攻撃の結果を、プレイヤーへの被弾とジャスト回避の効果（スロー・演出・回避反撃）へ反映する処理を実装する。
 
-//========= Debug インクルード=========
 #ifdef _DEBUG // Debug構成だけで使う、判定結果の記録先。
+//========= Debug インクルード=========
 #include "Debug/H/GameDebugController.h"
 #endif // _DEBUG
 
