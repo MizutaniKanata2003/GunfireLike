@@ -6,7 +6,7 @@ Source/Debug/H/CollisionDebugView.h,CollisionDebugView,22,22,9,1
 Source/Debug/H/DebugLineRenderer.h,DebugLineRenderer,24,8,2,1
 Source/Debug/H/FreeCamera.h,FreeCamera,16,18,5,1
 Source/Debug/H/GameDebugController.h,GAME_DEBUG_CONTROLLER_LINKS,24,10,10,1
-Source/Debug/H/GameDebugController.h,GameDebugController,49,19,11,1
+Source/Debug/H/GameDebugController.h,GameDebugController,49,10,2,1
 Source/Debug/H/GameDebugUi.h,GAME_DEBUG_INFO,17,26,26,1
 Source/Debug/H/GameDebugUi.h,GameDebugUi,87,4,0,1
 Source/Debug/H/ShadowDepthViewer.h,DEPTH_VIEW_CONSTANTS,17,3,3,1
@@ -118,7 +118,7 @@ Source/Scene/Common/Camera/H/CameraFovController.h,CameraFovController,11,6,1,0
 Source/Scene/Common/Combat/H/CombatResolver.h,CombatResolver,14,4,0,0
 Source/Scene/Common/Combat/H/JustDodgeJudge.h,JustDodgeJudge,17,8,2,0
 Source/Scene/Common/Combat/H/PlayerCombatController.h,PLAYER_COMBAT_LINKS,23,8,8,0
-Source/Scene/Common/Combat/H/PlayerCombatController.h,PlayerCombatController,44,33,13,0
+Source/Scene/Common/Combat/H/PlayerCombatController.h,PlayerCombatController,44,26,6,0
 Source/Scene/Common/Combat/H/TimeScaleController.h,TIME_SCALE_DELTAS,9,2,2,0
 Source/Scene/Common/Combat/H/TimeScaleController.h,TimeScaleController,18,10,2,0
 Source/Scene/Common/Core/H/IScene.h,IScene,8,7,0,0
@@ -180,7 +180,7 @@ Source/Scene/Common/UI/H/ButtonMenuView.h,ButtonMenuView,42,14,8,0
 Source/Scene/Common/UI/H/UiButton.h,UiButton,11,19,3,0
 Source/Scene/Common/UI/H/UiLayout.h,UI_IMAGE_LAYOUT,11,3,3,0
 Source/Scene/Common/Weapon/H/ShotController.h,SHOT_CONTROLLER_LINKS,26,7,7,0
-Source/Scene/Common/Weapon/H/ShotController.h,ShotController,47,40,14,0
+Source/Scene/Common/Weapon/H/ShotController.h,ShotController,47,34,8,0
 Source/Scene/Common/Weapon/H/WeaponInventory.h,WEAPON_AMMO_RECORD,25,2,2,0
 Source/Scene/Common/Weapon/H/WeaponInventory.h,WeaponInventory,34,109,6,0
 Source/Scene/Common/Weapon/H/WeaponSystem.h,SHOT_PELLET_RESULT,29,4,4,0
@@ -206,7 +206,7 @@ Source/Scene/GameScene/H/GameScene.h,GameScene,28,19,9,0
 Source/Scene/GameScene/H/GameSession.h,GameSession,43,38,14,0
 Source/Scene/GameScene/H/RunController.h,RunController,32,30,2,0
 Source/Scene/GameScene/H/SessionDamageFlow.h,SESSION_DAMAGE_FLOW_LINKS,20,7,7,0
-Source/Scene/GameScene/H/SessionDamageFlow.h,SessionDamageFlow,41,13,7,0
+Source/Scene/GameScene/H/SessionDamageFlow.h,SessionDamageFlow,41,7,1,0
 Source/Scene/GameScene/H/SessionEconomyFlow.h,SESSION_ECONOMY_FLOW_LINKS,18,6,6,0
 Source/Scene/GameScene/H/SessionEconomyFlow.h,SessionEconomyFlow,35,12,6,0
 Source/Scene/GameScene/H/ShopFlow.h,SHOP_FLOW_LINKS,21,2,2,0

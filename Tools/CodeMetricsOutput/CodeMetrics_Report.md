@@ -1,6 +1,6 @@
 # コード指標レポート（I1。M19で、例外の自動分類を追加。M22で、規約チェックを追加）
 
-対象: ファイル 211 個、関数 929 個、クラス・構造体 218 個
+対象: ファイル 211 個、関数 933 個、クラス・構造体 218 個
 
 例外のパス（規約02の13.10）: `Source/main.cpp`、`Source/Debug/`
 
@@ -13,7 +13,7 @@
 | 関数の引数の数 | 4個 | 0 | 0 |
 | クラスの行数・メンバー数 | 400行・15個 | 0 | 1 |
 | ファイルの物理行数 | 500行 | 0 | 0 |
-| 重複（同じ並び） | 10行以上 | 13 | 1 |
+| 重複（同じ並び） | 10行以上 | 11 | 1 |
 
 
 「解消が必要」は、例外のパス以外の超過。以下の2〜7章は、「解消が必要」の項目だけを載せる。例外は、9章に載せる。
@@ -50,16 +50,14 @@
 | 22 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp:328<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:69 |
 | 20 | Source/Scene/ResultScene/CPP/ResultScene.cpp:15<br>Source/Scene/TitleScene/CPP/TitleScene.cpp:18 |
 | 17 | Source/Framework/DirectX/CPP/RenderStateSet.cpp:146<br>Source/Framework/DirectX/CPP/ShadowPass.cpp:142 |
-| 16 | Source/Debug/CPP/GameDebugController.cpp:47<br>Source/Scene/Common/Combat/CPP/PlayerCombatController.cpp:40<br>Source/Scene/GameScene/CPP/SessionDamageFlow.cpp:41 |
-| 14 | Source/Scene/Common/Weapon/CPP/ShotController.cpp:80<br>Source/Scene/GameScene/CPP/SessionDamageFlow.cpp:25 |
 | 14 | Source/Scene/ResultScene/H/ResultScene.h:20<br>Source/Scene/TitleScene/H/TitleScene.h:20 |
 | 13 | Source/Scene/GameScene/H/GameScene.h:18<br>Source/Scene/ResultScene/H/ResultScene.h:11<br>Source/Scene/TitleScene/H/TitleScene.h:11 |
 | 12 | Source/Framework/3D/CPP/SkinnedAnimationLoader.cpp:32<br>Source/Framework/3D/CPP/SkinnedModelLoader.cpp:45<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:48 |
 | 11 | Source/Framework/DirectX/CPP/TextureLoader.cpp:227<br>Source/Framework/DirectX/CPP/TextureLoader.cpp:274 |
 | 11 | Source/Scene/Common/Enemy/CPP/AreaTelegraph.cpp:15<br>Source/Scene/GameScene/CPP/EffectController.cpp:98 |
-| 10 | Source/Scene/Common/Enemy/CPP/BossController.cpp:44<br>Source/Scene/GameScene/CPP/SessionEconomyFlow.cpp:34 |
 | 10 | Source/Framework/3D/CPP/BasicColorPipeline.cpp:40<br>Source/Framework/3D/CPP/ShadowLitPipeline.cpp:138 |
 | 10 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp:430<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:243 |
+| 10 | Source/Scene/Common/Enemy/CPP/BossController.cpp:44<br>Source/Scene/GameScene/CPP/SessionEconomyFlow.cpp:34 |
 
 
 ## 8. 数え方の限界
@@ -106,7 +104,7 @@
 | T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 15 | 0 |
 | T5 | warn | 工程名・タスクIDらしい記述のコメント | 規約02の9節（2026-12-03） | 7 | 0 |
 | T6 | warn | 将来の予定のコメント | 規約02の9節（2026-12-03） | 6 | 0 |
-| T7 | error | 13.10の範囲外で、例外を主張するコメント | 規約02の13.10 | 11 | 0 |
+| T7 | error | 13.10の範囲外で、例外を主張するコメント | 規約02の13.10 | 9 | 0 |
 | T8 | warn | 別プロジェクトの具体物・メートルの断定のコメント | 規約02の9節 | 8 | 0 |
 | N1 | error | 列挙型名が、アッパースネークケースでない | 規約03の2節 | 4 | 0 |
 | N2 | error | 列挙子が、e_ + アッパースネークケースでない | 規約03の2節 | 4 | 0 |
@@ -355,18 +353,16 @@
 | Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 15 | プレイヤーに発覚する距離。単位はワールド距離単位。この距離の内にいる間は、移動の動きを再生する。現在 |  |
 | Source/Scene/GameScene/H/GameScene.h | 4 | 初期化・更新・描画・終了の中身は、GameSessionが担当する。読込画面の部品は、Loading |  |
 
-### T7 13.10の範囲外で、例外を主張するコメント（11件）
+### T7 13.10の範囲外で、例外を主張するコメント（9件）
 
-上位のファイル: `Source/Debug/CPP/GameDebugController.cpp` 1件、`Source/Debug/CPP/GameDebugUi.cpp` 1件、`Source/Debug/H/GameDebugUi.h` 1件、`Source/Framework/3D/CPP/StaticModelLoader.cpp` 1件、`Source/main.cpp` 1件
+上位のファイル: `Source/Debug/CPP/GameDebugUi.cpp` 1件、`Source/Debug/H/GameDebugUi.h` 1件、`Source/Framework/3D/CPP/StaticModelLoader.cpp` 1件、`Source/main.cpp` 1件、`Source/Scene/GameScene/H/GameScene.h` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Debug/CPP/GameDebugController.cpp | 31 | 13.8の例外：参照先の検査と登録の並びは、PlayerCombatController::Init |  |
 | Source/Debug/CPP/GameDebugUi.cpp | 9 | 3つの関数は、列挙型の値ごとにcaseで名前を返す同じ形になり、重複として検出されるが、例外とする（ |  |
 | Source/Debug/H/GameDebugUi.h | 15 | 13.3の例外：デバッグ表示の値を運ぶだけの構造体で、振る舞いを持たない。メンバーは26個で15個を |  |
 | Source/Framework/3D/CPP/StaticModelLoader.cpp | 6 | 画像のファイルを探す補助関数は、SkinnedModelLoader.cppと同じ作りになり、重複と |  |
 | Source/main.cpp | 101 | 13.1の例外：COM・Class登録・Window生成・Graphics・Audio・ImGuiの |  |
-| Source/Scene/Common/Combat/CPP/PlayerCombatController.cpp | 27 | 13.8の例外：参照先の検査と登録の並びは、GameDebugController::Initial |  |
 | Source/Scene/GameScene/H/GameScene.h | 23 | IScene実装の骨組み（4つの前方宣言・同じ4つの参照を受ける生成関数・5つのoverride宣言 |  |
 | Source/Scene/ResultScene/CPP/ResultScene.cpp | 10 | 重複の例外（規約02の13.8）: このファイルとTitleScene・ResultSceneのもう |  |
 | Source/Scene/ResultScene/H/ResultScene.h | 16 | IScene実装の骨組み（4つの前方宣言・同じ4つの参照を受ける生成関数・5つのoverride宣言 |  |
@@ -445,7 +441,7 @@
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Debug/CPP/GameDebugController.cpp | 109 | DrawUi |  |
+| Source/Debug/CPP/GameDebugController.cpp | 102 | DrawUi |  |
 | Source/Debug/H/GameDebugController.h | 72 | DrawUi |  |
 | Source/Debug/H/GameDebugUi.h | 87 | GameDebugUi |  |
 | Source/Framework/2D/CPP/HudCanvas.cpp | 12 | HudCanvas |  |
