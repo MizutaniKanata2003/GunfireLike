@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""GunfireLike コード指標の測定（フェーズI1）。
+"""GunfireLike コード指標の測定（フェーズI1。M19で、パスによる例外の自動分類を追加）。
 
 C++のソース（.h / .cpp）を静的に読み、規約02の13節の基準に対する超過を一覧にする。
   - 関数: 本体の行数、ネストの深さ、引数の数
@@ -9,9 +9,17 @@ C++のソース（.h / .cpp）を静的に読み、規約02の13節の基準に�
   - 重複: 10行以上の同じ並び（識別子と数値の違いを無視）
 ソースは変更しない。出力は、CSV 4つとMarkdownのレポート1つ。
 
+例外の自動分類（規約02の13.10）:
+  - 基準を超えた項目のうち、例外のパスにあるものを「例外」、それ以外を「解消が必要」と分ける。
+  - 既定の例外のパス: Source/main.cpp、Source/Debug/ 以下。末尾が / のパスは、フォルダー（以下の全て）。
+  - 重複は、全ての場所が例外のパスにある場合だけ、例外とする（1か所でも例外でない場所があれば、解消が必要）。
+  - エディター（別ソリューション）を測る時は、--source にエディターのソースのフォルダーを渡し、
+    --exception でエディターの main.cpp とデバッグ用フォルダーを足す。
+
 使い方（リポジトリーのルートで）:
   python Tools/CodeMetrics.py
   python Tools/CodeMetrics.py --root . --source Source --out Tools/CodeMetricsOutput
+  python Tools/CodeMetrics.py --fail-on-violation   （解消が必要な超過があれば、終了コード2）
 
 簡易的な字句解析で数えるため、結果は目安。数え方の限界は、レポートの末尾に記す。
 """
@@ -33,6 +41,8 @@ DEFAULTS = {
     "max_file_lines": 500,
     "duplicate_lines": 10,
 }
+# 規約02の13.10の例外のパス（リポジトリーのルートからの相対パス）。末尾が / のパスは、フォルダー。
+DEFAULT_EXCEPTION_PATHS = ["Source/main.cpp", "Source/Debug/"]
 SOURCE_SUFFIXES = {".h", ".hpp", ".cpp"}
 DEFAULT_EXCLUDES = ["Imgui"]  # 外部ライブラリー（Dear ImGui）のフォルダー名
 CONTROL_WORDS = re.compile(r"\b(if|for|while|switch|do)\b")
@@ -45,6 +55,29 @@ KEYWORDS = {
     "public", "return", "short", "signed", "sizeof", "static", "struct", "switch", "template", "this", "true",
     "try", "typedef", "typename", "union", "unsigned", "using", "virtual", "void", "volatile", "while",
 }
+
+
+def normalize_exception_paths(paths):
+    """例外のパスを、/ 区切りへそろえる。フォルダーは、末尾の / で区別する。"""
+    result = []
+    for path in paths:
+        text = path.replace("\\", "/").strip()
+        while text.startswith("./"):
+            text = text[2:]
+        if text:
+            result.append(text)
+    return result
+
+
+def is_exception_path(rel, exception_paths):
+    """相対パスが、例外のパス（ファイルの完全一致、またはフォルダー以下）に当たるか。"""
+    for path in exception_paths:
+        if path.endswith("/"):
+            if rel.startswith(path):
+                return True
+        elif rel == path:
+            return True
+    return False
 
 
 def strip_source(text):
@@ -300,6 +333,14 @@ def find_duplicates(file_lines, window):
     return sorted(groups, key=lambda g: -g["length"])
 
 
+def mark_exceptions(files, functions, classes, duplicates, exception_paths):
+    """各項目に、例外のパスにあるか（is_exception: 1か0）を付ける。重複は、全ての場所が例外のパスの時だけ、例外。"""
+    for item in files + functions + classes:
+        item["is_exception"] = 1 if is_exception_path(item["file"], exception_paths) else 0
+    for group in duplicates:
+        group["is_exception"] = 1 if all(is_exception_path(rel, exception_paths) for rel, _ in group["places"]) else 0
+
+
 def write_csv(path, rows, fields):
     with open(path, "w", newline="", encoding="utf-8-sig") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
@@ -315,44 +356,85 @@ def table(rows, headers):
     return "\n".join(lines) + "\n"
 
 
-def build_report(limits, files, functions, classes, duplicates):
-    over_fn = sorted([f for f in functions if f["lines"] > limits["max_function_lines"]], key=lambda f: -f["lines"])
-    over_nest = sorted([f for f in functions if f["nesting"] > limits["max_nesting"]], key=lambda f: -f["nesting"])
-    over_param = sorted([f for f in functions if f["params"] > limits["max_parameters"]], key=lambda f: -f["params"])
-    over_cls = sorted([c for c in classes if c["lines"] > limits["max_class_lines"] or c["members"] > limits["max_class_members"]],
-                      key=lambda c: -c["lines"])
-    over_file = sorted([f for f in files if f["physical"] > limits["max_file_lines"]], key=lambda f: -f["physical"])
-    out = ["# コード指標レポート（I1）", "",
+def collect_over_limit(limits, files, functions, classes, duplicates):
+    """基準を超えた項目を、指標ごとに集める（超過の多い順）。"""
+    return {
+        "function": sorted([f for f in functions if f["lines"] > limits["max_function_lines"]], key=lambda f: -f["lines"]),
+        "nesting": sorted([f for f in functions if f["nesting"] > limits["max_nesting"]], key=lambda f: -f["nesting"]),
+        "parameter": sorted([f for f in functions if f["params"] > limits["max_parameters"]], key=lambda f: -f["params"]),
+        "class": sorted([c for c in classes if c["lines"] > limits["max_class_lines"] or c["members"] > limits["max_class_members"]],
+                        key=lambda c: -c["lines"]),
+        "file": sorted([f for f in files if f["physical"] > limits["max_file_lines"]], key=lambda f: -f["physical"]),
+        "duplicate": list(duplicates),
+    }
+
+
+def split_by_exception(items):
+    """解消が必要な項目と、例外の項目に分ける。"""
+    return [x for x in items if not x["is_exception"]], [x for x in items if x["is_exception"]]
+
+
+def build_exception_rows(over):
+    """例外の項目を、1つの表の行にする。"""
+    rows = []
+    for f in over["function"]:
+        rows.append(("関数の行数", f["file"], f["name"], f"{f['lines']}行"))
+    for f in over["nesting"]:
+        rows.append(("ネストの深さ", f["file"], f["name"], f"{f['nesting']}段"))
+    for f in over["parameter"]:
+        rows.append(("引数の数", f["file"], f["name"], f"{f['params']}個"))
+    for c in over["class"]:
+        rows.append(("クラス・構造体", c["file"], c["name"], f"{c['lines']}行・{c['members']}個"))
+    for f in over["file"]:
+        rows.append(("ファイルの物理行数", f["file"], "", f"{f['physical']}行"))
+    for g in over["duplicate"]:
+        rows.append(("重複", "<br>".join(f"{r}:{n}" for r, n in g["places"]), "", f"{g['length']}行"))
+    return rows
+
+
+def build_report(limits, files, functions, classes, duplicates, exception_paths):
+    over_all = collect_over_limit(limits, files, functions, classes, duplicates)
+    must, exception = {}, {}
+    for key, items in over_all.items():
+        must[key], exception[key] = split_by_exception(items)
+    out = ["# コード指標レポート（I1。M19で、例外の自動分類を追加）", "",
            f"対象: ファイル {len(files)} 個、関数 {len(functions)} 個、クラス・構造体 {len(classes)} 個", "",
+           "例外のパス（規約02の13.10）: " + "、".join(f"`{p}`" for p in exception_paths), "",
            "## 1. 基準を超えた件数", "",
-           table([("関数の本体の行数", f"{limits['max_function_lines']}行", len(over_fn)),
-                  ("ネストの深さ", f"{limits['max_nesting']}段", len(over_nest)),
-                  ("関数の引数の数", f"{limits['max_parameters']}個", len(over_param)),
-                  ("クラスの行数・メンバー数", f"{limits['max_class_lines']}行・{limits['max_class_members']}個", len(over_cls)),
-                  ("ファイルの物理行数", f"{limits['max_file_lines']}行", len(over_file)),
-                  ("重複（同じ並び）", f"{limits['duplicate_lines']}行以上", len(duplicates))], ["項目", "基準", "超過の件数"]), "",
+           table([("関数の本体の行数", f"{limits['max_function_lines']}行", len(must["function"]), len(exception["function"])),
+                  ("ネストの深さ", f"{limits['max_nesting']}段", len(must["nesting"]), len(exception["nesting"])),
+                  ("関数の引数の数", f"{limits['max_parameters']}個", len(must["parameter"]), len(exception["parameter"])),
+                  ("クラスの行数・メンバー数", f"{limits['max_class_lines']}行・{limits['max_class_members']}個",
+                   len(must["class"]), len(exception["class"])),
+                  ("ファイルの物理行数", f"{limits['max_file_lines']}行", len(must["file"]), len(exception["file"])),
+                  ("重複（同じ並び）", f"{limits['duplicate_lines']}行以上", len(must["duplicate"]), len(exception["duplicate"]))],
+                 ["項目", "基準", "解消が必要", "例外（パスで分類）"]), "",
+           "「解消が必要」は、例外のパス以外の超過。以下の2〜7章は、「解消が必要」の項目だけを載せる。例外は、9章に載せる。", "",
            "## 2. 関数の本体の行数（上位30）", "",
-           table([(f["file"], f["name"], f["line"], f["lines"]) for f in over_fn[:30]], ["ファイル", "関数", "行", "本体の行数"]), "",
+           table([(f["file"], f["name"], f["line"], f["lines"]) for f in must["function"][:30]], ["ファイル", "関数", "行", "本体の行数"]), "",
            "## 3. ネストの深さ（上位30）", "",
-           table([(f["file"], f["name"], f["line"], f["nesting"]) for f in over_nest[:30]], ["ファイル", "関数", "行", "深さ"]), "",
+           table([(f["file"], f["name"], f["line"], f["nesting"]) for f in must["nesting"][:30]], ["ファイル", "関数", "行", "深さ"]), "",
            "## 4. 引数の数（上位30）", "",
-           table([(f["file"], f["name"], f["line"], f["params"]) for f in over_param[:30]], ["ファイル", "関数", "行", "引数"]), "",
+           table([(f["file"], f["name"], f["line"], f["params"]) for f in must["parameter"][:30]], ["ファイル", "関数", "行", "引数"]), "",
            "## 5. クラス・構造体", "",
-           table([(c["file"], c["name"], c["line"], c["lines"], c["members"]) for c in over_cls[:30]],
+           table([(c["file"], c["name"], c["line"], c["lines"], c["members"]) for c in must["class"][:30]],
                  ["ファイル", "名前", "行", "本体の行数", "メンバー数"]), "",
            "## 6. ファイルの物理行数", "",
-           table([(f["file"], f["physical"], f["code"]) for f in over_file], ["ファイル", "物理行数", "コードの行数"]), "",
+           table([(f["file"], f["physical"], f["code"]) for f in must["file"]], ["ファイル", "物理行数", "コードの行数"]), "",
            "## 7. 重複（上位30）", ""]
-    rows = [(g["length"], "<br>".join(f"{r}:{n}" for r, n in g["places"])) for g in duplicates[:30]]
+    rows = [(g["length"], "<br>".join(f"{r}:{n}" for r, n in g["places"])) for g in must["duplicate"][:30]]
     out += [table(rows, ["行数", "場所（ファイル:開始行）"]), "",
             "## 8. 数え方の限界", "",
             "- 字句解析による簡易的な測定。マクロや特殊な書き方では、関数・クラスを取り違えることがある。",
             "- 関数の本体の行数は、{ と } を含む行を除き、コメントと空行を除いて数える。",
             "- ネストは、波括弧を持つ if・else・for・while・do・switch・Lambda を数える。波括弧のない制御文は数えない。",
-            "- 引数は、最上位のカンマの数から求める。仮想関数のoverride・外部APIの形に合わせた宣言も含むため、例外にするかは目視で決める。",
+            "- 引数は、最上位のカンマの数から求める。仮想関数のoverride・外部APIの形に合わせた宣言も含める。例外は、パスだけで分類し（規約02の13.10）、個別の例外はない。",
             "- メンバー数は、クラス直下の、括弧を含まない文を数える（static・定数メンバーを含む）。",
-            "- 重複は、識別子と数値を無視して比較する。表の行・失敗検出の並びも検出するため、例外にするかは目視で決める。", ""]
-    return "\n".join(out)
+            "- 重複は、識別子と数値を無視して比較する。全ての場所が例外のパスにある重複だけを、例外とする。",
+            "- 例外の分類は、パスだけで行う。例外にした項目の理由は、該当のコメントと、例外台帳に記す（規約02の13.10）。", "",
+            "## 9. 例外（例外のパスにある超過）", "",
+            table(build_exception_rows(exception), ["項目", "ファイル", "名前", "内容"]), ""]
+    return "\n".join(out), must
 
 
 def collect_files(source_root, excludes):
@@ -369,10 +451,14 @@ def main():
     parser.add_argument("--source", default="Source", help="ルートからのソースのフォルダー")
     parser.add_argument("--out", default="Tools/CodeMetricsOutput", help="ルートからの出力フォルダー")
     parser.add_argument("--exclude", nargs="*", default=DEFAULT_EXCLUDES, help="除外するフォルダー名")
+    parser.add_argument("--exception", action="append", default=[],
+                        help="例外のパスを足す（ルートからの相対パス。末尾が / ならフォルダー）。何回でも指定できる")
+    parser.add_argument("--fail-on-violation", action="store_true", help="解消が必要な超過があれば、終了コード2で終える")
     for key, value in DEFAULTS.items():
         parser.add_argument("--" + key.replace("_", "-"), type=int, default=value)
     args = parser.parse_args()
     limits = {key: getattr(args, key) for key in DEFAULTS}
+    exception_paths = normalize_exception_paths(DEFAULT_EXCEPTION_PATHS + args.exception)
     root = Path(args.root)
     source_root = root / args.source
     if not source_root.is_dir():
@@ -387,16 +473,24 @@ def main():
         classes += file_classes
         file_lines[rel] = lines
     duplicates = find_duplicates(file_lines, limits["duplicate_lines"])
+    mark_exceptions(files, functions, classes, duplicates, exception_paths)
     out_dir = root / args.out
     out_dir.mkdir(parents=True, exist_ok=True)
-    write_csv(out_dir / "files.csv", files, ["file", "physical", "code"])
-    write_csv(out_dir / "functions.csv", functions, ["file", "name", "line", "lines", "nesting", "params"])
-    write_csv(out_dir / "classes.csv", classes, ["file", "name", "line", "lines", "members"])
-    write_csv(out_dir / "duplicates.csv", [{"length": g["length"], "places": " | ".join(f"{r}:{n}" for r, n in g["places"])}
-                                          for g in duplicates], ["length", "places"])
-    (out_dir / "CodeMetrics_Report.md").write_text(build_report(limits, files, functions, classes, duplicates), encoding="utf-8")
+    write_csv(out_dir / "files.csv", files, ["file", "physical", "code", "is_exception"])
+    write_csv(out_dir / "functions.csv", functions, ["file", "name", "line", "lines", "nesting", "params", "is_exception"])
+    write_csv(out_dir / "classes.csv", classes, ["file", "name", "line", "lines", "members", "is_exception"])
+    write_csv(out_dir / "duplicates.csv", [{"length": g["length"], "places": " | ".join(f"{r}:{n}" for r, n in g["places"]),
+                                           "is_exception": g["is_exception"]} for g in duplicates],
+              ["length", "places", "is_exception"])
+    report, must = build_report(limits, files, functions, classes, duplicates, exception_paths)
+    (out_dir / "CodeMetrics_Report.md").write_text(report, encoding="utf-8")
+    must_count = sum(len(items) for items in must.values())
+    over_count = sum(len(items) for items in collect_over_limit(limits, files, functions, classes, duplicates).values())
     print(f"ファイル {len(files)} 個、関数 {len(functions)} 個、クラス {len(classes)} 個、重複 {len(duplicates)} 件")
+    print(f"基準を超えた項目 {over_count} 件: 解消が必要 {must_count} 件、例外（パスで分類） {over_count - must_count} 件")
     print(f"出力: {out_dir}")
+    if args.fail_on_violation and must_count > 0:
+        return 2
     return 0
 
 
