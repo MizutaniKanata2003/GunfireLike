@@ -481,8 +481,6 @@ T1,error,Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp,33,怯み・転倒
 T1,error,Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp,35,怯み・起き上がりから、別の動きへ戻る時の、補間の時間。単位は秒。反応の姿から、歩きへ、ゆっくり戻す。,
 T1,error,Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp,43,死亡後の保持の時間が過ぎてから、死体が消えるまでの時間。単位は秒。この間に、画素を市松状に徐々に抜い,
 B1,error,Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp,82,"if(AdvanceProjectile(projectile,input,collisionWorld,results",
-T1,error,Source/Scene/Common/Enemy/H/AreaTelegraph.h,26,範囲の中心から辺までの距離。範囲は、X・Z方向とも中心から±この値の正方形。単位はワールド距離単位。,
-T1,error,Source/Scene/Common/Enemy/H/AreaTelegraph.h,32,表示する板の厚み。単位はワールド距離単位。床と重なって見えなくならない薄さの仮値。,
 T4,error,Source/Scene/Common/Enemy/H/BossController.h,117,怯みでは、攻撃も移動も止まらない。ボスの死亡と、プレイヤーの死亡では、予告を取り消す。,
 N8,warn,Source/Scene/Common/Enemy/H/Enemy.h,210,m_enemyId,
 N8,warn,Source/Scene/Common/Enemy/H/Enemy.h,147,GetEnemyId,
@@ -652,11 +650,6 @@ B1,error,Source/Scene/GameScene/CPP/EconomyController.cpp,71,for(std::size_t slo
 C1,error,Source/Scene/GameScene/CPP/EconomyController.cpp,41,else{,
 C1,error,Source/Scene/GameScene/CPP/EconomyController.cpp,53,for(std::size_t slot_index = 0; slot_index < enemies.size();,
 C1,error,Source/Scene/GameScene/CPP/EconomyController.cpp,71,for(std::size_t slot_index = 0; slot_index < enemies.size();,
-C1,error,Source/Scene/GameScene/CPP/EffectController.cpp,137,for(std::size_t offset = 0; offset < m_effects.size(); ++off,
-C1,error,Source/Scene/GameScene/CPP/EffectController.cpp,161,if(effect.remainingSeconds <= 0.0f){,
-C1,error,Source/Scene/GameScene/CPP/EffectController.cpp,257,if(!pellet.didHit)continue;,
-C1,error,Source/Scene/GameScene/CPP/EffectController.cpp,278,for(const XMFLOAT3& direction : ns_DEFEAT_DIRECTIONS){,
-C1,error,Source/Scene/GameScene/CPP/EffectController.cpp,314,if(m_slideDustElapsedSeconds < ns_SLIDE_DUST_INTERVAL_SECOND,
 B1,error,Source/Scene/GameScene/CPP/GameHUD.cpp,133,if(state.reward.isSelecting){,
 B1,error,Source/Scene/GameScene/CPP/GameHUD.cpp,138,if(state.shop.isOpen){,
 C1,error,Source/Scene/GameScene/CPP/GameHUD.cpp,232,for(int card_index = 0; card_index < REWARD_LAYOUT::ns_CARD_,
@@ -728,7 +721,7 @@ U1,warn,Source/Scene/Common/Enemy/H/EnemyModelPlayback.h,48,ENEMY_CLIP_BLEND,他
 U1,warn,Source/Scene/Common/Enemy/H/EnemyWaveTable.h,24,ENEMY_SPAWN,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/Common/Player/H/PlayerController.h,29,PLAYER_MOVE_INPUT,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/Common/Player/H/PlayerController.h,44,PLAYER_MOTION,他のファイルに、名前の出現がない
-U1,warn,Source/Scene/GameScene/H/EffectController.h,32,EFFECT_SPAWN_PARAMS,他のファイルに、名前の出現がない
+U1,warn,Source/Scene/GameScene/H/EffectController.h,34,EFFECT_SPAWN_PARAMS,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/GameScene/H/GameHUD.h,26,HUD_VITALS_STATE,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/GameScene/H/GameHUD.h,40,HUD_AMMO_STATE,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/GameScene/H/GameHUD.h,58,HUD_REWARD_STATE,他のファイルに、名前の出現がない

@@ -5,7 +5,6 @@
 14,Source/Scene/ResultScene/H/ResultScene.h:20 | Source/Scene/TitleScene/H/TitleScene.h:20,0
 13,Source/Scene/GameScene/H/GameScene.h:18 | Source/Scene/ResultScene/H/ResultScene.h:11 | Source/Scene/TitleScene/H/TitleScene.h:11,0
 12,Source/Framework/3D/CPP/SkinnedAnimationLoader.cpp:32 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp:45 | Source/Framework/3D/CPP/StaticModelLoader.cpp:48,0
-11,Source/Scene/Common/Enemy/CPP/AreaTelegraph.cpp:15 | Source/Scene/GameScene/CPP/EffectController.cpp:98,0
 10,Source/Debug/CPP/GameDebugUi.cpp:18 | Source/Debug/CPP/GameDebugUi.cpp:54 | Source/Debug/CPP/GameDebugUi.cpp:82,1
 10,Source/Framework/3D/CPP/BasicColorPipeline.cpp:40 | Source/Framework/3D/CPP/ShadowLitPipeline.cpp:138,0
 10,Source/Framework/3D/CPP/SkinnedModelLoader.cpp:430 | Source/Framework/3D/CPP/StaticModelLoader.cpp:243,0

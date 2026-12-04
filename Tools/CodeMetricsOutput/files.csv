@@ -118,7 +118,7 @@ Source/Scene/Common/Combat/H/TimeScaleController.h,49,18,0
 Source/Scene/Common/Core/CPP/SceneManager.cpp,131,61,0
 Source/Scene/Common/Core/H/IScene.h,30,10,0
 Source/Scene/Common/Core/H/SceneManager.h,79,22,0
-Source/Scene/Common/Enemy/CPP/AreaTelegraph.cpp,107,54,0
+Source/Scene/Common/Enemy/CPP/AreaTelegraph.cpp,104,52,0
 Source/Scene/Common/Enemy/CPP/BossController.cpp,202,113,0
 Source/Scene/Common/Enemy/CPP/Enemy.cpp,483,267,0
 Source/Scene/Common/Enemy/CPP/EnemyController.cpp,485,274,0
@@ -126,7 +126,7 @@ Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp,70,44,0
 Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp,367,228,0
 Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp,336,190,0
 Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp,152,83,0
-Source/Scene/Common/Enemy/H/AreaTelegraph.h,90,30,0
+Source/Scene/Common/Enemy/H/AreaTelegraph.h,90,29,0
 Source/Scene/Common/Enemy/H/BossController.h,169,64,0
 Source/Scene/Common/Enemy/H/Enemy.h,225,78,0
 Source/Scene/Common/Enemy/H/EnemyAnimationTable.h,57,20,0
@@ -141,10 +141,12 @@ Source/Scene/Common/Enemy/H/EnemyProjectile.h,137,47,0
 Source/Scene/Common/Enemy/H/EnemyRangedBehavior.h,82,34,0
 Source/Scene/Common/Enemy/H/EnemyTable.h,73,27,0
 Source/Scene/Common/Enemy/H/EnemyWaveTable.h,96,48,0
+Source/Scene/Common/Object/CPP/CubeRendererRef.cpp,16,5,0
 Source/Scene/Common/Object/CPP/ModelRegistry.cpp,43,20,0
 Source/Scene/Common/Object/CPP/SceneObject.cpp,49,20,0
 Source/Scene/Common/Object/CPP/SceneObjectFactory.cpp,78,37,0
 Source/Scene/Common/Object/CPP/Transform.cpp,14,7,0
+Source/Scene/Common/Object/H/CubeRendererRef.h,38,17,0
 Source/Scene/Common/Object/H/ModelRegistry.h,48,14,0
 Source/Scene/Common/Object/H/ObjectConfig.h,38,10,0
 Source/Scene/Common/Object/H/SceneObject.h,60,16,0
@@ -181,7 +183,7 @@ Source/Scene/Common/Weapon/H/WeaponSystem.h,190,73,0
 Source/Scene/Common/Weapon/H/WeaponTable.h,125,47,0
 Source/Scene/Common/Weapon/H/WeaponUpgrade.h,88,42,0
 Source/Scene/GameScene/CPP/EconomyController.cpp,74,39,0
-Source/Scene/GameScene/CPP/EffectController.cpp,327,183,0
+Source/Scene/GameScene/CPP/EffectController.cpp,327,179,0
 Source/Scene/GameScene/CPP/GameHUD.cpp,305,170,0
 Source/Scene/GameScene/CPP/GameHUDScreenEffect.cpp,148,86,0
 Source/Scene/GameScene/CPP/GameHUDShop.cpp,284,157,0
@@ -195,7 +197,7 @@ Source/Scene/GameScene/CPP/SessionInitPlan.cpp,74,34,0
 Source/Scene/GameScene/CPP/ShopFlow.cpp,278,160,0
 Source/Scene/GameScene/CPP/WeaponView.cpp,315,183,0
 Source/Scene/GameScene/H/EconomyController.h,71,18,0
-Source/Scene/GameScene/H/EffectController.h,128,47,0
+Source/Scene/GameScene/H/EffectController.h,130,46,0
 Source/Scene/GameScene/H/GameHUD.h,234,79,0
 Source/Scene/GameScene/H/GameHUDScreenEffect.h,84,24,0
 Source/Scene/GameScene/H/GameHUDStyle.h,45,17,0

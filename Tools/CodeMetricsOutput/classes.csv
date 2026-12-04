@@ -153,6 +153,7 @@ Source/Scene/Common/Enemy/H/EnemyRangedBehavior.h,MOVE_REQUEST,41,3,3,0
 Source/Scene/Common/Enemy/H/EnemyTable.h,ENEMY_PARAMS,14,4,4,0
 Source/Scene/Common/Enemy/H/EnemyWaveTable.h,ENEMY_SPAWN,24,2,2,0
 Source/Scene/Common/Enemy/H/EnemyWaveTable.h,WAVE_DEFINITION,50,2,2,0
+Source/Scene/Common/Object/H/CubeRendererRef.h,CubeRendererRef,13,12,1,0
 Source/Scene/Common/Object/H/ModelRegistry.h,ModelRegistry,15,10,2,0
 Source/Scene/Common/Object/H/ObjectConfig.h,OBJECT_CONFIG,15,7,7,0
 Source/Scene/Common/Object/H/SceneObject.h,SceneObject,20,11,5,0
@@ -190,9 +191,9 @@ Source/Scene/Common/Weapon/H/WeaponSystem.h,WEAPON_UPDATE_REQUEST,59,3,3,0
 Source/Scene/Common/Weapon/H/WeaponSystem.h,WeaponSystem,70,48,9,0
 Source/Scene/Common/Weapon/H/WeaponTable.h,WEAPON_DATA,20,14,14,0
 Source/Scene/GameScene/H/EconomyController.h,EconomyController,23,14,3,0
-Source/Scene/GameScene/H/EffectController.h,EFFECT_SPAWN_PARAMS,32,5,5,0
-Source/Scene/GameScene/H/EffectController.h,EFFECT_STATE,102,6,6,0
-Source/Scene/GameScene/H/EffectController.h,EffectController,47,27,4,0
+Source/Scene/GameScene/H/EffectController.h,EFFECT_SPAWN_PARAMS,34,5,5,0
+Source/Scene/GameScene/H/EffectController.h,EFFECT_STATE,104,6,6,0
+Source/Scene/GameScene/H/EffectController.h,EffectController,49,27,4,0
 Source/Scene/GameScene/H/GameHUD.h,HUD_VITALS_STATE,26,3,3,0
 Source/Scene/GameScene/H/GameHUD.h,HUD_AMMO_STATE,40,5,5,0
 Source/Scene/GameScene/H/GameHUD.h,HUD_REWARD_STATE,58,3,3,0
