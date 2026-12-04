@@ -18,7 +18,7 @@
 //========= 前方宣言=========
 class GraphicsSystem;
 
-// ImGuiに依存せず文字を描くRenderer。公開名HudTextRendererは既存参照との互換性のため維持する。
+// ImGuiに依存せず文字を描くRenderer。
 class HUDTextRenderer final
 {
 public:
@@ -36,7 +36,7 @@ public:
   // Begin/End間にCanvas位置・倍率を変換して文字描画を登録する。文字列参照は保持しない。
   // text: 描くワイド文字列。空なら何もしない。DrawStringへc_str()を渡し、埋込NULLの独自検査はしない。
   // position: 基準Canvasの位置。左上原点、右向きX・下向きY。内部で倍率と中央寄せOffsetを適用する。
-  // color: RGBA色。外部型XMVECTORF32を維持し、値のclampや独自のAlpha加工は行わない。
+  // color: RGBA色。外部型XMVECTORF32で受け取り、値のclampや独自のAlpha加工は行わない。
   // scale: Font元サイズへ掛けるCanvas基準倍率。既定1は等倍指定で、描画時にさらにCanvas倍率が掛かる。
   // 必須Resource・登録Systemなし、空文字列、scale<=0、描画先寸法0では何もしない。Begin済みかは検証しない。
   void DrawText(const std::wstring& text,const XMFLOAT2& position,const XMVECTORF32& color,float scale = 1.0f);
@@ -44,7 +44,7 @@ public:
   //========= 計測関数=========
   // Font計測値に引数Scaleだけを掛ける。DrawTextと違いCanvas倍率を含まないため、実画面のpixel寸法とは区別する。
   // text: 計測する文字列。空なら(0,0)。MeasureStringへc_str()を渡す。
-  // scale: Font元寸法に掛ける倍率。0以下なら(0,0)、既定は1。追加の有限性検証は行わない。
+  // scale: Font元寸法に掛ける倍率。0以下なら(0,0)、既定は1。有限性の検証は行わない。
   // 戻り値: Canvas基準の幅・高さ。Font未生成なら(0,0)。System登録や描画区間の開始を必要としない。
   [[nodiscard]] XMFLOAT2 MeasureText(const std::wstring& text,float scale = 1.0f) const;
 
