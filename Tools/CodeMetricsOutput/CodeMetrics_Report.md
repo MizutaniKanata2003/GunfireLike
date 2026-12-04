@@ -62,7 +62,7 @@
 
 | 項目 | ファイル | 名前 | 内容 |
 |---|---|---|---|
-| 関数の行数 | Source/main.cpp | WinMain | 102行 |
+| 関数の行数 | Source/main.cpp | WinMain | 100行 |
 | クラス・構造体 | Source/Debug/H/GameDebugUI.h | GAME_DEBUG_INFO | 26行・26個 |
 | 重複 | Source/Debug/CPP/GameDebugUI.cpp:18<br>Source/Debug/CPP/GameDebugUI.cpp:54<br>Source/Debug/CPP/GameDebugUI.cpp:82 |  | 10行 |
 
@@ -77,22 +77,22 @@
 | F1 | error | タブ文字がある | 規約02の2節 | 0 | - |
 | F2 | error | 1行が180文字を超える | 規約02の2節 | 0 | - |
 | F3 | error | 関数の中に、連続した空行（2行以上）がある | 規約02の7節 | 0 | - |
-| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 65 | - |
-| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 203 | - |
-| C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 16 | - |
+| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 63 | - |
+| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 193 | - |
+| C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 12 | - |
 | I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 5 | - |
 | I2 | error | includeグループの見出しコメントがない | 規約02の3節 | 0 | - |
-| I3 | error | C++標準・Windows Headerの、用途コメントがない | 規約02の3節・9節 | 9 | - |
+| I3 | error | C++標準・Windows Headerの、用途コメントがない | 規約02の3節・9節 | 7 | - |
 | I4 | warn | 対応Header以外の、相対パスのinclude | 規約02の3節 | 2 | - |
 | H1 | warn | Getter・Setterに近い1文の関数を、cppに定義している | 規約02の8節 | 8 | - |
 | H2 | warn | Header内の関数に、制御構造または複数文がある | 規約02の8節 | 59 | - |
 | T1 | error | 暫定のコメント（仮値・調整する値・調整対象など） | 規約02の9節（2026-12-04に検査語を拡張） | 70 | - |
-| T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 40 | - |
-| T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 12 | - |
+| T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 33 | - |
+| T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 11 | - |
 | T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 10 | - |
 | T5 | warn | 工程名・タスクIDらしい記述のコメント | 規約02の9節（2026-12-03） | 5 | - |
 | T6 | warn | 将来の予定のコメント | 規約02の9節（2026-12-03） | 4 | - |
-| T7 | error | 13.10の範囲外で、例外を主張するコメント | 規約02の13.10 | 3 | - |
+| T7 | error | 13.10の範囲外で、例外を主張するコメント | 規約02の13.10 | 2 | - |
 | T8 | warn | 別プロジェクトの具体物・メートルの断定のコメント | 規約02の9節 | 8 | - |
 | N1 | error | 列挙型名が、アッパースネークケースでない | 規約03の2節 | 4 | - |
 | N2 | error | 列挙子が、e_ + アッパースネークケースでない | 規約03の2節 | 4 | - |
@@ -101,13 +101,13 @@
 | N5 | error | 関数・メソッド名が、アッパーキャメルケースでない | 規約03の2節 | 0 | - |
 | N6 | error | 名前付きnamespaceが、アッパースネークケースでない | 規約03の2節 | 1 | - |
 | N7 | error | namespace内の定数に、ns_ がない（または形が違う） | 規約03の2節 | 5 | - |
-| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 15 | - |
+| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 10 | - |
 | N9 | warn | 関数の引数名が、ローワーキャメルケースでない | 規約03の2節 | 0 | - |
 | U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 67 | - |
 | D1 | error | 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く） | 06の依存関係 | 1 | - |
 | D2 | info | Scene配下から、Debugへの依存（`#ifdef _DEBUG` の外） | 規約02の10節 | 0 | - |
 
-### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（65件）
+### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（63件）
 
 上位のファイル: `Source/Scene/GameScene/CPP/GameHUDShop.cpp` 6件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 5件、`Source/Scene/Common/Enemy/H/EnemyManager.h` 5件、`Source/Scene/Common/Shop/H/ShopController.h` 5件、`Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp` 4件
 
@@ -126,7 +126,7 @@
 | Source/Framework/Collision/CPP/CollisionMath.cpp | 190 | if(!ClipSlab(slab_x,interval) \|\| !ClipSlab(slab_y,interval)  |  |
 | Source/Framework/Collision/CPP/CollisionWorld.cpp | 178 | for(std::size_t index = 0; index < m_colliders.size(); ++ind |  |
 
-### C1 条件・繰り返しの直前に、コメントがない（203件）
+### C1 条件・繰り返しの直前に、コメントがない（193件）
 
 上位のファイル: `Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp` 25件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 23件、`Source/Scene/Common/Shop/H/ShopController.h` 22件、`Source/Framework/3D/CPP/SkinnedModelRenderer.cpp` 19件、`Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 19件
 
@@ -145,9 +145,9 @@
 | Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp | 182 | if(size.x <= 0.0f \|\| size.y <= 0.0f \|\| size.z <= 0.0f)return |  |
 | Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp | 210 | if(size.x <= 0.0f \|\| size.y <= 0.0f \|\| UVRepeat.x <= 0.0f \|\| |  |
 
-### C2 case・defaultの直前に、コメントがない（16件）
+### C2 case・defaultの直前に、コメントがない（12件）
 
-上位のファイル: `Source/Framework/3D/CPP/BasicMeshRenderer.cpp` 4件、`Source/main.cpp` 4件、`Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 4件、`Source/Scene/GameScene/CPP/GameHUDShop.cpp` 3件、`Source/Scene/GameScene/CPP/ShopFlow.cpp` 1件
+上位のファイル: `Source/Framework/3D/CPP/BasicMeshRenderer.cpp` 4件、`Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 4件、`Source/Scene/GameScene/CPP/GameHUDShop.cpp` 3件、`Source/Scene/GameScene/CPP/ShopFlow.cpp` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
@@ -155,14 +155,14 @@
 | Source/Framework/3D/CPP/BasicMeshRenderer.cpp | 190 | case TextureType::Wall: |  |
 | Source/Framework/3D/CPP/BasicMeshRenderer.cpp | 192 | case TextureType::Object: |  |
 | Source/Framework/3D/CPP/BasicMeshRenderer.cpp | 194 | case TextureType::Color: |  |
-| Source/main.cpp | 75 | case WM_SIZE: |  |
-| Source/main.cpp | 84 | case WM_IME_SETCONTEXT: |  |
-| Source/main.cpp | 88 | case WM_DESTROY: |  |
-| Source/main.cpp | 93 | default: |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 70 | case ENEMY_CLIP::e_WALK: |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 73 | case ENEMY_CLIP::e_HIT: |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 76 | case ENEMY_CLIP::e_DOWN: |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 79 | case ENEMY_CLIP::e_GET_UP: |  |
+| Source/Scene/GameScene/CPP/GameHUDShop.cpp | 64 | case SHOP_ROW_STATE::e_AVAILABLE: return L" " + std::to_wstr |  |
+| Source/Scene/GameScene/CPP/GameHUDShop.cpp | 84 | case SHOP_AMMO_STATE::e_AVAILABLE: return L" " + std::to_wst |  |
+| Source/Scene/GameScene/CPP/GameHUDShop.cpp | 102 | case SHOP_UPGRADE_STATE::e_AVAILABLE: return L" " + std::to_ |  |
+| Source/Scene/GameScene/CPP/ShopFlow.cpp | 71 | case SHOP_UPDATE_RESULT::e_PURCHASE_REQUESTED: ApplyPurchase |  |
 
 ### I1 includeの並びが、規約の順でない（5件）
 
@@ -176,9 +176,9 @@
 | Source/Framework/DirectX/H/MeshBuffers.h | 11 | cstddef | 順位3が、順位4の後にある |
 | Source/Framework/Etc/CPP/Logger.cpp | 9 | string | 順位3が、順位4の後にある |
 
-### I3 C++標準・Windows Headerの、用途コメントがない（9件）
+### I3 C++標準・Windows Headerの、用途コメントがない（7件）
 
-上位のファイル: `Source/Framework/Audio/CPP/AudioSystem.cpp` 3件、`Source/main.cpp` 2件、`Source/Scene/Common/Core/CPP/SceneManager.cpp` 2件、`Source/Framework/Audio/H/AudioSystem.h` 1件、`Source/Scene/Common/Core/H/SceneManager.h` 1件
+上位のファイル: `Source/Framework/Audio/CPP/AudioSystem.cpp` 3件、`Source/Scene/Common/Core/CPP/SceneManager.cpp` 2件、`Source/Framework/Audio/H/AudioSystem.h` 1件、`Source/Scene/Common/Core/H/SceneManager.h` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
@@ -186,8 +186,6 @@
 | Source/Framework/Audio/CPP/AudioSystem.cpp | 10 | exception |  |
 | Source/Framework/Audio/CPP/AudioSystem.cpp | 11 | memory |  |
 | Source/Framework/Audio/H/AudioSystem.h | 7 | memory |  |
-| Source/main.cpp | 6 | windows.h |  |
-| Source/main.cpp | 8 | objbase.h |  |
 | Source/Scene/Common/Core/CPP/SceneManager.cpp | 6 | memory |  |
 | Source/Scene/Common/Core/CPP/SceneManager.cpp | 7 | utility |  |
 | Source/Scene/Common/Core/H/SceneManager.h | 7 | memory |  |
@@ -203,12 +201,12 @@
 
 ### H1 Getter・Setterに近い1文の関数を、cppに定義している（8件）
 
-上位のファイル: `Source/Scene/Common/Stage/CPP/RoomController.cpp` 3件、`Source/Debug/CPP/ShadowDepthViewer.cpp` 1件、`Source/Scene/Common/Camera/CPP/CameraFovController.cpp` 1件、`Source/Scene/Common/Stage/CPP/StageController.cpp` 1件、`Source/Scene/ResultScene/CPP/ResultScene.cpp` 1件
+上位のファイル: `Source/Scene/Common/Stage/CPP/RoomController.cpp` 3件、`Source/Debug/CPP/ShadowDepthViewer.cpp` 1件、`Source/Scene/Common/Camera/CPP/CameraFOVController.cpp` 1件、`Source/Scene/Common/Stage/CPP/StageController.cpp` 1件、`Source/Scene/ResultScene/CPP/ResultScene.cpp` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
 | Source/Debug/CPP/ShadowDepthViewer.cpp | 61 | ShadowDepthViewer::IsValid |  |
-| Source/Scene/Common/Camera/CPP/CameraFovController.cpp | 29 | CameraFovController::Reset |  |
+| Source/Scene/Common/Camera/CPP/CameraFOVController.cpp | 29 | CameraFOVController::Reset |  |
 | Source/Scene/Common/Stage/CPP/RoomController.cpp | 63 | RoomController::GetRoomNumber |  |
 | Source/Scene/Common/Stage/CPP/RoomController.cpp | 69 | RoomController::GetWaveNumber |  |
 | Source/Scene/Common/Stage/CPP/RoomController.cpp | 75 | RoomController::GetPhase |  |
@@ -237,7 +235,7 @@
 
 ### T1 暫定のコメント（仮値・調整する値・調整対象など）（70件）
 
-上位のファイル: `Source/Scene/Common/Enemy/H/EnemyAnimationTable.h` 14件、`Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 10件、`Source/Scene/Common/Reward/H/RewardController.h` 7件、`Source/Scene/GameScene/CPP/GameHUDScreenEffect.cpp` 6件、`Source/Scene/Common/Camera/CPP/CameraFovController.cpp` 5件
+上位のファイル: `Source/Scene/Common/Enemy/H/EnemyAnimationTable.h` 14件、`Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 10件、`Source/Scene/Common/Reward/H/RewardController.h` 7件、`Source/Scene/GameScene/CPP/GameHUDScreenEffect.cpp` 6件、`Source/Scene/Common/Camera/CPP/CameraFOVController.cpp` 5件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
@@ -247,16 +245,16 @@
 | Source/Framework/Input/H/FPSCamera.h | 21 | 既定値は、D1より前の固定値（企画書で未確定の仮値）と同じ。 |  |
 | Source/Framework/SceneParts/CPP/LoadingScreen.cpp | 3 | 読込の工程の順次の実行、表示の進み具合の更新、確認待ちの完了判定、右下のバーと文字の描画を実装する。 |  |
 | Source/Framework/SceneParts/CPP/LoadingScreen.cpp | 15 | 読込の画面の画像・配置・動きの数値をまとめる。見た目を確認して調整する仮値。 |  |
-| Source/Scene/Common/Camera/CPP/CameraFovController.cpp | 14 | 構えている時の垂直方向の視野角。単位は度。通常より狭くして、拡大して見える。企画書で未確定の仮値。 |  |
-| Source/Scene/Common/Camera/CPP/CameraFovController.cpp | 16 | ダッシュ中の垂直方向の視野角。単位は度。通常より広くして、速さを出す。仮値。 |  |
-| Source/Scene/Common/Camera/CPP/CameraFovController.cpp | 18 | スライディング中の垂直方向の視野角。単位は度。ダッシュよりさらに広くして、滑る速さと低さを出し、しゃ |  |
-| Source/Scene/Common/Camera/CPP/CameraFovController.cpp | 20 | しゃがみ中の垂直方向の視野角。単位は度。通常より少し狭くして、慎重な状態を示し、スライディングとの違 |  |
-| Source/Scene/Common/Camera/CPP/CameraFovController.cpp | 22 | 視野角が目標値へ近づく速さ。1秒あたりに差の何倍を縮めるかを表し、大きいほど速い。仮値。 |  |
-| Source/Scene/Common/Camera/H/CameraFovController.h | 4 | 視野角の値を保持するだけで、投影行列の生成・Clip面の距離・描画は担当しない。数値は企画書で未確定 |  |
+| Source/Scene/Common/Camera/CPP/CameraFOVController.cpp | 14 | 構えている時の垂直方向の視野角。単位は度。通常より狭くして、拡大して見える。企画書で未確定の仮値。 |  |
+| Source/Scene/Common/Camera/CPP/CameraFOVController.cpp | 16 | ダッシュ中の垂直方向の視野角。単位は度。通常より広くして、速さを出す。仮値。 |  |
+| Source/Scene/Common/Camera/CPP/CameraFOVController.cpp | 18 | スライディング中の垂直方向の視野角。単位は度。ダッシュよりさらに広くして、滑る速さと低さを出し、しゃ |  |
+| Source/Scene/Common/Camera/CPP/CameraFOVController.cpp | 20 | しゃがみ中の垂直方向の視野角。単位は度。通常より少し狭くして、慎重な状態を示し、スライディングとの違 |  |
+| Source/Scene/Common/Camera/CPP/CameraFOVController.cpp | 22 | 視野角が目標値へ近づく速さ。1秒あたりに差の何倍を縮めるかを表し、大きいほど速い。仮値。 |  |
+| Source/Scene/Common/Camera/H/CameraFOVController.h | 4 | 視野角の値を保持するだけで、投影行列の生成・Clip面の距離・描画は担当しない。数値は企画書で未確定 |  |
 
-### T2 既存維持・互換性のための維持を書くコメント（40件）
+### T2 既存維持・互換性のための維持を書くコメント（33件）
 
-上位のファイル: `Source/main.cpp` 7件、`Source/Framework/Etc/H/AppConfig.h` 5件、`Source/Framework/2D/H/HUDCanvas.h` 3件、`Source/Framework/2D/CPP/HudRenderer.cpp` 2件、`Source/Framework/Audio/CPP/AudioSystem.cpp` 2件
+上位のファイル: `Source/Framework/Etc/H/AppConfig.h` 5件、`Source/Framework/2D/H/HUDCanvas.h` 3件、`Source/Framework/2D/CPP/HudRenderer.cpp` 2件、`Source/Framework/Audio/CPP/AudioSystem.cpp` 2件、`Source/Framework/Audio/H/AudioSystem.h` 2件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
@@ -273,7 +271,7 @@
 | Source/Framework/Audio/CPP/AudioSystem.cpp | 4 | 公開再生名と、音量・パス・例外処理・解放順は既存のまま維持する。 |  |
 | Source/Framework/Audio/CPP/AudioSystem.cpp | 169 | Engine更新がfalseなら既存どおりResetを試行し、戻り値による追加分岐は行わない。 |  |
 
-### T3 今回は行わない・新しい処理は追加しない旨の宣言のコメント（12件）
+### T3 今回は行わない・新しい処理は追加しない旨の宣言のコメント（11件）
 
 上位のファイル: `Source/Framework/DirectX/CPP/GraphicsSystem.cpp` 2件、`Source/Framework/2D/H/HUDSpriteRenderer.h` 1件、`Source/Framework/2D/H/HUDTextRenderer.h` 1件、`Source/Framework/3D/H/BasicMeshRenderer.h` 1件、`Source/Framework/DirectX/CPP/MeshBuffers.cpp` 1件
 
@@ -290,7 +288,6 @@
 | Source/Framework/Input/CPP/FpsCamera.cpp | 115 | Z: Yaw=0かつPitch=0で+Zを向く。追加の正規化は行わない。 |  |
 | Source/Framework/SceneParts/CPP/FadeOverlay.cpp | 94 | 比率0で透明、1で黒となる線形の変化。イージング等の新しい式は追加しない。 |  |
 | Source/Framework/SceneParts/H/FadeOverlay.h | 31 | duration: 指定する秒数。std::maxで最小0.01秒を適用する。値の追加の有限性検証は |  |
-| Source/main.cpp | 153 | Windowを入力先として登録する。以後の失敗経路にも、新しい終了呼出は追加しない。 |  |
 
 ### T4 経緯・作成過程のコメント（10件）
 
@@ -332,15 +329,14 @@
 | Source/Framework/Etc/H/AppConfig.h | 11 | 今回は改名せず、namespaceのアッパースネークケース化と定数のns_追加は参照更新を伴う別工程 |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 15 | プレイヤーに発覚する距離。単位はワールド距離単位。この距離の内にいる間は、移動の動きを再生する。現在 |  |
 
-### T7 13.10の範囲外で、例外を主張するコメント（3件）
+### T7 13.10の範囲外で、例外を主張するコメント（2件）
 
-上位のファイル: `Source/Debug/CPP/GameDebugUI.cpp` 1件、`Source/Debug/H/GameDebugUI.h` 1件、`Source/main.cpp` 1件
+上位のファイル: `Source/Debug/CPP/GameDebugUI.cpp` 1件、`Source/Debug/H/GameDebugUI.h` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
 | Source/Debug/CPP/GameDebugUI.cpp | 9 | 3つの関数は、列挙型の値ごとにcaseで名前を返す同じ形になり、重複として検出されるが、例外とする（ |  |
 | Source/Debug/H/GameDebugUI.h | 15 | 13.3の例外：デバッグ表示の値を運ぶだけの構造体で、振る舞いを持たない。メンバーは26個で15個を |  |
-| Source/main.cpp | 101 | 13.1の例外：COM・Class登録・Window生成・Graphics・Audio・ImGuiの |  |
 
 ### T8 別プロジェクトの具体物・メートルの断定のコメント（8件）
 
@@ -408,24 +404,22 @@
 | Source/Framework/Etc/H/AppConfig.h | 25 | WINDOW_TITLE | Config |
 | Source/Framework/Etc/H/AppConfig.h | 32 | MAX_DELTA_TIME | Config |
 
-### N8 略語（規約03の3節の一覧）が、大文字で維持されていない（15件）
+### N8 略語（規約03の3節の一覧）が、大文字で維持されていない（10件）
 
-上位のファイル: `Source/Scene/Common/Camera/H/CameraFovController.h` 3件、`Source/Scene/Common/Enemy/H/Enemy.h` 2件、`Source/Scene/Common/Player/H/PlayerSuite.h` 2件、`Source/Scene/GameScene/H/GameHUD.h` 2件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 1件
+上位のファイル: `Source/Scene/Common/Enemy/H/Enemy.h` 2件、`Source/Scene/GameScene/H/GameHUD.h` 2件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 1件、`Source/Scene/Common/Enemy/H/EnemyModelPlayback.h` 1件、`Source/Scene/Common/UI/H/UiButton.h` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Scene/Common/Camera/H/CameraFovController.h | 11 | CameraFovController |  |
-| Source/Scene/Common/Camera/H/CameraFovController.h | 31 | m_fovDegrees |  |
-| Source/Scene/Common/Camera/H/CameraFovController.h | 26 | GetFovDegrees |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 261 | enemyId | EnemyModelLibrary::TryGetAppearance |
 | Source/Scene/Common/Enemy/H/Enemy.h | 210 | m_enemyId |  |
 | Source/Scene/Common/Enemy/H/Enemy.h | 147 | GetEnemyId |  |
 | Source/Scene/Common/Enemy/H/EnemyModelPlayback.h | 27 | enemyId |  |
-| Source/Scene/Common/Player/H/PlayerSuite.h | 114 | m_cameraFov |  |
-| Source/Scene/Common/Player/H/PlayerSuite.h | 91 | GetFovDegrees |  |
 | Source/Scene/Common/UI/H/UiButton.h | 11 | UiButton |  |
 | Source/Scene/GameScene/CPP/WeaponView.cpp | 213 | DrawTuningUi |  |
 | Source/Scene/GameScene/H/GameHUD.h | 215 | m_hpFrameTexture |  |
+| Source/Scene/GameScene/H/GameHUD.h | 217 | m_hpFillTexture |  |
+| Source/Scene/GameScene/H/GameHUDScreenEffect.h | 65 | m_lowHpWarningTexture |  |
+| Source/Scene/GameScene/H/WeaponView.h | 59 | DrawTuningUi |  |
 
 ### U1 使用箇所のない可能性（要確認。全検索で確かめる）（67件）
 

@@ -381,11 +381,11 @@ Source/Framework/SceneParts/H/FadeOverlay.h,IsFadeOutFinished,48,1,0,0,0
 Source/Framework/SceneParts/H/LoadingScreen.h,GetState,79,1,0,0,0
 Source/Framework/SceneParts/H/LoadingScreen.h,IsFinished,81,1,0,0,0
 Source/Framework/SceneParts/H/LoadingScreen.h,HasFailed,83,1,0,0,0
-Source/main.cpp,WindowProcedure,56,25,2,4,1
-Source/main.cpp,WinMain,110,102,3,4,1
-Source/Scene/Common/Camera/CPP/CameraFovController.cpp,CameraFovController::Reset,29,1,0,0,0
-Source/Scene/Common/Camera/CPP/CameraFovController.cpp,CameraFovController::Update,36,15,1,3,0
-Source/Scene/Common/Camera/H/CameraFovController.h,GetFovDegrees,26,1,0,0,0
+Source/main.cpp,WindowProcedure,56,22,2,4,1
+Source/main.cpp,WinMain,108,100,2,4,1
+Source/Scene/Common/Camera/CPP/CameraFOVController.cpp,CameraFOVController::Reset,29,1,0,0,0
+Source/Scene/Common/Camera/CPP/CameraFOVController.cpp,CameraFOVController::Update,36,15,1,3,0
+Source/Scene/Common/Camera/H/CameraFOVController.h,GetFOVDegrees,26,1,0,0,0
 Source/Scene/Common/Combat/CPP/CombatResolver.cpp,CombatResolver::IsEnemyInMeleeReach,15,10,0,3,0
 Source/Scene/Common/Combat/CPP/JustDodgeJudge.cpp,JustDodgeJudge::Initialize,18,2,0,0,0
 Source/Scene/Common/Combat/CPP/JustDodgeJudge.cpp,JustDodgeJudge::StartIncomingAttack,25,2,0,1,0
@@ -646,7 +646,7 @@ Source/Scene/Common/Player/H/PlayerSuite.h,GetHealItems,83,1,0,0,0
 Source/Scene/Common/Player/H/PlayerSuite.h,GetPlayerCombat,85,1,0,0,0
 Source/Scene/Common/Player/H/PlayerSuite.h,GetShotController,87,1,0,0,0
 Source/Scene/Common/Player/H/PlayerSuite.h,GetCamera,89,1,0,0,0
-Source/Scene/Common/Player/H/PlayerSuite.h,GetFovDegrees,91,1,0,0,0
+Source/Scene/Common/Player/H/PlayerSuite.h,GetFOVDegrees,91,1,0,0,0
 Source/Scene/Common/Player/H/Wallet.h,GetKillReward,32,3,0,1,0
 Source/Scene/Common/Player/H/Wallet.h,Initialize,48,1,0,1,0
 Source/Scene/Common/Player/H/Wallet.h,Add,56,2,0,1,0
