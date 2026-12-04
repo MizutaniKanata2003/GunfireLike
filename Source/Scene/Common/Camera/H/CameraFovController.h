@@ -7,7 +7,7 @@
 #include "Scene/Common/Player/H/PlayerController.h"
 
 // 視野角の補間を行う。
-class CameraFovController final
+class CameraFOVController final
 {
 public:
   //========= 初期化関数=========
@@ -23,10 +23,10 @@ public:
 
   //========= Getter関数=========
   // 現在の垂直方向の視野角を返す。単位は度。投影行列の生成時にラジアンへ変換する。
-  [[nodiscard]] float GetFovDegrees() const { return m_fovDegrees; }
+  [[nodiscard]] float GetFOVDegrees() const { return m_FOVDegrees; }
 
 private:
   //========= 視野角の状態=========
   // 現在の視野角。単位は度。動作の状態に応じた目標値へ滑らかに近づく。
-  float m_fovDegrees{};
+  float m_FOVDegrees{};
 };

@@ -126,7 +126,7 @@
     <ClCompile Include="Source\Scene\Common\Stage\CPP\RoomController.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Scene\Common\Camera\CPP\CameraFovController.cpp">
+    <ClCompile Include="Source\Scene\Common\Camera\CPP\CameraFOVController.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Source\Scene\Common\Combat\CPP\CombatResolver.cpp">
@@ -431,7 +431,7 @@
     <ClInclude Include="Source\Scene\Common\Object\H\ObjectConfig.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Scene\Common\Camera\H\CameraFovController.h">
+    <ClInclude Include="Source\Scene\Common\Camera\H\CameraFOVController.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Source\Scene\Common\Combat\H\CombatResolver.h">

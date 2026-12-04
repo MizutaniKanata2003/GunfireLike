@@ -131,11 +131,7 @@ B1,error,Source/Framework/Collision/CPP/CollisionMath.cpp,78,if(slab_far < inter
 B1,error,Source/Framework/Collision/CPP/CollisionMath.cpp,190,"if(!ClipSlab(slab_x,interval) || !ClipSlab(slab_y,interval) ",
 T1,error,Source/Framework/Collision/CPP/CollisionMath.cpp,40,最後に入口を更新した軸の番号。未確定は-1。入口を更新した場合だけ書き換える。,
 T1,error,Source/Framework/Collision/CPP/CollisionMath.cpp,179,重なる区間の初期値。入口は始点（距離0）、出口は最大距離。入口の面は未確定（軸番号-1、向き0）にす,
-N8,warn,Source/Framework/Collision/CPP/CollisionResolver.cpp,26,aabb,CollisionResolver::PushOutSphereFromAABB
 B1,error,Source/Framework/Collision/CPP/CollisionWorld.cpp,178,for(std::size_t index = 0; index < m_colliders.size(); ++ind,
-N8,warn,Source/Framework/Collision/CPP/CollisionWorld.cpp,28,aabb,CollisionWorld::AddAABB
-N8,warn,Source/Framework/Collision/CPP/CollisionWorld.cpp,79,aabb,CollisionWorld::UpdateAABB
-N8,warn,Source/Framework/Collision/H/CollisionShapes.h,121,aabb,
 C1,error,Source/Framework/DirectX/CPP/GraphicsSystem.cpp,119,if(SUCCEEDED(m_context.As(&context_1))){,
 C1,error,Source/Framework/DirectX/CPP/GraphicsSystem.cpp,124,else{,
 T3,warn,Source/Framework/DirectX/CPP/GraphicsSystem.cpp,62,要求は11_0の1要素。別Levelへの新しい分岐は追加しない。,
@@ -197,11 +193,10 @@ T4,error,Source/Framework/Input/CPP/FpsCamera.cpp,22,±90度を超える視線�
 T3,warn,Source/Framework/Input/CPP/FpsCamera.cpp,115,Z: Yaw=0かつPitch=0で+Zを向く。追加の正規化は行わない。,
 T2,error,Source/Framework/Input/CPP/FpsCamera.cpp,128,外積は視線が上方向と平行な場合に長さ0になる。既存Pitch制限を維持し、特別な退避方向は追加しない,
 T2,error,Source/Framework/Input/CPP/InputSystem.cpp,4,Raw Inputへの切替、API失敗の復旧、差分計算法の変更は行わず、既存の処理順と副作用を説明す,
-T2,error,Source/Framework/Input/CPP/InputSystem.cpp,74,中央へ戻す操作に伴う通知も特別扱いせず、FpsCameraによる消費まで累積する既存方式を維持する。,
-T1,error,Source/Framework/Input/H/FpsCamera.h,21,既定値は、D1より前の固定値（企画書で未確定の仮値）と同じ。,
-T5,warn,Source/Framework/Input/H/FpsCamera.h,21,既定値は、D1より前の固定値（企画書で未確定の仮値）と同じ。,
-T2,error,Source/Framework/Input/H/FpsCamera.h,46,マウス入力で視線方向を更新するカメラ。公開クラス名は既存参照との互換性のため維持する。,
-N8,warn,Source/Framework/Input/H/FpsCamera.h,48,FpsCamera,
+T2,error,Source/Framework/Input/CPP/InputSystem.cpp,74,中央へ戻す操作に伴う通知も特別扱いせず、FPSCameraによる消費まで累積する既存方式を維持する。,
+T1,error,Source/Framework/Input/H/FPSCamera.h,21,既定値は、D1より前の固定値（企画書で未確定の仮値）と同じ。,
+T5,warn,Source/Framework/Input/H/FPSCamera.h,21,既定値は、D1より前の固定値（企画書で未確定の仮値）と同じ。,
+T2,error,Source/Framework/Input/H/FPSCamera.h,46,マウス入力で視線方向を更新するカメラ。公開クラス名は既存参照との互換性のため維持する。,
 H2,warn,Source/Framework/Input/H/InputSystem.h,55,GetCursorClientPosition,
 T2,error,Source/Framework/SceneParts/CPP/FadeOverlay.cpp,4,既存の数値・計算式を維持し、Scene切替や入力制御は追加しない。,
 T3,warn,Source/Framework/SceneParts/CPP/FadeOverlay.cpp,94,比率0で透明、1で黒となる線形の変化。イージング等の新しい式は追加しない。,

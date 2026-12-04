@@ -30,7 +30,7 @@ void PlayerSuite::Initialize()
   m_healItems.Initialize(COMBAT_TABLE::ns_HEAL_INITIAL_COUNT,COMBAT_TABLE::ns_HEAL_MAX_COUNT);
   m_FPSCamera = FPSCamera{};
   m_shotController.Reset();
-  m_cameraFov.Reset();
+  m_cameraFOV.Reset();
 
   // 戦闘の状態と、動作の記録を既定へ戻す。
   m_playerCombat.Reset();
@@ -124,7 +124,7 @@ void PlayerSuite::UpdateView(float deltaTime)
   m_previousActionState = action_state;
 
   // 動作の状態と構えに応じた視野角の目標値へ、滑らかに近づける。
-  m_cameraFov.Update(deltaTime,action_state,m_playerController.IsAiming());
+  m_cameraFOV.Update(deltaTime,action_state,m_playerController.IsAiming());
 }
 
 // 殴打・接触・回復・射撃を更新する。

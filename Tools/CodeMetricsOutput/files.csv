@@ -96,7 +96,7 @@ Source/Framework/Etc/H/Logger.h,46,22,0
 Source/Framework/Etc/H/MathTypes.h,160,58,0
 Source/Framework/Input/CPP/FpsCamera.cpp,144,70,0
 Source/Framework/Input/CPP/InputSystem.cpp,180,99,0
-Source/Framework/Input/H/FpsCamera.h,117,43,0
+Source/Framework/Input/H/FPSCamera.h,117,43,0
 Source/Framework/Input/H/InputSystem.h,97,35,0
 Source/Framework/SceneParts/CPP/FadeOverlay.cpp,127,63,0
 Source/Framework/SceneParts/CPP/LoadingScreen.cpp,214,123,0

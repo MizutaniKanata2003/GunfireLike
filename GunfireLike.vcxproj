@@ -263,7 +263,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClCompile Include="Source\Scene\Common\Player\CPP\PlayerSuite.cpp" />
     <ClCompile Include="Source\Scene\Common\Stage\CPP\ExitDoor.cpp" />
     <ClCompile Include="Source\Scene\Common\Stage\CPP\RoomController.cpp" />
-    <ClCompile Include="Source\Scene\Common\Camera\CPP\CameraFovController.cpp" />
+    <ClCompile Include="Source\Scene\Common\Camera\CPP\CameraFOVController.cpp" />
     <ClCompile Include="Source\Scene\Common\Combat\CPP\CombatResolver.cpp" />
     <ClCompile Include="Source\Scene\Common\Combat\CPP\JustDodgeJudge.cpp" />
     <ClCompile Include="Source\Scene\Common\Stage\CPP\StageController.cpp" />
@@ -385,7 +385,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClInclude Include="Source\Scene\Common\UI\H\UiButton.h" />
     <ClInclude Include="Source\Scene\Common\Stage\H\ExitDoor.h" />
     <ClInclude Include="Source\Scene\Common\Object\H\ObjectConfig.h" />
-    <ClInclude Include="Source\Scene\Common\Camera\H\CameraFovController.h" />
+    <ClInclude Include="Source\Scene\Common\Camera\H\CameraFOVController.h" />
     <ClInclude Include="Source\Scene\Common\Combat\H\CombatResolver.h" />
     <ClInclude Include="Source\Scene\Common\Combat\H\CombatTable.h" />
     <ClInclude Include="Source\Scene\Common\Combat\H\JustDodgeJudge.h" />

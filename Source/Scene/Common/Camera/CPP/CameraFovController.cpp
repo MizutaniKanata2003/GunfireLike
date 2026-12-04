@@ -1,4 +1,4 @@
-﻿#include "../H/CameraFovController.h"
+﻿#include "../H/CameraFOVController.h"
 
 // 動作の状態に応じた視野角の目標値の選択と、現在の視野角の補間を実装する。
 
@@ -25,34 +25,34 @@ namespace
 
 //========= 初期化関数=========
 // 現在の視野角を、通常時の値へ戻す。
-void CameraFovController::Reset()
+void CameraFOVController::Reset()
 {
-  m_fovDegrees = ns_FOV_DEGREES;
+  m_FOVDegrees = ns_FOV_DEGREES;
 }
 
 //========= 更新関数=========
 // 動作の状態に応じた視野角の目標値へ、滑らかに近づける。
-void CameraFovController::Update(float deltaTime,PLAYER_ACTION_STATE actionState,bool isAiming)
+void CameraFOVController::Update(float deltaTime,PLAYER_ACTION_STATE actionState,bool isAiming)
 {
   // 動作の状態に応じた視野角の目標値へ、滑らかに近づける。スライディングが最も広く、次にダッシュ。構えは狭く、しゃがみは少し狭い。それ以外は通常。
   // 1回の更新で差を超えないよう、近づく割合は1以下に制限する。
-  float target_fov_degrees = ns_FOV_DEGREES;
+  float target_FOV_degrees = ns_FOV_DEGREES;
   // スライディング中は、視野角を最も広げる。
   if(actionState == PLAYER_ACTION_STATE::e_SLIDE){
-    target_fov_degrees = ns_SLIDE_FOV_DEGREES;
+    target_FOV_degrees = ns_SLIDE_FOV_DEGREES;
   }
   // ダッシュ中は、視野角を広げる。
   else if(actionState == PLAYER_ACTION_STATE::e_DASH){
-    target_fov_degrees = ns_DASH_FOV_DEGREES;
+    target_FOV_degrees = ns_DASH_FOV_DEGREES;
   }
   // 構えている間は、視野角を狭める。しゃがみ中でも、構えを優先する。
   else if(isAiming){
-    target_fov_degrees = ns_AIM_FOV_DEGREES;
+    target_FOV_degrees = ns_AIM_FOV_DEGREES;
   }
   // しゃがみ中は、視野角を少し狭める。
   else if(actionState == PLAYER_ACTION_STATE::e_CROUCH){
-    target_fov_degrees = ns_CROUCH_FOV_DEGREES;
+    target_FOV_degrees = ns_CROUCH_FOV_DEGREES;
   }
-  const float fov_blend = std::min(1.0f,ns_FOV_SMOOTHING_RATE * deltaTime);
-  m_fovDegrees += (target_fov_degrees - m_fovDegrees) * fov_blend;
+  const float FOV_blend = std::min(1.0f,ns_FOV_SMOOTHING_RATE * deltaTime);
+  m_FOVDegrees += (target_FOV_degrees - m_FOVDegrees) * FOV_blend;
 }

@@ -101,7 +101,7 @@
 | N5 | error | 関数・メソッド名が、アッパーキャメルケースでない | 規約03の2節 | 0 | - |
 | N6 | error | 名前付きnamespaceが、アッパースネークケースでない | 規約03の2節 | 1 | - |
 | N7 | error | namespace内の定数に、ns_ がない（または形が違う） | 規約03の2節 | 5 | - |
-| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 20 | - |
+| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 15 | - |
 | N9 | warn | 関数の引数名が、ローワーキャメルケースでない | 規約03の2節 | 0 | - |
 | U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 67 | - |
 | D1 | error | 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く） | 06の依存関係 | 1 | - |
@@ -244,7 +244,7 @@
 | Source/Framework/Collision/CPP/CollisionMath.cpp | 40 | 最後に入口を更新した軸の番号。未確定は-1。入口を更新した場合だけ書き換える。 |  |
 | Source/Framework/Collision/CPP/CollisionMath.cpp | 179 | 重なる区間の初期値。入口は始点（距離0）、出口は最大距離。入口の面は未確定（軸番号-1、向き0）にす |  |
 | Source/Framework/Etc/H/FrameMonitor.h | 40 | この値より低いFPSに相当する長いフレーム（1000 / この値 ミリ秒より長いフレーム）を、低FP |  |
-| Source/Framework/Input/H/FpsCamera.h | 21 | 既定値は、D1より前の固定値（企画書で未確定の仮値）と同じ。 |  |
+| Source/Framework/Input/H/FPSCamera.h | 21 | 既定値は、D1より前の固定値（企画書で未確定の仮値）と同じ。 |  |
 | Source/Framework/SceneParts/CPP/LoadingScreen.cpp | 3 | 読込の工程の順次の実行、表示の進み具合の更新、確認待ちの完了判定、右下のバーと文字の描画を実装する。 |  |
 | Source/Framework/SceneParts/CPP/LoadingScreen.cpp | 15 | 読込の画面の画像・配置・動きの数値をまとめる。見た目を確認して調整する仮値。 |  |
 | Source/Scene/Common/Camera/CPP/CameraFovController.cpp | 14 | 構えている時の垂直方向の視野角。単位は度。通常より狭くして、拡大して見える。企画書で未確定の仮値。 |  |
@@ -311,11 +311,11 @@
 
 ### T5 工程名・タスクIDらしい記述のコメント（5件）
 
-上位のファイル: `Source/Scene/Common/Weapon/H/WeaponTable.h` 2件、`Source/Framework/Input/H/FpsCamera.h` 1件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 1件、`Source/Scene/Common/Enemy/H/EnemyAnimationTable.h` 1件
+上位のファイル: `Source/Scene/Common/Weapon/H/WeaponTable.h` 2件、`Source/Framework/Input/H/FPSCamera.h` 1件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 1件、`Source/Scene/Common/Enemy/H/EnemyAnimationTable.h` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Framework/Input/H/FpsCamera.h | 21 | 既定値は、D1より前の固定値（企画書で未確定の仮値）と同じ。 |  |
+| Source/Framework/Input/H/FPSCamera.h | 21 | 既定値は、D1より前の固定値（企画書で未確定の仮値）と同じ。 |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 43 | モデル空間での、モデルの正面の向きのZ成分。モデルは-Zを向く（H8dの実測）。足が体に対して後ろへ |  |
 | Source/Scene/Common/Enemy/H/EnemyAnimationTable.h | 47 | 死亡の動きが終わった後に、倒れたままの最後のポーズを見せ続ける時間。単位は秒。過ぎたら、描画をやめる |  |
 | Source/Scene/Common/Weapon/H/WeaponTable.h | 71 | 反動の体感を調整する値を、ここへ集める。基準の値は、D1より前の固定値（1.0が基準）。武器の追加や |  |
@@ -408,17 +408,12 @@
 | Source/Framework/Etc/H/AppConfig.h | 25 | WINDOW_TITLE | Config |
 | Source/Framework/Etc/H/AppConfig.h | 32 | MAX_DELTA_TIME | Config |
 
-### N8 略語（規約03の3節の一覧）が、大文字で維持されていない（20件）
+### N8 略語（規約03の3節の一覧）が、大文字で維持されていない（15件）
 
-上位のファイル: `Source/Scene/Common/Camera/H/CameraFovController.h` 3件、`Source/Framework/Collision/CPP/CollisionWorld.cpp` 2件、`Source/Scene/Common/Enemy/H/Enemy.h` 2件、`Source/Scene/Common/Player/H/PlayerSuite.h` 2件、`Source/Scene/GameScene/H/GameHUD.h` 2件
+上位のファイル: `Source/Scene/Common/Camera/H/CameraFovController.h` 3件、`Source/Scene/Common/Enemy/H/Enemy.h` 2件、`Source/Scene/Common/Player/H/PlayerSuite.h` 2件、`Source/Scene/GameScene/H/GameHUD.h` 2件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Framework/Collision/CPP/CollisionResolver.cpp | 26 | aabb | CollisionResolver::PushOutSphereFromAABB |
-| Source/Framework/Collision/CPP/CollisionWorld.cpp | 28 | aabb | CollisionWorld::AddAABB |
-| Source/Framework/Collision/CPP/CollisionWorld.cpp | 79 | aabb | CollisionWorld::UpdateAABB |
-| Source/Framework/Collision/H/CollisionShapes.h | 121 | aabb |  |
-| Source/Framework/Input/H/FpsCamera.h | 48 | FpsCamera |  |
 | Source/Scene/Common/Camera/H/CameraFovController.h | 11 | CameraFovController |  |
 | Source/Scene/Common/Camera/H/CameraFovController.h | 31 | m_fovDegrees |  |
 | Source/Scene/Common/Camera/H/CameraFovController.h | 26 | GetFovDegrees |  |
@@ -426,6 +421,11 @@
 | Source/Scene/Common/Enemy/H/Enemy.h | 210 | m_enemyId |  |
 | Source/Scene/Common/Enemy/H/Enemy.h | 147 | GetEnemyId |  |
 | Source/Scene/Common/Enemy/H/EnemyModelPlayback.h | 27 | enemyId |  |
+| Source/Scene/Common/Player/H/PlayerSuite.h | 114 | m_cameraFov |  |
+| Source/Scene/Common/Player/H/PlayerSuite.h | 91 | GetFovDegrees |  |
+| Source/Scene/Common/UI/H/UiButton.h | 11 | UiButton |  |
+| Source/Scene/GameScene/CPP/WeaponView.cpp | 213 | DrawTuningUi |  |
+| Source/Scene/GameScene/H/GameHUD.h | 215 | m_hpFrameTexture |  |
 
 ### U1 使用箇所のない可能性（要確認。全検索で確かめる）（67件）
 

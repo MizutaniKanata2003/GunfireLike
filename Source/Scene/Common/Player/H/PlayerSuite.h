@@ -11,7 +11,7 @@
 #include "Framework/Input/H/FPSCamera.h"
 
 //========= Scene インクルード=========
-#include "Scene/Common/Camera/H/CameraFovController.h"
+#include "Scene/Common/Camera/H/CameraFOVController.h"
 #include "Scene/Common/Combat/H/PlayerCombatController.h"
 #include "Scene/Common/Player/H/HealItems.h"
 #include "Scene/Common/Player/H/PlayerController.h"
@@ -88,7 +88,7 @@ public:
   // カメラの参照を返す。描画のView行列とCollision可視化が使う。戻り値の参照は、このPlayerSuiteの寿命を超えて保持しない。
   [[nodiscard]] FPSCamera& GetCamera() { return m_FPSCamera; }
   // 現在の垂直方向の視野角を返す。単位は度。
-  [[nodiscard]] float GetFovDegrees() const { return m_cameraFov.GetFovDegrees(); }
+  [[nodiscard]] float GetFOVDegrees() const { return m_cameraFOV.GetFOVDegrees(); }
 
 private:
   //========= 参照先=========
@@ -111,7 +111,7 @@ private:
   // 射撃・リロードの更新、弾道の終点の通知、命中した敵へのダメージ、命中表示の時間を担当し、武器を所有する。
   ShotController m_shotController{};
   // 動作の状態に応じた視野角の目標値と、現在の視野角の補間を担当する。
-  CameraFovController m_cameraFov{};
+  CameraFOVController m_cameraFOV{};
   // 1回前の更新での、プレイヤーの動作の状態。殴打の開始を検出するために使う。
   PLAYER_ACTION_STATE m_previousActionState{PLAYER_ACTION_STATE::e_NORMAL};
 };
