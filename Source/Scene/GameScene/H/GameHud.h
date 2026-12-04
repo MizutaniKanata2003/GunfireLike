@@ -2,7 +2,7 @@
 
 // ゲーム中のHUD（照準・HPバー・弾薬・リロード表示・回復アイテム数・通貨・低HP警告）と、報酬選択のカード、ショップ（武器と弾薬の購入・売却・強化の画面）を、画像と文字で描画する。
 // 画像の配置はUiLayoutの表から読み、描画する値はGAME_HUD_STATEとして受け取る。値の決定・ゲームの進行・クリックの判定は担当しない。
-// 実装は、GameHud.cpp（HUD・報酬選択）とGameHudShop.cpp（ショップ）に分ける。
+// 実装は、GameHUD.cpp（HUD・報酬選択）とGameHUDShop.cpp（ショップ）に分ける。
 
 //========= C++標準ライブラリ インクルード=========
 #include <array> // std::arrayで、報酬ごとの取得数と、ショップの行ごとの状態を固定長で受け取る。
@@ -15,8 +15,8 @@
 //========= Scene インクルード=========
 #include "Scene/Common/Reward/H/RewardController.h" // 報酬の表（見出し・説明）と、カードの数を使用する。
 #include "Scene/Common/Shop/H/ShopController.h"   // ショップの表（価格・名前・弾薬の上限）と、ページ・行の状態を使用する。
-#include "Scene/GameScene/H/GameHudScreenEffect.h" // 画面全体に重ねる画像（暗幕・低HP警告・速度線）の描画を使用する。
-#include "Scene/GameScene/H/GameHudStyle.h"       // 文字を置く領域の型（HUD_TEXT_AREA）を使用する。
+#include "Scene/GameScene/H/GameHUDScreenEffect.h" // 画面全体に重ねる画像（暗幕・低HP警告・速度線）の描画を使用する。
+#include "Scene/GameScene/H/GameHUDStyle.h"       // 文字を置く領域の型（HUD_TEXT_AREA）を使用する。
 
 //========= 前方宣言=========
 class GraphicsSystem;
@@ -144,7 +144,7 @@ public:
   void Uninit();
 
 private:
-  //========= 画像の描画関数（GameHud.cpp）=========
+  //========= 画像の描画関数（GameHUD.cpp）=========
   // 画像を、描く順に描く。暗幕、HUDの画像、報酬のカード、ショップの画像の順。
   // graphicsSystem: 描画基盤。
   // state: 描画する値。
@@ -162,7 +162,7 @@ private:
   // hoveredIndex: カーソルが乗っているカードの添字。乗っていなければ-1。
   void DrawRewardCards(GraphicsSystem& graphicsSystem,int hoveredIndex);
 
-  //========= 文字の描画関数（GameHud.cpp）=========
+  //========= 文字の描画関数（GameHUD.cpp）=========
   // 文字を、指定した領域の中央へ、領域に収まる大きさで描く。Begin・Endの間に呼ぶ。
   // text: 描く文字列。空なら何もしない。
   // area: 文字を置く領域。位置・大きさ・文字の高さの目標を持つ。
@@ -175,7 +175,7 @@ private:
   // reward: 描画する報酬選択の値。
   void DrawRewardTexts(const HUD_REWARD_STATE& reward);
 
-  //========= ショップの描画関数（GameHudShop.cpp）=========
+  //========= ショップの描画関数（GameHUDShop.cpp）=========
   // ショップのパネルと、現在のページのボタンの画像を描く。押せるボタンは、カーソルが乗っていればホバー用の画像で、押せないボタンは、押せない時の画像で描く。
   // graphicsSystem: 描画基盤。
   // shop: 描画するショップの値。

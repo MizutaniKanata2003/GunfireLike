@@ -14,7 +14,7 @@
 
 //========= Scene インクルード=========
 #include "Scene/GameScene/H/EffectController.h"
-#include "Scene/GameScene/H/GameHud.h"
+#include "Scene/GameScene/H/GameHUD.h"
 #include "Scene/GameScene/H/WeaponView.h"
 
 //========= 前方宣言=========
@@ -65,7 +65,7 @@ public:
   void DrawWorld(GraphicsSystem& graphicsSystem,const XMMATRIX& viewMatrix,const XMMATRIX& projectionMatrix);
   // 3Dの上に、画像のHUDを描画する。この関数の中で、Render Passを画面UI用へ設定する。
   // graphicsSystem: 描画基盤。
-  // hudState: 描画する値。参照は保持しない。
+  // HUDState: 描画する値。参照は保持しない。
   void DrawHUD(GraphicsSystem& graphicsSystem,const GAME_HUD_STATE& hudState);
 
   //========= Getter関数=========

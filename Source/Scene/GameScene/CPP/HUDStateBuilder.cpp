@@ -15,21 +15,21 @@ GAME_HUD_STATE HUD_STATE_BUILDER::Build(PlayerSuite& player,const EconomyControl
   // ショップと武器の所持に関する項目は、ShopFlowが書き込む。
   const WeaponSystem& weapon = player.GetShotController().GetWeaponSystem();
   const RewardController& reward = economy.GetReward();
-  GAME_HUD_STATE hud_state{};
-  hud_state.vitals.currentHP = player.GetPlayerHealth().GetCurrentHP();
-  hud_state.vitals.maxHP = player.GetPlayerHealth().GetMaxHP();
-  hud_state.vitals.healItemCount = player.GetHealItems().GetCount();
-  hud_state.ammo.magazineAmmo = weapon.GetMagazineAmmo();
-  hud_state.ammo.magazineSize = weapon.GetMagazineSize();
-  hud_state.ammo.reserveAmmo = weapon.GetReserveAmmo();
-  hud_state.ammo.isReloading = weapon.IsReloading();
-  hud_state.ammo.reloadProgress = weapon.GetReloadProgress();
-  hud_state.isAiming = player.GetPlayerController().IsAiming();
-  hud_state.isSliding = player.GetPlayerController().GetActionState() == PLAYER_ACTION_STATE::e_SLIDE;
-  hud_state.currency = economy.GetWallet().GetBalance();
-  hud_state.reward.isSelecting = reward.IsSelecting();
-  hud_state.reward.hoveredIndex = reward.GetHoveredIndex();
-  hud_state.reward.ownedCounts = reward.GetAcquiredCounts();
-  shopFlow.FillHUDState(hud_state);
-  return hud_state;
+  GAME_HUD_STATE HUD_state{};
+  HUD_state.vitals.currentHP = player.GetPlayerHealth().GetCurrentHP();
+  HUD_state.vitals.maxHP = player.GetPlayerHealth().GetMaxHP();
+  HUD_state.vitals.healItemCount = player.GetHealItems().GetCount();
+  HUD_state.ammo.magazineAmmo = weapon.GetMagazineAmmo();
+  HUD_state.ammo.magazineSize = weapon.GetMagazineSize();
+  HUD_state.ammo.reserveAmmo = weapon.GetReserveAmmo();
+  HUD_state.ammo.isReloading = weapon.IsReloading();
+  HUD_state.ammo.reloadProgress = weapon.GetReloadProgress();
+  HUD_state.isAiming = player.GetPlayerController().IsAiming();
+  HUD_state.isSliding = player.GetPlayerController().GetActionState() == PLAYER_ACTION_STATE::e_SLIDE;
+  HUD_state.currency = economy.GetWallet().GetBalance();
+  HUD_state.reward.isSelecting = reward.IsSelecting();
+  HUD_state.reward.hoveredIndex = reward.GetHoveredIndex();
+  HUD_state.reward.ownedCounts = reward.GetAcquiredCounts();
+  shopFlow.FillHUDState(HUD_state);
+  return HUD_state;
 }

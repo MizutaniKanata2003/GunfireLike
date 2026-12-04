@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-// HUDの、画面全体に重ねる画像（報酬選択・ショップの暗幕、低HP警告、スライディングの速度線、被弾の赤いフラッシュ）を、読み込んで描画する。GameHudから、画面全体の演出を切り出したもの。
+// HUDの、画面全体に重ねる画像（報酬選択・ショップの暗幕、低HP警告、スライディングの速度線、被弾の赤いフラッシュ）を、読み込んで描画する。GameHUDから、画面全体の演出を切り出したもの。
 // 画像の読込と描画は、GameHudが所有する画像用Rendererを借用して行い、所有しない。表示するかどうかの判断（報酬選択中か、低HPか、スライディング中か）は、呼出側が行い、値として受け取る。
 // 速度線は、スライディングの開始・終了に合わせて、濃さを滑らかに変える。被弾のフラッシュは、HPが減った瞬間に始まり、短く消える。どちらの濃さの時間も、描画のたびの実時間の差で進める（見た目だけの状態で、ゲームの進行に関わらない）。
 // 画像の配置は、UiLayoutの表から読む。文字・照準・HPバーなど、画面の一部に置くHUDは担当しない。
@@ -21,7 +21,7 @@ public:
   //========= 初期化・終了関数=========
   // 画像用Rendererを借用し、画面全体の画像を全て読み込む。画像の読込に失敗したもの（識別値が0）は、描かない。
   // graphicsSystem: 画像の生成に使う描画基盤。
-  // spriteRenderer: 借用する画像用Renderer。Initialize済みであること。このGameHudScreenEffectより長く生存させる。COMの初期化は、呼出側が済ませておくこと。
+  // spriteRenderer: 借用する画像用Renderer。Initialize済みであること。このGameHUDScreenEffectより長く生存させる。COMの初期化は、呼出側が済ませておくこと。
   void Initialize(GraphicsSystem& graphicsSystem,HUDSpriteRenderer& spriteRenderer);
   // 借用した参照と、画像の識別値と、速度線・フラッシュの状態を手放す。画像そのものは、画像用Rendererの解放で無効になる。未初期化・終了済みでも呼出可能。
   void Uninit();
@@ -55,7 +55,7 @@ private:
   void DrawHitFlash(GraphicsSystem& graphicsSystem,float currentHP,float deltaSeconds);
 
   //========= 参照先=========
-  // 画像の読込と描画に使う画像用Renderer。非所有で、GameHudが所有する。未登録はnullptr。
+  // 画像の読込と描画に使う画像用Renderer。非所有で、GameHUDが所有する。未登録はnullptr。
   HUDSpriteRenderer* m_spriteRenderer{};
 
   //========= 読み込んだ画像=========

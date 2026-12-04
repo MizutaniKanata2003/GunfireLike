@@ -148,11 +148,11 @@ bool HUDSpriteRenderer::CreateQuadBuffers(ID3D11Device* device)
 
   // Vertex Bufferの指定。ByteWidthは総バイト数。IMMUTABLEなので生成時に初期データを渡し、以後は頂点Bufferを更新しない。
   const MESH_BUFFER_SOURCE vertex_source{vertices.data(),sizeof(BASIC_COLOR_VERTEX) * vertices.size(),D3D11_USAGE_IMMUTABLE,
-    D3D11_BIND_VERTEX_BUFFER,L"ID3D11Device::CreateBuffer(HudSpriteVertexBuffer)"};
+    D3D11_BIND_VERTEX_BUFFER,L"ID3D11Device::CreateBuffer(HUDSpriteVertexBuffer)"};
 
   // Index Bufferの指定。16bit Indexの不変Bufferで、Draw時のR16_UINTと要素型を対応させる。
   const MESH_BUFFER_SOURCE index_source{ns_QUAD_INDICES.data(),sizeof(unsigned short) * ns_QUAD_INDICES.size(),D3D11_USAGE_IMMUTABLE,
-    D3D11_BIND_INDEX_BUFFER,L"ID3D11Device::CreateBuffer(HudSpriteIndexBuffer)"};
+    D3D11_BIND_INDEX_BUFFER,L"ID3D11Device::CreateBuffer(HUDSpriteIndexBuffer)"};
 
   // Vertex→Indexの順に生成し、最初の失敗で止める。失敗のログは、MeshBuffersが記録する。先に生成したVertex Bufferの解放は、呼出側が行う。
   return MeshBuffers::Create(device,vertex_source,m_vertexBuffer) && MeshBuffers::Create(device,index_source,m_indexBuffer);

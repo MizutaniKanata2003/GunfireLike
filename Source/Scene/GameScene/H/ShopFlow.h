@@ -2,7 +2,7 @@
 
 // ショップ（武器と弾薬の購入・武器の売却・武器の強化の画面）の流れと、武器の所持・強化・持ち替えを、まとめて担当する。
 // 武器の所持の記録（WeaponInventory）とショップの画面の状態（ShopController）を所有し、画面の操作の結果（購入・売却・強化）を、通貨（Wallet）と射撃（ShotController）へ反映し、数字キーによる武器の持ち替えを行う。
-// 通貨の所有・時間の停止・Captureの切替・入力の取得・画面の描画は担当しない。入力は、呼出側（GameSession）から値として受け取り、HUDへ渡す値は、FillHudStateで書き込む。
+// 通貨の所有・時間の停止・Captureの切替・入力の取得・画面の描画は担当しない。入力は、呼出側（GameSession）から値として受け取り、HUDへ渡す値は、FillHUDStateで書き込む。
 
 //========= Framework インクルード=========
 #include "Framework/Etc/H/MathTypes.h"
@@ -10,7 +10,7 @@
 //========= Scene インクルード=========
 #include "Scene/Common/Shop/H/ShopController.h"
 #include "Scene/Common/Weapon/H/WeaponInventory.h"
-#include "Scene/GameScene/H/GameHud.h" // HUDへ渡す状態（GAME_HUD_STATE）を使用する。
+#include "Scene/GameScene/H/GameHUD.h" // HUDへ渡す状態（GAME_HUD_STATE）を使用する。
 
 //========= 前方宣言=========
 class ShotController;
@@ -70,7 +70,7 @@ public:
 
   //========= HUD=========
   // HUDへ渡す状態のうち、ショップと武器の所持に関する項目を書き込む。他の項目は変えない。
-  // hudState: 書き込み先。
+  // HUDState: 書き込み先。
   void FillHUDState(GAME_HUD_STATE& hudState) const;
 
   //========= Getter関数=========

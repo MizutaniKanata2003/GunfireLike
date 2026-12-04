@@ -96,13 +96,13 @@ void ShopFlow::UpdateWeaponSwitch(int numberKeyIndex)
 
 //========= HUD=========
 // HUDへ渡す状態のうち、ショップと武器の所持に関する項目を書き込む。
-void ShopFlow::FillHUDState(GAME_HUD_STATE& hudState) const
+void ShopFlow::FillHUDState(GAME_HUD_STATE& HUDState) const
 {
   // 装備中の武器の種類を求め、強化の段階の取得に使う。
   const int equipped_weapon_index = FindEquippedWeaponIndex();
 
   // ショップの値を、HUDのショップの状態（shop）へまとめて書き込む。
-  HUD_SHOP_STATE& shop = hudState.shop;
+  HUD_SHOP_STATE& shop = HUDState.shop;
   shop.isOpen = m_shop.IsOpen();
   shop.page = m_shop.GetPage();
   shop.hoveredIndex = m_shop.GetHoveredIndex();

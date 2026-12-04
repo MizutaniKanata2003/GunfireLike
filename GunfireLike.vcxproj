@@ -285,9 +285,9 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClCompile Include="Source\Scene\GameScene\CPP\EconomyController.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\EffectController.cpp" />
     <ClCompile Include="Source\Scene\Common\Enemy\CPP\EnemyModelPlayback.cpp" />
-    <ClCompile Include="Source\Scene\GameScene\CPP\GameHud.cpp" />
-    <ClCompile Include="Source\Scene\GameScene\CPP\GameHudScreenEffect.cpp" />
-    <ClCompile Include="Source\Scene\GameScene\CPP\GameHudShop.cpp" />
+    <ClCompile Include="Source\Scene\GameScene\CPP\GameHUD.cpp" />
+    <ClCompile Include="Source\Scene\GameScene\CPP\GameHUDScreenEffect.cpp" />
+    <ClCompile Include="Source\Scene\GameScene\CPP\GameHUDShop.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\GameRenderer.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\GameScene.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\GameSession.cpp" />
@@ -417,9 +417,9 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClInclude Include="Source\Scene\GameScene\H\EconomyController.h" />
     <ClInclude Include="Source\Scene\GameScene\H\EffectController.h" />
     <ClInclude Include="Source\Scene\Common\Enemy\H\EnemyModelPlayback.h" />
-    <ClInclude Include="Source\Scene\GameScene\H\GameHud.h" />
-    <ClInclude Include="Source\Scene\GameScene\H\GameHudScreenEffect.h" />
-    <ClInclude Include="Source\Scene\GameScene\H\GameHudStyle.h" />
+    <ClInclude Include="Source\Scene\GameScene\H\GameHUD.h" />
+    <ClInclude Include="Source\Scene\GameScene\H\GameHUDScreenEffect.h" />
+    <ClInclude Include="Source\Scene\GameScene\H\GameHUDStyle.h" />
     <ClInclude Include="Source\Scene\GameScene\H\GameInputHelper.h" />
     <ClInclude Include="Source\Scene\GameScene\H\GameRenderer.h" />
     <ClInclude Include="Source\Scene\GameScene\H\GameScene.h" />
@@ -466,7 +466,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)Shaders\BasicColorVS.cso</ObjectFileOutput>
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)Shaders\BasicColorVS.cso</ObjectFileOutput>
     </FxCompile>
-    <FxCompile Include="Source\Framework\Shaders\HudPS.hlsl">
+    <FxCompile Include="Source\Framework\Shaders\HUDPS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
@@ -480,7 +480,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)Shaders\HudPS.cso</ObjectFileOutput>
       <ObjectFileOutput Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)Shaders\HudPS.cso</ObjectFileOutput>
     </FxCompile>
-    <FxCompile Include="Source\Framework\Shaders\HudVS.hlsl">
+    <FxCompile Include="Source\Framework\Shaders\HUDVS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Vertex</ShaderType>
       <ShaderModel Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">5.0</ShaderModel>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Vertex</ShaderType>

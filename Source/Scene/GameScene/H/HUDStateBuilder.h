@@ -4,7 +4,7 @@
 // 読み取りだけを行い、ゲームの状態は変更しない。描画・入力・ゲームの進行は担当しない。
 
 //========= Scene インクルード=========
-#include "Scene/GameScene/H/GameHud.h" // HUDへ渡す状態（GAME_HUD_STATE）を使用する。
+#include "Scene/GameScene/H/GameHUD.h" // HUDへ渡す状態（GAME_HUD_STATE）を使用する。
 
 //========= 前方宣言=========
 class EconomyController;

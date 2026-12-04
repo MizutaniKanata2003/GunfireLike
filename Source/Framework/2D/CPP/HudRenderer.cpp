@@ -20,7 +20,7 @@ namespace
   //========= 画面サイズ定数=========
   // 配置計算に使う基準幅。Canvas座標単位で、実Render Target幅ではない。
   constexpr float ns_SCREEN_WIDTH = 1280.0f;
-  // 基準高さ720。HudCanvasの基準領域と対応する既存値。
+  // 基準高さ720。HUDCanvasの基準領域と対応する既存値。
   constexpr float ns_SCREEN_HEIGHT = 720.0f;
 
   //========= 照準描画定数=========
@@ -62,10 +62,10 @@ namespace
   constexpr float ns_WARNING_ALPHA = 0.28f;
 
   //========= Shaderファイルパス定数=========
-  // コンパイル済みHudVSの相対パス。実行時作業ディレクトリを基準に読み、ここでHLSLをコンパイルしない。
-  constexpr const char* ns_HUD_VERTEX_SHADER_PATH = "Shaders/HudVS.cso";
-  // コンパイル済みHudPSの相対パス。位置・色の転送仕様は対応Shaderと維持する。
-  constexpr const char* ns_HUD_PIXEL_SHADER_PATH = "Shaders/HudPS.cso";
+  // コンパイル済みHUDVSの相対パス。実行時作業ディレクトリを基準に読み、ここでHLSLをコンパイルしない。
+  constexpr const char* ns_HUD_VERTEX_SHADER_PATH = "Shaders/HUDVS.cso";
+  // コンパイル済みHUDPSの相対パス。位置・色の転送仕様は対応Shaderと維持する。
+  constexpr const char* ns_HUD_PIXEL_SHADER_PATH = "Shaders/HUDPS.cso";
 
   //========= 単位Quadの定数=========
   // 4頂点を(0,1,2)と(0,2,3)の2三角形へ分割する、16bit Index。Index順と面の向きは維持する。
@@ -123,7 +123,7 @@ void HUDRenderer::DrawQuad(GraphicsSystem& graphicsSystem,const HUD_RECT& rectan
   const XMFLOAT2 screen_size = HUD_canvas.ToScreenSize(XMFLOAT2{rectangle.width,rectangle.height});
 
   // rectangle.xyは左上、zwは寸法。renderSizeはCanvas領域ではなくRender Target全体のpixel寸法。
-  // HudVSがpixel→正規化→Y反転したClip座標へ変換する。余白は0として48バイトの配置を保つ。
+  // HUDVSがpixel→正規化→Y反転したClip座標へ変換する。余白は0として48バイトの配置を保つ。
   const HUD_BUFFER HUD_buffer
   {
     XMFLOAT4{screen_position.x,screen_position.y,screen_size.x,screen_size.y},
@@ -148,7 +148,7 @@ void HUDRenderer::DrawQuad(GraphicsSystem& graphicsSystem,const HUD_RECT& rectan
   context->IASetIndexBuffer(m_indexBuffer.Get(),DXGI_FORMAT_R16_UINT,0);
   context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-  // VS/PSを切り替え、両Stageのb0を上書きする。HudVSはb0を読み、HudPSはVSから受け取る色だけを使う。
+  // VS/PSを切り替え、両Stageのb0を上書きする。HUDVSはb0を読み、HUDPSはVSから受け取る色だけを使う。
   // 3D Camera等の以前のBindは復元しない。後続描画が必要なStateを設定する。
   context->VSSetShader(m_vertexShader.Get(),nullptr,0);
   context->PSSetShader(m_pixelShader.Get(),nullptr,0);

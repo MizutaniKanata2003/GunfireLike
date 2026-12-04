@@ -32,7 +32,7 @@ bool HUDTextRenderer::Initialize(GraphicsSystem& graphicsSystem)
   ID3D11DeviceContext* context = graphicsSystem.GetContext();
   // どちらかがなければ、文字描画のResourceを生成できないため、ログを記録してfalse。先頭のUninitにより、旧Resourceは解放済み。
   if(device == nullptr || context == nullptr){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"HudTextRendererのDeviceまたはContextを取得できませんでした。");
+    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"HUDTextRendererのDeviceまたはContextを取得できませんでした。");
     return false;
   }
 
@@ -44,7 +44,7 @@ bool HUDTextRenderer::Initialize(GraphicsSystem& graphicsSystem)
     m_spriteFont = std::make_unique<SpriteFont>(device,ns_HUD_FONT_PATH);
   } catch(const std::exception&){
     // 読込に失敗した場合は、先に生成したBatchも解放し、ログを記録して失敗を返す。
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,std::wstring(L"HudTextRendererのFontの読込に失敗しました。: ") + ns_HUD_FONT_PATH);
+    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,std::wstring(L"HUDTextRendererのFontの読込に失敗しました。: ") + ns_HUD_FONT_PATH);
     Uninit();
     return false;
   }

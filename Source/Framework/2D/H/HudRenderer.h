@@ -67,7 +67,7 @@ private:
     XMFLOAT2 position{};
   };
 
-  // HudVSのb0 HudBufferに対応する48バイトの配置。順序・型はHLSLと揃える。HudPSはこのBufferを直接参照しない。
+  // HUDVSのb0 HudBufferに対応する48バイトの配置。順序・型はHLSLと揃える。HUDPSはこのBufferを直接参照しない。
   struct HUD_BUFFER
   {
     // 実pixel座標の左上X・Y・幅・高さ。Canvas変換済みの値を格納する。

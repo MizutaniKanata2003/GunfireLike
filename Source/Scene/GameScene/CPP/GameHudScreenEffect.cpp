@@ -1,4 +1,4 @@
-﻿#include "../H/GameHudScreenEffect.h"
+﻿#include "../H/GameHUDScreenEffect.h"
 
 // 画面全体に重ねる画像（暗幕・低HP警告・速度線・被弾のフラッシュ）の読込と描画を実装する。画像の配置は表から読み、見た目の色と、濃さの変化だけをこのファイルで決める。
 
@@ -7,7 +7,7 @@
 
 //========= Scene インクルード=========
 #include "Scene/Common/UI/H/UiLayout.h"
-#include "Scene/GameScene/H/GameHudStyle.h"
+#include "Scene/GameScene/H/GameHUDStyle.h"
 
 // 画面全体の画像の見た目に使う固定設定をまとめる。企画書で未確定の見た目の数値は、仮値。
 namespace

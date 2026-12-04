@@ -104,11 +104,11 @@ void GameRenderer::DrawWorld(GraphicsSystem& graphicsSystem,const XMMATRIX& view
 }
 
 // 3Dの上に、画像のHUDを描画する。
-void GameRenderer::DrawHUD(GraphicsSystem& graphicsSystem,const GAME_HUD_STATE& hudState)
+void GameRenderer::DrawHUD(GraphicsSystem& graphicsSystem,const GAME_HUD_STATE& HUDState)
 {
   // 3Dの上に画像のHUDを重ねるため、深度比較なし・アルファ合成の画面UI用Passへ切り替える。
   graphicsSystem.SetRenderPass(e_RenderPass::e_SCREEN_UI);
-  m_gameHUD.Draw(graphicsSystem,hudState);
+  m_gameHUD.Draw(graphicsSystem,HUDState);
 }
 
 //========= 描画の補助関数=========
