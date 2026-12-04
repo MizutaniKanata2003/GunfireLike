@@ -177,8 +177,10 @@ namespace
 // 原点を中心にした直方体を生成する。
 STATIC_MESH_DATA PrimitiveMeshFactory::CreateBox(const XMFLOAT3& size)
 {
-  // 辺の長さが1つでも0以下なら、面積のない形になるため、空のメッシュを返す。
+  // 生成するメッシュ。範囲外の引数では、空のまま返す。
   STATIC_MESH_DATA mesh{};
+
+  // 辺の長さが1つでも0以下なら、面積のない形になるため、空のメッシュを返す。
   if(size.x <= 0.0f || size.y <= 0.0f || size.z <= 0.0f)return mesh;
 
   // 6面の指定。法線・横方向・縦方向・半分の長さ・奥行きを、面ごとに並べる。縦方向は、側面ではY、上下面ではZを使う。
@@ -196,17 +198,17 @@ STATIC_MESH_DATA PrimitiveMeshFactory::CreateBox(const XMFLOAT3& size)
   };
 
   // 6面を順に追加する。
-  for(const FACE_SPEC& face : faces){
-    AppendFace(mesh,face);
-  }
+  for(const FACE_SPEC& face : faces)AppendFace(mesh,face);
   return mesh;
 }
 
 // XZ平面に置く、原点を中心にした板を生成する。
 STATIC_MESH_DATA PrimitiveMeshFactory::CreatePlane(const XMFLOAT2& size,const XMFLOAT2& UVRepeat)
 {
-  // 長さまたは繰り返し回数が0以下なら、面積または画像のない板になるため、空のメッシュを返す。
+  // 生成するメッシュ。範囲外の引数では、空のまま返す。
   STATIC_MESH_DATA mesh{};
+
+  // 長さまたは繰り返し回数が0以下なら、面積または画像のない板になるため、空のメッシュを返す。
   if(size.x <= 0.0f || size.y <= 0.0f || UVRepeat.x <= 0.0f || UVRepeat.y <= 0.0f)return mesh;
 
   // 法線+Y、横方向+X、縦方向+Zの面を、奥行き0で1つ追加する。
@@ -218,8 +220,10 @@ STATIC_MESH_DATA PrimitiveMeshFactory::CreatePlane(const XMFLOAT2& size,const XM
 // Y軸を中心にした円柱を生成する。
 STATIC_MESH_DATA PrimitiveMeshFactory::CreateCylinder(float radius,float height,unsigned int segmentCount)
 {
-  // 半径または高さが0以下なら、体積のない形になるため、空のメッシュを返す。
+  // 生成するメッシュ。範囲外の引数では、空のまま返す。
   STATIC_MESH_DATA mesh{};
+
+  // 半径または高さが0以下なら、体積のない形になるため、空のメッシュを返す。
   if(radius <= 0.0f || height <= 0.0f)return mesh;
 
   // 分割数を下限以上にして、側面、上面、下面の順に追加する。
