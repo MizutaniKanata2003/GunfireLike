@@ -32,7 +32,7 @@ public:
   // color: 線分のRGBA色。
   void AddSphere(const COLLISION_SPHERE& sphere,const XMFLOAT4& color);
   // AABBを、12本の辺のワイヤーとして追加する。
-  // aabb: 表示するAABB。
+  // AABB: 表示するAABB。
   // color: 線分のRGBA色。
   void AddAABB(const COLLISION_AABB& AABB,const XMFLOAT4& color);
   // 点の位置を示す、3軸方向の十字を追加する。

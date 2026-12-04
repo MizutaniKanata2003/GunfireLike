@@ -59,14 +59,14 @@ bool SceneObjectFactory::Build(const OBJECT_CONFIG_LIST& configList,ModelRegistr
     if(configs[index].collisionLayer != 0 && collisionWorld != nullptr){
       // Cubeは1辺1で中心が原点のため、位置を中心に、各軸の倍率の半分を左右に取ったAABBになる。回転は反映しない。
       const OBJECT_CONFIG& config = configs[index];
-      COLLISION_AABB aabb{};
-      aabb.minPoint = XMFLOAT3{config.position.x - config.scale.x * 0.5f,config.position.y - config.scale.y * 0.5f,
+      COLLISION_AABB AABB{};
+      AABB.minPoint = XMFLOAT3{config.position.x - config.scale.x * 0.5f,config.position.y - config.scale.y * 0.5f,
         config.position.z - config.scale.z * 0.5f};
-      aabb.maxPoint = XMFLOAT3{config.position.x + config.scale.x * 0.5f,config.position.y + config.scale.y * 0.5f,
+      AABB.maxPoint = XMFLOAT3{config.position.x + config.scale.x * 0.5f,config.position.y + config.scale.y * 0.5f,
         config.position.z + config.scale.z * 0.5f};
 
       // 登録して、失敗時の解除用に識別値を記録する。呼出側の識別値には、表の行番号を入れる。
-      added_handles.push_back(collisionWorld->AddAABB(aabb,config.collisionLayer,static_cast<std::uint32_t>(index)));
+      added_handles.push_back(collisionWorld->AddAABB(AABB,config.collisionLayer,static_cast<std::uint32_t>(index)));
     }
 
     built_objects.push_back(object);

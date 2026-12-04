@@ -22,12 +22,12 @@ namespace
 
 //========= 押し戻し関数=========
 // 中心が外側にある場合は最も近い点から離す方向、内側にある場合は最も近い面の外へ出す方向に、押し戻し量を求める。
-bool CollisionResolver::PushOutSphereFromAABB(const COLLISION_SPHERE& sphere,const COLLISION_AABB& aabb,XMFLOAT3& pushOut)
+bool CollisionResolver::PushOutSphereFromAABB(const COLLISION_SPHERE& sphere,const COLLISION_AABB& AABB,XMFLOAT3& pushOut)
 {
   // 球の中心を各軸でAABBの範囲へ制限し、AABB上で最も近い点を求める。中心がAABBの内側ならその中心自身になる。
-  const float closest_x = std::clamp(sphere.center.x,aabb.minPoint.x,aabb.maxPoint.x);
-  const float closest_y = std::clamp(sphere.center.y,aabb.minPoint.y,aabb.maxPoint.y);
-  const float closest_z = std::clamp(sphere.center.z,aabb.minPoint.z,aabb.maxPoint.z);
+  const float closest_x = std::clamp(sphere.center.x,AABB.minPoint.x,AABB.maxPoint.x);
+  const float closest_y = std::clamp(sphere.center.y,AABB.minPoint.y,AABB.maxPoint.y);
+  const float closest_z = std::clamp(sphere.center.z,AABB.minPoint.z,AABB.maxPoint.z);
 
   // 最も近い点から中心へのベクトルと、その長さの2乗を求める。
   const float delta_x = sphere.center.x - closest_x;
@@ -48,11 +48,11 @@ bool CollisionResolver::PushOutSphereFromAABB(const COLLISION_SPHERE& sphere,con
 
   // 中心がAABBの内側にある場合は、方向が定まらないため、6つの面のうち、球が外へ出るまでの移動量が最も小さい面を選ぶ。
   // 各面について、面の外側に球が接するまで中心を動かす量を求める。最小側は中心と最小値の差に半径を足した量、最大側はその逆。
-  float best_distance = sphere.center.x - aabb.minPoint.x + sphere.radius;
+  float best_distance = sphere.center.x - AABB.minPoint.x + sphere.radius;
   pushOut = XMFLOAT3{-best_distance,0.0f,0.0f};
 
   // +X側の面から出す場合の量を求め、これまでの最小より小さければ採用する。
-  const float distance_plus_x = aabb.maxPoint.x - sphere.center.x + sphere.radius;
+  const float distance_plus_x = AABB.maxPoint.x - sphere.center.x + sphere.radius;
   // これまでの最小より小さい場合だけ、この面から出す方向へ置き換える。
   if(distance_plus_x < best_distance){
     best_distance = distance_plus_x;
@@ -60,7 +60,7 @@ bool CollisionResolver::PushOutSphereFromAABB(const COLLISION_SPHERE& sphere,con
   }
 
   // -Y側の面から出す場合の量を求め、これまでの最小より小さければ採用する。
-  const float distance_minus_y = sphere.center.y - aabb.minPoint.y + sphere.radius;
+  const float distance_minus_y = sphere.center.y - AABB.minPoint.y + sphere.radius;
   // これまでの最小より小さい場合だけ、この面から出す方向へ置き換える。
   if(distance_minus_y < best_distance){
     best_distance = distance_minus_y;
@@ -68,7 +68,7 @@ bool CollisionResolver::PushOutSphereFromAABB(const COLLISION_SPHERE& sphere,con
   }
 
   // +Y側の面から出す場合の量を求め、これまでの最小より小さければ採用する。
-  const float distance_plus_y = aabb.maxPoint.y - sphere.center.y + sphere.radius;
+  const float distance_plus_y = AABB.maxPoint.y - sphere.center.y + sphere.radius;
   // これまでの最小より小さい場合だけ、この面から出す方向へ置き換える。
   if(distance_plus_y < best_distance){
     best_distance = distance_plus_y;
@@ -76,7 +76,7 @@ bool CollisionResolver::PushOutSphereFromAABB(const COLLISION_SPHERE& sphere,con
   }
 
   // -Z側の面から出す場合の量を求め、これまでの最小より小さければ採用する。
-  const float distance_minus_z = sphere.center.z - aabb.minPoint.z + sphere.radius;
+  const float distance_minus_z = sphere.center.z - AABB.minPoint.z + sphere.radius;
   // これまでの最小より小さい場合だけ、この面から出す方向へ置き換える。
   if(distance_minus_z < best_distance){
     best_distance = distance_minus_z;
@@ -84,7 +84,7 @@ bool CollisionResolver::PushOutSphereFromAABB(const COLLISION_SPHERE& sphere,con
   }
 
   // +Z側の面から出す場合の量を求め、これまでの最小より小さければ採用する。
-  const float distance_plus_z = aabb.maxPoint.z - sphere.center.z + sphere.radius;
+  const float distance_plus_z = AABB.maxPoint.z - sphere.center.z + sphere.radius;
   // これまでの最小より小さい場合だけ、この面から出す方向へ置き換える。
   if(distance_plus_z < best_distance){
     pushOut = XMFLOAT3{0.0f,0.0f,distance_plus_z};
@@ -112,7 +112,7 @@ XMFLOAT3 CollisionResolver::ResolveSphere(const CollisionWorld& world,const COLL
       // 押し戻し量の出力先を用意する。
       XMFLOAT3 push_out{};
       // 重なっている場合だけ、球の中心へ押し戻し量を加える。後続のAABBは、押し戻し後の位置で判定する。
-      if(PushOutSphereFromAABB(resolved_sphere,entry.aabb,push_out)){
+      if(PushOutSphereFromAABB(resolved_sphere,entry.AABB,push_out)){
         resolved_sphere.center.x += push_out.x;
         resolved_sphere.center.y += push_out.y;
         resolved_sphere.center.z += push_out.z;

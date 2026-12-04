@@ -24,7 +24,7 @@ ColliderHandle CollisionWorld::AddSphere(const COLLISION_SPHERE& sphere,std::uin
 }
 
 // AABBを登録し、新しい識別値を割り当てる。
-ColliderHandle CollisionWorld::AddAABB(const COLLISION_AABB& aabb,std::uint32_t layer,std::uint32_t userData)
+ColliderHandle CollisionWorld::AddAABB(const COLLISION_AABB& AABB,std::uint32_t layer,std::uint32_t userData)
 {
   // 識別値・分類・形状をまとめた登録情報を作り、登録順の末尾へ追加する。
   COLLIDER_ENTRY entry{};
@@ -32,7 +32,7 @@ ColliderHandle CollisionWorld::AddAABB(const COLLISION_AABB& aabb,std::uint32_t 
   entry.userData = userData;
   entry.layer = layer;
   entry.shapeType = COLLISION_SHAPE_TYPE::e_AABB;
-  entry.aabb = aabb;
+  entry.AABB = AABB;
   m_colliders.push_back(entry);
 
   // 割り当てた識別値を返し、次の識別値へ進める。解除後も同じ値を再利用しない。
@@ -75,7 +75,7 @@ bool CollisionWorld::UpdateSphere(ColliderHandle handle,const COLLISION_SPHERE& 
 }
 
 // AABBのColliderの形状だけを置き換える。
-bool CollisionWorld::UpdateAABB(ColliderHandle handle,const COLLISION_AABB& aabb)
+bool CollisionWorld::UpdateAABB(ColliderHandle handle,const COLLISION_AABB& AABB)
 {
   // 識別値から位置を求める。
   const std::size_t index = FindIndex(handle);
@@ -85,7 +85,7 @@ bool CollisionWorld::UpdateAABB(ColliderHandle handle,const COLLISION_AABB& aabb
   // 形状がAABB以外のColliderは、有効な形状のメンバーが異なるため更新しない。
   if(m_colliders[index].shapeType != COLLISION_SHAPE_TYPE::e_AABB)return false;
 
-  m_colliders[index].aabb = aabb;
+  m_colliders[index].AABB = AABB;
   return true;
 }
 
@@ -115,7 +115,7 @@ bool CollisionWorld::Raycast(const COLLISION_RAY_QUERY& query,COLLISION_RAY_HIT&
 
     // AABBのColliderは、AABBとの命中計算を使う。
     case COLLISION_SHAPE_TYPE::e_AABB:
-    is_hit = CollisionMath::RaycastAABB(query.ray,entry.aabb,query.maxDistance,candidate);
+    is_hit = CollisionMath::RaycastAABB(query.ray,entry.AABB,query.maxDistance,candidate);
     break;
     }
 
@@ -159,7 +159,7 @@ void CollisionWorld::OverlapSphere(const COLLISION_SPHERE& sphere,std::uint32_t 
 
     // AABBのColliderは、球とAABBの判定を使う。
     case COLLISION_SHAPE_TYPE::e_AABB:
-    is_overlapping = CollisionMath::IntersectSphereAABB(sphere,entry.aabb);
+    is_overlapping = CollisionMath::IntersectSphereAABB(sphere,entry.AABB);
     break;
     }
 

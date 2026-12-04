@@ -169,7 +169,7 @@ void CollisionDebugDrawer::AddWorld(const CollisionWorld& world)
 
     // AABBは12本の辺として追加する。
     case COLLISION_SHAPE_TYPE::e_AABB:
-    AddAABB(entry.aabb,color);
+    AddAABB(entry.AABB,color);
     break;
     }
   }

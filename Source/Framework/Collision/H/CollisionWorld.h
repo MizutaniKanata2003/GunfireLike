@@ -34,11 +34,11 @@ public:
   // 戻り値: 登録したColliderの識別値。解除するまで有効で、再利用しない。
   ColliderHandle AddSphere(const COLLISION_SPHERE& sphere,std::uint32_t layer,std::uint32_t userData);
   // AABBのColliderを登録する。
-  // aabb: 登録するAABB。値をコピーする。
+  // AABB: 登録するAABB。値をコピーする。
   // layer: 属するレイヤーのbit。COLLISION_LAYERの値を1個だけ指定する。
   // userData: 呼出側が後で識別するための値。使わなければ0。
   // 戻り値: 登録したColliderの識別値。解除するまで有効で、再利用しない。
-  ColliderHandle AddAABB(const COLLISION_AABB& aabb,std::uint32_t layer,std::uint32_t userData);
+  ColliderHandle AddAABB(const COLLISION_AABB& AABB,std::uint32_t layer,std::uint32_t userData);
   // 指定したColliderを解除する。他のColliderの識別値は変わらない。
   // handle: 解除するColliderの識別値。
   // 戻り値: 解除できればtrue。未登録または解除済みならfalse。
@@ -54,9 +54,9 @@ public:
   bool UpdateSphere(ColliderHandle handle,const COLLISION_SPHERE& sphere);
   // AABBのColliderの形状を置き換える。
   // handle: 更新するColliderの識別値。
-  // aabb: 新しいAABB。値をコピーする。
+  // AABB: 新しいAABB。値をコピーする。
   // 戻り値: 更新できればtrue。未登録、または形状がAABBでなければfalseで、何も変更しない。
-  bool UpdateAABB(ColliderHandle handle,const COLLISION_AABB& aabb);
+  bool UpdateAABB(ColliderHandle handle,const COLLISION_AABB& AABB);
 
   //========= 問い合わせ関数=========
   // Rayが最初に命中するColliderを調べる。

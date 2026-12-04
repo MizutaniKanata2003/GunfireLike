@@ -17,11 +17,11 @@ public:
   [[nodiscard]] static bool IntersectSphereSphere(const COLLISION_SPHERE& sphereA,const COLLISION_SPHERE& sphereB);
   // 球とAABBが重なっているかを返す。接する場合も重なりとする。
   // sphere: 球。
-  // aabb: AABB。
+  // AABB: AABB。
   [[nodiscard]] static bool IntersectSphereAABB(const COLLISION_SPHERE& sphere,const COLLISION_AABB& AABB);
   // AABBとAABBが重なっているかを返す。接する場合も重なりとする。
-  // aabbA: 1つ目のAABB。
-  // aabbB: 2つ目のAABB。
+  // AABBA: 1つ目のAABB。
+  // AABBB: 2つ目のAABB。
   [[nodiscard]] static bool IntersectAABBAABB(const COLLISION_AABB& AABBA,const COLLISION_AABB& AABBB);
 
   //========= Ray命中関数=========
@@ -34,7 +34,7 @@ public:
   [[nodiscard]] static bool RaycastSphere(const COLLISION_RAY& ray,const COLLISION_SPHERE& sphere,float maxDistance,COLLISION_RAY_HIT& hit);
   // RayがAABBへ命中するかを調べ、命中する場合は最初の命中を返す。
   // ray: Ray。directionは単位ベクトルであること。
-  // aabb: 対象のAABB。
+  // AABB: 対象のAABB。
   // maxDistance: 命中を調べる最大距離。始点からの距離がこれを超える命中は無視する。負の値では命中しない。
   // hit: 命中した場合の出力先。命中しない場合は変更しない。
   // 戻り値: 命中すればtrue。始点がAABBの内側ならdistanceが0の命中として扱う。

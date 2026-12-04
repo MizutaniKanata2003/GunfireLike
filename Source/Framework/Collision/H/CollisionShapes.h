@@ -98,7 +98,7 @@ struct COLLISION_HIT_INFO
 enum class COLLISION_SHAPE_TYPE
 {
   e_SPHERE, // 球。COLLIDER_ENTRYのsphereが有効。
-  e_AABB    // 軸整列AABB。COLLIDER_ENTRYのaabbが有効。
+  e_AABB    // 軸整列AABB。COLLIDER_ENTRYのAABBが有効。
 };
 
 // CollisionWorldへ登録した1個のCollider。
@@ -118,5 +118,5 @@ struct COLLIDER_ENTRY
   // 形状が球の場合の値。
   COLLISION_SPHERE sphere{};
   // 形状がAABBの場合の値。
-  COLLISION_AABB aabb{};
+  COLLISION_AABB AABB{};
 };
