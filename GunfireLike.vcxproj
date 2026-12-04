@@ -258,6 +258,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClCompile Include="Source\Scene\Common\Enemy\CPP\BossController.cpp" />
     <ClCompile Include="Source\Scene\Common\Enemy\CPP\EnemyCorpseFader.cpp" />
     <ClCompile Include="Source\Scene\Common\Enemy\CPP\EnemyModelLibrary.cpp" />
+    <ClCompile Include="Source\Scene\Common\Object\CPP\CubeRendererRef.cpp" />
     <ClCompile Include="Source\Scene\Common\Player\CPP\PlayerSuite.cpp" />
     <ClCompile Include="Source\Scene\Common\Stage\CPP\ExitDoor.cpp" />
     <ClCompile Include="Source\Scene\Common\Stage\CPP\RoomController.cpp" />
@@ -370,6 +371,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClInclude Include="Source\Scene\Common\Enemy\H\EnemyAnimationTable.h" />
     <ClInclude Include="Source\Scene\Common\Enemy\H\EnemyCorpseFader.h" />
     <ClInclude Include="Source\Scene\Common\Enemy\H\EnemyModelLibrary.h" />
+    <ClInclude Include="Source\Scene\Common\Object\H\CubeRendererRef.h" />
     <ClInclude Include="Source\Scene\Common\Player\H\PlayerSuite.h" />
     <ClInclude Include="Source\Scene\Common\Player\H\Wallet.h" />
     <ClInclude Include="Source\Scene\Common\Reward\H\RewardController.h" />

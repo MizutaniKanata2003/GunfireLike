@@ -13,9 +13,9 @@
 
 //========= Scene インクルード=========
 #include "Scene/Common/Enemy/H/EnemyWaveTable.h"
+#include "Scene/Common/Object/H/CubeRendererRef.h"
 
 //========= 前方宣言=========
-class BasicMeshRenderer;
 class GraphicsSystem;
 class ModelRegistry;
 
@@ -23,13 +23,13 @@ class ModelRegistry;
 namespace AREA_TELEGRAPH
 {
   //========= 範囲の大きさ=========
-  // 範囲の中心から辺までの距離。範囲は、X・Z方向とも中心から±この値の正方形。単位はワールド距離単位。試遊用の仮値。
+  // 範囲の中心から辺までの距離。範囲は、X・Z方向とも中心から±この値の正方形。単位はワールド距離単位。
   inline constexpr float ns_HALF_SIZE = 2.0f;
 
   //========= 表示=========
   // 表示する板の中心のY座標。床の上面（-0.5）に板の下面が接する値。
   inline constexpr float ns_CENTER_Y = -0.475f;
-  // 表示する板の厚み。単位はワールド距離単位。床と重なって見えなくならない薄さの仮値。
+  // 表示する板の厚み。単位はワールド距離単位。床と重なって見えなくならない薄さ。
   inline constexpr float ns_THICKNESS = 0.05f;
   // 予告の色。赤で、Object画像の色へ乗算して、危険な範囲を示す。
   inline constexpr XMFLOAT4 ns_COLOR{1.0f,0.2f,0.2f,1.0f};
@@ -83,8 +83,8 @@ private:
   };
 
   //========= 状態=========
-  // Cube描画に使う共有Renderer。非所有で、ModelRegistryが所有する。未取得はnullptr。
-  BasicMeshRenderer* m_cubeRenderer{};
+  // Cube描画に使う共有Rendererの借用。Rendererは、ModelRegistryが所有する。未取得の間は、参照がnullptrを返す。
+  CubeRendererRef m_cubeRenderer{};
   // 敵の固定枠ごとの予告。枠の番号と同じ順に並ぶ。
   std::array<SLOT_STATE,ENEMY_WAVE_TABLE::ns_SLOT_COUNT> m_slots{};
 };

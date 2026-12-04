@@ -7,19 +7,16 @@
 #include "Framework/3D/H/CameraMatrices.h"
 
 //========= Scene インクルード=========
-#include "Scene/Common/Object/H/ModelRegistry.h"
 #include "Scene/Common/Object/H/Transform.h"
 
 //========= 初期化・終了関数=========
 // Cube Rendererを借用し、全枠の予告を解除する。
 bool AreaTelegraph::Initialize(ModelRegistry& registry)
 {
-  // 共有のCube Rendererを借用する。
-  m_cubeRenderer = registry.GetCubeRenderer();
-  // Registryが未初期化ならnullptrが返るため、借用できず、失敗とする。
-  if(m_cubeRenderer == nullptr)return false;
+  // 共有のCube Rendererを借用する。Registryが未初期化なら借用できず、失敗とする。
+  if(!m_cubeRenderer.Acquire(registry))return false;
 
-  // 前回の予告を持ち越さないよう、全枠を解除する。
+  // 旧い予告を持ち越さないよう、全枠を解除する。
   Clear();
   return true;
 }
@@ -28,16 +25,14 @@ bool AreaTelegraph::Initialize(ModelRegistry& registry)
 void AreaTelegraph::Uninit()
 {
   Clear();
-  m_cubeRenderer = nullptr;
+  m_cubeRenderer.Release();
 }
 
 // 全枠の予告を解除する。
 void AreaTelegraph::Clear()
 {
   // 全枠を先頭から解除する。
-  for(SLOT_STATE& slot : m_slots){
-    slot = SLOT_STATE{};
-  }
+  for(SLOT_STATE& slot : m_slots)slot = SLOT_STATE{};
 }
 
 //========= 更新・描画関数=========
@@ -64,8 +59,10 @@ void AreaTelegraph::End(std::size_t slotIndex)
 // 予告中の枠だけ、範囲と同じ大きさの板を、床の上に描く。
 void AreaTelegraph::Draw(GraphicsSystem& graphicsSystem,const XMMATRIX& viewMatrix,const XMMATRIX& projectionMatrix) const
 {
+  // 借用しているCube Rendererを取得する。
+  BasicMeshRenderer* cube_renderer = m_cubeRenderer.Get();
   // Rendererを借用していない場合は、描画しない。
-  if(m_cubeRenderer == nullptr)return;
+  if(cube_renderer == nullptr)return;
 
   // 全ての板に共通の、回転と大きさを設定する。Cubeは1辺1のため、倍率がそのまま寸法になる。範囲は、中心から辺までの距離の2倍の正方形。
   const float side_length = AREA_TELEGRAPH::ns_HALF_SIZE * 2.0f;
@@ -83,7 +80,7 @@ void AreaTelegraph::Draw(GraphicsSystem& graphicsSystem,const XMMATRIX& viewMatr
     if(!slot.isActive)continue;
 
     transform.SetPosition(XMFLOAT3{slot.center.x,AREA_TELEGRAPH::ns_CENTER_Y,slot.center.z});
-    m_cubeRenderer->DrawCube(graphicsSystem,transform.GetWorldMatrix(),camera,appearance);
+    cube_renderer->DrawCube(graphicsSystem,transform.GetWorldMatrix(),camera,appearance);
   }
 }
 
