@@ -1,6 +1,6 @@
 # コード指標レポート（I1。M19で、例外の自動分類を追加。M22で、規約チェックを追加）
 
-対象: ファイル 217 個、関数 951 個、クラス・構造体 222 個
+対象: ファイル 219 個、関数 950 個、クラス・構造体 223 個
 
 例外のパス（規約02の13.10）: `Source/main.cpp`、`Source/Debug/`
 
@@ -13,7 +13,7 @@
 | 関数の引数の数 | 4個 | 0 | 0 |
 | クラスの行数・メンバー数 | 400行・15個 | 0 | 1 |
 | ファイルの物理行数 | 500行 | 0 | 0 |
-| 重複（同じ並び） | 10行以上 | 6 | 1 |
+| 重複（同じ並び） | 10行以上 | 3 | 1 |
 
 
 「解消が必要」は、例外のパス以外の超過。以下の2〜7章は、「解消が必要」の項目だけを載せる。例外は、9章に載せる。
@@ -48,9 +48,6 @@
 | 行数 | 場所（ファイル:開始行） |
 |---|---|
 | 22 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp:328<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:69 |
-| 20 | Source/Scene/ResultScene/CPP/ResultScene.cpp:15<br>Source/Scene/TitleScene/CPP/TitleScene.cpp:18 |
-| 14 | Source/Scene/ResultScene/H/ResultScene.h:20<br>Source/Scene/TitleScene/H/TitleScene.h:20 |
-| 13 | Source/Scene/GameScene/H/GameScene.h:18<br>Source/Scene/ResultScene/H/ResultScene.h:11<br>Source/Scene/TitleScene/H/TitleScene.h:11 |
 | 12 | Source/Framework/3D/CPP/SkinnedAnimationLoader.cpp:32<br>Source/Framework/3D/CPP/SkinnedModelLoader.cpp:45<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:48 |
 | 10 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp:430<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:243 |
 
@@ -70,13 +67,13 @@
 | 項目 | ファイル | 名前 | 内容 |
 |---|---|---|---|
 | 関数の行数 | Source/main.cpp | WinMain | 102行 |
-| クラス・構造体 | Source/Debug/H/GameDebugUi.h | GAME_DEBUG_INFO | 26行・26個 |
-| 重複 | Source/Debug/CPP/GameDebugUi.cpp:18<br>Source/Debug/CPP/GameDebugUi.cpp:54<br>Source/Debug/CPP/GameDebugUi.cpp:82 |  | 10行 |
+| クラス・構造体 | Source/Debug/H/GameDebugUI.h | GAME_DEBUG_INFO | 26行・26個 |
+| 重複 | Source/Debug/CPP/GameDebugUI.cpp:18<br>Source/Debug/CPP/GameDebugUI.cpp:54<br>Source/Debug/CPP/GameDebugUI.cpp:82 |  | 10行 |
 
 
 ## 10. 規約チェック（形式・コメント・命名・include・依存）
 
-対象ファイル 217 個。全件は `rules.csv`。重要度: error＝規約の明文の検出、warn＝目安（要確認）、info＝判断の材料。
+対象ファイル 219 個。全件は `rules.csv`。重要度: error＝規約の明文の検出、warn＝目安（要確認）、info＝判断の材料。
 「新規」は、`--baseline` で渡した以前の `rules.csv` にない件数（基準なしは「-」）。
 
 | 規則 | 重要度 | 内容 | 根拠 | 件数 | 新規 |
@@ -84,22 +81,22 @@
 | F1 | error | タブ文字がある | 規約02の2節 | 0 | - |
 | F2 | error | 1行が180文字を超える | 規約02の2節 | 0 | - |
 | F3 | error | 関数の中に、連続した空行（2行以上）がある | 規約02の7節 | 0 | - |
-| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 78 | - |
+| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 76 | - |
 | C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 263 | - |
 | C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 16 | - |
 | I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 6 | - |
 | I2 | error | includeグループの見出しコメントがない | 規約02の3節 | 0 | - |
 | I3 | error | C++標準・Windows Headerの、用途コメントがない | 規約02の3節・9節 | 9 | - |
 | I4 | warn | 対応Header以外の、相対パスのinclude | 規約02の3節 | 2 | - |
-| H1 | warn | Getter・Setterに近い1文の関数を、cppに定義している | 規約02の8節 | 6 | - |
+| H1 | warn | Getter・Setterに近い1文の関数を、cppに定義している | 規約02の8節 | 8 | - |
 | H2 | warn | Header内の関数に、制御構造または複数文がある | 規約02の8節 | 59 | - |
 | T1 | error | 暫定のコメント（仮値・調整する値・調整対象など） | 規約02の9節（2026-12-04に検査語を拡張） | 70 | - |
 | T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 41 | - |
 | T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 12 | - |
 | T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 13 | - |
 | T5 | warn | 工程名・タスクIDらしい記述のコメント | 規約02の9節（2026-12-03） | 7 | - |
-| T6 | warn | 将来の予定のコメント | 規約02の9節（2026-12-03） | 6 | - |
-| T7 | error | 13.10の範囲外で、例外を主張するコメント | 規約02の13.10 | 9 | - |
+| T6 | warn | 将来の予定のコメント | 規約02の9節（2026-12-03） | 5 | - |
+| T7 | error | 13.10の範囲外で、例外を主張するコメント | 規約02の13.10 | 4 | - |
 | T8 | warn | 別プロジェクトの具体物・メートルの断定のコメント | 規約02の9節 | 8 | - |
 | N1 | error | 列挙型名が、アッパースネークケースでない | 規約03の2節 | 4 | - |
 | N2 | error | 列挙子が、e_ + アッパースネークケースでない | 規約03の2節 | 4 | - |
@@ -108,13 +105,13 @@
 | N5 | error | 関数・メソッド名が、アッパーキャメルケースでない | 規約03の2節 | 0 | - |
 | N6 | error | 名前付きnamespaceが、アッパースネークケースでない | 規約03の2節 | 1 | - |
 | N7 | error | namespace内の定数に、ns_ がない（または形が違う） | 規約03の2節 | 5 | - |
-| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 56 | - |
+| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 26 | - |
 | N9 | warn | 関数の引数名が、ローワーキャメルケースでない | 規約03の2節 | 0 | - |
 | U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 67 | - |
 | D1 | error | 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く） | 06の依存関係 | 1 | - |
 | D2 | info | Scene配下から、Debugへの依存（`#ifdef _DEBUG` の外） | 規約02の10節 | 0 | - |
 
-### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（78件）
+### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（76件）
 
 上位のファイル: `Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 7件、`Source/Scene/GameScene/CPP/GameHUDShop.cpp` 6件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 5件、`Source/Scene/Common/Enemy/H/EnemyManager.h` 5件、`Source/Scene/Common/Shop/H/ShopController.h` 5件
 
@@ -150,7 +147,7 @@
 | Source/Framework/2D/CPP/HUDSpriteRenderer.cpp | 74 | if(rectangle.width <= 0.0f \|\| rectangle.height <= 0.0f \|\| vi |  |
 | Source/Framework/2D/CPP/HUDSpriteRenderer.cpp | 75 | if(texture == 0 \|\| texture > m_textures.size())return; |  |
 | Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp | 182 | if(size.x <= 0.0f \|\| size.y <= 0.0f \|\| size.z <= 0.0f)return |  |
-| Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp | 210 | if(size.x <= 0.0f \|\| size.y <= 0.0f \|\| uvRepeat.x <= 0.0f \|\| |  |
+| Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp | 210 | if(size.x <= 0.0f \|\| size.y <= 0.0f \|\| UVRepeat.x <= 0.0f \|\| |  |
 
 ### C2 case・defaultの直前に、コメントがない（16件）
 
@@ -209,9 +206,9 @@
 | Source/Framework/Etc/CPP/GameTimer.cpp | 10 | ../H/AppConfig.h |  |
 | Source/Scene/Common/Core/H/SceneManager.h | 13 | IScene.h |  |
 
-### H1 Getter・Setterに近い1文の関数を、cppに定義している（6件）
+### H1 Getter・Setterに近い1文の関数を、cppに定義している（8件）
 
-上位のファイル: `Source/Scene/Common/Stage/CPP/RoomController.cpp` 3件、`Source/Debug/CPP/ShadowDepthViewer.cpp` 1件、`Source/Scene/Common/Camera/CPP/CameraFovController.cpp` 1件、`Source/Scene/Common/Stage/CPP/StageController.cpp` 1件
+上位のファイル: `Source/Scene/Common/Stage/CPP/RoomController.cpp` 3件、`Source/Debug/CPP/ShadowDepthViewer.cpp` 1件、`Source/Scene/Common/Camera/CPP/CameraFovController.cpp` 1件、`Source/Scene/Common/Stage/CPP/StageController.cpp` 1件、`Source/Scene/ResultScene/CPP/ResultScene.cpp` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
@@ -221,6 +218,8 @@
 | Source/Scene/Common/Stage/CPP/RoomController.cpp | 69 | RoomController::GetWaveNumber |  |
 | Source/Scene/Common/Stage/CPP/RoomController.cpp | 75 | RoomController::GetPhase |  |
 | Source/Scene/Common/Stage/CPP/StageController.cpp | 69 | StageController::RecordSpawnResult |  |
+| Source/Scene/ResultScene/CPP/ResultScene.cpp | 23 | ResultScene::GetMenuConfig |  |
+| Source/Scene/TitleScene/CPP/TitleScene.cpp | 22 | TitleScene::GetMenuConfig |  |
 
 ### H2 Header内の関数に、制御構造または複数文がある（59件）
 
@@ -331,7 +330,7 @@
 | Source/Scene/Common/Weapon/H/WeaponTable.h | 71 | 反動の体感を調整する値を、ここへ集める。基準の値は、D1より前の固定値（1.0が基準）。武器の追加や |  |
 | Source/Scene/Common/Weapon/H/WeaponTable.h | 93 | 最後の発砲から待ち時間が過ぎると、元へ戻る。追従・待ち時間・復帰の速さは、D1より前の固定値と同じ。 |  |
 
-### T6 将来の予定のコメント（6件）
+### T6 将来の予定のコメント（5件）
 
 上位のファイル: `Source/Framework/3D/CPP/ShadowModel.cpp` 1件、`Source/Framework/3D/CPP/StaticModelLoader.cpp` 1件、`Source/Framework/3D/H/StaticMeshData.h` 1件、`Source/Framework/Etc/H/AppConfig.h` 1件、`Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 1件
 
@@ -342,23 +341,17 @@
 | Source/Framework/3D/H/StaticMeshData.h | 4 | 値を持つだけで、生成・読込・GPU Buffer・描画は担当しない。PrimitiveMeshFac |  |
 | Source/Framework/Etc/H/AppConfig.h | 11 | 今回は改名せず、namespaceのアッパースネークケース化と定数のns_追加は参照更新を伴う別工程 |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 15 | プレイヤーに発覚する距離。単位はワールド距離単位。この距離の内にいる間は、移動の動きを再生する。現在 |  |
-| Source/Scene/GameScene/H/GameScene.h | 4 | 初期化・更新・描画・終了の中身は、GameSessionが担当する。読込画面の部品は、Loading |  |
 
-### T7 13.10の範囲外で、例外を主張するコメント（9件）
+### T7 13.10の範囲外で、例外を主張するコメント（4件）
 
-上位のファイル: `Source/Debug/CPP/GameDebugUi.cpp` 1件、`Source/Debug/H/GameDebugUi.h` 1件、`Source/Framework/3D/CPP/StaticModelLoader.cpp` 1件、`Source/main.cpp` 1件、`Source/Scene/GameScene/H/GameScene.h` 1件
+上位のファイル: `Source/Debug/CPP/GameDebugUI.cpp` 1件、`Source/Debug/H/GameDebugUI.h` 1件、`Source/Framework/3D/CPP/StaticModelLoader.cpp` 1件、`Source/main.cpp` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Debug/CPP/GameDebugUi.cpp | 9 | 3つの関数は、列挙型の値ごとにcaseで名前を返す同じ形になり、重複として検出されるが、例外とする（ |  |
-| Source/Debug/H/GameDebugUi.h | 15 | 13.3の例外：デバッグ表示の値を運ぶだけの構造体で、振る舞いを持たない。メンバーは26個で15個を |  |
+| Source/Debug/CPP/GameDebugUI.cpp | 9 | 3つの関数は、列挙型の値ごとにcaseで名前を返す同じ形になり、重複として検出されるが、例外とする（ |  |
+| Source/Debug/H/GameDebugUI.h | 15 | 13.3の例外：デバッグ表示の値を運ぶだけの構造体で、振る舞いを持たない。メンバーは26個で15個を |  |
 | Source/Framework/3D/CPP/StaticModelLoader.cpp | 6 | 画像のファイルを探す補助関数は、SkinnedModelLoader.cppと同じ作りになり、重複と |  |
 | Source/main.cpp | 101 | 13.1の例外：COM・Class登録・Window生成・Graphics・Audio・ImGuiの |  |
-| Source/Scene/GameScene/H/GameScene.h | 23 | IScene実装の骨組み（4つの前方宣言・同じ4つの参照を受ける生成関数・5つのoverride宣言 |  |
-| Source/Scene/ResultScene/CPP/ResultScene.cpp | 10 | 重複の例外（規約02の13.8）: このファイルとTitleScene・ResultSceneのもう |  |
-| Source/Scene/ResultScene/H/ResultScene.h | 16 | IScene実装の骨組み（4つの前方宣言・同じ4つの参照を受ける生成関数・5つのoverride宣言 |  |
-| Source/Scene/TitleScene/CPP/TitleScene.cpp | 13 | 重複の例外（規約02の13.8）: このファイルとTitleScene・ResultSceneのもう |  |
-| Source/Scene/TitleScene/H/TitleScene.h | 16 | IScene実装の骨組み（4つの前方宣言・同じ4つの参照を受ける生成関数・5つのoverride宣言 |  |
 
 ### T8 別プロジェクトの具体物・メートルの断定のコメント（8件）
 
@@ -426,24 +419,24 @@
 | Source/Framework/Etc/H/AppConfig.h | 25 | WINDOW_TITLE | Config |
 | Source/Framework/Etc/H/AppConfig.h | 32 | MAX_DELTA_TIME | Config |
 
-### N8 略語（規約03の3節の一覧）が、大文字で維持されていない（56件）
+### N8 略語（規約03の3節の一覧）が、大文字で維持されていない（26件）
 
-上位のファイル: `Source/Framework/Audio/CPP/AudioSystem.cpp` 12件、`Source/Framework/Audio/H/AudioSystem.h` 12件、`Source/Framework/Collision/CPP/CollisionMath.cpp` 4件、`Source/Scene/Common/Camera/H/CameraFovController.h` 3件、`Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp` 2件
+上位のファイル: `Source/Framework/Collision/CPP/CollisionMath.cpp` 4件、`Source/Scene/Common/Camera/H/CameraFovController.h` 3件、`Source/Framework/Collision/CPP/CollisionWorld.cpp` 2件、`Source/Scene/Common/Enemy/H/Enemy.h` 2件、`Source/Scene/Common/Player/H/PlayerSuite.h` 2件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Debug/CPP/CollisionDebugDrawer.cpp | 113 | aabb | CollisionDebugDrawer::AddAABB |
-| Source/Debug/CPP/GameDebugController.cpp | 102 | DrawUi |  |
-| Source/Debug/H/GameDebugController.h | 72 | DrawUi |  |
-| Source/Debug/H/GameDebugUi.h | 87 | GameDebugUi |  |
-| Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp | 33 | uvScale |  |
-| Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp | 207 | uvRepeat | PrimitiveMeshFactory::CreatePlane |
-| Source/Framework/3D/H/SkinnedModelData.h | 34 | uv |  |
-| Source/Framework/3D/H/StaticMeshData.h | 21 | uv |  |
-| Source/Framework/Audio/CPP/AudioSystem.cpp | 217 | PlayTitleBgm |  |
-| Source/Framework/Audio/CPP/AudioSystem.cpp | 233 | PlayShopBgm |  |
-| Source/Framework/Audio/CPP/AudioSystem.cpp | 249 | PlayGameBgm |  |
-| Source/Framework/Audio/CPP/AudioSystem.cpp | 265 | PlayResultBgm |  |
+| Source/Framework/Audio/CPP/AudioSystem.cpp | 313 | PlayLowHpSE |  |
+| Source/Framework/Audio/H/AudioSystem.h | 60 | PlayLowHpSE |  |
+| Source/Framework/Collision/CPP/CollisionMath.cpp | 104 | aabb | CollisionMath::IntersectSphereAABB |
+| Source/Framework/Collision/CPP/CollisionMath.cpp | 122 | aabbA | CollisionMath::IntersectAABBAABB |
+| Source/Framework/Collision/CPP/CollisionMath.cpp | 122 | aabbB | CollisionMath::IntersectAABBAABB |
+| Source/Framework/Collision/CPP/CollisionMath.cpp | 178 | aabb | CollisionMath::RaycastAABB |
+| Source/Framework/Collision/CPP/CollisionResolver.cpp | 26 | aabb | CollisionResolver::PushOutSphereFromAABB |
+| Source/Framework/Collision/CPP/CollisionWorld.cpp | 28 | aabb | CollisionWorld::AddAABB |
+| Source/Framework/Collision/CPP/CollisionWorld.cpp | 79 | aabb | CollisionWorld::UpdateAABB |
+| Source/Framework/Collision/H/CollisionShapes.h | 121 | aabb |  |
+| Source/Framework/Input/H/FpsCamera.h | 48 | FpsCamera |  |
+| Source/Scene/Common/Camera/H/CameraFovController.h | 11 | CameraFovController |  |
 
 ### U1 使用箇所のない可能性（要確認。全検索で確かめる）（67件）
 
