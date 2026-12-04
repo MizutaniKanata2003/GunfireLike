@@ -403,13 +403,6 @@ I3,error,Source/Scene/Common/Core/H/SceneManager.h,7,memory,
 I4,warn,Source/Scene/Common/Core/H/SceneManager.h,13,IScene.h,
 T2,error,Source/Scene/Common/Core/H/SceneManager.h,36,Scene更新、遷移開始、フェード更新、黒画面での切替を既存順序で行う。,
 T4,error,Source/Scene/Common/Enemy/CPP/BossController.cpp,189,予告中の攻撃を取り消す。,
-B1,error,Source/Scene/Common/Enemy/CPP/EnemyController.cpp,87,if(m_collisionWorld != nullptr){,
-B1,error,Source/Scene/Common/Enemy/CPP/EnemyController.cpp,99,for(Enemy& enemy : m_enemyManager.GetEnemies()){,
-B1,error,Source/Scene/Common/Enemy/CPP/EnemyController.cpp,114,for(JustDodgeJudge& judge : m_attackJudges){,
-B1,error,Source/Scene/Common/Enemy/CPP/EnemyController.cpp,176,for(const Enemy& enemy : m_enemyManager.GetEnemies()){,
-B1,error,Source/Scene/Common/Enemy/CPP/EnemyController.cpp,191,for(Enemy& enemy : m_enemyManager.GetEnemies()){,
-B1,error,Source/Scene/Common/Enemy/CPP/EnemyController.cpp,341,if(recovery_seconds <= 0.0f){,
-B1,error,Source/Scene/Common/Enemy/CPP/EnemyController.cpp,393,if(recovery_seconds <= 0.0f){,
 B1,error,Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp,66,for(const CORPSE& corpse : m_corpses){,
 C1,error,Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp,14,if(corpse.isActive)continue;,
 C1,error,Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp,27,for(CORPSE& corpse : m_corpses){,
@@ -694,14 +687,7 @@ C2,warn,Source/Scene/GameScene/CPP/GameHudShop.cpp,84,"case SHOP_AMMO_STATE::e_A
 C2,warn,Source/Scene/GameScene/CPP/GameHudShop.cpp,102,"case SHOP_UPGRADE_STATE::e_AVAILABLE: return L"" "" + std::to_",
 N8,warn,Source/Scene/GameScene/CPP/GameRenderer.cpp,108,DrawHud,
 N8,warn,Source/Scene/GameScene/CPP/GameRenderer.cpp,108,hudState,GameRenderer::DrawHud
-B1,error,Source/Scene/GameScene/CPP/GameScene.cpp,52,if(!m_fadeOverlay.Initialize(m_graphicsSystem)){,
-B1,error,Source/Scene/GameScene/CPP/GameSession.cpp,87,if(m_collisionWorld != nullptr){,
-B1,error,Source/Scene/GameScene/CPP/GameSession.cpp,99,for(Enemy& enemy : m_enemyManager.GetEnemies()){,
-B1,error,Source/Scene/GameScene/CPP/GameSession.cpp,114,for(JustDodgeJudge& judge : m_attackJudges){,
-B1,error,Source/Scene/GameScene/CPP/GameSession.cpp,176,for(const Enemy& enemy : m_enemyManager.GetEnemies()){,
-B1,error,Source/Scene/GameScene/CPP/GameSession.cpp,191,for(Enemy& enemy : m_enemyManager.GetEnemies()){,
-B1,error,Source/Scene/GameScene/CPP/GameSession.cpp,341,if(recovery_seconds <= 0.0f){,
-B1,error,Source/Scene/GameScene/CPP/GameSession.cpp,393,if(recovery_seconds <= 0.0f){,
+N8,warn,Source/Scene/GameScene/CPP/GameSession.cpp,492,DrawHud,
 D2,info,Source/Scene/GameScene/CPP/SessionDamageFlow.cpp,7,Debug/H/GameDebugController.h,Scene/GameScene→Debug
 C2,warn,Source/Scene/GameScene/CPP/ShopFlow.cpp,71,case SHOP_UPDATE_RESULT::e_PURCHASE_REQUESTED: ApplyPurchase,
 N8,warn,Source/Scene/GameScene/CPP/ShopFlow.cpp,100,FillHudState,
@@ -738,7 +724,6 @@ B1,error,Source/Scene/TitleScene/CPP/TitleScene.cpp,58,"if(m_menuFlow.Update(m_i
 T7,error,Source/Scene/TitleScene/CPP/TitleScene.cpp,13,重複の例外（規約02の13.8）: このファイルとTitleScene・ResultSceneのもう,
 T7,error,Source/Scene/TitleScene/H/TitleScene.h,16,IScene実装の骨組み（4つの前方宣言・同じ4つの参照を受ける生成関数・5つのoverride宣言,
 U1,warn,Source/Debug/H/FreeCamera.h,16,FreeCamera,他のファイルに、名前の出現がない
-U1,warn,Source/Debug/H/GameDebugController.h,24,GAME_DEBUG_CONTROLLER_LINKS,他のファイルに、名前の出現がない
 U1,warn,Source/Debug/H/ShadowDepthViewer.h,17,DEPTH_VIEW_CONSTANTS,他のファイルに、名前の出現がない
 U1,warn,Source/Debug/H/ShadowDepthViewer.h,28,DEPTH_VIEW_PARAMS,他のファイルに、名前の出現がない
 U1,warn,Source/Debug/H/ShadowDepthViewer.h,43,ShadowDepthViewer,他のファイルに、名前の出現がない
@@ -755,7 +740,6 @@ U1,warn,Source/Framework/DirectX/H/ShadowLight.h,41,ShadowLight,他のファイ�
 U1,warn,Source/Framework/DirectX/H/ShadowPass.h,26,ShadowPass,他のファイルに、名前の出現がない
 U1,warn,Source/Framework/Etc/H/GameObject.h,9,GameObject,他のファイルに、名前の出現がない
 U1,warn,Source/Framework/SceneParts/H/LoadingScreen.h,35,LOADING_SCREEN_SETTINGS,他のファイルに、名前の出現がない
-U1,warn,Source/Scene/Common/Combat/H/TimeScaleController.h,9,TIME_SCALE_DELTAS,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/Common/Enemy/H/Enemy.h,39,ENEMY_ANIMATION_STATE,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/Common/Enemy/H/EnemyModelLibrary.h,60,ENEMY_APPEARANCE_PARAMS,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/Common/Enemy/H/EnemyModelLibrary.h,75,ENEMY_APPEARANCE_ASSETS,他のファイルに、名前の出現がない
@@ -763,20 +747,11 @@ U1,warn,Source/Scene/Common/Enemy/H/EnemyModelPlayback.h,48,ENEMY_CLIP_BLEND,他
 U1,warn,Source/Scene/Common/Enemy/H/EnemyWaveTable.h,24,ENEMY_SPAWN,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/Common/Player/H/PlayerController.h,29,PLAYER_MOVE_INPUT,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/Common/Player/H/PlayerController.h,44,PLAYER_MOTION,他のファイルに、名前の出現がない
-U1,warn,Source/Scene/Common/Player/H/PlayerSuite.h,31,PLAYER_SUITE_LINKS,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/GameScene/H/EffectController.h,32,EFFECT_SPAWN_PARAMS,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/GameScene/H/GameHud.h,26,HUD_VITALS_STATE,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/GameScene/H/GameHud.h,40,HUD_AMMO_STATE,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/GameScene/H/GameHud.h,58,HUD_REWARD_STATE,他のファイルに、名前の出現がない
-U1,warn,Source/Scene/GameScene/H/GameRenderer.h,29,GAME_RENDERER_LINKS,他のファイルに、名前の出現がない
-U1,warn,Source/Scene/GameScene/H/SessionDamageFlow.h,20,SESSION_DAMAGE_FLOW_LINKS,他のファイルに、名前の出現がない
-U1,warn,Source/Scene/GameScene/H/SessionEconomyFlow.h,18,SESSION_ECONOMY_FLOW_LINKS,他のファイルに、名前の出現がない
-U1,warn,Source/Scene/GameScene/H/SessionInitPlan.h,21,SESSION_INIT_STEP,他のファイルに、名前の出現がない
-U1,warn,Source/Scene/GameScene/H/ShopFlow.h,21,SHOP_FLOW_LINKS,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/GameScene/H/WeaponView.h,28,WEAPON_VIEW_PLACEMENT,他のファイルに、名前の出現がない
-U1,warn,Source/Debug/CPP/CollisionDebugView.cpp,79,CollisionDebugView::UpdateRay,全体の出現数 2
-U1,warn,Source/Debug/CPP/GameDebugController.cpp,74,GameDebugController::UpdateCommands,全体の出現数 2
-U1,warn,Source/Debug/CPP/GameDebugController.cpp,102,GameDebugController::DrawUi,全体の出現数 2
 U1,warn,Source/Debug/H/FreeCamera.h,49,SetMoveSpeed,全体の出現数 1
 U1,warn,Source/Framework/2D/CPP/HudRenderer.cpp,182,HudRenderer::DrawPlayerHealthBar,全体の出現数 2
 U1,warn,Source/Framework/2D/CPP/HudRenderer.cpp,205,HudRenderer::DrawLowHealthWarning,全体の出現数 2
@@ -791,7 +766,6 @@ U1,warn,Source/Framework/3D/H/ShadowModel.h,56,GetBoundsMin,全体の出現数 1
 U1,warn,Source/Framework/3D/H/ShadowModel.h,58,GetBoundsMax,全体の出現数 1
 U1,warn,Source/Framework/3D/H/ShadowModel.h,60,GetTopPoint,全体の出現数 1
 U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,233,AudioSystem::PlayShopBgm,全体の出現数 2
-U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,249,AudioSystem::PlayGameBgm,全体の出現数 2
 U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,265,AudioSystem::PlayResultBgm,全体の出現数 2
 U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,293,AudioSystem::PlayGunSe,全体の出現数 2
 U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,303,AudioSystem::PlayWarpSe,全体の出現数 2
@@ -815,40 +789,5 @@ U1,warn,Source/Framework/Etc/H/GameTimer.h,29,GetTotalTime,全体の出現数 1
 U1,warn,Source/Framework/Etc/H/GameTimer.h,31,GetFrameRate,全体の出現数 1
 U1,warn,Source/Framework/Etc/H/GameTimer.h,36,SetTimeScale,全体の出現数 1
 U1,warn,Source/Framework/Input/CPP/InputSystem.cpp,109,InputSystem::ConsumeMouseWheelDelta,全体の出現数 2
-U1,warn,Source/Scene/Common/Combat/CPP/TimeScaleController.cpp,35,TimeScaleController::Advance,全体の出現数 2
 U1,warn,Source/Scene/Common/Enemy/CPP/Enemy.cpp,332,Enemy::Respawn,全体の出現数 2
-U1,warn,Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp,244,EnemyModelLibrary::LoadAppearanceStep,全体の出現数 2
-U1,warn,Source/Scene/Common/Enemy/H/EnemyController.h,107,GetModelLibrary,全体の出現数 1
-U1,warn,Source/Scene/Common/Enemy/H/EnemyManager.h,91,SeparateEnemies,全体の出現数 1
-U1,warn,Source/Scene/Common/Enemy/H/EnemyManager.h,139,HasLivingEnemies,全体の出現数 1
-U1,warn,Source/Scene/Common/Player/CPP/PlayerSuite.cpp,110,PlayerSuite::UpdateMovement,全体の出現数 2
-U1,warn,Source/Scene/Common/Player/CPP/PlayerSuite.cpp,119,PlayerSuite::UpdateView,全体の出現数 2
-U1,warn,Source/Scene/Common/Player/CPP/PlayerSuite.cpp,140,PlayerSuite::ReturnToStart,全体の出現数 2
 U1,warn,Source/Scene/Common/Player/H/HealItems.h,67,GetMaxCount,全体の出現数 1
-U1,warn,Source/Scene/Common/Player/H/PlayerController.h,94,GetFixedDirection,全体の出現数 1
-U1,warn,Source/Scene/Common/Player/H/PlayerSuite.h,85,GetPlayerCombat,全体の出現数 1
-U1,warn,Source/Scene/Common/Player/H/PlayerSuite.h,89,GetCamera,全体の出現数 1
-U1,warn,Source/Scene/Common/Reward/H/RewardController.h,137,UpdateInputGuard,全体の出現数 1
-U1,warn,Source/Scene/Common/Stage/CPP/StageController.cpp,56,StageController::Restart,全体の出現数 2
-U1,warn,Source/Scene/Common/Stage/CPP/StageController.cpp,63,StageController::ShouldSpawnWave,全体の出現数 2
-U1,warn,Source/Scene/Common/Stage/CPP/StageController.cpp,69,StageController::RecordSpawnResult,全体の出現数 2
-U1,warn,Source/Scene/Common/Stage/CPP/StageController.cpp,81,StageController::UpdateProgress,全体の出現数 2
-U1,warn,Source/Scene/Common/Stage/CPP/StageController.cpp,92,StageController::TryPassExit,全体の出現数 2
-U1,warn,Source/Scene/Common/Stage/H/StageController.h,72,HasWaveSpawnFailed,全体の出現数 1
-U1,warn,Source/Scene/Common/Stage/H/StageController.h,74,GetRoomController,全体の出現数 1
-U1,warn,Source/Scene/Common/Weapon/CPP/ShotController.cpp,183,ShotController::TryTakeShotResult,全体の出現数 2
-U1,warn,Source/Scene/GameScene/CPP/EconomyController.cpp,50,EconomyController::UpdateKillRewards,全体の出現数 2
-U1,warn,Source/Scene/GameScene/CPP/EconomyController.cpp,68,EconomyController::SyncEnemyAliveFlags,全体の出現数 2
-U1,warn,Source/Scene/GameScene/CPP/EffectController.cpp,246,EffectController::SpawnShotEffects,全体の出現数 2
-U1,warn,Source/Scene/GameScene/CPP/EffectController.cpp,265,EffectController::SpawnDefeatEffects,全体の出現数 2
-U1,warn,Source/Scene/GameScene/CPP/EffectController.cpp,305,EffectController::UpdateSlideDust,全体の出現数 2
-U1,warn,Source/Scene/GameScene/CPP/GameRenderer.cpp,69,GameRenderer::LoadWeaponStep,全体の出現数 2
-U1,warn,Source/Scene/GameScene/CPP/GameRenderer.cpp,77,GameRenderer::DrawWorld,全体の出現数 2
-U1,warn,Source/Scene/GameScene/CPP/SessionDamageFlow.cpp,65,SessionDamageFlow::ApplyEnemyAttackEvent,全体の出現数 2
-U1,warn,Source/Scene/GameScene/CPP/SessionEconomyFlow.cpp,83,SessionEconomyFlow::UpdateShop,全体の出現数 2
-U1,warn,Source/Scene/GameScene/CPP/SessionInitPlan.cpp,56,SessionInitPlan::GetStepWeight,全体の出現数 2
-U1,warn,Source/Scene/GameScene/CPP/ShopFlow.cpp,83,ShopFlow::UpdateWeaponSwitch,全体の出現数 2
-U1,warn,Source/Scene/GameScene/H/EconomyController.h,49,ResetRewardSelection,全体の出現数 1
-U1,warn,Source/Scene/GameScene/H/GameRenderer.h,75,GetCollisionDebugView,全体の出現数 1
-U1,warn,Source/Scene/GameScene/H/GameRenderer.h,79,GetEffectController,全体の出現数 1
-U1,warn,Source/Scene/GameScene/H/RunController.h,79,HasEndDelayElapsed,全体の出現数 1

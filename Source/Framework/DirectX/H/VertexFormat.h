@@ -10,7 +10,7 @@
 // 列挙名・列挙順・暗黙値は維持する。下記は0、1、2、3であり、bitの組合せを表すFlagとしては定義していない。
 enum class VERTEX_FORMAT
 {
-  // Positionだけを持つ形式。HudRendererが返す識別値で、実際の入力は2成分のPOSITION。
+  // Positionだけを持つ形式。 HudRendererが返す識別値で、実際の入力は2成分のPOSITION。
   // この識別値だけから3Dのfloat3位置やWorld座標を想定せず、HUD専用Layoutを参照する。
   e_POSITION,
   // Positionと頂点Colorを持つ形式の識別値。Colorの成分数や配置はこの列挙子では指定しない。

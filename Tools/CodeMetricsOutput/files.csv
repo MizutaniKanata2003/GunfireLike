@@ -121,7 +121,7 @@ Source/Scene/Common/Core/H/SceneManager.h,79,22,0
 Source/Scene/Common/Enemy/CPP/AreaTelegraph.cpp,107,54,0
 Source/Scene/Common/Enemy/CPP/BossController.cpp,202,113,0
 Source/Scene/Common/Enemy/CPP/Enemy.cpp,483,267,0
-Source/Scene/Common/Enemy/CPP/EnemyController.cpp,499,288,0
+Source/Scene/Common/Enemy/CPP/EnemyController.cpp,485,274,0
 Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp,70,44,0
 Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp,367,228,0
 Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp,336,190,0
@@ -186,8 +186,8 @@ Source/Scene/GameScene/CPP/GameHud.cpp,305,170,0
 Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp,148,86,0
 Source/Scene/GameScene/CPP/GameHudShop.cpp,284,157,0
 Source/Scene/GameScene/CPP/GameRenderer.cpp,128,58,0
-Source/Scene/GameScene/CPP/GameScene.cpp,189,108,0
-Source/Scene/GameScene/CPP/GameSession.cpp,499,288,0
+Source/Scene/GameScene/CPP/GameScene.cpp,187,106,0
+Source/Scene/GameScene/CPP/GameSession.cpp,495,249,0
 Source/Scene/GameScene/CPP/HUDStateBuilder.cpp,35,22,0
 Source/Scene/GameScene/CPP/SessionDamageFlow.cpp,95,40,0
 Source/Scene/GameScene/CPP/SessionEconomyFlow.cpp,101,54,0

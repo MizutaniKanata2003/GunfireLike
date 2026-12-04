@@ -1,6 +1,6 @@
 # コード指標レポート（I1。M19で、例外の自動分類を追加。M22で、規約チェックを追加）
 
-対象: ファイル 215 個、関数 939 個、クラス・構造体 220 個
+対象: ファイル 215 個、関数 943 個、クラス・構造体 220 個
 
 例外のパス（規約02の13.10）: `Source/main.cpp`、`Source/Debug/`
 
@@ -13,7 +13,7 @@
 | 関数の引数の数 | 4個 | 0 | 0 |
 | クラスの行数・メンバー数 | 400行・15個 | 0 | 1 |
 | ファイルの物理行数 | 500行 | 0 | 0 |
-| 重複（同じ並び） | 10行以上 | 12 | 1 |
+| 重複（同じ並び） | 10行以上 | 11 | 1 |
 
 
 「解消が必要」は、例外のパス以外の超過。以下の2〜7章は、「解消が必要」の項目だけを載せる。例外は、9章に載せる。
@@ -47,7 +47,6 @@
 
 | 行数 | 場所（ファイル:開始行） |
 |---|---|
-| 219 | Source/Scene/Common/Enemy/CPP/EnemyController.cpp:27<br>Source/Scene/GameScene/CPP/GameSession.cpp:27 |
 | 22 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp:328<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:69 |
 | 20 | Source/Scene/ResultScene/CPP/ResultScene.cpp:15<br>Source/Scene/TitleScene/CPP/TitleScene.cpp:18 |
 | 17 | Source/Framework/DirectX/CPP/RenderStateSet.cpp:146<br>Source/Framework/DirectX/CPP/ShadowPass.cpp:142 |
@@ -90,7 +89,7 @@
 | F1 | error | タブ文字がある | 規約02の2節 | 0 | 0 |
 | F2 | error | 1行が180文字を超える | 規約02の2節 | 0 | 0 |
 | F3 | error | 関数の中に、連続した空行（2行以上）がある | 規約02の7節 | 0 | 0 |
-| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 96 | 7 |
+| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 81 | 0 |
 | C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 286 | 0 |
 | C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 16 | 0 |
 | I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 8 | 0 |
@@ -114,15 +113,15 @@
 | N5 | error | 関数・メソッド名が、アッパーキャメルケースでない | 規約03の2節 | 0 | 0 |
 | N6 | error | 名前付きnamespaceが、アッパースネークケースでない | 規約03の2節 | 1 | 0 |
 | N7 | error | namespace内の定数に、ns_ がない（または形が違う） | 規約03の2節 | 5 | 0 |
-| N8 | warn | 略語が、大文字で維持されていない（略語の一覧は、このツールの仮定） | 規約03の3節 | 55 | 0 |
+| N8 | warn | 略語が、大文字で維持されていない（略語の一覧は、このツールの仮定） | 規約03の3節 | 56 | 0 |
 | N9 | warn | 関数の引数名が、ローワーキャメルケースでない | 規約03の2節 | 0 | 0 |
-| U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 115 | 47 |
+| U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 68 | 0 |
 | D1 | error | 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く） | 06の依存関係 | 1 | 0 |
 | D2 | info | Scene配下から、Debugへの依存 | 判断が必要 | 4 | 0 |
 
-### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（96件）
+### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（81件）
 
-上位のファイル: `Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 7件、`Source/Scene/Common/Enemy/CPP/EnemyController.cpp` 7件、`Source/Scene/GameScene/CPP/GameSession.cpp` 7件、`Source/Scene/GameScene/CPP/GameHudShop.cpp` 6件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 5件
+上位のファイル: `Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 7件、`Source/Scene/GameScene/CPP/GameHudShop.cpp` 6件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 5件、`Source/Scene/Common/Enemy/H/EnemyManager.h` 5件、`Source/Scene/Common/Shop/H/ShopController.h` 5件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
@@ -436,7 +435,7 @@
 | Source/Framework/Etc/H/AppConfig.h | 25 | WINDOW_TITLE | Config |
 | Source/Framework/Etc/H/AppConfig.h | 32 | MAX_DELTA_TIME | Config |
 
-### N8 略語が、大文字で維持されていない（略語の一覧は、このツールの仮定）（55件）
+### N8 略語が、大文字で維持されていない（略語の一覧は、このツールの仮定）（56件）
 
 上位のファイル: `Source/Framework/Audio/CPP/AudioSystem.cpp` 6件、`Source/Framework/Audio/H/AudioSystem.h` 6件、`Source/Scene/GameScene/H/GameHud.h` 4件、`Source/Scene/Common/Camera/H/CameraFovController.h` 3件、`Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp` 2件
 
@@ -455,14 +454,13 @@
 | Source/Framework/3D/H/BasicColorPipeline.h | 31 | uvTiling |  |
 | Source/Framework/3D/H/ShadowLitPipeline.h | 38 | uvTiling |  |
 
-### U1 使用箇所のない可能性（要確認。全検索で確かめる）（115件）
+### U1 使用箇所のない可能性（要確認。全検索で確かめる）（68件）
 
-上位のファイル: `Source/Framework/Audio/CPP/AudioSystem.cpp` 10件、`Source/Scene/Common/Stage/CPP/StageController.cpp` 5件、`Source/Framework/3D/H/ShadowModel.h` 4件、`Source/Debug/H/ShadowDepthViewer.h` 3件、`Source/Framework/DirectX/H/ShadowLight.h` 3件
+上位のファイル: `Source/Framework/Audio/CPP/AudioSystem.cpp` 9件、`Source/Framework/3D/H/ShadowModel.h` 4件、`Source/Debug/H/ShadowDepthViewer.h` 3件、`Source/Framework/DirectX/H/ShadowLight.h` 3件、`Source/Framework/Etc/H/GameObject.h` 3件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
 | Source/Debug/H/FreeCamera.h | 16 | FreeCamera | 他のファイルに、名前の出現がない |
-| Source/Debug/H/GameDebugController.h | 24 | GAME_DEBUG_CONTROLLER_LINKS | 他のファイルに、名前の出現がない |
 | Source/Debug/H/ShadowDepthViewer.h | 17 | DEPTH_VIEW_CONSTANTS | 他のファイルに、名前の出現がない |
 | Source/Debug/H/ShadowDepthViewer.h | 28 | DEPTH_VIEW_PARAMS | 他のファイルに、名前の出現がない |
 | Source/Debug/H/ShadowDepthViewer.h | 43 | ShadowDepthViewer | 他のファイルに、名前の出現がない |
@@ -473,6 +471,7 @@
 | Source/Framework/3D/H/SkinnedAnimationPlayer.h | 26 | ANIMATION_NODE_POSE | 他のファイルに、名前の出現がない |
 | Source/Framework/3D/H/SkinnedModelRenderer.h | 27 | BONE_CONSTANTS | 他のファイルに、名前の出現がない |
 | Source/Framework/3D/H/StaticModelLoader.h | 15 | StaticModelLoader | 他のファイルに、名前の出現がない |
+| Source/Framework/DirectX/H/GraphicsConstants.h | 67 | POST_PROCESS_CONSTANTS | 他のファイルに、名前の出現がない |
 
 ### D1 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く）（1件）
 

@@ -1,5 +1,4 @@
 ﻿length,places,is_exception
-219,Source/Scene/Common/Enemy/CPP/EnemyController.cpp:27 | Source/Scene/GameScene/CPP/GameSession.cpp:27,0
 22,Source/Framework/3D/CPP/SkinnedModelLoader.cpp:328 | Source/Framework/3D/CPP/StaticModelLoader.cpp:69,0
 20,Source/Scene/ResultScene/CPP/ResultScene.cpp:15 | Source/Scene/TitleScene/CPP/TitleScene.cpp:18,0
 17,Source/Framework/DirectX/CPP/RenderStateSet.cpp:146 | Source/Framework/DirectX/CPP/ShadowPass.cpp:142,0
