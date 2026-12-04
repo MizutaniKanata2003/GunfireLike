@@ -100,12 +100,12 @@ bool CollisionMath::IntersectSphereSphere(const COLLISION_SPHERE& sphereA,const 
 }
 
 // 球の中心に最も近いAABB上の点を求め、その点までの距離の2乗と半径の2乗を比べる。
-bool CollisionMath::IntersectSphereAABB(const COLLISION_SPHERE& sphere,const COLLISION_AABB& aabb)
+bool CollisionMath::IntersectSphereAABB(const COLLISION_SPHERE& sphere,const COLLISION_AABB& AABB)
 {
   // 球の中心を各軸でAABBの範囲へ制限し、AABB上で最も近い点を求める。中心がAABBの内側ならその中心自身になる。
-  const float closest_x = std::clamp(sphere.center.x,aabb.minPoint.x,aabb.maxPoint.x);
-  const float closest_y = std::clamp(sphere.center.y,aabb.minPoint.y,aabb.maxPoint.y);
-  const float closest_z = std::clamp(sphere.center.z,aabb.minPoint.z,aabb.maxPoint.z);
+  const float closest_x = std::clamp(sphere.center.x,AABB.minPoint.x,AABB.maxPoint.x);
+  const float closest_y = std::clamp(sphere.center.y,AABB.minPoint.y,AABB.maxPoint.y);
+  const float closest_z = std::clamp(sphere.center.z,AABB.minPoint.z,AABB.maxPoint.z);
 
   // 中心から最も近い点までの距離の2乗を求める。
   const float delta_x = sphere.center.x - closest_x;
@@ -118,12 +118,12 @@ bool CollisionMath::IntersectSphereAABB(const COLLISION_SPHERE& sphere,const COL
 }
 
 // 全ての軸で範囲が重なっていれば、AABB同士が重なっている。
-bool CollisionMath::IntersectAABBAABB(const COLLISION_AABB& aabbA,const COLLISION_AABB& aabbB)
+bool CollisionMath::IntersectAABBAABB(const COLLISION_AABB& AABBA,const COLLISION_AABB& AABBB)
 {
   // X・Y・Zの3軸全てで、一方の最小値が他方の最大値以下であれば重なっている。接する場合も重なりとする。
-  return aabbA.minPoint.x <= aabbB.maxPoint.x && aabbA.maxPoint.x >= aabbB.minPoint.x &&
-    aabbA.minPoint.y <= aabbB.maxPoint.y && aabbA.maxPoint.y >= aabbB.minPoint.y &&
-    aabbA.minPoint.z <= aabbB.maxPoint.z && aabbA.maxPoint.z >= aabbB.minPoint.z;
+  return AABBA.minPoint.x <= AABBB.maxPoint.x && AABBA.maxPoint.x >= AABBB.minPoint.x &&
+    AABBA.minPoint.y <= AABBB.maxPoint.y && AABBA.maxPoint.y >= AABBB.minPoint.y &&
+    AABBA.minPoint.z <= AABBB.maxPoint.z && AABBA.maxPoint.z >= AABBB.minPoint.z;
 }
 
 //========= Ray命中関数=========
@@ -174,7 +174,7 @@ bool CollisionMath::RaycastSphere(const COLLISION_RAY& ray,const COLLISION_SPHER
 }
 
 // 3軸のslabそれぞれの重なる区間を順に絞り込み、最後に残った区間の入口を命中距離にする（slab法）。
-bool CollisionMath::RaycastAABB(const COLLISION_RAY& ray,const COLLISION_AABB& aabb,float maxDistance,COLLISION_RAY_HIT& hit)
+bool CollisionMath::RaycastAABB(const COLLISION_RAY& ray,const COLLISION_AABB& AABB,float maxDistance,COLLISION_RAY_HIT& hit)
 {
   // 重なる区間の初期値。入口は始点（距離0）、出口は最大距離。入口の面は未確定（軸番号-1、向き0）にする。
   SLAB_INTERVAL interval{};
@@ -182,9 +182,9 @@ bool CollisionMath::RaycastAABB(const COLLISION_RAY& ray,const COLLISION_AABB& a
   interval.farDistance = maxDistance;
 
   // 各軸のRayの成分と、AABBの範囲を、軸ごとにまとめる。
-  const SLAB_AXIS slab_x{ray.origin.x,ray.direction.x,aabb.minPoint.x,aabb.maxPoint.x,0};
-  const SLAB_AXIS slab_y{ray.origin.y,ray.direction.y,aabb.minPoint.y,aabb.maxPoint.y,1};
-  const SLAB_AXIS slab_z{ray.origin.z,ray.direction.z,aabb.minPoint.z,aabb.maxPoint.z,2};
+  const SLAB_AXIS slab_x{ray.origin.x,ray.direction.x,AABB.minPoint.x,AABB.maxPoint.x,0};
+  const SLAB_AXIS slab_y{ray.origin.y,ray.direction.y,AABB.minPoint.y,AABB.maxPoint.y,1};
+  const SLAB_AXIS slab_z{ray.origin.z,ray.direction.z,AABB.minPoint.z,AABB.maxPoint.z,2};
 
   // X・Y・Zの順に区間を絞り込む。途中で区間が空になった軸があれば、以降の軸は調べずに命中なしとして戻る（短絡評価）。
   if(!ClipSlab(slab_x,interval) || !ClipSlab(slab_y,interval) || !ClipSlab(slab_z,interval)){

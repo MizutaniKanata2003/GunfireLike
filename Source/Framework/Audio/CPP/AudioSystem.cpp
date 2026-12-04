@@ -309,7 +309,7 @@ void AudioSystem::PlayWarpSE()
 }
 
 // 低HP警告SEを再生する。
-void AudioSystem::PlayLowHpSE()
+void AudioSystem::PlayLowHPSE()
 {
   // 対象音声が未読込の場合は、再生を行わない。
   if(!m_impl || !m_impl->m_lowHPSE)return;

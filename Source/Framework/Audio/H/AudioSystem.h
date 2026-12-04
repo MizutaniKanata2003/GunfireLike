@@ -57,7 +57,7 @@ public:
   // ワープSEを単発再生する。
   void PlayWarpSE();
   // 低HP警告SEを単発再生する。HPの判定や繰返し制御は呼出側が担当する。
-  void PlayLowHpSE();
+  void PlayLowHPSE();
   // 購入SEを単発再生する。
   void PlayPurchaseSE();
   // ダメージSEを単発再生する。
