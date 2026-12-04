@@ -1,6 +1,6 @@
 ﻿#include "../H/GameScene.h"
 
-// GameSceneのライフサイクルを、読込画面とGameSessionへ中継し、読込からプレイへの暗転と、読込の失敗とプレイの結果（タイトルへ戻る・やり直し・クリア）を、遷移の予約へ反映する。
+// GameSceneのライフサイクルを、読込画面とGameSessionへ中継し、読込からプレイへの暗転と、死亡後のやり直しの暗転とプレイの再開と、読込の失敗とプレイの結果（タイトルへ戻る・クリア）を、遷移の予約へ反映する。
 
 //========= Windows インクルード=========
 #include <windows.h> // VK_SPACEの仮想キーコードで、読込の完了後の確認の入力を指定する。
@@ -18,7 +18,7 @@
 namespace
 {
   //========= 暗転=========
-  // 読込からプレイへの切替の、フェードアウトとフェードインそれぞれの時間。単位は秒。SceneManagerのSceneの切替と同じ値。
+  // 読込からプレイへの切替と、死亡後のやり直しの、フェードアウトとフェードインそれぞれの時間。単位は秒。SceneManagerのSceneの切替と同じ値。
   constexpr float ns_FADE_SECONDS = 0.35f;
 }
 
@@ -35,6 +35,7 @@ void GameScene::Initialize()
   m_session.Initialize();
   m_isPlaying = false;
   m_isFadingOut = false;
+  m_isRestarting = false;
   m_hasRequestedExit = false;
 }
 
@@ -69,6 +70,12 @@ void GameScene::Update(float deltaTime)
     return;
   }
 
+  // やり直しの暗転の最中は、プレイを更新しない。更新を続けると、死亡の結果が毎回返るため、画面が黒くなるまで、暗転の更新だけを行う。
+  if(m_isRestarting){
+    UpdateRestart();
+    return;
+  }
+
   // フェードインの間は、プレイを進めない。SceneManagerのSceneの切替と同じ扱い。
   if(m_fadeOverlay.IsPlaying())return;
 
@@ -79,9 +86,10 @@ void GameScene::Update(float deltaTime)
   m_sceneManager.RequestSceneChange<TitleScene>();
   break;
 
-  // 死亡後のやり直しは、新しいGameSceneを予約する。新しいSceneのInitializeとInitで、通貨・武器・部屋・HPが、全て初期状態から始まる。
+  // 死亡後のやり直しは、Sceneを作り直さず、暗転を始める。画面が黒くなったら、読み込み済みのモデルを残したまま、プレイを初期状態へ戻す。通貨・武器・部屋・HPは、全て初期状態から始まる。
   case GAME_SESSION_RESULT::e_RETRY:
-  m_sceneManager.RequestSceneChange<GameScene>();
+  m_fadeOverlay.StartFadeOut(ns_FADE_SECONDS);
+  m_isRestarting = true;
   break;
 
   // クリアは、結果の画面への遷移を予約する。
@@ -98,9 +106,11 @@ void GameScene::Update(float deltaTime)
 // 読込中は読込画面を、プレイ中はプレイを描画し、最後に、暗転の画像を重ねる。
 void GameScene::Draw()
 {
+  // プレイ中は、プレイを描画する。
   if(m_isPlaying){
     m_session.Draw();
   }
+  // 読込中は、読込画面を描画する。
   else{
     m_loadingScreen.Draw(m_graphicsSystem);
   }
@@ -121,8 +131,8 @@ void GameScene::Finalize()
 // プレイの初期化の工程を、実行する順に作る。
 std::vector<LOADING_STEP> GameScene::BuildLoadingSteps()
 {
-  // 工程の番号ごとに、GameSessionの初期化を呼ぶ関数と、GameSessionが決めた重みを組にする。関数は、このGameSceneを借用する。
   std::vector<LOADING_STEP> steps;
+  // 工程の番号ごとに、GameSessionの初期化を呼ぶ関数と、GameSessionが決めた重みを組にする。関数は、このGameSceneを借用する。
   for(int step_index = 0; step_index < GameSession::GetInitStepCount(); ++step_index){
     steps.push_back(LOADING_STEP{[this,step_index](){return m_session.RunInitStep(step_index); },GameSession::GetInitStepWeight(step_index)});
   }
@@ -137,6 +147,7 @@ void GameScene::UpdateLoading(float deltaTime)
 
   // 暗転（フェードアウト）の最中は、画面が黒くなるのを待つ。黒くなったら、FPS操作とGame用BGMを有効にして、プレイを始め、フェードインする。
   if(m_isFadingOut){
+    // 画面がまだ黒くなっていない間は、待つ。
     if(!m_fadeOverlay.IsFadeOutFinished())return;
 
     m_session.StartPlay();
@@ -163,4 +174,16 @@ void GameScene::UpdateLoading(float deltaTime)
 
   m_fadeOverlay.StartFadeOut(ns_FADE_SECONDS);
   m_isFadingOut = true;
+}
+
+// やり直しの暗転の更新。
+void GameScene::UpdateRestart()
+{
+  // 画面が黒くなるまでは、待つ。
+  if(!m_fadeOverlay.IsFadeOutFinished())return;
+
+  // 画面が黒くなったので、プレイを初期状態へ戻し、フェードインを始める。以後は、フェードインが終わるまで、プレイを進めない。
+  m_session.RestartRun();
+  m_isRestarting = false;
+  m_fadeOverlay.StartFadeIn(ns_FADE_SECONDS);
 }
