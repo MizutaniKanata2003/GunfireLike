@@ -84,9 +84,7 @@ bool EnemyController::Initialize(const ENEMY_CONTROLLER_LINKS& links)
 void EnemyController::Uninit()
 {
   // 登録先のCollisionWorldが分かっている場合だけ、全枠のColliderを解除する。Initialize前は敵が未登録のため、何もしない。
-  if(m_collisionWorld != nullptr){
-    m_enemyManager.Clear(*m_collisionWorld);
-  }
+  if(m_collisionWorld != nullptr)m_enemyManager.Clear(*m_collisionWorld);
 
   // 借用したCube Rendererを手放し、参照先と通知先を空に戻す。敵の弾と範囲の予告は、共有Registryより先に解放する。
   // ボスは範囲の予告を借用しているため、範囲の予告より先に参照を手放す。
@@ -96,9 +94,7 @@ void EnemyController::Uninit()
   // 預かっている死体は、解放する共有の読込を参照するため、共有の読込より先に手放す。
   m_corpseFader.Clear();
   // 敵が、解放する共有の読込を参照し続けないよう、先に参照を外す。
-  for(Enemy& enemy : m_enemyManager.GetEnemies()){
-    enemy.SetModelLibrary(nullptr);
-  }
+  for(Enemy& enemy : m_enemyManager.GetEnemies())enemy.SetModelLibrary(nullptr);
   m_modelLibrary.Uninit();
   m_modelRegistry = nullptr;
   m_collisionWorld = nullptr;
@@ -111,9 +107,7 @@ void EnemyController::Uninit()
 void EnemyController::ResetAttackState()
 {
   // 全枠の攻撃予告を破棄し、再配置後の敵が旧予告で攻撃しないようにする。
-  for(JustDodgeJudge& judge : m_attackJudges){
-    judge.Initialize();
-  }
+  for(JustDodgeJudge& judge : m_attackJudges)judge.Initialize();
   m_recoverySeconds.fill(0.0f);
 
   // 旧ウェーブの飛行中の弾と範囲の予告を消す。ボスの予告と待ち時間も戻し、新しいボスが、最初の攻撃までの待ち時間から始まるようにする。
@@ -173,9 +167,7 @@ void EnemyController::DrawAreaTelegraph(GraphicsSystem& graphicsSystem,const XMM
 void EnemyController::DrawEnemies(GraphicsSystem& graphicsSystem,const XMMATRIX& viewMatrix,const XMMATRIX& projectionMatrix) const
 {
   // 全枠の敵を出現順に描画する。死亡枠はEnemy::Drawが描画を省略する。
-  for(const Enemy& enemy : m_enemyManager.GetEnemies()){
-    enemy.Draw(graphicsSystem,viewMatrix,projectionMatrix);
-  }
+  for(const Enemy& enemy : m_enemyManager.GetEnemies())enemy.Draw(graphicsSystem,viewMatrix,projectionMatrix);
 
   // 敵の後に、預かっている死体（ウェーブが切り替わった後に、徐々に消える）を描画する。
   m_corpseFader.Draw(graphicsSystem,CAMERA_MATRICES{viewMatrix,projectionMatrix});
@@ -188,9 +180,7 @@ void EnemyController::DrawEnemies(GraphicsSystem& graphicsSystem,const XMMATRIX&
 void EnemyController::InitModelLibrary(GraphicsSystem& graphicsSystem)
 {
   // 全ての枠の敵へ、共有の読込を渡す。読み込めなかった場合も渡し、描画側が、読込済みかを見て、Cubeへ戻す。
-  for(Enemy& enemy : m_enemyManager.GetEnemies()){
-    enemy.SetModelLibrary(&m_modelLibrary);
-  }
+  for(Enemy& enemy : m_enemyManager.GetEnemies())enemy.SetModelLibrary(&m_modelLibrary);
 
   // 読込画面が、見た目ごとに、先に全て読み込んでいた場合は、読込を省く。
   if(m_modelLibrary.IsAllLoaded()){
@@ -338,9 +328,7 @@ void EnemyController::UpdateMeleeSlot(std::size_t slotIndex,float worldDeltaTime
   }
 
   // 射程内では待ち時間が終わってから、次の攻撃を予告する。
-  if(recovery_seconds <= 0.0f){
-    judge.StartIncomingAttack(COMBAT_TABLE::ns_ENEMY_MELEE_WINDUP_SECONDS);
-  }
+  if(recovery_seconds <= 0.0f)judge.StartIncomingAttack(COMBAT_TABLE::ns_ENEMY_MELEE_WINDUP_SECONDS);
 }
 
 // 予告中は移動せず、予告が終わったフレームで弾を生成する。予告以外では、距離を保つ。
@@ -390,9 +378,7 @@ void EnemyController::UpdateRangedSlot(std::size_t slotIndex,float worldDeltaTim
   }
 
   // 適切な距離にいて、再攻撃待ちが終わっていれば、立ち止まったまま、次の攻撃を予告する。
-  if(recovery_seconds <= 0.0f){
-    judge.StartIncomingAttack(ENEMY_RANGED::ns_WINDUP_SECONDS);
-  }
+  if(recovery_seconds <= 0.0f)judge.StartIncomingAttack(ENEMY_RANGED::ns_WINDUP_SECONDS);
 }
 
 // 予告中は移動せず、予告の終わりに、固定した範囲の内にいるプレイヤーへ判定する。予告以外では、攻撃を始める距離まで近づく。
