@@ -126,8 +126,8 @@ void BasicMeshRenderer::DrawCube(GraphicsSystem& graphicsSystem,const XMMATRIX& 
   if(context == nullptr)return;
 
   // Floor・Wall・Objectは画像を使い、Colorと未定義値は画像を使わない単色経路とする。個別SRVのnull判定は追加しない。
-  const TextureType texture_type = appearance.textureType;
-  const bool uses_texture = texture_type == TextureType::Floor || texture_type == TextureType::Wall || texture_type == TextureType::Object;
+  const TEXTURE_TYPE texture_type = appearance.textureType;
+  const bool uses_texture = texture_type == TEXTURE_TYPE::e_FLOOR || texture_type == TEXTURE_TYPE::e_WALL || texture_type == TEXTURE_TYPE::e_OBJECT;
 
   // 色・UV倍率・画像の使用をまとめ、Camera・Object・Material定数の組立てと転送を、BasicColorPipelineへ任せる。更新だけではBindされず、成否の戻り値もない。
   const BASIC_COLOR_APPEARANCE color_appearance{appearance.color,appearance.UVTiling,uses_texture};
@@ -181,17 +181,17 @@ bool BasicMeshRenderer::LoadTextures(ID3D11Device* device)
 }
 
 // 画像の種別から、使うSRVを選ぶ。
-ID3D11ShaderResourceView* BasicMeshRenderer::SelectTextureView(TextureType textureType) const
+ID3D11ShaderResourceView* BasicMeshRenderer::SelectTextureView(TEXTURE_TYPE textureType) const
 {
   // Texture選択でSRVを決める。個別SRVのnull判定は追加せず、Color・未定義値はnullptrの単色経路とする。
   switch(textureType){
-  case TextureType::Floor:
+  case TEXTURE_TYPE::e_FLOOR:
   return m_floorTextureView.Get();
-  case TextureType::Wall:
+  case TEXTURE_TYPE::e_WALL:
   return m_wallTextureView.Get();
-  case TextureType::Object:
+  case TEXTURE_TYPE::e_OBJECT:
   return m_objectTextureView.Get();
-  case TextureType::Color:
+  case TEXTURE_TYPE::e_COLOR:
   default:
   return nullptr;
   }

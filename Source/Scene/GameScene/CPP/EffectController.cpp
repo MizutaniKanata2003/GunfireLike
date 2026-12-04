@@ -191,7 +191,7 @@ void EffectController::Draw(GraphicsSystem& graphicsSystem,const XMMATRIX& viewM
     transform.SetScale(XMFLOAT3{current_size,current_size,current_size});
 
     // 画像を使わない単色（Color）で、粒の色・UV倍率1を指定して描く。
-    const BasicMeshRenderer::CUBE_APPEARANCE appearance{effect.color,XMFLOAT2{1.0f,1.0f},BasicMeshRenderer::TextureType::Color};
+    const BasicMeshRenderer::CUBE_APPEARANCE appearance{effect.color,XMFLOAT2{1.0f,1.0f},BasicMeshRenderer::TEXTURE_TYPE::e_COLOR};
     cube_renderer->DrawCube(graphicsSystem,transform.GetWorldMatrix(),camera,appearance);
   }
 }

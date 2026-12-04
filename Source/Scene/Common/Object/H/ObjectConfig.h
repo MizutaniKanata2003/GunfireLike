@@ -15,7 +15,7 @@ struct OBJECT_CONFIG
 {
   //========= 描画する形状=========
   // Cubeの画像選択。既定は画像なしの単色。
-  BasicMeshRenderer::TextureType cubeTexture{BasicMeshRenderer::TextureType::Color};
+  BasicMeshRenderer::TEXTURE_TYPE cubeTexture{BasicMeshRenderer::TEXTURE_TYPE::e_COLOR};
 
   //========= 初期Transform=========
   // 初期位置。ワールド座標のX・Y・Z。

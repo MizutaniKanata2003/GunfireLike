@@ -99,7 +99,7 @@ void EnemyProjectileManager::Draw(GraphicsSystem& graphicsSystem,const XMMATRIX&
 
   // 全ての弾に共通の、視点の行列と、色・UV倍率・Texture種別を、1つずつの構造体にまとめる。
   const CAMERA_MATRICES camera{viewMatrix,projectionMatrix};
-  const BasicMeshRenderer::CUBE_APPEARANCE appearance{ENEMY_PROJECTILE::ns_COLOR,XMFLOAT2{1.0f,1.0f},BasicMeshRenderer::TextureType::Object};
+  const BasicMeshRenderer::CUBE_APPEARANCE appearance{ENEMY_PROJECTILE::ns_COLOR,XMFLOAT2{1.0f,1.0f},BasicMeshRenderer::TEXTURE_TYPE::e_OBJECT};
 
   // 全ての弾を、位置だけ変えて、同じ大きさと色で描く。
   for(const PROJECTILE_STATE& projectile : m_projectiles){

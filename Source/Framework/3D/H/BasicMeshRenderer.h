@@ -22,12 +22,12 @@ class BasicMeshRenderer final
 public:
   //========= 列挙型=========
   // 画像選択。公開名TextureType・列挙子・列挙順は、呼出側との互換性のため命名例外として維持する。
-  enum class TextureType
+  enum class TEXTURE_TYPE
   {
-    Floor, // 床用SRVと画像使用値1を選ぶ。
-    Wall, // 壁用SRVと画像使用値1を選ぶ。
-    Object, // Object用SRVと画像使用値1を選ぶ。
-    Color // SRVなし・画像使用値0でObject色の単色経路を選ぶ。
+    e_FLOOR, // 床用SRVと画像使用値1を選ぶ。
+    e_WALL, // 壁用SRVと画像使用値1を選ぶ。
+    e_OBJECT, // Object用SRVと画像使用値1を選ぶ。
+    e_COLOR // SRVなし・画像使用値0でObject色の単色経路を選ぶ。
   };
 
   //========= 構造体=========
@@ -39,7 +39,7 @@ public:
     // U・Vへ掛ける単位なし倍率。画像の繰り返しはSampler設定と組み合わせる。
     XMFLOAT2 UVTiling{1.0f,1.0f};
     // 画像選択。Colorと未定義値は単色扱い。選んだ個別SRVのnull検証は行わない。
-    TextureType textureType{TextureType::Color};
+    TEXTURE_TYPE textureType{TEXTURE_TYPE::e_COLOR};
   };
 
   //========= Getter関数=========
@@ -78,7 +78,7 @@ private:
   // 画像の種別から、使うSRVを選ぶ。Colorと未定義値はnullptr。
   // textureType: 画像選択。
   // 戻り値: SRVの借用ポインター。所有権は移さない。
-  [[nodiscard]] ID3D11ShaderResourceView* SelectTextureView(TextureType textureType) const;
+  [[nodiscard]] ID3D11ShaderResourceView* SelectTextureView(TEXTURE_TYPE textureType) const;
   // Cube・画像・Samplerを接続して描画する。IA・Shader・定数・SRV・Samplerを、元へ戻さない。
   // context: 描画に使う即時Context。
   // textureView: PS t0へ設定するSRV。単色の場合はnullptrで、直前の画像参照を残さない。

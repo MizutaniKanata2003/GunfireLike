@@ -23,28 +23,28 @@ namespace STAGE_LAYOUT
   inline constexpr OBJECT_CONFIG ns_OBJECTS[]
   {
     // 床: 中心(0,-0.6,8)、X・Zとも20の広さでY方向の厚みは0.2。Floor画像をUV10倍で繰り返す。1枚は2×2の正方形になる。
-    {BasicMeshRenderer::TextureType::Floor,
+    {BasicMeshRenderer::TEXTURE_TYPE::e_FLOOR,
     {0.0f,-0.6f,8.0f},{0.0f,0.0f,0.0f},{20.0f,0.2f,20.0f},{1.0f,1.0f,1.0f,1.0f},{10.0f,10.0f},
     COLLISION_LAYER::ns_STATIC},
 
     // 左壁: -X側。X方向が厚み0.2、Y方向の高さ3.2、Z方向の長さ20。Wall画像をU方向6回・V方向1回で貼る。
     // 見える面は長さ20×高さ3.2のため、1枚は約3.3×3.2になり、画像が正方形なら縦横の比率がほぼ保たれる。Wall画像の縦横比は未確認。
-    {BasicMeshRenderer::TextureType::Wall,
+    {BasicMeshRenderer::TEXTURE_TYPE::e_WALL,
     {-10.0f,1.1f,8.0f},{0.0f,0.0f,0.0f},{0.2f,3.2f,20.0f},{1.0f,1.0f,1.0f,1.0f},{6.0f,1.0f},
     COLLISION_LAYER::ns_STATIC},
 
     // 右壁: +X側。左壁と同じ倍率・色・UV倍率・画像を使う。
-    {BasicMeshRenderer::TextureType::Wall,
+    {BasicMeshRenderer::TEXTURE_TYPE::e_WALL,
     {10.0f,1.1f,8.0f},{0.0f,0.0f,0.0f},{0.2f,3.2f,20.0f},{1.0f,1.0f,1.0f,1.0f},{6.0f,1.0f},
     COLLISION_LAYER::ns_STATIC},
 
     // 手前壁: -Z側。Z方向が厚み0.2、X方向の長さ20、Y方向の高さ3.2。左右の壁と同じ長さ20×高さ3.2の面のため、同じUV倍率を使う。
-    {BasicMeshRenderer::TextureType::Wall,
+    {BasicMeshRenderer::TEXTURE_TYPE::e_WALL,
     {0.0f,1.1f,-2.0f},{0.0f,0.0f,0.0f},{20.0f,3.2f,0.2f},{1.0f,1.0f,1.0f,1.0f},{6.0f,1.0f},
     COLLISION_LAYER::ns_STATIC},
 
     // 奥壁: +Z側。手前壁と同じ倍率・色・UV倍率・画像を使う。
-    {BasicMeshRenderer::TextureType::Wall,
+    {BasicMeshRenderer::TEXTURE_TYPE::e_WALL,
     {0.0f,1.1f,18.0f},{0.0f,0.0f,0.0f},{20.0f,3.2f,0.2f},{1.0f,1.0f,1.0f,1.0f},{6.0f,1.0f},
     COLLISION_LAYER::ns_STATIC}
   };

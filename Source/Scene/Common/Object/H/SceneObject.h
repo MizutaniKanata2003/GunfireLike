@@ -44,7 +44,7 @@ public:
 private:
   //========= 描画設定=========
   // Cube描画時の画像選択。既定は画像なしの単色。
-  BasicMeshRenderer::TextureType m_cubeTexture{BasicMeshRenderer::TextureType::Color};
+  BasicMeshRenderer::TEXTURE_TYPE m_cubeTexture{BasicMeshRenderer::TEXTURE_TYPE::e_COLOR};
   // 乗算するRGBA色。既定は不透明な白。
   XMFLOAT4 m_color{1.0f,1.0f,1.0f,1.0f};
   // Cube描画時のUV倍率。

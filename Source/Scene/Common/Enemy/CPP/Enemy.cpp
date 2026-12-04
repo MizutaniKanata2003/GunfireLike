@@ -426,7 +426,7 @@ void Enemy::DrawCube(GraphicsSystem& graphicsSystem,const CAMERA_MATRICES& camer
   ApplyAnimation(draw_transform);
 
   // 決めた色・UV倍率1・Object画像を、1つの構造体にまとめて、Cubeを描く。
-  const BasicMeshRenderer::CUBE_APPEARANCE appearance{color,XMFLOAT2{1.0f,1.0f},BasicMeshRenderer::TextureType::Object};
+  const BasicMeshRenderer::CUBE_APPEARANCE appearance{color,XMFLOAT2{1.0f,1.0f},BasicMeshRenderer::TEXTURE_TYPE::e_OBJECT};
   m_cubeRenderer->DrawCube(graphicsSystem,draw_transform.GetWorldMatrix(),camera,appearance);
 }
 
