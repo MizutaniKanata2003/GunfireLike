@@ -4,7 +4,7 @@
 // 状態は持たず、入力の取得元と描画先の大きさを引数で受け取る。入力の意味づけ（どのキーが何に対応するか）は、呼出側が行う。
 
 //========= Framework インクルード=========
-#include "Framework/2D/H/HudCanvas.h"
+#include "Framework/2D/H/HUDCanvas.h"
 #include "Framework/DirectX/H/GraphicsSystem.h"
 #include "Framework/Etc/H/MathTypes.h"
 #include "Framework/Input/H/InputSystem.h"

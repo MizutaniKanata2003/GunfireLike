@@ -8,7 +8,7 @@
 
 //========= Framework インクルード=========
 #include "Framework/Etc/H/MathTypes.h"
-#include "Framework/2D/H/HudCanvas.h"
+#include "Framework/2D/H/HUDCanvas.h"
 #include "Framework/2D/H/HudRect.h"
 #include "Framework/DirectX/H/ConstantBuffer.h"
 #include "Framework/DirectX/H/VertexFormat.h"

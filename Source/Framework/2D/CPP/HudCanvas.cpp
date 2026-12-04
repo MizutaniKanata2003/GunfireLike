@@ -1,4 +1,4 @@
-﻿#include "../H/HudCanvas.h"
+﻿#include "../H/HUDCanvas.h"
 
 // 描画先に収まる均一倍率と中央寄せOffsetを計算し、位置・寸法・文字倍率ごとの変換へ使う。
 // 既存の定数、float変換、演算順を維持し、整数pixelへの丸めや範囲制限は追加しない。

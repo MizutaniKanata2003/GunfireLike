@@ -13,7 +13,7 @@
 
 //========= Framework インクルード=========
 #include "Framework/Etc/H/MathTypes.h"
-#include "Framework/2D/H/HudCanvas.h"
+#include "Framework/2D/H/HUDCanvas.h"
 
 //========= 前方宣言=========
 class GraphicsSystem;

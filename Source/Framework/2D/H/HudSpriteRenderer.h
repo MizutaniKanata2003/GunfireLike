@@ -13,7 +13,7 @@
 #include <d3d11.h> // Buffer・Sampler・Shader Resource ViewのCOM型と、描画APIの定義を使用する。
 
 //========= Framework インクルード=========
-#include "Framework/2D/H/HudCanvas.h"
+#include "Framework/2D/H/HUDCanvas.h"
 #include "Framework/2D/H/HudRect.h"
 #include "Framework/3D/H/BasicColorPipeline.h"
 #include "Framework/Etc/H/MathTypes.h"

@@ -12,7 +12,7 @@
 #include <DirectXColors.h> // DirectX::Colors::Whiteで、操作の案内の文字の色を指定する。
 
 //========= Framework インクルード=========
-#include "Framework/2D/H/HudCanvas.h"
+#include "Framework/2D/H/HUDCanvas.h"
 #include "Framework/2D/H/HudRect.h"
 #include "Framework/DirectX/H/GraphicsSystem.h"
 #include "Framework/Etc/H/InitCheck.h"
