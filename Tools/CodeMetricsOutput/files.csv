@@ -121,7 +121,7 @@ Source/Scene/Common/Core/H/SceneManager.h,79,22,0
 Source/Scene/Common/Enemy/CPP/AreaTelegraph.cpp,107,54,0
 Source/Scene/Common/Enemy/CPP/BossController.cpp,202,113,0
 Source/Scene/Common/Enemy/CPP/Enemy.cpp,483,267,0
-Source/Scene/Common/Enemy/CPP/EnemyController.cpp,486,281,0
+Source/Scene/Common/Enemy/CPP/EnemyController.cpp,499,288,0
 Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp,70,44,0
 Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp,367,228,0
 Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp,336,190,0
@@ -132,7 +132,7 @@ Source/Scene/Common/Enemy/H/Enemy.h,225,78,0
 Source/Scene/Common/Enemy/H/EnemyAnimationTable.h,57,20,0
 Source/Scene/Common/Enemy/H/EnemyApproach.h,87,35,0
 Source/Scene/Common/Enemy/H/EnemyAreaBehavior.h,71,28,0
-Source/Scene/Common/Enemy/H/EnemyController.h,177,59,0
+Source/Scene/Common/Enemy/H/EnemyController.h,179,60,0
 Source/Scene/Common/Enemy/H/EnemyCorpseFader.h,69,22,0
 Source/Scene/Common/Enemy/H/EnemyManager.h,217,115,0
 Source/Scene/Common/Enemy/H/EnemyModelLibrary.h,178,65,0
@@ -186,8 +186,8 @@ Source/Scene/GameScene/CPP/GameHud.cpp,305,170,0
 Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp,148,86,0
 Source/Scene/GameScene/CPP/GameHudShop.cpp,284,157,0
 Source/Scene/GameScene/CPP/GameRenderer.cpp,128,58,0
-Source/Scene/GameScene/CPP/GameScene.cpp,166,95,0
-Source/Scene/GameScene/CPP/GameSession.cpp,474,237,0
+Source/Scene/GameScene/CPP/GameScene.cpp,189,108,0
+Source/Scene/GameScene/CPP/GameSession.cpp,499,288,0
 Source/Scene/GameScene/CPP/HUDStateBuilder.cpp,35,22,0
 Source/Scene/GameScene/CPP/SessionDamageFlow.cpp,95,40,0
 Source/Scene/GameScene/CPP/SessionEconomyFlow.cpp,101,54,0
@@ -201,8 +201,8 @@ Source/Scene/GameScene/H/GameHudScreenEffect.h,84,24,0
 Source/Scene/GameScene/H/GameHudStyle.h,45,17,0
 Source/Scene/GameScene/H/GameInputHelper.h,59,26,0
 Source/Scene/GameScene/H/GameRenderer.h,112,34,0
-Source/Scene/GameScene/H/GameScene.h,81,26,0
-Source/Scene/GameScene/H/GameSession.h,172,56,0
+Source/Scene/GameScene/H/GameScene.h,86,28,0
+Source/Scene/GameScene/H/GameSession.h,175,57,0
 Source/Scene/GameScene/H/HUDStateBuilder.h,24,7,0
 Source/Scene/GameScene/H/RunController.h,87,43,0
 Source/Scene/GameScene/H/SessionDamageFlow.h,64,28,0
