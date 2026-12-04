@@ -12,8 +12,10 @@
 //========= Framework インクルード=========
 #include "Framework/Etc/H/MathTypes.h"
 
+//========= Scene インクルード=========
+#include "Scene/Common/Object/H/CubeRendererRef.h"
+
 //========= 前方宣言=========
-class BasicMeshRenderer;
 class EnemyManager;
 class GraphicsSystem;
 class ModelRegistry;
@@ -115,14 +117,14 @@ private:
   };
 
   //========= 参照先=========
-  // Cube描画に使う共有Renderer。非所有で、ModelRegistryが所有する。未取得はnullptr。
-  BasicMeshRenderer* m_cubeRenderer{};
+  // Cube描画に使う共有Rendererの借用。Rendererは、ModelRegistryが所有する。未取得の間は、参照がnullptrを返す。
+  CubeRendererRef m_cubeRenderer{};
 
   //========= 所有状態=========
   // 粒の固定長の配列。
   std::array<EFFECT_STATE,EFFECT_CONTROLLER::ns_MAX_COUNT> m_effects{};
   // 次に生成する粒を探し始める位置。空きがなければ、この位置の粒（最も古い）を置き換える。
   std::size_t m_nextIndex{};
-  // スライディングの砂煙を、前回出してからの経過時間。単位は秒。スライディング中だけ進み、間隔に達したら、間隔の分を引く。スライディングでなくなったら0へ戻る。
+  // スライディングの砂煙を、直前に出してからの経過時間。単位は秒。スライディング中だけ進み、間隔に達したら、間隔の分を引く。スライディングでなくなったら0へ戻る。
   float m_slideDustElapsedSeconds{};
 };

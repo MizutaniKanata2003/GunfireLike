@@ -12,11 +12,10 @@
 //========= Scene インクルード=========
 #include "Scene/Common/Enemy/H/Enemy.h"
 #include "Scene/Common/Enemy/H/EnemyManager.h"
-#include "Scene/Common/Object/H/ModelRegistry.h"
 #include "Scene/Common/Object/H/Transform.h"
 #include "Scene/Common/Weapon/H/WeaponSystem.h"
 
-// 場面ごとの演出の数値をまとめる。数値は、プレイ確認で調整する。
+// 場面ごとの演出の数値をまとめる。
 namespace
 {
   //========= マズルフラッシュ=========
@@ -97,12 +96,10 @@ namespace
 // Cube Rendererを借用し、全ての粒を消す。
 bool EffectController::Initialize(ModelRegistry& registry)
 {
-  // 共有のCube Rendererを借用する。
-  m_cubeRenderer = registry.GetCubeRenderer();
-  // Registryが未初期化ならnullptrが返るため、借用できず、失敗とする。
-  if(m_cubeRenderer == nullptr)return false;
+  // 共有のCube Rendererを借用する。Registryが未初期化なら借用できず、失敗とする。
+  if(!m_cubeRenderer.Acquire(registry))return false;
 
-  // 前回の粒を持ち越さないよう、全ての粒を消す。
+  // 旧い粒を持ち越さないよう、全ての粒を消す。
   Clear();
   return true;
 }
@@ -110,17 +107,15 @@ bool EffectController::Initialize(ModelRegistry& registry)
 // 全ての粒を消し、借用した参照を手放す。
 void EffectController::Uninit()
 {
+  m_cubeRenderer.Release();
   Clear();
-  m_cubeRenderer = nullptr;
 }
 
 // 全ての粒と、砂煙の間隔の計測を消し、生成の位置を先頭へ戻す。
 void EffectController::Clear()
 {
   // 全ての粒を先頭から、使われていない枠へ戻す。
-  for(EFFECT_STATE& effect : m_effects){
-    effect = EFFECT_STATE{};
-  }
+  for(EFFECT_STATE& effect : m_effects)effect = EFFECT_STATE{};
   m_nextIndex = 0;
   m_slideDustElapsedSeconds = 0.0f;
 }
@@ -134,6 +129,7 @@ void EffectController::Spawn(const EFFECT_SPAWN_PARAMS& params)
 
   // 生成の位置から順に、使われていない枠を探す。見つからなければ、生成の位置の粒（最も古い）を置き換える。
   std::size_t target_index = m_nextIndex;
+  // 生成の位置から、配列を一周するまで、順に枠を調べる。
   for(std::size_t offset = 0; offset < m_effects.size(); ++offset){
     const std::size_t candidate_index = (m_nextIndex + offset) % m_effects.size();
     // 使われていない枠が見つかったら、探すのを止める。
@@ -156,8 +152,9 @@ void EffectController::Update(float deltaTime)
     // 使われていない枠は、更新せずに次へ進む。
     if(effect.remainingSeconds <= 0.0f)continue;
 
-    // 残り時間を減らし、0以下になった粒は、使われていない枠へ戻して、次へ進む。
+    // 残り時間を減らす。
     effect.remainingSeconds -= deltaTime;
+    // 残り時間が0以下になった粒は、使われていない枠へ戻して、次へ進む。
     if(effect.remainingSeconds <= 0.0f){
       effect = EFFECT_STATE{};
       continue;
@@ -173,8 +170,10 @@ void EffectController::Update(float deltaTime)
 // 残っている全ての粒を、残り時間の割合に応じた大きさで描く。
 void EffectController::Draw(GraphicsSystem& graphicsSystem,const XMMATRIX& viewMatrix,const XMMATRIX& projectionMatrix) const
 {
+  // 借用しているCube Rendererを取得する。
+  BasicMeshRenderer* cube_renderer = m_cubeRenderer.Get();
   // Rendererを借用していない場合は、描画しない。
-  if(m_cubeRenderer == nullptr)return;
+  if(cube_renderer == nullptr)return;
 
   // 全ての粒に共通の、視点の行列を、1つの構造体にまとめる。回転はなし。
   const CAMERA_MATRICES camera{viewMatrix,projectionMatrix};
@@ -193,7 +192,7 @@ void EffectController::Draw(GraphicsSystem& graphicsSystem,const XMMATRIX& viewM
 
     // 画像を使わない単色（Color）で、粒の色・UV倍率1を指定して描く。
     const BasicMeshRenderer::CUBE_APPEARANCE appearance{effect.color,XMFLOAT2{1.0f,1.0f},BasicMeshRenderer::TextureType::Color};
-    m_cubeRenderer->DrawCube(graphicsSystem,transform.GetWorldMatrix(),camera,appearance);
+    cube_renderer->DrawCube(graphicsSystem,transform.GetWorldMatrix(),camera,appearance);
   }
 }
 
@@ -206,9 +205,7 @@ void EffectController::SpawnMuzzleFlash(const XMFLOAT3& eyePosition,const XMFLOA
   const float horizontal_length = std::sqrt(forward.x * forward.x + forward.z * forward.z);
   XMFLOAT3 right{1.0f,0.0f,0.0f};
   // ほぼ真上・真下を向いている場合は、水平方向が定まらないため、右方向をワールドのX軸のままにする。
-  if(horizontal_length > ns_MIN_HORIZONTAL_LENGTH){
-    right = XMFLOAT3{forward.z / horizontal_length,0.0f,-forward.x / horizontal_length};
-  }
+  if(horizontal_length > ns_MIN_HORIZONTAL_LENGTH)right = XMFLOAT3{forward.z / horizontal_length,0.0f,-forward.x / horizontal_length};
 
   // 視線の上方向を、正面方向と右方向の外積から求める。右方向のY成分は0のため、式が簡単になる。
   const XMFLOAT3 up{forward.y * right.z,forward.z * right.x - forward.x * right.z,-forward.y * right.x};
@@ -251,9 +248,10 @@ void EffectController::SpawnShotEffects(const WEAPON_UPDATE_RESULT& shotResult,c
   const SHOT_PELLET_RESULT& first_pellet = shotResult.pellets[0];
   SpawnMuzzleFlash(first_pellet.ray.origin,first_pellet.ray.direction,muzzleOffset);
 
-  // 弾ごとに、命中した弾だけ、命中点へ火花を出す。命中しなかった弾は、次の弾へ進む。
+  // 弾ごとに、命中した弾だけ、命中点へ火花を出す。
   for(int pellet_index = 0; pellet_index < shotResult.pelletCount; ++pellet_index){
     const SHOT_PELLET_RESULT& pellet = shotResult.pellets[pellet_index];
+    // 命中しなかった弾は、火花を出さず、次の弾へ進む。
     if(!pellet.didHit)continue;
 
     SpawnHitSparks(pellet.rayHit.point);
@@ -275,6 +273,7 @@ void EffectController::SpawnDefeatEffects(EnemyManager& enemyManager)
     if(!enemy.TakeDefeatEffectNotice())continue;
 
     params.position = enemy.GetBodySphere().center;
+    // 8方向へ、方向ごとの速度を設定して、破片を1個ずつ出す。
     for(const XMFLOAT3& direction : ns_DEFEAT_DIRECTIONS){
       params.velocity = XMFLOAT3{direction.x * ns_DEFEAT_SPEED,direction.y * ns_DEFEAT_SPEED,direction.z * ns_DEFEAT_SPEED};
       Spawn(params);
@@ -309,8 +308,9 @@ void EffectController::UpdateSlideDust(bool isSliding,const XMFLOAT3& playerPosi
     return;
   }
 
-  // 経過時間を進め、間隔に達するまでは、何も出さない。
+  // 経過時間を進める。
   m_slideDustElapsedSeconds += deltaTime;
+  // 間隔に達するまでは、何も出さない。
   if(m_slideDustElapsedSeconds < ns_SLIDE_DUST_INTERVAL_SECONDS)return;
 
   // 間隔の分を引いて、次の間隔を数える。1回の呼出しで出すのは、1個だけ。
