@@ -1,4 +1,4 @@
-﻿#include "../H/GameDebugUi.h"
+﻿#include "../H/GameDebugUI.h"
 
 // デバッグ情報の文字列化とImGuiでの表示を実装する。ゲームの状態は変更しない。
 
@@ -107,7 +107,7 @@ namespace
 
 //========= 描画関数=========
 // 操作案内・プレイヤー・敵・判定結果を、1つのウィンドウに表示する。
-void GameDebugUi::Draw(const GAME_DEBUG_INFO& info)
+void GameDebugUI::Draw(const GAME_DEBUG_INFO& info)
 {
   ImGui::Begin("Minimal Game Scene");
 

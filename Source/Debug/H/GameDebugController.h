@@ -69,7 +69,7 @@ public:
   //========= 描画関数=========
   // デバッグUIに表示する値を集めて描画する。デバッグUIはゲームの状態を変更しない。ImGuiフレーム開始後に呼ぶ。Initialize成功後に呼ぶ。
   // hasWaveSpawnFailed: 現在のウェーブの生成に失敗したか。
-  void DrawUi(bool hasWaveSpawnFailed);
+  void DrawUI(bool hasWaveSpawnFailed);
 
 private:
   //========= 参照先=========

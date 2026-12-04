@@ -34,7 +34,7 @@ public:
   // AABBを、12本の辺のワイヤーとして追加する。
   // aabb: 表示するAABB。
   // color: 線分のRGBA色。
-  void AddAABB(const COLLISION_AABB& aabb,const XMFLOAT4& color);
+  void AddAABB(const COLLISION_AABB& AABB,const XMFLOAT4& color);
   // 点の位置を示す、3軸方向の十字を追加する。
   // center: 十字の中心のワールド座標。
   // halfSize: 各軸方向の、中心から端までの長さ。単位はワールド距離単位。

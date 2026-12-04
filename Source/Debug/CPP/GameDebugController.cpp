@@ -7,7 +7,7 @@
 
 //========= Debug インクルード=========
 #include "Debug/H/CollisionDebugView.h"
-#include "Debug/H/GameDebugUi.h"
+#include "Debug/H/GameDebugUI.h"
 
 //========= Framework インクルード=========
 #include "Framework/Etc/H/Logger.h"
@@ -98,7 +98,7 @@ bool GameDebugController::UpdateCommands()
 
 //========= 描画関数=========
 // デバッグUIに表示する値を集めて描画する。
-void GameDebugController::DrawUi(bool hasWaveSpawnFailed)
+void GameDebugController::DrawUI(bool hasWaveSpawnFailed)
 {
   // 表示する先頭の敵を取得し、プレイヤー・回復アイテム・部屋の状態を集める。
   auto& first_enemy = m_links.enemyController->GetEnemyManager().GetFirstEnemy();
@@ -133,5 +133,5 @@ void GameDebugController::DrawUi(bool hasWaveSpawnFailed)
   debug_info.hasRayHit = m_links.collisionDebugView->HasRayHit();
   debug_info.rayHitLayer = m_links.collisionDebugView->GetRayHitInfo().layer;
   debug_info.rayHitDistance = m_links.collisionDebugView->GetRayHit().distance;
-  GameDebugUi::Draw(debug_info);
+  GameDebugUI::Draw(debug_info);
 }

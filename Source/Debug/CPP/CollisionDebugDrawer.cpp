@@ -109,7 +109,7 @@ void CollisionDebugDrawer::AddSphere(const COLLISION_SPHERE& sphere,const XMFLOA
 }
 
 // 8個の角から12本の辺を作って追加する。
-void CollisionDebugDrawer::AddAABB(const COLLISION_AABB& aabb,const XMFLOAT4& color)
+void CollisionDebugDrawer::AddAABB(const COLLISION_AABB& AABB,const XMFLOAT4& color)
 {
   // 色のまとまりを取得する。
   std::vector<XMFLOAT3>& points = FindOrAddBatch(color);
@@ -119,9 +119,9 @@ void CollisionDebugDrawer::AddAABB(const COLLISION_AABB& aabb,const XMFLOAT4& co
   // 8個の角を順に計算する。
   for(int corner_index = 0; corner_index < 8; ++corner_index){
     // 論理積でbitを取り出し、0以外なら最大側、0なら最小側の座標を選ぶ。
-    corners[corner_index].x = (corner_index & 1) != 0 ? aabb.maxPoint.x : aabb.minPoint.x;
-    corners[corner_index].y = (corner_index & 2) != 0 ? aabb.maxPoint.y : aabb.minPoint.y;
-    corners[corner_index].z = (corner_index & 4) != 0 ? aabb.maxPoint.z : aabb.minPoint.z;
+    corners[corner_index].x = (corner_index & 1) != 0 ? AABB.maxPoint.x : AABB.minPoint.x;
+    corners[corner_index].y = (corner_index & 2) != 0 ? AABB.maxPoint.y : AABB.minPoint.y;
+    corners[corner_index].z = (corner_index & 4) != 0 ? AABB.maxPoint.z : AABB.minPoint.z;
   }
 
   // 対応表の各辺について、2つの角の座標を線分の端点として追加する。

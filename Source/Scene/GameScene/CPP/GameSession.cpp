@@ -208,7 +208,7 @@ void GameSession::Draw()
 
 #ifdef _DEBUG // Debug構成だけで出す、デバッグUI。
   // 最後に、デバッグUIを描画する。デバッグUIはゲームの状態を変更しない。
-  m_debugController.DrawUi(m_stage.HasWaveSpawnFailed());
+  m_debugController.DrawUI(m_stage.HasWaveSpawnFailed());
 #endif // _DEBUG
 }
 

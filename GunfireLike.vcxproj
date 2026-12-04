@@ -215,7 +215,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClCompile Include="Source\Debug\CPP\CollisionDebugView.cpp" />
     <ClCompile Include="Source\Debug\CPP\FreeCamera.cpp" />
     <ClCompile Include="Source\Debug\CPP\GameDebugController.cpp" />
-    <ClCompile Include="Source\Debug\CPP\GameDebugUi.cpp" />
+    <ClCompile Include="Source\Debug\CPP\GameDebugUI.cpp" />
     <ClCompile Include="Source\Debug\CPP\ShadowDepthViewer.cpp" />
     <ClCompile Include="Source\Framework\2D\CPP\HUDCanvas.cpp" />
     <ClCompile Include="Source\Framework\2D\CPP\HUDSpriteRenderer.cpp" />
@@ -309,7 +309,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClInclude Include="Source\Debug\H\CollisionDebugView.h" />
     <ClInclude Include="Source\Debug\H\FreeCamera.h" />
     <ClInclude Include="Source\Debug\H\GameDebugController.h" />
-    <ClInclude Include="Source\Debug\H\GameDebugUi.h" />
+    <ClInclude Include="Source\Debug\H\GameDebugUI.h" />
     <ClInclude Include="Source\Debug\H\ShadowDepthViewer.h" />
     <ClInclude Include="Source\Framework\2D\H\HUDCanvas.h" />
     <ClInclude Include="Source\Framework\2D\H\HUDRect.h" />

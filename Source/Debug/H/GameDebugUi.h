@@ -83,7 +83,7 @@ struct GAME_DEBUG_INFO
 };
 
 // デバッグ情報をImGuiで表示する静的関数。
-class GameDebugUi final
+class GameDebugUI final
 {
 public:
   //========= 描画関数=========
@@ -94,5 +94,5 @@ public:
 private:
   //========= 生成禁止関数=========
   // 状態を持たず、静的関数だけを使用するため構築を禁止する。
-  GameDebugUi() = delete;
+  GameDebugUI() = delete;
 };
