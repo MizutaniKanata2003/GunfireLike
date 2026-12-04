@@ -263,7 +263,7 @@ bool ShadowLitPipeline::CreateLitShaders(ID3D11Device& device)
   {
     {ns_POSITION_SEMANTIC_NAME,0,DXGI_FORMAT_R32G32B32_FLOAT,0,offsetof(STATIC_MESH_VERTEX,position),D3D11_INPUT_PER_VERTEX_DATA,0},
     {ns_NORMAL_SEMANTIC_NAME,0,DXGI_FORMAT_R32G32B32_FLOAT,0,offsetof(STATIC_MESH_VERTEX,normal),D3D11_INPUT_PER_VERTEX_DATA,0},
-    {ns_TEXCOORD_SEMANTIC_NAME,0,DXGI_FORMAT_R32G32_FLOAT,0,offsetof(STATIC_MESH_VERTEX,uv),D3D11_INPUT_PER_VERTEX_DATA,0}
+    {ns_TEXCOORD_SEMANTIC_NAME,0,DXGI_FORMAT_R32G32_FLOAT,0,offsetof(STATIC_MESH_VERTEX,UV),D3D11_INPUT_PER_VERTEX_DATA,0}
   };
   const HRESULT layout_result = device.CreateInputLayout(input_elements,ARRAYSIZE(input_elements),vertex_binary.data(),vertex_binary.size(),m_inputLayout.GetAddressOf());
 
