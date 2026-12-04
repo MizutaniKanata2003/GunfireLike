@@ -136,9 +136,7 @@ void CollisionDebugView::Draw(GraphicsSystem& graphicsSystem,const CollisionWorl
   m_drawer.AddLine(line_start,line_end,ns_RAY_COLOR);
 
   // 直近の弾道の表示時間が残っている間だけ、同じ始点から弾の終点までの線を追加する。ばらつきのある弾道を確認できる。
-  if(m_shotTraceRemainingSeconds > 0.0f){
-    m_drawer.AddLine(line_start,m_shotTraceEnd,ns_SHOT_TRACE_COLOR);
-  }
+  if(m_shotTraceRemainingSeconds > 0.0f)m_drawer.AddLine(line_start,m_shotTraceEnd,ns_SHOT_TRACE_COLOR);
 
   // 壁面と同じ位置のAABBが深度比較でちらつかないよう、深度比較を切って描画し、描画後に既定へ戻す。
   graphicsSystem.SetDepthTestEnabled(false);

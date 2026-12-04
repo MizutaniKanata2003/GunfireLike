@@ -77,7 +77,7 @@ void CollisionDebugDrawer::AddLine(const XMFLOAT3& from,const XMFLOAT3& to,const
 // 3つの大円を、分割した線分として追加する。
 void CollisionDebugDrawer::AddSphere(const COLLISION_SPHERE& sphere,const XMFLOAT4& color)
 {
-  // 色のまとまりを取得する。この後に別のまとまりを追加しないため、参照を使い続けてよい。
+  // 色のまとまりを取得する。この関数の中では、別の色のまとまりが増えないため、参照を使い続けてよい。
   std::vector<XMFLOAT3>& points = FindOrAddBatch(color);
 
   // 円を分割した各線分について、始点と終点の角度から座標を求め、3つの平面の大円へ追加する。
@@ -183,21 +183,17 @@ void CollisionDebugDrawer::Draw(GraphicsSystem& graphicsSystem,DebugLineRenderer
   const CAMERA_MATRICES camera{viewMatrix,projectionMatrix};
 
   // 蓄えた全ての色のまとまりを順に描画する。色ごとに1回の描画になる。
-  for(const LINE_BATCH& batch : m_batches){
-    lineRenderer.DrawLines(graphicsSystem,batch.points,batch.color,camera);
-  }
+  for(const LINE_BATCH& batch : m_batches)lineRenderer.DrawLines(graphicsSystem,batch.points,batch.color,camera);
 }
 
 //========= 補助関数=========
 // 指定した色のまとまりを探し、なければ末尾に作って、その端点配列を返す。
 std::vector<XMFLOAT3>& CollisionDebugDrawer::FindOrAddBatch(const XMFLOAT4& color)
 {
-  // 既存のまとまりを先頭から調べる。色の4成分が完全に一致するものを同じ色とする。同じ定数から渡す前提のため、誤差は考慮しない。
+  // 登録済みのまとまりを先頭から調べる。色の4成分が完全に一致するものを同じ色とする。同じ定数から渡す前提のため、誤差は考慮しない。
   for(LINE_BATCH& batch : m_batches){
     // 4成分が全て一致する場合だけ、そのまとまりの端点配列を返す。
-    if(batch.color.x == color.x && batch.color.y == color.y && batch.color.z == color.z && batch.color.w == color.w){
-      return batch.points;
-    }
+    if(batch.color.x == color.x && batch.color.y == color.y && batch.color.z == color.z && batch.color.w == color.w)return batch.points;
   }
 
   // 一致するまとまりがなければ、この色の新しいまとまりを末尾に追加して返す。

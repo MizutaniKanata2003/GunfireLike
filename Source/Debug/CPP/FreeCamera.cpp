@@ -78,8 +78,10 @@ void FreeCamera::UpdatePosition(const InputSystem& input,float deltaTime)
     forward.y * forward_axis + up_axis,
     forward.z * forward_axis + right.z * right_axis};
 
-  // 方向の長さが十分に小さい場合は、入力なしとして戻る。長さ0のベクトルは正規化しない。
+  // 方向の長さを求める。
   const float direction_length = std::sqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
+
+  // 方向の長さが十分に小さい場合は、入力なしとして戻る。長さ0のベクトルは正規化しない。
   if(direction_length <= ns_MIN_DIRECTION_LENGTH)return;
 
   // 長さで割って単位方向にし、斜め移動でも速さが一定になるようにする。
