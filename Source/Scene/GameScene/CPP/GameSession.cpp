@@ -199,7 +199,7 @@ void GameSession::Draw()
   // 現在サイズの比率で左手系の透視投影行列を作り、カメラからView行列を取得する。視野角は動作の状態を反映した現在値を使う。
   // 投影行列の生成関数と角度変換は、MathTypes.hのusing宣言により修飾なしで呼ぶ。
   const float aspect_ratio = static_cast<float>(render_width) / static_cast<float>(render_height);
-  const XMMATRIX projection_matrix = XMMatrixPerspectiveFovLH(XMConvertToRadians(m_player.GetFovDegrees()),aspect_ratio,ns_NEAR_CLIP,ns_FAR_CLIP);
+  const XMMATRIX projection_matrix = XMMatrixPerspectiveFovLH(XMConvertToRadians(m_player.GetFOVDegrees()),aspect_ratio,ns_NEAR_CLIP,ns_FAR_CLIP);
   const XMMATRIX view_matrix = m_player.GetCamera().GetViewMatrix();
 
   // 3D・画像のHUDの順に描画する。
