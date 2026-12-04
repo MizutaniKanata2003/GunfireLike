@@ -101,9 +101,7 @@ void ShadowPass::End(ID3D11DeviceContext& context)
   context.RSSetState(m_savedRasterizerState.Get());
 
   // Viewportを保存できていた場合だけ、戻す。
-  if(m_hasSavedViewport){
-    context.RSSetViewports(1,&m_savedViewport);
-  }
+  if(m_hasSavedViewport)context.RSSetViewports(1,&m_savedViewport);
 
   // 保存した参照を解放し、次のBeginを許可する。
   m_savedRasterizerState.Reset();
@@ -126,7 +124,7 @@ void ShadowPass::UnbindShadowMaps(ID3D11DeviceContext& context)
 // 比較Samplerを、Pixel Shaderの比較用slotへ設定する。
 void ShadowPass::BindComparisonSampler(ID3D11DeviceContext& context) const
 {
-  // 未生成なら、nullptrをBindして既存の設定を消すことは避け、何もしない。
+  // 未生成なら、nullptrをBindして設定を消さないよう、何もしない。
   if(!m_comparisonSampler)return;
 
   ID3D11SamplerState* samplers[]{m_comparisonSampler.Get()};
@@ -137,7 +135,7 @@ void ShadowPass::BindComparisonSampler(ID3D11DeviceContext& context) const
 // 深度パス用のRasterizer Stateを生成する。
 bool ShadowPass::CreateRasterizerState(ID3D11Device& device,D3D11_CULL_MODE cullMode)
 {
-  // SOLID・指定のCull・DepthClip有効。DepthBiasとSlopeScaledDepthBiasで、影の縞を抑える。FrontCounterClockwiseは既存と同じくFALSE。
+  // SOLID・指定のCull・DepthClip有効。DepthBiasとSlopeScaledDepthBiasで、影の縞を抑える。FrontCounterClockwiseはFALSE。
   D3D11_RASTERIZER_DESC rasterizer_desc{};
   rasterizer_desc.FillMode = D3D11_FILL_SOLID;
   rasterizer_desc.CullMode = cullMode;
@@ -145,14 +143,9 @@ bool ShadowPass::CreateRasterizerState(ID3D11Device& device,D3D11_CULL_MODE cull
   rasterizer_desc.DepthBiasClamp = ns_DEPTH_BIAS_CLAMP;
   rasterizer_desc.SlopeScaledDepthBias = ns_SLOPE_SCALED_DEPTH_BIAS;
   rasterizer_desc.DepthClipEnable = TRUE;
-  const HRESULT rasterizer_result = device.CreateRasterizerState(&rasterizer_desc,m_depthRasterizerState.GetAddressOf());
 
-  // 生成失敗なら、API名とHRESULTを記録して失敗を返す。解放は、呼出側のUninitが行う。
-  if(FAILED(rasterizer_result)){
-    GraphicsErrorLog::Write(L"ID3D11Device::CreateRasterizerState(ShadowDepth)",rasterizer_result);
-    return false;
-  }
-  return true;
+  // 生成の結果を調べ、失敗ならAPI名とHRESULTを記録して失敗を返す。解放は、呼出側のUninitが行う。
+  return GraphicsErrorLog::CheckResult(L"ID3D11Device::CreateRasterizerState(ShadowDepth)",device.CreateRasterizerState(&rasterizer_desc,m_depthRasterizerState.GetAddressOf()));
 }
 
 // 比較Samplerを生成する。
@@ -160,22 +153,16 @@ bool ShadowPass::CreateComparisonSampler(ID3D11Device& device)
 {
   // 比較付きのLinear補間。周囲4画素の比較結果を補間し、縁が滑らかになる（ハードウェアPCF）。範囲外は白で、影なしになる。
   // 比較はLESS_EQUAL。画素の深度がシャドウマップの深度以下なら1（光が当たる）、より遠ければ0（影）を返す。
-  D3D11_SAMPLER_DESC sampler_desc{};
-  sampler_desc.Filter = D3D11_FILTER_COMPARISON_MIN_MAG_LINEAR_MIP_POINT;
+  // 先頭のメンバーのFilterを初期化子で指定し、残りのメンバーはゼロ初期化する。
+  D3D11_SAMPLER_DESC sampler_desc{D3D11_FILTER_COMPARISON_MIN_MAG_LINEAR_MIP_POINT};
   sampler_desc.AddressU = D3D11_TEXTURE_ADDRESS_BORDER;
   sampler_desc.AddressV = D3D11_TEXTURE_ADDRESS_BORDER;
   sampler_desc.AddressW = D3D11_TEXTURE_ADDRESS_BORDER;
   sampler_desc.ComparisonFunc = D3D11_COMPARISON_LESS_EQUAL;
   sampler_desc.MaxLOD = D3D11_FLOAT32_MAX;
-  for(int color_index = 0; color_index < 4; ++color_index){
-    sampler_desc.BorderColor[color_index] = ns_BORDER_COLOR[color_index];
-  }
-  const HRESULT sampler_result = device.CreateSamplerState(&sampler_desc,m_comparisonSampler.GetAddressOf());
+  // 範囲外の色の4成分（RGBA）を、定数の配列から順に設定する。
+  for(int color_index = 0; color_index < 4; ++color_index)sampler_desc.BorderColor[color_index] = ns_BORDER_COLOR[color_index];
 
-  // 生成失敗なら、API名とHRESULTを記録して失敗を返す。
-  if(FAILED(sampler_result)){
-    GraphicsErrorLog::Write(L"ID3D11Device::CreateSamplerState(ShadowComparison)",sampler_result);
-    return false;
-  }
-  return true;
+  // 生成の結果を調べ、失敗ならAPI名とHRESULTを記録して失敗を返す。
+  return GraphicsErrorLog::CheckResult(L"ID3D11Device::CreateSamplerState(ShadowComparison)",device.CreateSamplerState(&sampler_desc,m_comparisonSampler.GetAddressOf()));
 }

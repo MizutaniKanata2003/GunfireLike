@@ -17,7 +17,7 @@ namespace SHADOW_PASS
 {
   // シャドウマップのShader Resource Viewを設定する、Pixel Shaderの先頭のslot。光iのシャドウマップは、t(この値+i)に設定する。
   inline constexpr unsigned int ns_FIRST_SHADOW_TEXTURE_SLOT = 4;
-  // 比較SamplerをBindするPixel Shaderのslot。既存のs0（画像用）と衝突しないよう、4を使う。
+  // 比較SamplerをBindするPixel Shaderのslot。s0（画像用）と衝突しないよう、4を使う。
   inline constexpr unsigned int ns_SHADOW_SAMPLER_SLOT = 4;
 }
 
@@ -57,7 +57,10 @@ public:
 
   //========= Getter関数=========
   // 深度パスを開始済みで、まだEndしていないか。
-  [[nodiscard]] bool IsActive() const { return m_isActive; }
+  [[nodiscard]] bool IsActive() const
+  {
+    return m_isActive;
+  }
 
 private:
   //========= 生成の補助関数=========
