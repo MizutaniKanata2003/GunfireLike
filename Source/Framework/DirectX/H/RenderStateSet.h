@@ -13,7 +13,7 @@
 #include "Framework/Etc/H/MathTypes.h"
 
 //========= 列挙型=========
-// Blend・Depth・Rasterizerの組合せを選ぶ。公開名e_RenderPass、列挙順と暗黙値を互換性のため維持する。
+// Blend・Depth・Rasterizerの組合せを選ぶ。
 // Render Target・Shaderを切り替える識別値ではなく、以前のStateも自動保存しない。
 enum class e_RenderPass
 {
@@ -69,7 +69,7 @@ private:
   ComPtr<ID3D11DepthStencilState> m_depthDisabledState{};
   // LESS比較を行い、Depthを書き込まない半透明3D用Stateの所有参照。
   ComPtr<ID3D11DepthStencilState> m_depthReadOnlyState{};
-  // RGBはSrcAlphaと1-SrcAlphaで加算合成するState。Alpha成分自体はONE・ONEの加算設定を維持する。
+  // RGBはSrcAlphaと1-SrcAlphaで加算合成するState。Alpha成分自体は、ONE・ONEの加算。
   ComPtr<ID3D11BlendState> m_alphaBlendState{};
   // SOLID・背面Cull・DepthClip有効のRasterizer Stateを所有する。
   ComPtr<ID3D11RasterizerState> m_cullBackRasterizerState{};

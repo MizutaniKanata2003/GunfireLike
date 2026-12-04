@@ -1,6 +1,6 @@
 # コード指標レポート（I1。M19で、例外の自動分類を追加。M22で、規約チェックを追加）
 
-対象: ファイル 217 個、関数 948 個、クラス・構造体 222 個
+対象: ファイル 217 個、関数 950 個、クラス・構造体 222 個
 
 例外のパス（規約02の13.10）: `Source/main.cpp`、`Source/Debug/`
 
@@ -13,7 +13,7 @@
 | 関数の引数の数 | 4個 | 0 | 0 |
 | クラスの行数・メンバー数 | 400行・15個 | 0 | 1 |
 | ファイルの物理行数 | 500行 | 0 | 0 |
-| 重複（同じ並び） | 10行以上 | 9 | 1 |
+| 重複（同じ並び） | 10行以上 | 8 | 1 |
 
 
 「解消が必要」は、例外のパス以外の超過。以下の2〜7章は、「解消が必要」の項目だけを載せる。例外は、9章に載せる。
@@ -55,7 +55,6 @@
 | 12 | Source/Framework/3D/CPP/SkinnedAnimationLoader.cpp:32<br>Source/Framework/3D/CPP/SkinnedModelLoader.cpp:45<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:48 |
 | 10 | Source/Framework/3D/CPP/BasicColorPipeline.cpp:40<br>Source/Framework/3D/CPP/ShadowLitPipeline.cpp:138 |
 | 10 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp:430<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:243 |
-| 10 | Source/Scene/Common/Enemy/CPP/BossController.cpp:44<br>Source/Scene/GameScene/CPP/SessionEconomyFlow.cpp:34 |
 
 
 ## 8. 数え方の限界
@@ -99,7 +98,7 @@
 | T1 | error | 暫定のコメント（仮値・調整する値・調整対象など） | 規約02の9節（2026-12-04に検査語を拡張） | 70 | - |
 | T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 48 | - |
 | T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 12 | - |
-| T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 15 | - |
+| T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 13 | - |
 | T5 | warn | 工程名・タスクIDらしい記述のコメント | 規約02の9節（2026-12-03） | 7 | - |
 | T6 | warn | 将来の予定のコメント | 規約02の9節（2026-12-03） | 6 | - |
 | T7 | error | 13.10の範囲外で、例外を主張するコメント | 規約02の13.10 | 9 | - |
@@ -303,7 +302,7 @@
 | Source/Framework/SceneParts/H/FadeOverlay.h | 31 | duration: 指定する秒数。std::maxで最小0.01秒を適用する。値の追加の有限性検証は |  |
 | Source/main.cpp | 153 | Windowを入力先として登録する。以後の失敗経路にも、新しい終了呼出は追加しない。 |  |
 
-### T4 経緯・作成過程のコメント（15件）
+### T4 経緯・作成過程のコメント（13件）
 
 上位のファイル: `Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 3件、`Source/Framework/2D/CPP/HudTextRenderer.cpp` 2件、`Source/Framework/Etc/H/AppConfig.h` 2件、`Source/Framework/2D/H/HUDCanvas.h` 1件、`Source/Framework/DirectX/H/GraphicsConstants.h` 1件
 

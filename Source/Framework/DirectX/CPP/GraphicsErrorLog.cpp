@@ -14,7 +14,7 @@
 namespace
 {
   // HRESULTを0x付き大文字16進数8桁へ変換する。
-  // result: 表示するHRESULT。unsigned表現へ変換して既存の桁表記を維持する。
+  // result: 表示するHRESULT。unsigned表現へ変換して、各桁を取り出す。
   std::wstring GetHRESULTText(HRESULT result)
   {
     // 16進・大文字・0埋めを設定する。setw(8)は後続の数値部分の最小幅で、0xは別に付加する。
@@ -33,4 +33,15 @@ void GraphicsErrorLog::Write(const wchar_t* functionName,HRESULT result)
   message += L" に失敗しました。HRESULT: ";
   message += GetHRESULTText(result);
   Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_GRAPHICS,message);
+}
+
+// APIの結果を調べ、失敗していれば記録してfalseを返す。
+bool GraphicsErrorLog::CheckResult(const wchar_t* functionName,HRESULT result)
+{
+  // 成功している場合は、何も記録せず、成功を返す。
+  if(SUCCEEDED(result))return true;
+
+  // 失敗している場合は、API名とHRESULTを記録して、失敗を返す。
+  Write(functionName,result);
+  return false;
 }

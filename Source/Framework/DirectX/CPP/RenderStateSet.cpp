@@ -1,7 +1,6 @@
 ﻿#include "../H/RenderStateSet.h"
 
 // 描画Stateの生成・解放と、Passごとの組合せの設定を実装する。
-// 既存の設定値・生成順・失敗時のログのAPI名を維持する。
 
 //========= Framework インクルード=========
 #include "Framework/DirectX/H/GraphicsErrorLog.h"
@@ -13,7 +12,7 @@ namespace
   // Bindへ渡す4成分配列へのポインターを返す。静的寿命であり、呼出側は書換え・解放しない。
   const float* GetBlendFactor()
   {
-    // 全成分0の既存設定。使用するBlend式がBLEND_FACTORを参照しない場合、RGB合成の係数には使われない。
+    // 全成分0。使用するBlend式がBLEND_FACTORを参照しない場合、RGB合成の係数には使われない。
     static const float BLEND_FACTOR[4]{};
     return BLEND_FACTOR;
   }
@@ -26,14 +25,8 @@ namespace
   // 戻り値: 生成できればtrue。失敗した場合は、ログへ記録してfalse。
   bool CreateDepthStencilStateWithLog(ID3D11Device& device,const D3D11_DEPTH_STENCIL_DESC& description,ID3D11DepthStencilState** state)
   {
-    const HRESULT state_result = device.CreateDepthStencilState(&description,state);
-
-    // State生成失敗なら、API名とHRESULTを記録して失敗を返す。
-    if(FAILED(state_result)){
-      GraphicsErrorLog::Write(L"ID3D11Device::CreateDepthStencilState",state_result);
-      return false;
-    }
-    return true;
+    // 生成の結果を調べ、失敗ならAPI名とHRESULTを記録して失敗を返す。
+    return GraphicsErrorLog::CheckResult(L"ID3D11Device::CreateDepthStencilState",device.CreateDepthStencilState(&description,state));
   }
 
   // Rasterizer Stateを1つ生成し、失敗した場合はAPI名とHRESULTを記録する。
@@ -43,14 +36,8 @@ namespace
   // 戻り値: 生成できればtrue。失敗した場合は、ログへ記録してfalse。
   bool CreateRasterizerStateWithLog(ID3D11Device& device,const D3D11_RASTERIZER_DESC& description,ID3D11RasterizerState** state)
   {
-    const HRESULT state_result = device.CreateRasterizerState(&description,state);
-
-    // State生成失敗なら、API名とHRESULTを記録して失敗を返す。
-    if(FAILED(state_result)){
-      GraphicsErrorLog::Write(L"ID3D11Device::CreateRasterizerState",state_result);
-      return false;
-    }
-    return true;
+    // 生成の結果を調べ、失敗ならAPI名とHRESULTを記録して失敗を返す。
+    return GraphicsErrorLog::CheckResult(L"ID3D11Device::CreateRasterizerState",device.CreateRasterizerState(&description,state));
   }
 
   //========= SampleMask設定=========
@@ -80,7 +67,7 @@ void RenderStateSet::Release()
 // 指定したPassのBlend・Depth・RasterizerをContextへBindする。
 void RenderStateSet::Apply(ID3D11DeviceContext& context,e_RenderPass renderPass) const
 {
-  // SampleMaskは全Sampleを許可し、Stencil参照値0も既存値を維持する。
+  // SampleMaskは全Sampleを許可し、Stencil参照値は0にする。
   // nullptrのBlend/Depthはそれぞれ既定State。GetBlendFactorは静的配列で、以前の値の保存先ではない。
   switch(renderPass){
     // 奥行き比較・書込とCullを止め、BlendなしでSkyを描く。以前のStateは復元しない。
@@ -136,7 +123,7 @@ void RenderStateSet::SetDepthTestEnabled(ID3D11DeviceContext& context,bool isEna
 bool RenderStateSet::CreateBlendState(ID3D11Device& device)
 {
   // AlphaToCoverageなし、独立Blendなし。RT0のRGBはSrc*SrcAlpha + Dest*(1-SrcAlpha)。
-  // Alpha自体はSrcAlpha + DestAlphaというONE/ONEの加算で、RGBと同じ係数には変えない。全RGBAを書込可能にする。
+  // Alpha自体はONE/ONEの加算（SrcAlpha + DestAlpha）で、RGBとは係数が異なる。全RGBAを書込可能にする。
   D3D11_BLEND_DESC blend_description{};
   blend_description.AlphaToCoverageEnable = FALSE;
   blend_description.IndependentBlendEnable = FALSE;
@@ -149,20 +136,15 @@ bool RenderStateSet::CreateBlendState(ID3D11Device& device)
   render_target_blend.DestBlendAlpha = D3D11_BLEND_ONE;
   render_target_blend.BlendOpAlpha = D3D11_BLEND_OP_ADD;
   render_target_blend.RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
-  const HRESULT blend_state_result = device.CreateBlendState(&blend_description,m_alphaBlendState.GetAddressOf());
 
-  // Blend State生成失敗なら、API名とHRESULTを記録して失敗を返す。
-  if(FAILED(blend_state_result)){
-    GraphicsErrorLog::Write(L"ID3D11Device::CreateBlendState",blend_state_result);
-    return false;
-  }
-  return true;
+  // Blend Stateを生成し、失敗ならAPI名とHRESULTを記録して失敗を返す。
+  return GraphicsErrorLog::CheckResult(L"ID3D11Device::CreateBlendState",device.CreateBlendState(&blend_description,m_alphaBlendState.GetAddressOf()));
 }
 
 // Depth無効Stateと、Depth読取専用Stateを、この順に生成する。
 bool RenderStateSet::CreateDepthStates(ID3D11Device& device)
 {
-  // Sky/UI用はDepth無効・書込なし・Stencil無効。比較値ALWAYSも既存設定として維持する。
+  // Sky/UI用はDepth無効・書込なし・Stencil無効。比較値はALWAYS。
   D3D11_DEPTH_STENCIL_DESC depth_disabled_description{};
   depth_disabled_description.DepthEnable = FALSE;
   depth_disabled_description.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
@@ -195,7 +177,7 @@ bool RenderStateSet::CreateRasterizerStates(ID3D11Device& device)
   // 背面Cull Stateを生成する。失敗のログは、補助関数が記録する。失敗したら、Cullなしは生成しない。
   if(!CreateRasterizerStateWithLog(device,cull_back_rasterizer_description,m_cullBackRasterizerState.GetAddressOf()))return false;
 
-  // Sky/UI用は両面を描くCullなし設定。SOLIDとDepthClip、その他のゼロ初期値は維持する。
+  // Sky/UI用は両面を描くCullなし設定。SOLIDとDepthClip有効で、その他はゼロ初期値。
   D3D11_RASTERIZER_DESC cull_none_rasterizer_description{};
   cull_none_rasterizer_description.FillMode = D3D11_FILL_SOLID;
   cull_none_rasterizer_description.CullMode = D3D11_CULL_NONE;
