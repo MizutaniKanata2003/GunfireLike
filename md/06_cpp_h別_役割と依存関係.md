@@ -1,6 +1,8 @@
 ﻿# cpp・h別 役割・依存関係一覧
 
 > 注記（2026-12-01）: 本書は2026-11-12時点のスナップショットで、現在のゲーム（3部屋＋ボス、FBX・スキニング、銃4種、Loading、演出）とは大きく異なる。影の基盤（Shadow系）は含まない。影は `07_影の基盤_役割と依存関係.md`、本編の現行の仕様と未着手の工程は `H・I_細分化タスク一覧.md` を参照。Scene/Common の構成など、実コードと異なる箇所があるため、実コードを優先する。
+>
+> 更新（2026-12-05）: 重複解消（R1〜R8）で追加・変更した部分だけを、現行の内容へ更新した。更新したのは、3章 TextureLoader・33章 TitleScene・36章 ResultScene と、末尾の「付録：重複解消（R1〜R8）で追加・変更したもの」。他の章は、2026-11-12 のスナップショットのまま（`ObjModelRenderer`・`GameHud`・旧い `Scene/Common/H` の構成など、削除・改名済みの項目を含む）。実コードを優先する。
 
 ## 根拠・適用範囲
 - 本会話に添付・貼り付けられたコードと、最後に提示されたslnx/vcxproj/filtersを基準とする。GitHubのHEADと完全一致する保証はない。コード基準コミットSHAは未確定。
@@ -59,17 +61,17 @@
 ## 3. TextureLoader
 
 ### Source/Framework/DirectX/H/TextureLoader.h
-- 役割：WIC画像をデコードしTextureとSRVを生成の公開契約と状態宣言。
-- 主なAPI：LoadWicTexture。
-- 主な依存先：D3D11、WRL、WIC、COM、Logger。
-- 主な参照元：BasicMeshRenderer、ObjModelRenderer。
+- 役割：WIC画像（ファイル、またはメモリ上の圧縮画像）をデコードしTextureとSRVを生成の公開契約と状態宣言。
+- 主なAPI：LoadWicTexture（ファイルのパス）/ LoadWicTextureFromMemory（`ENCODED_IMAGE_VIEW`：ファイルの中身の先頭・バイト数・ログ用の名前・Mipを生成するか）。
+- 主な依存先：D3D11、WRL、WIC、COM、Logger、GraphicsErrorLog。
+- 主な参照元：BasicMeshRenderer（ファイル）、SkinnedModelRenderer（メモリ）ほか。
 - 所有・保持：呼出元のComPtrへSRVを返す。
 
 ### Source/Framework/DirectX/CPP/TextureLoader.cpp
 - 役割：上記APIの実装。Header内inline定義を除く処理を担当。
 - 依存先：対応Header、および上記の実装に必要な依存先。
-- 呼び出しの位置：BasicMeshRenderer、ObjModelRendererから公開API経由で使用。cpp自体をincludeする構成ではない。
-- 挙動・制約：COM初期化は外側。BGRA・1 mip。GPU生成とCPU読込を同じ関数で行う。
+- 呼び出しの位置：BasicMeshRenderer、SkinnedModelRendererほかから公開API経由で使用。cpp自体をincludeする構成ではない。
+- 挙動・制約：COM初期化は外側。BGRA。Mipを生成する場合は、Mip付きのTextureにする。Texture生成とSRV生成の失敗検出は、補助関数へまとめてある。ログのAPI名は、生成ごとに異なる。
 
 ## 4. BasicMeshRenderer
 
@@ -100,6 +102,7 @@
 - 依存先：対応Header、および上記の実装に必要な依存先。
 - 呼び出しの位置：EnemyVisual、SkyDome、GameSceneから公開API経由で使用。cpp自体をincludeする構成ではない。
 - 挙動・制約：v/vt/f、扇形三角形化、UVのY反転。法線indexはKeyに含むが法線描画なし。MTL・負index・骨アニメ対応は実装されていない。stoi例外の全経路は実測未確認。
+- 注記（2026-12-05）：`ObjModelRenderer` は、M38 で削除済み。この章は、2026-11-12 の記録として残す。
 
 ## 6. HudCanvas
 
@@ -509,17 +512,17 @@
 ## 33. TitleScene
 
 ### Source/Scene/TitleScene/H/TitleScene.h
-- 役割：タイトルUI、入力、BGM、新規開始の公開契約と状態宣言。
-- 主なAPI：Initialize / Init / Update / Draw / Finalize / StartGame。
-- 主な依存先：IScene、SceneManager、ShopScene、Input/Graphics/Audio、HudRenderer、HudTextRenderer、Logger。
-- 主な参照元：SceneManager、ShopScene、ResultScene。
-- 所有・保持：各System参照、HUD2種を値所有。
+- 役割：タイトル画面の構成（背景・ロゴ・開始ボタンの画像と、操作の案内の文字）と、決定された時のGameSceneへの遷移の予約を、基底の `ButtonMenuScene` へ与える（2026-12-05 更新）。
+- 主なAPI：基底の生成関数を、そのまま使う（`using`）。private: GetMenuConfig / RequestNextScene。
+- 主な依存先：ButtonMenuScene。
+- 主な参照元：SceneManager（起動時のScene）、GameScene、ResultScene（遷移先として）。
+- 所有・保持：なし。ISceneの各関数と、メニュー画面の流れ（ButtonMenuFlow）は、基底が持つ。
 
 ### Source/Scene/TitleScene/CPP/TitleScene.cpp
-- 役割：上記APIの実装。Header内inline定義を除く処理を担当。
-- 依存先：対応Header、および上記の実装に必要な依存先。
-- 呼び出しの位置：SceneManager、ShopScene、ResultSceneから公開API経由で使用。cpp自体をincludeする構成ではない。
-- 挙動・制約：Enter→進捗初期化→Shop予約。描画ボタンのクリック判定なし。
+- 役割：上記APIの実装。構成の定数（`TITLE_LAYOUT` の表を使う）と、GameSceneへの遷移の予約。
+- 依存先：対応Header、SceneManager、UiLayout、GameScene。
+- 呼び出しの位置：SceneManager、GameScene、ResultSceneから公開API経由で使用。cpp自体をincludeする構成ではない。
+- 挙動・制約：開始ボタンのクリック、またはEnterの決定で、GameSceneへの遷移を予約する。ESCは、終了の操作の案内として表示する。
 
 ## 34. ShopScene
 
@@ -554,17 +557,17 @@
 ## 36. ResultScene
 
 ### Source/Scene/ResultScene/H/ResultScene.h
-- 役割：既存ゲームのクリア結果表示とTitle遷移の公開契約と状態宣言。
-- 主なAPI：Initialize / Init / Update / Draw / Finalize / ReturnToTitle。
-- 主な依存先：IScene、SceneManager、GameProgress、TitleScene、Input/Graphics/Audio、HudRenderer、HudTextRenderer、Logger。
-- 主な参照元：GameScene。
-- 所有・保持：System参照、HUD2種を値所有。
+- 役割：リザルト画面の構成（背景・見出し・タイトルへ戻るボタンの画像と、操作の案内の文字）と、決定された時のTitleSceneへの遷移の予約を、基底の `ButtonMenuScene` へ与える（2026-12-05 更新）。
+- 主なAPI：基底の生成関数を、そのまま使う（`using`）。private: GetMenuConfig / RequestNextScene。
+- 主な依存先：ButtonMenuScene。
+- 主な参照元：GameScene（クリア後の遷移先）。
+- 所有・保持：なし。ISceneの各関数と、メニュー画面の流れ（ButtonMenuFlow）は、基底が持つ。
 
 ### Source/Scene/ResultScene/CPP/ResultScene.cpp
-- 役割：上記APIの実装。Header内inline定義を除く処理を担当。
-- 依存先：対応Header、および上記の実装に必要な依存先。
+- 役割：上記APIの実装。構成の定数（`TITLE_LAYOUT` と `RESULT_LAYOUT` の表を使う）と、TitleSceneへの遷移の予約。
+- 依存先：対応Header、SceneManager、UiLayout、TitleScene。
 - 呼び出しの位置：GameSceneから公開API経由で使用。cpp自体をincludeする構成ではない。
-- 挙動・制約：EnterでTitle。最終HP表示はmaxHp。死亡用Resultや周回継続は未実装。
+- 挙動・制約：ボタンのクリック、またはEnterの決定で、TitleSceneへの遷移を予約する。リザルト専用のBGMはないため、タイトルのBGMを使う。プレイの結果の数値は、表示しない。
 
 ## 37. GameScene
 
@@ -657,6 +660,44 @@
 - GunfireLike.vcxproj：独自/外部コード登録、C++20、v145、x64のD3D11リンク、SM5、Asset/CSOコピー、DirectXTK targets。
 - GunfireLike.vcxproj.filters：Visual Studio上の表示分類。実際のビルド登録はvcxprojと照合する。
 - packages.config：登録はあるが本文未受領。新たな独自コードが不足しているという意味ではない。
+
+## 付録：重複解消（R1〜R8）で追加・変更したもの（2026-12-05）
+
+2026-12-05 時点の `ShadowTask` ブランチの、変更したファイルの本文を読んで、記す。パスは、現行のもの。他の項目は、本書の1〜37章（2026-11-12 のスナップショット）と、`07_影の基盤_役割と依存関係.md` を参照。
+
+### Source/Framework/DirectX/H/GraphicsErrorLog.h・CPP/GraphicsErrorLog.cpp
+- 役割：D3D・DXGIのAPI呼出しが失敗した時に、API名とHRESULTを、Graphics分類のエラーとして記録する。
+- 主なAPI（static）：Write / CheckResult。`CheckResult` は、成功なら何も記録せず `true`、失敗なら記録して `false` を返す。
+- 依存先：Logger。
+- 参照元：RenderStateSet、ShadowPass、ShadowLitPipeline、BasicColorPipeline、TextureLoader、SkinnedModelRendererほか。
+
+### Source/Framework/3D/H/AssimpModelSupport.h・CPP/AssimpModelSupport.cpp
+- 役割：Assimpでモデルを読む3つのローダーの共通の補助関数（namespace `ASSIMP_SUPPORT`）。文字列の変換（ToUtf8・ToWide）、Assimpによる読込（ReadScene）、材質の画像（FindDiffuseTexturePath・LoadMaterialImage）。
+- 依存先：Assimp、Logger、Windows。
+- 参照元：StaticModelLoader、SkinnedModelLoader、SkinnedAnimationLoader。
+- 注意：頂点・ボーン・アニメーションの変換は、各ローダーが行う。
+
+### Source/Scene/Common/Object/H/CubeRendererRef.h・CPP/CubeRendererRef.cpp
+- 役割：`ModelRegistry` が所有するCube用の `BasicMeshRenderer` を、借用して保持する小さな部品。
+- 主なAPI：Acquire(registry) / Release / Get。
+- 依存先：ModelRegistry・BasicMeshRenderer（前方宣言）。
+- 参照元：AreaTelegraph、EffectController。
+- 所有・保持：借用ポインターだけ（非所有）。`ModelRegistry` が `Uninit` される前に、`Release` を呼ぶこと。
+
+### Source/Scene/Common/UI/H/ButtonMenuScene.h・CPP/ButtonMenuScene.cpp
+- 役割：ボタン1つのメニュー画面のSceneの共通部分。`IScene` の5つの関数の実装と、`ButtonMenuFlow` の所有。
+- 主なAPI：基底の生成関数（4つの参照）、Initialize / Init / Update / Draw / Finalize。protected: GetSceneManager。派生が与える関数（private・仮想）: GetMenuConfig / RequestNextScene。
+- 依存先：IScene、ButtonMenuFlow。
+- 参照元：TitleScene、ResultScene（基底として）。
+- 所有・保持：`ButtonMenuFlow`（値）。SceneManager・InputSystem・GraphicsSystem・AudioSystemは、非所有の参照。
+
+### 参照先の登録（`m_links`）を持つクラス
+- 対象：PlayerCombatController・ShotController・SessionDamageFlow・BossController・SessionEconomyFlow。
+- 形：各クラスの `LINKS` 構造体（例: `BOSS_CONTROLLER_LINKS`）を、メンバー `m_links` へコピーして持つ。登録は `m_links = links;`、解除は `m_links = {};`。全ての参照先が揃っているかの検査は、登録の関数（`Initialize`・`Link`）に残す。参照先は、全て非所有。
+
+### Source/Framework/3D（パイプライン）の変更
+- `BasicColorPipeline`・`ShadowLitPipeline`：`IsValid` を、Header内の1文へ移した。生成後の失敗検出に、`GraphicsErrorLog::CheckResult` を使う。
+- `ShadowLitPipeline` の役割・API・依存は、`07_影の基盤_役割と依存関係.md` の4章を参照。
 
 ## 変更時の更新方針
 - 改名：宣言・定義・呼出・include・vcxproj・filters・本文を同時に照合。
