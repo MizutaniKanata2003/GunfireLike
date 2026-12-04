@@ -1,7 +1,7 @@
 # md整理 細分化タスク一覧
 
 作成日: 2026-12-01 JST
-更新日: 2026-12-04 JST（M34〜M38・M30eの完了、M45の保留、M25の完了、M46〜M49の追加、M39の注記）
+更新日: 2026-12-04 JST（M34f・M47・M48の完了、M49・M50の完了、M46〜M50の追加、M39の注記）
 基準: GitHub `ShadowTask` ブランチ、コミット bb6edb3f7a26f6493245fe8d4cbc11fb50ff2f70 の `md/`・`Tools/`
 上位文書: `md診断レポート.md`
 方針（2026-12-01 ユーザー決定）: **重複解消（`重複解消_細分化タスク一覧.md` のR1〜R9）は、mdファイルの重複・統合を、全て終えてから行う**。
@@ -45,12 +45,12 @@
 |M31|J9: 装備中の武器の判別を、`ShotController` が `WEAPON_TYPE` で保持する（GameScene A4・SceneCommon A4）。挙動は変えない|`ShotController` ほか（4ファイル以内）|済（ユーザー回答）|**完了**（2026-12-03。ユーザーが、各段階の正常動作を確認）。M31a: `ShotController.h`・`.cpp` に `m_equippedWeaponType` と `GetEquippedWeaponType()` を追加し、`ShopFlow.cpp` の表示名のポインター比較（`FindWeaponIndex`）を削除。M31b: `WeaponView` の `SelectWeapon` を `WEAPON_TYPE` を受ける形へ変更（`WeaponView.h`・`.cpp`・`GameRenderer.cpp`）、`WeaponTable.h` の `displayName` のコメントを修正。M31c: `ShopFlow.cpp` の `{}` の省略（2か所）と、条件の先頭コメント（3か所）|
 |M32|ボスを転倒させない。`Enemy::ApplyKnockdown` と、殴打・スライディングの呼出し側（GameScene A3・SceneCommon A2）|Enemy系（4ファイル以内）|済（ユーザー回答）|**完了**（2026-12-03。ユーザーが、各段階の正常動作を確認）。M32: `Enemy::ApplyKnockdown` が、範囲攻撃型に加えて、ボスを除外（`Enemy.h`・`.cpp`）。殴打・スライディングは、この関数を通るため、呼出し側は、コメントだけ修正（`PlayerCombatController.cpp`）。M32b: 不要になった `BossController::Update` の `boss.IsKnockedDown()` の判定を削除し、コメントを修正（`BossController.h`・`.cpp`）|
 |M33|弾切れの自動リロード。`WeaponSystem::Update`（SceneCommon A9）|`WeaponSystem`|済（ユーザー回答）|**完了**（2026-12-03。ユーザーが正常動作を確認）。装填弾数が0で、予備弾薬が残り、射撃が許可されている間に、自動でリロードを始める。回避・殴打の間と、弾薬を消費しない設定の間は、自動では始めない（`WeaponSystem.h`・`.cpp`）|
-|M34|J6: Debugの呼出し箇所を、`_DEBUG` のマクロで囲み、Releaseにデバッグ機能が入らないようにする（案B）。呼出し箇所を、先に調査し（M34a）、4ファイル以内ずつに分けた|`ShotController`・`PlayerSuite`・`SessionDamageFlow`・`GameRenderer`・`GameSession`|済（ユーザー回答。2026-12-03）|**完了**（2026-12-04。ユーザーが、Debug x64の動作と、Release x64のビルド・動作を確認）。M34a: 呼出し箇所の調査（コードは変更なし）。M34b（コミット b683edf）: `ShotController.h`・`.cpp`・`PlayerSuite.h`・`.cpp` の、弾道の通知と受渡し。M34c（コミット a3e3b32）: `SessionDamageFlow.h`・`.cpp`（判定結果の記録）、`GameRenderer.h`・`.cpp`（Collision可視化の保持・描画、`DrawTuningUi`）。M34d（コミット 21d1113）: `GameSession.h`・`.cpp`（デバッグ操作・デバッグUI・F11の `SkipCurrentWave`・可視化の更新）。M34e: Release x64のビルドと実機の確認（ユーザー）。「参照先が欠けている場合は失敗」の判定を、`has_all_links` に分け、Debug機能の項だけを囲んだ。`D2`（Scene配下からDebugへの依存）は、`#ifdef` の中のincludeも数えるため、件数は減らない見込み。`GameSession.cpp` は499行（上限500）で、M49で扱う|
+|M34|J6: Debugの呼出し箇所を、`_DEBUG` のマクロで囲み、Releaseにデバッグ機能が入らないようにする（案B）。呼出し箇所を、先に調査し（M34a）、4ファイル以内ずつに分けた|`ShotController`・`PlayerSuite`・`SessionDamageFlow`・`GameRenderer`・`GameSession`|済（ユーザー回答。2026-12-03）|**完了**（2026-12-04。ユーザーが、Debug x64の動作と、Release x64のビルド・動作を確認）。M34a: 呼出し箇所の調査（コードは変更なし）。M34b（コミット b683edf）: `ShotController.h`・`.cpp`・`PlayerSuite.h`・`.cpp` の、弾道の通知と受渡し。M34c（コミット a3e3b32）: `SessionDamageFlow.h`・`.cpp`（判定結果の記録）、`GameRenderer.h`・`.cpp`（Collision可視化の保持・描画、`DrawTuningUi`）。M34d（コミット 21d1113）: `GameSession.h`・`.cpp`（デバッグ操作・デバッグUI・F11の `SkipCurrentWave`・可視化の更新）。M34e: Release x64のビルドと実機の確認（ユーザー）。「参照先が欠けている場合は失敗」の判定を、`has_all_links` に分け、Debug機能の項だけを囲んだ。`D2`（Scene配下からDebugへの依存）は、`#ifdef` の中のincludeも数えるため、件数は減らない見込み。`GameSession.cpp` は499行（上限500）で、M49で扱った。M34f（2026-12-04）: Debug のinclude見出しコメントを、`#ifdef _DEBUG` の内側へ移した（ユーザーが、I2の新規登録がないことを確認）|
 |M35|J7: やり直しで、読込済みのモデルを再利用する設計（案B）。所有者・解放の時期・`GameSession` の初期化の分割を、先に設計して、承認を得る。α版の「死亡時の流れ」（`02_α版計画.md`）と、整合させる|設計案（md）|設計案の承認が必要|未着手|
 |M36|J13: `FadeOverlay`・`LoadingScreen` ほかの初期化失敗の契約を、そろえる（Framework A6・A15）。規約03の7節に従う。呼出側（`main.cpp`・`SceneManager`）の扱いを、先に確認|Framework・Scene|設計案の承認が必要|未着手|
 |M37|J10: `StageField` の使用箇所を、全検索する。使用がなければ、削除（`vcxproj`・`filters` を含む）|`StageField`|削除前に、全検索の結果の確認|**完了**（2026-12-03。ユーザーが全検索で、未使用を確認して、削除。コミット be81c1e）|
 |M38|J5: OBJの経路を、全検索する（`ObjModelRenderer`・`AcquireObjModel`・`e_OBJ`・`OBJECT_MESH_KIND`）。未使用なら、`ObjModelRenderer` と関連する分岐を、削除する。重複 #14 が消える|`ObjModelRenderer`・`ModelRegistry`・`SceneObject`・`SceneObjectFactory`・`ObjectConfig`・`StageLayout`|削除前に、全検索の結果の確認|**完了**（2026-12-03。ユーザーの全検索で、`StageLayout.h` の5行が、全て `e_CUBE` で、OBJの使用がないことを確認）。M38a（コミット 3ccb7c4）: `ModelRegistry`・`SceneObject` から、OBJの取得・保持・描画を削除。M38b-1（コミット 6c42ddd）: `SceneObject`・`SceneObjectFactory` から、`meshKind` への参照を外し、`SceneObjectFactory.cpp` の `{}` の省略と先頭コメントを解消。M38b-2（コミット b0cb225）: `OBJECT_MESH_KIND`・`meshKind`・`modelPath`・`texturePath` を削除し、`StageLayout.h` の表の行から3列を除き、`uvTiling` を `UVTiling` に改名。M38c（コミット ac1d33e）: `ObjModelRenderer.h`・`.cpp` の削除と、`vcxproj`・`filters` の更新（ユーザー）。重複 #14 が消えたかは、次の `CodeMetrics_Report.md` で確認する|
-|M39|改名タスク（命名の既存差異）。J3の一覧（`Hud`→`HUD`・`Ui`→`UI`・`Fov`→`FOV`・`Obj`→`OBJ`・`Bgm`→`BGM`・`Id`→`ID`）、J18の `uv`→`UV`、J17の公開名（`e_LogLevel`・`e_LogCategory`・`e_RenderPass`・`TextureType`・`VIRTUAL_WIDTH`・`Config` ほか）、J21の `Init`→`Initialize`（`GraphicsSystem` ほか）。参照の数を、全検索で数えてから、順序と分割を決める。ファイル名の改名を含む|全体|規模の確認後に、承認|**一部実施**（2026-12-03）。実施済み: `uv`→`UV`（`SceneObject` の `m_UVTiling`、`OBJECT_CONFIG` の `UVTiling`）、`Id`→`ID` の一部（`Enemy` の `m_enemyID`・`initParams.enemyID`。ユーザーが改名。コミットは、未確認）、`m_FPSCamera`（`PlayerSuite`）。未実施: 上の他の語と、公開名の改名。出力するファイルの中で完結する名前（private のメンバー・ローカル変数）を、出力時に直す方針（M48）は、未承認|
+|M39|改名タスク（命名の既存差異）。J3の一覧（`Hud`→`HUD`・`Ui`→`UI`・`Fov`→`FOV`・`Obj`→`OBJ`・`Bgm`→`BGM`・`Id`→`ID`）、J18の `uv`→`UV`、J17の公開名（`e_LogLevel`・`e_LogCategory`・`e_RenderPass`・`TextureType`・`VIRTUAL_WIDTH`・`Config` ほか）、J21の `Init`→`Initialize`（`GraphicsSystem` ほか）。参照の数を、全検索で数えてから、順序と分割を決める。ファイル名の改名を含む|全体|規模の確認後に、承認|**一部実施**（2026-12-03）。実施済み: `uv`→`UV`（`SceneObject` の `m_UVTiling`、`OBJECT_CONFIG` の `UVTiling`）、`Id`→`ID` の一部（`Enemy` の `m_enemyID`・`initParams.enemyID`。ユーザーが改名。コミットは、未確認）、`m_FPSCamera`（`PlayerSuite`）。未実施: 上の他の語と、公開名の改名。出力するファイルの中で完結する名前（private のメンバー・ローカル変数）は、出力時に直す（M48。承認済み）。M49bで追加した新しい名前 `HUD_STATE_BUILDER`・`HUDStateBuilder.h` は、規約03の略語（`HUD`）に従った。既存の `GameHud` などは、未実施のまま（ファイル名の改名を含む）|
 |M40|J17: 既存維持・互換性の宣言のコメントを、削除する（規約02の9節。コードの挙動は変えない）。点検mdのT1〜T8を使う。T4の誤検出（「予告を取り消す」）は、`RuleChecks.py` の語の見直しを、別途判断する|複数|不要|未着手|
 |M41|J2・J16の既存コードへの適用。H1に当たる関数の、Headerへの移動。`[[nodiscard]]` の付与|複数|不要|未着手|
 |M42|J4: 影の一式を保持する。コメントの具体物（ジオラマ・デスクライト・机・モニター。Framework B28）を、汎用の説明へ直す。05・06に、「未使用で、影のゲームへの展開（β版）の土台」と記載する。重複 #1・#3・#13・#15 は、R5〜R7で解消する（J11）|`Framework` の影のファイル・05・06|不要|未着手|
@@ -58,9 +58,10 @@
 |M44|J20: `ButtonMenuScene` を作り、`TitleScene`・`ResultScene` の重複を解消する（R4）。α版のタイトル画面（12月12日）の制作の後に行う|`TitleScene`・`ResultScene`|不要|未着手（時期は、α版のタイトル画面の後）|
 |M45|点検md（`md/report/`）のうち、M27〜M33で解消した項目を、更新する。GameScene md: A3（ボスの転倒。M32）・A4（武器の判別。M31）。SceneCommon md: A1・A2・A4・A9・A10・A13・B1・C2・C3（M27〜M33）。Debug md: D-A3（F7・F8。M30）。コードは変更しない|`md/report/` の GameScene・SceneCommon・Debug の各md|不要|**保留**（ユーザー判断、2026-12-03。点検mdの内容は、`CodeMetrics.py` で機械的に確認できる範囲が大半のため、後回し）。SceneCommon mdは、更新版を出力済み（コミットは未確認）。GameScene md・Debug mdは、未着手|
 |M46|`ShotController.cpp`・`Enemy.cpp` の先頭コメントの欠落（C1）を解消する。M25の基準の取り直しの後に、`rules.csv` で、`ShotController.cpp` の6件と `Enemy.cpp` の1件が残っていたため|`ShotController.cpp`・`Enemy.cpp`|不要|**完了**（2026-12-03。コミット ca02c75）。`rules.csv` で、C1が321件から314件へ減り、2ファイルが、C1・B1の検出から外れたことを確認|
-|M47|規約02への追記: 条件付きコンパイル（`#ifdef _DEBUG` は、Debug機能への依存を外す目的に限り、開始行・終了行にコメントを付ける）。規約02の10節（小節の追加）・3節・11節、`規約_変更履歴.md`（2026-12-04の節）|規約02・規約_変更履歴|済（ユーザー回答。2026-12-04）|**一部完了**（2026-12-04）。規約02は、コミット済み（8a0de63）。`規約_変更履歴.md` は、出力済み（コミットは未確認）。規約01の3章（レビューチェックシート）への、確認項目の追加は、未実施（規約02の11節が求める）|
-|M48|規約01への追記（提案）: 出力前の機械検査に、略語の小文字（`Uv`・`Id`・`Ui`・`Fov`・`Obj`・`Bgm`・`Hud`）の検出を加える。出力するファイルの中で完結する名前（private のメンバー・ローカル変数）は、出力時に直す。公開名の改名は、M39で行う。背景: M38b-1で、既存の `m_uvTiling` を引き継いで出力し、規約03の略語の一覧と合わない名前になった（ユーザーが `m_UVTiling` に修正）|規約01・規約_変更履歴|必要（ユーザーの承認）|未着手（承認待ち）|
-|M49|`GameSession.cpp`（499行。上限500）の分割と、先頭コメントの欠落（C1）の解消。`GetInitStepWeight`・`RunInitStep` の連続する `if`（約10か所）と、`UpdateCombat` の `TryTakeShotResult` の `if`|`GameSession.h`・`.cpp` ほか|設計案（分割の単位）の承認が必要|未着手|
+|M47|規約02への追記: 条件付きコンパイル（`#ifdef _DEBUG` は、Debug機能への依存を外す目的に限り、開始行・終了行にコメントを付ける）。規約02の10節（小節の追加）・3節・11節、`規約_変更履歴.md`（2026-12-04の節）|規約02・規約_変更履歴|済（ユーザー回答。2026-12-04）|**完了**（2026-12-04）。規約02は、コミット済み（8a0de63）。規約01の3章（レビューチェックシート）へ、条件付きコンパイルの確認項目を追加済み。`規約_変更履歴.md` は、出力済み（コミットは未確認）|
+|M48|規約への追記: 出力前の機械検査に、略語の小文字（`Uv`・`Id`・`Ui`・`Fov`・`Obj`・`Bgm`・`Hud`）の検出を加える。出力するファイルの中で完結する名前（private のメンバー・ローカル変数）は、出力時に直す。公開名の改名は、M39で行う。背景: M38b-1で、既存の `m_uvTiling` を引き継いで出力し、規約03の略語の一覧と合わない名前になった（ユーザーが `m_UVTiling` に修正）|規約01・規約03・規約_変更履歴|済（ユーザー承認。案A。2026-12-04）|**完了**（2026-12-04）。規約03に、出力ファイル内で完結する識別子の修正範囲を追記済み（ユーザーが、規約03を更新・コミット）。規約01に、機械検査と報告の要件を追記し、`規約_変更履歴.md` へ記録（どちらも出力済み。コミットは未確認）。公開名の改名は、M39で行う|
+|M49|`GameSession.cpp`（499行。上限500）の分割と、先頭コメントの欠落（C1）の解消。`GetInitStepWeight`・`RunInitStep` の連続する `if`（約10か所）と、`UpdateCombat` の `TryTakeShotResult` の `if`|`GameSession.h`・`.cpp` ほか|済（ユーザー承認。案A。部品の名前は `SessionInitPlan`。2026-12-04）|**完了**（2026-12-04）。M49a: `SessionInitPlan.h`・`.cpp` を新規に追加し（工程の番号の分類・工程の数・バーの重み）、`GameSession.h`・`.cpp` を変更（`RunInitStep` は `switch`、敵のモデルの読込は `LoadEnemyModelStep`）。結果: 新規error 0件、C1 11件減、N8 1件減（ユーザーが確認）。M49b: `HUDStateBuilder.h`・`.cpp` を新規に追加（名前空間 `HUD_STATE_BUILDER::Build`。HUDの状態の組立）、`GameSession.cpp` の `DrawHud` は1行になった。結果: 新規error 0件、`GameSession.cpp` は499行から474行（ユーザーが確認）。`vcxproj`・`filters` への登録は、ユーザーが行う|
+|M50|重複の解消（リンク構造体の保持）。個別の参照メンバーを、リンク構造体のメンバー `m_links` に置き換え、登録を `m_links = links;` にまとめる（案1）。参照先の検査は、匿名namespaceの `HasAllLinks(links)` に分ける。「13.8の例外」とするコメントを削除する|`SessionDamageFlow`・`ShotController`・`PlayerCombatController`・`GameDebugController`（各 `.h`・`.cpp`）|済（ユーザー承認。案1。2026-12-04）|**完了**（2026-12-04）。第1段階: `SessionDamageFlow`・`ShotController`。第2段階: `PlayerCombatController`・`GameDebugController`。結果: 重複は13件から12件になり、新規errorは0件（ユーザーが確認。結果は最新コミットにある）|
 
 ### M22の内容（記録）
 
@@ -102,14 +103,13 @@
 
 ## 3. 順序
 
-1. 完了: M2・M3・M4・M5・M7・M8・M14・M17・M19・M20・M21・M22・M23・M24・M25・M26・M27〜M34・M37・M38・M46。不要: M9。一部完了: M10（05への、M27〜M33の反映）・M39・M43・M47。保留: M45。
-2. 規約01の3章へ、条件付きコンパイルの確認項目を追加する（M47の残り）。M48（命名の検査と、出力ファイル内の名前の修正）の、承認の確認。
-3. 次の `python Tools/CodeMetrics.py ...` の実行で、重複14件の変化（M38）と、各規則の件数を確認する。基準を取り直す。
-4. M35・M36（設計案の承認が先）。M49（`GameSession` の分割。設計案の承認が先）。
-5. M10・M11・M18（05・06の作り直し。大規模。点検mdの「05への反映」の節を使う）。05は、M10の一部で、M33までの変更を反映済み。M34〜M38の反映と、Framework・Debugの照合と、06が残る。
-6. M6・M12・M15（仕上げ）
-7. M13（フォルダー構成。任意）
-8. M39〜M42・M44（改名・コメントの削除・Header移動・影の整理・`ButtonMenuScene`）。重複解消（R1〜R9）へ
+1. 完了: M2・M3・M4・M5・M7・M8・M14・M17・M19〜M34・M37・M38・M46〜M50。不要: M9。一部完了: M10（05への、M27〜M33の反映）・M39・M43。保留: M45。
+2. 次の `python Tools/CodeMetrics.py ...` の実行で、重複12件の内訳と、各規則の件数を確認し、基準を取り直す（M49・M50の反映）。
+3. M35・M36（設計案の承認が先）。
+4. M10・M11・M18（05・06の作り直し。大規模。点検mdの「05への反映」の節を使う）。05は、M10の一部で、M33までの変更を反映済み。M34〜M38・M49・M50の反映と、Framework・Debugの照合と、06が残る。
+5. M6・M12・M15（仕上げ）
+6. M13（フォルダー構成。任意）
+7. M39〜M42・M44（改名・コメントの削除・Header移動・影の整理・`ButtonMenuScene`）。重複解消（R1〜R9）へ
 
 - M16は、α版の工程（JSON読込）、β版の着手と並行して、更新する。
 - α版の期限（タイトル画面 12月12日、α版 12月中旬）が近いため、M10・M11（大規模）は、α版の実装の後（または、実装の合間）に回す案もある（要確認）。
@@ -141,7 +141,7 @@
 | J3 | 略語の一覧 | 一覧を規約03へ加える（案A）。改名は別タスク | M26（完了）・M39 |
 | J4 | 影の一式 | 保持（案A） | M42 |
 | J5 | OBJの経路 | 全検索で未使用なら削除（案A） | M38（完了） |
-| J6 | Debugの依存 | 呼出し箇所を、マクロで囲む（案B） | M34（完了）・M47 |
+| J6 | Debugの依存 | 呼出し箇所を、マクロで囲む（案B） | M34（完了）・M47（完了） |
 | J7 | やり直しの読込 | モデルの再利用（案B）。設計を先に | M35 |
 | J8 | 発覚の距離 | 現状維持（案A） | M43 |
 | J9 | `WEAPON_TYPE` の保持 | 実施 | M31（完了） |
@@ -159,7 +159,7 @@
 | J21 | `Initialize` と `Init` | 規約へ加える | M26（完了）・M39 |
 | 他 | ジャスト回避以外の仕様 | ボスの転倒なし（M32。完了）・自動リロード（M33。完了）・調整画面は残す（`_DEBUG` で囲む。M34）・仮値は承認・ボスの撃破報酬は後で追加・敵のモデルは今後追加 | M32・M33・M34・M10 |
 
-未決: 略語の一覧への `SE`（現行は `PlayWarpSe` など）・`DSV`・`RTV`・`AABB` の追加の可否。`RuleChecks.py` のN8の一覧には、`DSV`・`RTV` がある。規約02の1節への、出力時の解消の運用の参照の追記の可否。M48（命名の検査と、出力ファイル内の名前の修正）の承認。
+未決: 略語の一覧への `SE`（現行は `PlayWarpSe` など）・`DSV`・`RTV`・`AABB` の追加の可否。`RuleChecks.py` のN8の一覧には、`DSV`・`RTV` がある。規約02の1節への、出力時の解消の運用の参照の追記の可否。
 
 ## 6. 更新履歴
 
@@ -183,3 +183,4 @@
 | 2026-12-03 | M29〜M33の完了（ユーザーが、各段階の正常動作を確認）を反映。M30（4段階）・M31（3段階）・M32（2段階）の内訳を記載。M45（点検mdの更新）を追加。M10を「一部実施」にし、05へM27〜M33の変更を反映した版を出力した。M43の05の記載が、既にあることを確認。3章に、出力するファイルの運用（B1・C1の同時解消）を追記。5章の反映先に、完了を追記 |
 | 2026-12-03 | M23の完了（ユーザーの指示。リポジトリで、3件の点検mdの照合の節を確認）を反映。M26の完了と、規約01への運用の追記（コミット d09c8a3）を反映。M10の05への反映のコミット（63dec47）を反映。M25の進捗（手順1・2の完了、手順3の未実施）と、2章・実行結果（第4版。コミット 5119f7f）を更新 |
 | 2026-12-04 | M25の完了（手順3。コミット 22340ed）、M30e・M34〜M38の完了（コミットは、各行に記載）、M45の保留（ユーザー判断）を反映。M46（ShotController・EnemyのC1の解消。完了）・M47（規約02の条件付きコンパイルの追記。一部完了）・M48（命名の検査。承認待ち）・M49（GameSessionの分割。未着手）を追加。M39に、実施済みの改名（`UV`・`ID` の一部・`m_FPSCamera`）の注記を追加。M10・M11に、M34〜M38の反映の未実施を注記。2章・3章・5章を更新 |
+| 2026-12-04 | M34f・M47・M48の完了を反映。M49（GameSessionの分割。SessionInitPlan・HUDStateBuilder）・M50（リンク構造体の保持。重複13→12件）を追加し、完了とした。M39に、新しい名前の略語の注記を追加。3章を更新 |
