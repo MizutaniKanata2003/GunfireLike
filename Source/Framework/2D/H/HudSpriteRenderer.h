@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 // 画像（Texture）を矩形のスプライトとして、Virtual Canvas上の位置と大きさで描画するRenderer。画像を使うUIの描画に使う。
-// BasicColorのShader・定数Bufferは、BasicColorPipelineが所有する。新しいShaderは追加しない。
+// BasicColorのShader・定数Bufferは、BasicColorPipelineが所有する。
 // 描画先・Render Pass・Blendは呼出側が設定する（e_SCREEN_UIを想定）。GraphicsSystemは借用し、保持しない。
 
 //========= C++標準ライブラリ インクルード=========

@@ -69,9 +69,13 @@ HUDTextureHandle HUDSpriteRenderer::LoadTexture(GraphicsSystem& graphicsSystem,s
 // Canvas座標をpixel座標の矩形へ変換し、画像を貼った単位Quadを描画する。
 void HUDSpriteRenderer::DrawSprite(GraphicsSystem& graphicsSystem,HUDTextureHandle texture,const HUD_RECT& rectangle,const HUD_SPRITE_APPEARANCE& appearance)
 {
-  // 描く大きさが0以下、または表示割合が0以下なら、何も描かない。識別値が無効値、または範囲外でも、描く画像がないため何も描かない。
+  // 画像を描く横幅の割合を取り出す。
   const float visible_width_ratio = appearance.visibleWidthRatio;
+
+  // 描く大きさが0以下、または表示割合が0以下なら、何も描かない。
   if(rectangle.width <= 0.0f || rectangle.height <= 0.0f || visible_width_ratio <= 0.0f)return;
+
+  // 識別値が無効値、または範囲外でも、描く画像がないため何も描かない。
   if(texture == 0 || texture > m_textures.size())return;
 
   // 必須のBuffer・Shader・Layout・Sampler・画像が揃わなければ、転送・Bind・描画を省く。

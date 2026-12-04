@@ -13,11 +13,9 @@ class HUDCanvas final
 public:
   //========= Canvas定数=========
   // 基準幅1280。座標・幅の基準単位であり、リサイズ後の実描画先のpixel幅を表す値ではない。
-  // 公開名VIRTUAL_WIDTHは既存参照との互換性のため維持し、m_付き定数名への移行は今回行わない。
-  static constexpr float VIRTUAL_WIDTH = 1280.0f;
-  // 基準高さ720。幅と合わせた基準比率は16:9。具体値の採用経緯は未確認のため既存設定を維持する。
-  // 公開名VIRTUAL_HEIGHTも維持する。AppConfigの起動サイズと自動連動する定数ではない。
-  static constexpr float VIRTUAL_HEIGHT = 720.0f;
+  static constexpr float m_VIRTUAL_WIDTH = 1280.0f;
+  // 基準高さ720。幅と合わせた基準比率は16:9。AppConfigの起動サイズと自動連動する定数ではない。
+  static constexpr float m_VIRTUAL_HEIGHT = 720.0f;
 
   //========= 生成関数=========
   // 基準領域全体が収まる均一倍率を計算し、残る余白を両側へ均等配置するOffsetを保持する。
@@ -45,7 +43,7 @@ public:
 
 private:
   //========= Canvas変換状態=========
-  // 縦横共通の単位なし倍率。既定0は無効寸法で構築した場合にも維持する値で、等倍を表す1ではない。
+  // 縦横共通の単位なし倍率。既定0は無効寸法で構築した場合にも保つ値で、等倍を表す1ではない。
   float m_scale{};
   // 基準領域の左上を描画先中央へ配置する移動量。既定(0,0)、成分の単位はpixel。
   XMFLOAT2 m_offset{};
