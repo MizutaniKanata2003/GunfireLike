@@ -1,5 +1,2 @@
 ﻿length,places,is_exception
-22,Source/Framework/3D/CPP/SkinnedModelLoader.cpp:328 | Source/Framework/3D/CPP/StaticModelLoader.cpp:69,0
-12,Source/Framework/3D/CPP/SkinnedAnimationLoader.cpp:32 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp:45 | Source/Framework/3D/CPP/StaticModelLoader.cpp:48,0
 10,Source/Debug/CPP/GameDebugUI.cpp:18 | Source/Debug/CPP/GameDebugUI.cpp:54 | Source/Debug/CPP/GameDebugUI.cpp:82,1
-10,Source/Framework/3D/CPP/SkinnedModelLoader.cpp:430 | Source/Framework/3D/CPP/StaticModelLoader.cpp:243,0

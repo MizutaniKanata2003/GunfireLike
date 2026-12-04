@@ -1,6 +1,6 @@
 # コード指標レポート（I1。M19で、例外の自動分類を追加。M22で、規約チェックを追加）
 
-対象: ファイル 219 個、関数 950 個、クラス・構造体 223 個
+対象: ファイル 221 個、関数 944 個、クラス・構造体 223 個
 
 例外のパス（規約02の13.10）: `Source/main.cpp`、`Source/Debug/`
 
@@ -13,7 +13,7 @@
 | 関数の引数の数 | 4個 | 0 | 0 |
 | クラスの行数・メンバー数 | 400行・15個 | 0 | 1 |
 | ファイルの物理行数 | 500行 | 0 | 0 |
-| 重複（同じ並び） | 10行以上 | 3 | 1 |
+| 重複（同じ並び） | 10行以上 | 0 | 1 |
 
 
 「解消が必要」は、例外のパス以外の超過。以下の2〜7章は、「解消が必要」の項目だけを載せる。例外は、9章に載せる。
@@ -45,11 +45,7 @@
 
 ## 7. 重複（上位30）
 
-| 行数 | 場所（ファイル:開始行） |
-|---|---|
-| 22 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp:328<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:69 |
-| 12 | Source/Framework/3D/CPP/SkinnedAnimationLoader.cpp:32<br>Source/Framework/3D/CPP/SkinnedModelLoader.cpp:45<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:48 |
-| 10 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp:430<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:243 |
+（なし）
 
 
 ## 8. 数え方の限界
@@ -73,7 +69,7 @@
 
 ## 10. 規約チェック（形式・コメント・命名・include・依存）
 
-対象ファイル 219 個。全件は `rules.csv`。重要度: error＝規約の明文の検出、warn＝目安（要確認）、info＝判断の材料。
+対象ファイル 221 個。全件は `rules.csv`。重要度: error＝規約の明文の検出、warn＝目安（要確認）、info＝判断の材料。
 「新規」は、`--baseline` で渡した以前の `rules.csv` にない件数（基準なしは「-」）。
 
 | 規則 | 重要度 | 内容 | 根拠 | 件数 | 新規 |
@@ -81,22 +77,22 @@
 | F1 | error | タブ文字がある | 規約02の2節 | 0 | - |
 | F2 | error | 1行が180文字を超える | 規約02の2節 | 0 | - |
 | F3 | error | 関数の中に、連続した空行（2行以上）がある | 規約02の7節 | 0 | - |
-| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 76 | - |
-| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 263 | - |
+| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 65 | - |
+| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 203 | - |
 | C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 16 | - |
-| I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 6 | - |
+| I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 5 | - |
 | I2 | error | includeグループの見出しコメントがない | 規約02の3節 | 0 | - |
 | I3 | error | C++標準・Windows Headerの、用途コメントがない | 規約02の3節・9節 | 9 | - |
 | I4 | warn | 対応Header以外の、相対パスのinclude | 規約02の3節 | 2 | - |
 | H1 | warn | Getter・Setterに近い1文の関数を、cppに定義している | 規約02の8節 | 8 | - |
 | H2 | warn | Header内の関数に、制御構造または複数文がある | 規約02の8節 | 59 | - |
 | T1 | error | 暫定のコメント（仮値・調整する値・調整対象など） | 規約02の9節（2026-12-04に検査語を拡張） | 70 | - |
-| T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 41 | - |
+| T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 40 | - |
 | T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 12 | - |
-| T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 13 | - |
-| T5 | warn | 工程名・タスクIDらしい記述のコメント | 規約02の9節（2026-12-03） | 7 | - |
-| T6 | warn | 将来の予定のコメント | 規約02の9節（2026-12-03） | 5 | - |
-| T7 | error | 13.10の範囲外で、例外を主張するコメント | 規約02の13.10 | 4 | - |
+| T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 10 | - |
+| T5 | warn | 工程名・タスクIDらしい記述のコメント | 規約02の9節（2026-12-03） | 5 | - |
+| T6 | warn | 将来の予定のコメント | 規約02の9節（2026-12-03） | 4 | - |
+| T7 | error | 13.10の範囲外で、例外を主張するコメント | 規約02の13.10 | 3 | - |
 | T8 | warn | 別プロジェクトの具体物・メートルの断定のコメント | 規約02の9節 | 8 | - |
 | N1 | error | 列挙型名が、アッパースネークケースでない | 規約03の2節 | 4 | - |
 | N2 | error | 列挙子が、e_ + アッパースネークケースでない | 規約03の2節 | 4 | - |
@@ -105,15 +101,15 @@
 | N5 | error | 関数・メソッド名が、アッパーキャメルケースでない | 規約03の2節 | 0 | - |
 | N6 | error | 名前付きnamespaceが、アッパースネークケースでない | 規約03の2節 | 1 | - |
 | N7 | error | namespace内の定数に、ns_ がない（または形が違う） | 規約03の2節 | 5 | - |
-| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 26 | - |
+| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 20 | - |
 | N9 | warn | 関数の引数名が、ローワーキャメルケースでない | 規約03の2節 | 0 | - |
 | U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 67 | - |
 | D1 | error | 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く） | 06の依存関係 | 1 | - |
 | D2 | info | Scene配下から、Debugへの依存（`#ifdef _DEBUG` の外） | 規約02の10節 | 0 | - |
 
-### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（76件）
+### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（65件）
 
-上位のファイル: `Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 7件、`Source/Scene/GameScene/CPP/GameHUDShop.cpp` 6件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 5件、`Source/Scene/Common/Enemy/H/EnemyManager.h` 5件、`Source/Scene/Common/Shop/H/ShopController.h` 5件
+上位のファイル: `Source/Scene/GameScene/CPP/GameHUDShop.cpp` 6件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 5件、`Source/Scene/Common/Enemy/H/EnemyManager.h` 5件、`Source/Scene/Common/Shop/H/ShopController.h` 5件、`Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp` 4件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
@@ -121,18 +117,18 @@
 | Source/Debug/CPP/CollisionDebugDrawer.cpp | 198 | if(batch.color.x == color.x && batch.color.y == color.y && b |  |
 | Source/Debug/CPP/CollisionDebugView.cpp | 139 | if(m_shotTraceRemainingSeconds > 0.0f){ |  |
 | Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp | 199 | for(const FACE_SPEC& face : faces){ |  |
-| Source/Framework/3D/CPP/SkinnedAnimationLoader.cpp | 83 | for(unsigned int channel_index = 0; channel_index < animatio |  |
-| Source/Framework/3D/CPP/SkinnedAnimationLoader.cpp | 98 | if(!channel.rotationKeys.empty()){ |  |
 | Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp | 94 | for(std::size_t channel_index = 0; channel_index < clip.chan |  |
 | Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp | 112 | for(const SKINNED_BONE& bone : model.bones){ |  |
 | Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp | 211 | if(name.size() >= suffix.size() && name.compare(name.size()  |  |
 | Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp | 239 | if(static_cast<int>(node_index) == lock_node_index){ |  |
-| Source/Framework/3D/CPP/SkinnedModelLoader.cpp | 77 | for(unsigned int child_index = 0; child_index < node.mNumChi |  |
-| Source/Framework/3D/CPP/SkinnedModelLoader.cpp | 85 | for(std::size_t node_index = 0; node_index < nodes.size(); + |  |
+| Source/Framework/Collision/CPP/CollisionMath.cpp | 54 | if(std::fabs(slab.direction) < ns_PARALLEL_EPSILON){ |  |
+| Source/Framework/Collision/CPP/CollisionMath.cpp | 78 | if(slab_far < interval.farDistance){ |  |
+| Source/Framework/Collision/CPP/CollisionMath.cpp | 190 | if(!ClipSlab(slab_x,interval) \|\| !ClipSlab(slab_y,interval)  |  |
+| Source/Framework/Collision/CPP/CollisionWorld.cpp | 178 | for(std::size_t index = 0; index < m_colliders.size(); ++ind |  |
 
-### C1 条件・繰り返しの直前に、コメントがない（263件）
+### C1 条件・繰り返しの直前に、コメントがない（203件）
 
-上位のファイル: `Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 29件、`Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp` 25件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 23件、`Source/Scene/Common/Shop/H/ShopController.h` 22件、`Source/Framework/3D/CPP/StaticModelLoader.cpp` 20件
+上位のファイル: `Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp` 25件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 23件、`Source/Scene/Common/Shop/H/ShopController.h` 22件、`Source/Framework/3D/CPP/SkinnedModelRenderer.cpp` 19件、`Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 19件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
@@ -168,15 +164,14 @@
 | Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 76 | case ENEMY_CLIP::e_DOWN: |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 79 | case ENEMY_CLIP::e_GET_UP: |  |
 
-### I1 includeの並びが、規約の順でない（6件）
+### I1 includeの並びが、規約の順でない（5件）
 
-上位のファイル: `Source/Framework/3D/CPP/SkinnedAnimationLoader.cpp` 1件、`Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 1件、`Source/Framework/3D/CPP/StaticModelLoader.cpp` 1件、`Source/Framework/3D/H/SkinnedModelRenderer.h` 1件、`Source/Framework/DirectX/H/MeshBuffers.h` 1件
+上位のファイル: `Source/Framework/3D/CPP/AssimpModelSupport.cpp` 1件、`Source/Framework/3D/CPP/StaticModelLoader.cpp` 1件、`Source/Framework/3D/H/SkinnedModelRenderer.h` 1件、`Source/Framework/DirectX/H/MeshBuffers.h` 1件、`Source/Framework/Etc/CPP/Logger.cpp` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Framework/3D/CPP/SkinnedAnimationLoader.cpp | 10 | windows.h | 順位2が、順位3の後にある |
-| Source/Framework/3D/CPP/SkinnedModelLoader.cpp | 13 | windows.h | 順位2が、順位3の後にある |
-| Source/Framework/3D/CPP/StaticModelLoader.cpp | 18 | windows.h | 順位2が、順位3の後にある |
+| Source/Framework/3D/CPP/AssimpModelSupport.cpp | 10 | windows.h | 順位2が、順位3の後にある |
+| Source/Framework/3D/CPP/StaticModelLoader.cpp | 14 | windows.h | 順位2が、順位3の後にある |
 | Source/Framework/3D/H/SkinnedModelRenderer.h | 12 | vector | 順位3が、順位4の後にある |
 | Source/Framework/DirectX/H/MeshBuffers.h | 11 | cstddef | 順位3が、順位4の後にある |
 | Source/Framework/Etc/CPP/Logger.cpp | 9 | string | 順位3が、順位4の後にある |
@@ -259,7 +254,7 @@
 | Source/Scene/Common/Camera/CPP/CameraFovController.cpp | 22 | 視野角が目標値へ近づく速さ。1秒あたりに差の何倍を縮めるかを表し、大きいほど速い。仮値。 |  |
 | Source/Scene/Common/Camera/H/CameraFovController.h | 4 | 視野角の値を保持するだけで、投影行列の生成・Clip面の距離・描画は担当しない。数値は企画書で未確定 |  |
 
-### T2 既存維持・互換性のための維持を書くコメント（41件）
+### T2 既存維持・互換性のための維持を書くコメント（40件）
 
 上位のファイル: `Source/main.cpp` 7件、`Source/Framework/Etc/H/AppConfig.h` 5件、`Source/Framework/2D/H/HUDCanvas.h` 3件、`Source/Framework/2D/CPP/HudRenderer.cpp` 2件、`Source/Framework/Audio/CPP/AudioSystem.cpp` 2件
 
@@ -274,9 +269,9 @@
 | Source/Framework/2D/H/HUDRenderer.h | 19 | 固定の単位Quadを、矩形・色の定数転送で配置するHUD Renderer。公開名HudRender |  |
 | Source/Framework/2D/H/HUDTextRenderer.h | 21 | ImGuiに依存せず文字を描くRenderer。公開名HudTextRendererは既存参照との互 |  |
 | Source/Framework/3D/CPP/BasicMeshRenderer.cpp | 162 | Vertex Bufferの指定。ByteWidthは配列の総バイト数。DEFAULT・頂点用途、C |  |
-| Source/Framework/3D/CPP/SkinnedModelLoader.cpp | 220 | 反転を含まなければ、既存の三角形の頂点順を維持する。 |  |
 | Source/Framework/3D/H/BasicMeshRenderer.h | 24 | 画像選択。公開名TextureType・列挙子・列挙順は、呼出側との互換性のため命名例外として維持す |  |
 | Source/Framework/Audio/CPP/AudioSystem.cpp | 4 | 公開再生名と、音量・パス・例外処理・解放順は既存のまま維持する。 |  |
+| Source/Framework/Audio/CPP/AudioSystem.cpp | 169 | Engine更新がfalseなら既存どおりResetを試行し、戻り値による追加分岐は行わない。 |  |
 
 ### T3 今回は行わない・新しい処理は追加しない旨の宣言のコメント（12件）
 
@@ -297,60 +292,54 @@
 | Source/Framework/SceneParts/H/FadeOverlay.h | 31 | duration: 指定する秒数。std::maxで最小0.01秒を適用する。値の追加の有限性検証は |  |
 | Source/main.cpp | 153 | Windowを入力先として登録する。以後の失敗経路にも、新しい終了呼出は追加しない。 |  |
 
-### T4 経緯・作成過程のコメント（13件）
+### T4 経緯・作成過程のコメント（10件）
 
-上位のファイル: `Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 3件、`Source/Framework/2D/CPP/HudTextRenderer.cpp` 2件、`Source/Framework/Etc/H/AppConfig.h` 2件、`Source/Framework/2D/H/HUDCanvas.h` 1件、`Source/Framework/DirectX/H/GraphicsConstants.h` 1件
+上位のファイル: `Source/Framework/2D/CPP/HudTextRenderer.cpp` 2件、`Source/Framework/Etc/H/AppConfig.h` 2件、`Source/Framework/2D/H/HUDCanvas.h` 1件、`Source/Framework/DirectX/H/GraphicsConstants.h` 1件、`Source/Framework/Input/CPP/FpsCamera.cpp` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
 | Source/Framework/2D/CPP/HudTextRenderer.cpp | 3 | 誤置換前の文字描画実装を基準に、Batch/Font生成、Canvas変換、計測、明示終了を実装する |  |
 | Source/Framework/2D/CPP/HudTextRenderer.cpp | 4 | 復元元d65e80e61cbddaf9b076465163b7beb19bffad1cの処理を維持し |  |
 | Source/Framework/2D/H/HUDCanvas.h | 18 | 基準高さ720。幅と合わせた基準比率は16:9。具体値の採用経緯は未確認のため既存設定を維持する。 |  |
-| Source/Framework/3D/CPP/SkinnedModelLoader.cpp | 91 | ボーン名による共有を、H4a-2a-4適用前の実装へ戻す。 |  |
-| Source/Framework/3D/CPP/SkinnedModelLoader.cpp | 108 | 従来のデータ構造と共有方法へ戻し、前回変更による登録数の増加を取り消す。 |  |
-| Source/Framework/3D/CPP/SkinnedModelLoader.cpp | 236 | boneLookup: 名前による共有ボーン表。FindOrAddBoneは復旧後の名前による共有版 |  |
 | Source/Framework/DirectX/H/GraphicsConstants.h | 59 | 環境光の強さの既存パラメーター。既定0.1を維持する。具体値の採用経緯や適用式は断定しない。 |  |
 | Source/Framework/Etc/H/AppConfig.h | 19 | 1280×720を採用した経緯は未確認。ここで値を変えてもHudCanvasの基準サイズは自動では変 |  |
 | Source/Framework/Etc/H/AppConfig.h | 31 | 具体値0.1の採用経緯は未確認。処理の用途と単位を示し、性能・安全性の保証は追加しない。 |  |
 | Source/Framework/Input/CPP/FpsCamera.cpp | 22 | ±90度を超える視線反転を避ける範囲。89という具体値の採用経緯は未確認。 |  |
 | Source/Framework/SceneParts/H/FadeOverlay.h | 72 | 0.35という具体値の採用経緯は未確認。初期停止状態なので、値があるだけで自動再生は始まらない。 |  |
 | Source/Scene/Common/Combat/CPP/JustDodgeJudge.cpp | 16 | 予告を取り消す。 |  |
+| Source/Scene/Common/Combat/H/JustDodgeJudge.h | 20 | 予告中の攻撃を取り消す。 |  |
 
-### T5 工程名・タスクIDらしい記述のコメント（7件）
+### T5 工程名・タスクIDらしい記述のコメント（5件）
 
-上位のファイル: `Source/Scene/Common/Weapon/H/WeaponTable.h` 2件、`Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 1件、`Source/Framework/3D/CPP/StaticModelLoader.cpp` 1件、`Source/Framework/Input/H/FpsCamera.h` 1件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 1件
+上位のファイル: `Source/Scene/Common/Weapon/H/WeaponTable.h` 2件、`Source/Framework/Input/H/FpsCamera.h` 1件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 1件、`Source/Scene/Common/Enemy/H/EnemyAnimationTable.h` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Framework/3D/CPP/SkinnedModelLoader.cpp | 91 | ボーン名による共有を、H4a-2a-4適用前の実装へ戻す。 |  |
-| Source/Framework/3D/CPP/StaticModelLoader.cpp | 7 | 理由は、SkinnedModelLoader.cppが500行の上限に近く、共通化のために、既存の読 |  |
 | Source/Framework/Input/H/FpsCamera.h | 21 | 既定値は、D1より前の固定値（企画書で未確定の仮値）と同じ。 |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 43 | モデル空間での、モデルの正面の向きのZ成分。モデルは-Zを向く（H8dの実測）。足が体に対して後ろへ |  |
 | Source/Scene/Common/Enemy/H/EnemyAnimationTable.h | 47 | 死亡の動きが終わった後に、倒れたままの最後のポーズを見せ続ける時間。単位は秒。過ぎたら、描画をやめる |  |
 | Source/Scene/Common/Weapon/H/WeaponTable.h | 71 | 反動の体感を調整する値を、ここへ集める。基準の値は、D1より前の固定値（1.0が基準）。武器の追加や |  |
 | Source/Scene/Common/Weapon/H/WeaponTable.h | 93 | 最後の発砲から待ち時間が過ぎると、元へ戻る。追従・待ち時間・復帰の速さは、D1より前の固定値と同じ。 |  |
 
-### T6 将来の予定のコメント（5件）
+### T6 将来の予定のコメント（4件）
 
-上位のファイル: `Source/Framework/3D/CPP/ShadowModel.cpp` 1件、`Source/Framework/3D/CPP/StaticModelLoader.cpp` 1件、`Source/Framework/3D/H/StaticMeshData.h` 1件、`Source/Framework/Etc/H/AppConfig.h` 1件、`Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 1件
+上位のファイル: `Source/Framework/3D/CPP/ShadowModel.cpp` 1件、`Source/Framework/3D/H/StaticMeshData.h` 1件、`Source/Framework/Etc/H/AppConfig.h` 1件、`Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
 | Source/Framework/3D/CPP/ShadowModel.cpp | 129 | 自発光色は、画像を持たない材質だけ使う。画像つきの材質（ライトなど）の自発光は、発光の画像を扱う工程 |  |
-| Source/Framework/3D/CPP/StaticModelLoader.cpp | 7 | 理由は、SkinnedModelLoader.cppが500行の上限に近く、共通化のために、既存の読 |  |
 | Source/Framework/3D/H/StaticMeshData.h | 4 | 値を持つだけで、生成・読込・GPU Buffer・描画は担当しない。PrimitiveMeshFac |  |
 | Source/Framework/Etc/H/AppConfig.h | 11 | 今回は改名せず、namespaceのアッパースネークケース化と定数のns_追加は参照更新を伴う別工程 |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 15 | プレイヤーに発覚する距離。単位はワールド距離単位。この距離の内にいる間は、移動の動きを再生する。現在 |  |
 
-### T7 13.10の範囲外で、例外を主張するコメント（4件）
+### T7 13.10の範囲外で、例外を主張するコメント（3件）
 
-上位のファイル: `Source/Debug/CPP/GameDebugUI.cpp` 1件、`Source/Debug/H/GameDebugUI.h` 1件、`Source/Framework/3D/CPP/StaticModelLoader.cpp` 1件、`Source/main.cpp` 1件
+上位のファイル: `Source/Debug/CPP/GameDebugUI.cpp` 1件、`Source/Debug/H/GameDebugUI.h` 1件、`Source/main.cpp` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
 | Source/Debug/CPP/GameDebugUI.cpp | 9 | 3つの関数は、列挙型の値ごとにcaseで名前を返す同じ形になり、重複として検出されるが、例外とする（ |  |
 | Source/Debug/H/GameDebugUI.h | 15 | 13.3の例外：デバッグ表示の値を運ぶだけの構造体で、振る舞いを持たない。メンバーは26個で15個を |  |
-| Source/Framework/3D/CPP/StaticModelLoader.cpp | 6 | 画像のファイルを探す補助関数は、SkinnedModelLoader.cppと同じ作りになり、重複と |  |
 | Source/main.cpp | 101 | 13.1の例外：COM・Class登録・Window生成・Graphics・Audio・ImGuiの |  |
 
 ### T8 別プロジェクトの具体物・メートルの断定のコメント（8件）
@@ -419,24 +408,24 @@
 | Source/Framework/Etc/H/AppConfig.h | 25 | WINDOW_TITLE | Config |
 | Source/Framework/Etc/H/AppConfig.h | 32 | MAX_DELTA_TIME | Config |
 
-### N8 略語（規約03の3節の一覧）が、大文字で維持されていない（26件）
+### N8 略語（規約03の3節の一覧）が、大文字で維持されていない（20件）
 
-上位のファイル: `Source/Framework/Collision/CPP/CollisionMath.cpp` 4件、`Source/Scene/Common/Camera/H/CameraFovController.h` 3件、`Source/Framework/Collision/CPP/CollisionWorld.cpp` 2件、`Source/Scene/Common/Enemy/H/Enemy.h` 2件、`Source/Scene/Common/Player/H/PlayerSuite.h` 2件
+上位のファイル: `Source/Scene/Common/Camera/H/CameraFovController.h` 3件、`Source/Framework/Collision/CPP/CollisionWorld.cpp` 2件、`Source/Scene/Common/Enemy/H/Enemy.h` 2件、`Source/Scene/Common/Player/H/PlayerSuite.h` 2件、`Source/Scene/GameScene/H/GameHUD.h` 2件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Framework/Audio/CPP/AudioSystem.cpp | 313 | PlayLowHpSE |  |
-| Source/Framework/Audio/H/AudioSystem.h | 60 | PlayLowHpSE |  |
-| Source/Framework/Collision/CPP/CollisionMath.cpp | 104 | aabb | CollisionMath::IntersectSphereAABB |
-| Source/Framework/Collision/CPP/CollisionMath.cpp | 122 | aabbA | CollisionMath::IntersectAABBAABB |
-| Source/Framework/Collision/CPP/CollisionMath.cpp | 122 | aabbB | CollisionMath::IntersectAABBAABB |
-| Source/Framework/Collision/CPP/CollisionMath.cpp | 178 | aabb | CollisionMath::RaycastAABB |
 | Source/Framework/Collision/CPP/CollisionResolver.cpp | 26 | aabb | CollisionResolver::PushOutSphereFromAABB |
 | Source/Framework/Collision/CPP/CollisionWorld.cpp | 28 | aabb | CollisionWorld::AddAABB |
 | Source/Framework/Collision/CPP/CollisionWorld.cpp | 79 | aabb | CollisionWorld::UpdateAABB |
 | Source/Framework/Collision/H/CollisionShapes.h | 121 | aabb |  |
 | Source/Framework/Input/H/FpsCamera.h | 48 | FpsCamera |  |
 | Source/Scene/Common/Camera/H/CameraFovController.h | 11 | CameraFovController |  |
+| Source/Scene/Common/Camera/H/CameraFovController.h | 31 | m_fovDegrees |  |
+| Source/Scene/Common/Camera/H/CameraFovController.h | 26 | GetFovDegrees |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 261 | enemyId | EnemyModelLibrary::TryGetAppearance |
+| Source/Scene/Common/Enemy/H/Enemy.h | 210 | m_enemyId |  |
+| Source/Scene/Common/Enemy/H/Enemy.h | 147 | GetEnemyId |  |
+| Source/Scene/Common/Enemy/H/EnemyModelPlayback.h | 27 | enemyId |  |
 
 ### U1 使用箇所のない可能性（要確認。全検索で確かめる）（67件）
 
