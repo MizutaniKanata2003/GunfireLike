@@ -267,6 +267,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClCompile Include="Source\Scene\Common\Combat\CPP\JustDodgeJudge.cpp" />
     <ClCompile Include="Source\Scene\Common\Stage\CPP\StageController.cpp" />
     <ClCompile Include="Source\Scene\Common\UI\CPP\ButtonMenuFlow.cpp" />
+    <ClCompile Include="Source\Scene\Common\UI\CPP\ButtonMenuScene.cpp" />
     <ClCompile Include="Source\Scene\Common\UI\CPP\ButtonMenuView.cpp" />
     <ClCompile Include="Source\Scene\Common\Weapon\CPP\ShotController.cpp" />
     <ClCompile Include="Source\Framework\DirectX\CPP\GraphicsSystem.cpp" />
@@ -377,6 +378,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClInclude Include="Source\Scene\Common\Reward\H\RewardController.h" />
     <ClInclude Include="Source\Scene\Common\Shop\H\ShopController.h" />
     <ClInclude Include="Source\Scene\Common\UI\H\ButtonMenuFlow.h" />
+    <ClInclude Include="Source\Scene\Common\UI\H\ButtonMenuScene.h" />
     <ClInclude Include="Source\Scene\Common\UI\H\ButtonMenuView.h" />
     <ClInclude Include="Source\Scene\Common\UI\H\UiButton.h" />
     <ClInclude Include="Source\Scene\Common\Stage\H\ExitDoor.h" />
