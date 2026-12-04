@@ -37,7 +37,7 @@ struct MATERIAL_CONSTANTS final
   XMFLOAT4 baseColor{1.0f,1.0f,1.0f,1.0f};
   // U・Vへ掛ける単位なし倍率。既定(1,1)は元のUVを維持し、BasicColorVSが頂点UVへ乗算する。
   // 画像の繰り返し・補間の動作は別途BindするSamplerにも依存する。
-  XMFLOAT2 uvTiling{1.0f,1.0f};
+  XMFLOAT2 UVTiling{1.0f,1.0f};
   // Texture使用のfloat転送値。既定0は未使用。BasicColorPSは0.5未満なら画像を読まずObject色を返す。
   // CPUのboolへ変更すると転送型が変わるため、このfloatを維持する。画像のロードやBindは別の処理。
   float useTexture{};

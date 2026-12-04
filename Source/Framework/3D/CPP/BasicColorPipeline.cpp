@@ -1,7 +1,6 @@
 ﻿#include "../H/BasicColorPipeline.h"
 
 // BasicColorのShader・Input Layout・定数Bufferの生成・解放と、Bind・定数の転送を実装する。
-// 既存のShaderパス・Input Layoutの属性・定数Bufferのslot・失敗時のログのAPI名を維持する。
 
 //========= C++標準ライブラリ インクルード=========
 #include <cstddef> // offsetofで頂点属性のOffsetをInput Layoutへ指定する。
@@ -35,12 +34,11 @@ bool BasicColorPipeline::Initialize(ID3D11Device* device)
   // Device未取得なら生成せずfalseを返す。先頭のUninitにより旧Resourceは既に解放済み。
   if(device == nullptr)return false;
 
-  // Shaderと定数Bufferを、この順に生成する。最初に失敗した時点で、部分Resourceを解放してfalseを返す。
-  if(!CreateShaders(device) || !CreateConstantBuffers(device)){
-    Uninit();
-    return false;
-  }
-  return true;
+  // Shaderと定数Bufferを、この順に生成する。最初に失敗した時点で、後続は生成しない。
+  const bool is_created = CreateShaders(device) && CreateConstantBuffers(device);
+  // 生成に失敗した場合は、成功した部分のResourceを解放する。
+  if(!is_created)Uninit();
+  return is_created;
 }
 
 // 所有参照を解放する。
@@ -58,15 +56,8 @@ void BasicColorPipeline::Uninit()
 }
 
 //========= 描画関数=========
-// 描画に必要なResourceが全て揃っているかを返す。
-bool BasicColorPipeline::IsValid() const
-{
-  return m_vertexShader && m_pixelShader && m_inputLayout && m_cameraBuffer.IsValid() && m_objectBuffer.IsValid() && m_materialBuffer.IsValid();
-}
-
 // 3つの定数Bufferへ、値をBuffer全体として転送する。
-void BasicColorPipeline::UpdateConstants(ID3D11DeviceContext* context,const CAMERA_CONSTANTS& camera,const OBJECT_CONSTANTS& object,
-                                         const MATERIAL_CONSTANTS& material) const
+void BasicColorPipeline::UpdateConstants(ID3D11DeviceContext* context,const CAMERA_CONSTANTS& camera,const OBJECT_CONSTANTS& object,const MATERIAL_CONSTANTS& material) const
 {
   // Camera→Object→Materialの順でBuffer全体を転送する。更新だけではBindされない。
   m_cameraBuffer.Update(context,camera);
@@ -75,8 +66,7 @@ void BasicColorPipeline::UpdateConstants(ID3D11DeviceContext* context,const CAME
 }
 
 // World行列・カメラの行列・見た目から、3つの定数を組み立てて転送する。
-void BasicColorPipeline::UpdateModelConstants(ID3D11DeviceContext* context,const XMMATRIX& worldMatrix,const CAMERA_MATRICES& camera,
-                                              const BASIC_COLOR_APPEARANCE& appearance) const
+void BasicColorPipeline::UpdateModelConstants(ID3D11DeviceContext* context,const XMMATRIX& worldMatrix,const CAMERA_MATRICES& camera,const BASIC_COLOR_APPEARANCE& appearance) const
 {
   // View*Projectionの順で合成し、Worldと共に転置する。HLSLへの格納契約を合わせる処理で、座標系変更ではない。
   const XMMATRIX view_projection_matrix = XMMatrixTranspose(camera.view * camera.projection);
@@ -86,14 +76,14 @@ void BasicColorPipeline::UpdateModelConstants(ID3D11DeviceContext* context,const
   CAMERA_CONSTANTS camera_constants{};
   XMStoreFloat4x4(&camera_constants.viewProjectionMatrix,view_projection_matrix);
 
-  // 転置済みのLocal→World行列とRGBA色を、b1の配置へ保存する。色のclampやAlpha操作は追加しない。
+  // 転置済みのLocal→World行列とRGBA色を、b1の配置へ保存する。色のclampやAlpha操作は行わない。
   OBJECT_CONSTANTS object_constants{};
   XMStoreFloat4x4(&object_constants.worldMatrix,transposed_world_matrix);
   object_constants.color = appearance.color;
 
   // UV倍率と、画像使用値（使う場合は1、使わない場合は0）を保存する。baseColorとpaddingは、既定値のまま残して、CPU/HLSL間の配置を保つ。
   MATERIAL_CONSTANTS material_constants{};
-  material_constants.uvTiling = appearance.uvTiling;
+  material_constants.UVTiling = appearance.UVTiling;
   material_constants.useTexture = appearance.useTexture ? 1.0f : 0.0f;
 
   // 3つの定数Bufferへ転送する。更新だけではBindされない。
@@ -134,10 +124,7 @@ bool BasicColorPipeline::CreateShaders(ID3D11Device* device)
   const HRESULT vertex_shader_result = device->CreateVertexShader(vertex_shader_binary.data(),vertex_shader_binary.size(),
                                                                   nullptr,m_vertexShader.GetAddressOf());
   // VS生成失敗ならAPI名・結果を記録して失敗を返す。
-  if(FAILED(vertex_shader_result)){
-    GraphicsErrorLog::Write(L"ID3D11Device::CreateVertexShader",vertex_shader_result);
-    return false;
-  }
+  if(!GraphicsErrorLog::CheckResult(L"ID3D11Device::CreateVertexShader",vertex_shader_result))return false;
 
   // POSITION0=float3、TEXCOORD0=float2をSlot0の頂点単位データとして読む。offsetofはバイト位置。
   const D3D11_INPUT_ELEMENT_DESC input_elements[]
@@ -150,25 +137,16 @@ bool BasicColorPipeline::CreateShaders(ID3D11Device* device)
   const HRESULT input_layout_result = device->CreateInputLayout(input_elements,ARRAYSIZE(input_elements),
                                                                 vertex_shader_binary.data(),vertex_shader_binary.size(),m_inputLayout.GetAddressOf());
   // Layout生成失敗ならAPI名・結果を記録して失敗を返す。
-  if(FAILED(input_layout_result)){
-    GraphicsErrorLog::Write(L"ID3D11Device::CreateInputLayout",input_layout_result);
-    return false;
-  }
+  if(!GraphicsErrorLog::CheckResult(L"ID3D11Device::CreateInputLayout",input_layout_result))return false;
 
   // Pixel Shaderを読み込み、描画用のPixel Shaderを生成する。
   std::vector<char> pixel_shader_binary{};
   // PSのCSO読込失敗では、falseを返す。読込の失敗のログは、ShaderBinaryLoaderが記録する。
   if(!ShaderBinaryLoader::Load(ns_BASIC_COLOR_PIXEL_SHADER_CSO_PATH,pixel_shader_binary))return false;
 
-  // BasicColorPSのCSOからPSを生成する。
-  const HRESULT pixel_shader_result = device->CreatePixelShader(pixel_shader_binary.data(),pixel_shader_binary.size(),
-                                                                nullptr,m_pixelShader.GetAddressOf());
-  // PS生成失敗ならAPI名・結果を記録して失敗を返す。
-  if(FAILED(pixel_shader_result)){
-    GraphicsErrorLog::Write(L"ID3D11Device::CreatePixelShader",pixel_shader_result);
-    return false;
-  }
-  return true;
+  // BasicColorPSのCSOからPSを生成し、失敗ならAPI名・結果を記録して失敗を返す。
+  return GraphicsErrorLog::CheckResult(L"ID3D11Device::CreatePixelShader",device->CreatePixelShader(pixel_shader_binary.data(),pixel_shader_binary.size(),
+                                                                                                    nullptr,m_pixelShader.GetAddressOf()));
 }
 
 // Camera・Object・Materialの定数Bufferを、この順に生成する。

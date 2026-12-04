@@ -108,7 +108,7 @@ void HUDSpriteRenderer::DrawSprite(GraphicsSystem& graphicsSystem,HUDTextureHand
   // UV倍率のXに表示割合を入れ、Quadの横方向のUVを0〜割合へ縮める。縮めた幅と合わせて、画像が伸び縮みせず左側の一部分だけが表示される。
   // 画像使用値を1にして、BasicColorPSに画像の色とObject色の積を出力させる。
   MATERIAL_CONSTANTS material_constants{};
-  material_constants.uvTiling = XMFLOAT2{visible_width_ratio,1.0f};
+  material_constants.UVTiling = XMFLOAT2{visible_width_ratio,1.0f};
   material_constants.useTexture = 1.0f;
 
   // 3つの定数Bufferへ転送し、Quadと画像を接続して描画する。更新だけではBindされない。

@@ -35,7 +35,7 @@ struct SHADOW_DRAW_PARAMS
   // 乗算するRGBA色。画像を使う場合は、画像の色との積になる。既定は白。
   XMFLOAT4 color{1.0f,1.0f,1.0f,1.0f};
   // U・Vへ掛ける倍率。単位なし。既定(1,1)は、元のUVのまま。
-  XMFLOAT2 uvTiling{1.0f,1.0f};
+  XMFLOAT2 UVTiling{1.0f,1.0f};
   // 画像を使うか。trueなら、t0のSRVの色を使う。falseなら、色の単色。
   bool useTexture{};
   // 自発光のRGB色。
@@ -56,7 +56,11 @@ public:
   // メンバーの所有参照を解放する。未初期化・部分初期化・終了済みでも呼出可能。ContextのBind解除・GPU完了待機は行わない。
   void Uninit();
   // 描画に必要なResourceが全て揃っているかを返す。揃っていなければ、Begin系・UpdateObjectは何もしない。
-  [[nodiscard]] bool IsValid() const;
+  [[nodiscard]] bool IsValid() const
+  {
+    return m_depthVertexShader && m_litVertexShader && m_litPixelShader && m_inputLayout && m_textureSampler && m_cameraBuffer.IsValid()
+      && m_objectBuffer.IsValid() && m_materialBuffer.IsValid() && m_shadowMaterialBuffer.IsValid() && m_shadowSceneBuffer.IsValid();
+  }
 
   //========= 描画開始関数=========
   // 深度パスの設定を行う。光のView・Projectionを、カメラの定数（b0）へ転送し、深度用VS・Input Layoutを設定する。Pixel Shaderはnullptrにする。

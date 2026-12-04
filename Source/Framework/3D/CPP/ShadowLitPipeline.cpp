@@ -51,7 +51,7 @@ namespace
     // CSOファイルのパス。
     const char* path{};
     // 生成失敗のログに使うAPI名。
-    const wchar_t* apiName{};
+    const wchar_t* APIName{};
   };
 
   // CSOを読み込み、Vertex Shaderを生成する。読込の失敗のログは、ShaderBinaryLoaderが記録する。
@@ -66,12 +66,7 @@ namespace
     if(!ShaderBinaryLoader::Load(source.path,binary))return false;
 
     // CSOの先頭とバイト長を使って、Vertex Shaderを生成する。失敗したら、API名とHRESULTを記録して失敗を返す。
-    const HRESULT shader_result = device.CreateVertexShader(binary.data(),binary.size(),nullptr,output.GetAddressOf());
-    if(FAILED(shader_result)){
-      GraphicsErrorLog::Write(source.apiName,shader_result);
-      return false;
-    }
-    return true;
+    return GraphicsErrorLog::CheckResult(source.APIName,device.CreateVertexShader(binary.data(),binary.size(),nullptr,output.GetAddressOf()));
   }
 
   // CSOを読み込み、Pixel Shaderを生成する。読込の失敗のログは、ShaderBinaryLoaderが記録する。
@@ -81,17 +76,13 @@ namespace
   // 戻り値: 成功したらtrue。
   bool CreatePixelShader(ID3D11Device& device,const SHADER_SOURCE& source,ComPtr<ID3D11PixelShader>& output)
   {
-    // CSOの読込に失敗したら、falseを返す。バイナリは、生成後に不要になる。
+    // バイナリは、Pixel Shaderの生成後に不要になるため、この関数のローカルで保持する。
     std::vector<char> binary{};
+    // CSOの読込に失敗したら、falseを返す。
     if(!ShaderBinaryLoader::Load(source.path,binary))return false;
 
     // Pixel Shaderを生成する。失敗したら、API名とHRESULTを記録して失敗を返す。
-    const HRESULT shader_result = device.CreatePixelShader(binary.data(),binary.size(),nullptr,output.GetAddressOf());
-    if(FAILED(shader_result)){
-      GraphicsErrorLog::Write(source.apiName,shader_result);
-      return false;
-    }
-    return true;
+    return GraphicsErrorLog::CheckResult(source.APIName,device.CreatePixelShader(binary.data(),binary.size(),nullptr,output.GetAddressOf()));
   }
 
   // 定数Bufferを1つ生成する。失敗したら、API名とHRESULTを記録する。
@@ -154,13 +145,6 @@ void ShadowLitPipeline::Uninit()
   m_litPixelShader.Reset();
   m_litVertexShader.Reset();
   m_depthVertexShader.Reset();
-}
-
-// 描画に必要なResourceが全て揃っているかを返す。
-bool ShadowLitPipeline::IsValid() const
-{
-  return m_depthVertexShader && m_litVertexShader && m_litPixelShader && m_inputLayout && m_textureSampler && m_cameraBuffer.IsValid()
-    && m_objectBuffer.IsValid() && m_materialBuffer.IsValid() && m_shadowMaterialBuffer.IsValid() && m_shadowSceneBuffer.IsValid();
 }
 
 //========= 描画開始関数=========
@@ -243,7 +227,7 @@ void ShadowLitPipeline::UpdateObject(ID3D11DeviceContext& context,const SHADOW_D
 
   // UV倍率と、画像の使用（使う場合は1、使わない場合は0）をMaterial定数にする。baseColorとpaddingは、既定値のまま残す。
   MATERIAL_CONSTANTS material_constants{};
-  material_constants.uvTiling = params.uvTiling;
+  material_constants.UVTiling = params.UVTiling;
   material_constants.useTexture = params.useTexture ? 1.0f : 0.0f;
 
   // 自発光の色と強さを、自発光の定数にする。
@@ -271,6 +255,7 @@ bool ShadowLitPipeline::CreateLitShaders(ID3D11Device& device)
 {
   // 影付きのVertex Shaderを生成する。Input Layoutの生成に、バイナリを使うため、保持する。
   std::vector<char> vertex_binary{};
+  // Vertex Shaderの読込または生成に失敗したら、Input LayoutとPixel Shaderを作らず、falseを返す。
   if(!CreateVertexShader(device,SHADER_SOURCE{ns_LIT_VERTEX_SHADER_CSO_PATH,L"ID3D11Device::CreateVertexShader(ShadowLitVS)"},vertex_binary,m_litVertexShader))return false;
 
   // 位置・法線・UVを、Slot0の頂点単位データとして読む。offsetofは、構造体の先頭からのバイト位置。
@@ -280,14 +265,10 @@ bool ShadowLitPipeline::CreateLitShaders(ID3D11Device& device)
     {ns_NORMAL_SEMANTIC_NAME,0,DXGI_FORMAT_R32G32B32_FLOAT,0,offsetof(STATIC_MESH_VERTEX,normal),D3D11_INPUT_PER_VERTEX_DATA,0},
     {ns_TEXCOORD_SEMANTIC_NAME,0,DXGI_FORMAT_R32G32_FLOAT,0,offsetof(STATIC_MESH_VERTEX,uv),D3D11_INPUT_PER_VERTEX_DATA,0}
   };
-  const HRESULT layout_result = device.CreateInputLayout(input_elements,ARRAYSIZE(input_elements),vertex_binary.data(),vertex_binary.size(),
-                                                         m_inputLayout.GetAddressOf());
+  const HRESULT layout_result = device.CreateInputLayout(input_elements,ARRAYSIZE(input_elements),vertex_binary.data(),vertex_binary.size(),m_inputLayout.GetAddressOf());
 
   // Layout生成失敗なら、API名とHRESULTを記録して失敗を返す。
-  if(FAILED(layout_result)){
-    GraphicsErrorLog::Write(L"ID3D11Device::CreateInputLayout(STATIC_MESH_VERTEX)",layout_result);
-    return false;
-  }
+  if(!GraphicsErrorLog::CheckResult(L"ID3D11Device::CreateInputLayout(STATIC_MESH_VERTEX)",layout_result))return false;
 
   // 影付きのPixel Shaderを、読込から生成まで行う。
   return CreatePixelShader(device,SHADER_SOURCE{ns_LIT_PIXEL_SHADER_CSO_PATH,L"ID3D11Device::CreatePixelShader(ShadowLitPS)"},m_litPixelShader);

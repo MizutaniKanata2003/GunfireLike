@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 // BasicColorのShader（BasicColorVS.cso・BasicColorPS.cso）と、位置とUVの頂点のInput Layout、Camera・Object・Materialの3つの定数Bufferを所有する。
-// 頂点Buffer・画像・Sampler・描画の呼出しは担当しない。描画するRenderer（DebugLineRenderer・BasicMeshRenderer・ObjModelRenderer）が、メンバーとして所有して使う。
+// 頂点Buffer・画像・Sampler・描画の呼出しは担当しない。描画するRenderer（DebugLineRendererなど）が、メンバーとして所有して使う。
 // Bind先は、Camera=VS b0、Object=VS/PS b1、Material=VS/PS b2。描画先・Render Pass・Topologyは、呼出側が設定する。
 
 //========= 外部ライブラリ インクルード=========
@@ -18,7 +18,7 @@ struct BASIC_COLOR_VERTEX
 {
   // Local座標のfloat3。POSITION0をR32G32B32_FLOATで読む。
   XMFLOAT3 position{};
-  // float2のUV。TEXCOORD0をR32G32_FLOATで読む。外部略語UVを維持する。
+  // float2のUV。TEXCOORD0をR32G32_FLOATで読む。
   XMFLOAT2 UV{};
 };
 
@@ -28,7 +28,7 @@ struct BASIC_COLOR_APPEARANCE
   // Object定数へ入れるRGBA色。単色出力または画像色との積に使う。値のclampやAlpha加工はしない。
   XMFLOAT4 color{1.0f,1.0f,1.0f,1.0f};
   // Material定数へ入れるU・Vの倍率。単位なし。既定(1,1)で、画像を拡縮しない。
-  XMFLOAT2 uvTiling{1.0f,1.0f};
+  XMFLOAT2 UVTiling{1.0f,1.0f};
   // 画像を使うか。trueなら画像使用値1、falseなら0（Object色の単色）。画像のSRVの有無は、呼出側が決める。
   bool useTexture{};
 };
@@ -47,7 +47,10 @@ public:
 
   //========= 描画関数=========
   // 描画に必要なResourceが全て揃っているかを返す。揃っていなければ、Bind・転送を呼んではならない。
-  [[nodiscard]] bool IsValid() const;
+  [[nodiscard]] bool IsValid() const
+  {
+    return m_vertexShader && m_pixelShader && m_inputLayout && m_cameraBuffer.IsValid() && m_objectBuffer.IsValid() && m_materialBuffer.IsValid();
+  }
   // 3つの定数Bufferへ、値をBuffer全体として転送する。更新だけではBindされない。
   // context: 更新に使う即時Context。生成に使ったDeviceと対応すること。
   // camera: 転置済みViewProjectionを持つ値。
