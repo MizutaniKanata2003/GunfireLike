@@ -27,6 +27,8 @@ namespace
     // 画像の中身がある材質だけ、メモリ上の画像から、Mip付きのTextureとSRVを生成する。
     for(std::size_t material_index = 0; material_index < data.materials.size(); ++material_index){
       const STATIC_MODEL_MATERIAL& material = data.materials[material_index];
+
+      // 画像の中身がない材質は、生成を省く。
       if(material.diffuseImageData.empty())continue;
 
       // ログ用の名前は、画像のパスを、そのまま広い文字へ並べ替える。
@@ -44,7 +46,10 @@ namespace
   // limitHigh: 範囲の最大の位置。
   float CalculateAxisShift(float low,float high,float limitLow,float limitHigh)
   {
+    // 下限より小さければ、下限まで戻す量を返す。
     if(low < limitLow)return limitLow - low;
+
+    // 上限より大きければ、上限まで戻す量を返す。
     if(high > limitHigh)return limitHigh - high;
     return 0.0f;
   }
@@ -64,7 +69,9 @@ namespace
 
     // 全ての頂点から、底面に近いものだけを選び、XZの範囲を広げる。
     for(const STATIC_MODEL_PART& part : data.parts){
+      // 部品の全ての頂点を調べる。
       for(const STATIC_MESH_VERTEX& vertex : part.mesh.vertices){
+        // 底面から離れた頂点は、接地面に含めない。
         if(vertex.position.y > limit_height)continue;
 
         minimum = XMFLOAT2{std::min(minimum.x,vertex.position.x),std::min(minimum.y,vertex.position.z)};
@@ -73,8 +80,10 @@ namespace
       }
     }
 
-    // 該当する頂点がなければ、境界の箱のXZの範囲を使う。
+    // 該当する頂点があれば、求めた範囲を使う。
     if(is_found)return;
+
+    // 該当する頂点がなければ、境界の箱のXZの範囲を使う。
     minimum = XMFLOAT2{data.boundsMin.x,data.boundsMin.z};
     maximum = XMFLOAT2{data.boundsMax.x,data.boundsMax.z};
   }
@@ -85,8 +94,12 @@ namespace
   {
     XMFLOAT3 top = data.boundsMax;
     float top_height = data.boundsMin.y;
+
+    // 全ての部品の、全ての頂点から、最も高いものを探す。
     for(const STATIC_MODEL_PART& part : data.parts){
+      // 部品の全ての頂点を調べる。
       for(const STATIC_MESH_VERTEX& vertex : part.mesh.vertices){
+        // これまでの最高の高さ以下の頂点は、更新しない。
         if(vertex.position.y <= top_height)continue;
 
         top_height = vertex.position.y;
@@ -114,6 +127,8 @@ bool ShadowModel::Initialize(ID3D11Device* device,const STATIC_MODEL_DATA& data)
   // 部品ごとに、Bufferを生成し、材質の色と画像を設定する。最初に失敗した時点で、部分Resourceを解放して失敗を返す。
   for(const STATIC_MODEL_PART& part : data.parts){
     DRAW_PART draw_part{};
+
+    // 部品のBufferの生成に失敗したら、生成済みの部品を解放して失敗を返す。
     if(!draw_part.renderer.Initialize(device,part.mesh)){
       Uninit();
       return false;
@@ -126,7 +141,7 @@ bool ShadowModel::Initialize(ID3D11Device* device,const STATIC_MODEL_DATA& data)
       draw_part.renderer.SetTexture(textures[part.materialIndex]);
       draw_part.hasTexture = textures[part.materialIndex] != nullptr;
 
-      // 自発光色は、画像を持たない材質だけ使う。画像つきの材質（ライトなど）の自発光は、発光の画像を扱う工程で、別に扱う。黒でなければ、光る面とする。
+      // 自発光色は、画像を持たない材質だけ使う。画像つきの材質の自発光は、扱わない。黒でなければ、光る面とする。
       if(material.diffuseImageData.empty()){
         draw_part.emissive = material.emissiveColor;
         draw_part.isEmissive = material.emissiveColor.x + material.emissiveColor.y + material.emissiveColor.z > 0.0f;
@@ -162,6 +177,8 @@ XMFLOAT2 ShadowModel::CalculateFootprintShift(const XMMATRIX& world,const XMFLOA
   const XMFLOAT2 corners[4]{m_footprintMin,XMFLOAT2{m_footprintMax.x,m_footprintMin.y},m_footprintMax,XMFLOAT2{m_footprintMin.x,m_footprintMax.y}};
   XMFLOAT2 world_min{};
   XMFLOAT2 world_max{};
+
+  // 4つの角を順に変換し、最初の角を初期値として、範囲を広げる。
   for(std::size_t corner_index = 0; corner_index < 4; ++corner_index){
     XMFLOAT3 point{};
     XMStoreFloat3(&point,XMVector3TransformCoord(XMVectorSet(corners[corner_index].x,m_boundsMin.y,corners[corner_index].y,1.0f),world));

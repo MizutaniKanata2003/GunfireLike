@@ -3,7 +3,7 @@
 // ボーン行列の計算を実装する。ノードとチャンネルの対応づけ、キーの補間（位置・拡大は直線、回転は球面）、2つの動きの混ぜ合わせ、階層の変換の合成、水平の位置の固定、逆バインド行列との合成、ノードの位置の計算を行う。
 
 //========= C++標準ライブラリ インクルード=========
-#include <algorithm> // std::upper_boundでキーを探し、std::clampで補間の割合を0〜1へ制限する。
+#include <algorithm> // std::upper_boundでキーを探し、std::clampで補間の割合を0〜1へ制限し、std::count_ifで動かされるボーンを数える。
 #include <cmath> // std::fmodで、繰り返しの時刻を、長さで割った余りにする。
 #include <string> // std::stringで、チャンネルの名前を扱い、ログの文字列を組み立てる。
 #include <unordered_map> // チャンネルの名前から、チャンネルの番号を引く。
@@ -33,10 +33,13 @@ namespace
   // 位置または拡大を、直線補間で求める。キーがなければ、fallbackを返す。
   XMVECTOR SampleVector(const std::vector<ANIMATION_VECTOR_KEY>& keys,float timeSeconds,XMVECTOR fallback)
   {
+    // キーがなければ、代わりの値を返す。
     if(keys.empty())return fallback;
 
-    // 最後のキー以降は、最後の値のまま止める。
+    // 時刻に対応するキーを探す。
     const std::size_t index = FindKeyIndex(keys,timeSeconds);
+
+    // 最後のキー以降は、最後の値のまま止める。
     if(index + 1 >= keys.size())return XMLoadFloat3(&keys[index].value);
 
     const float ratio = CalculateRatio(keys[index].timeSeconds,keys[index + 1].timeSeconds,timeSeconds);
@@ -46,11 +49,14 @@ namespace
   // 回転を、球面補間で求める。キーがなければ、fallbackを返す。
   XMVECTOR SampleRotation(const std::vector<ANIMATION_ROTATION_KEY>& keys,float timeSeconds,XMVECTOR fallback)
   {
+    // キーがなければ、代わりの値を返す。
     if(keys.empty())return fallback;
 
-    // 最後のキー以降は、最後の値のまま止める。
+    // 時刻に対応するキーを探し、その回転を取り出す。
     const std::size_t index = FindKeyIndex(keys,timeSeconds);
     const XMVECTOR start_rotation = XMLoadFloat4(&keys[index].value);
+
+    // 最後のキー以降は、最後の値のまま止める。
     if(index + 1 >= keys.size())return XMQuaternionNormalize(start_rotation);
 
     const float ratio = CalculateRatio(keys[index].timeSeconds,keys[index + 1].timeSeconds,timeSeconds);
@@ -84,34 +90,42 @@ namespace
 bool SkinnedAnimationPlayer::Initialize(const SKINNED_MODEL_DATA& model,const SKINNED_ANIMATION_CLIP& clip)
 {
   Uninit();
+
+  // ノードがないモデルは、対応づけできないため、警告を記録して失敗を返す。
   if(model.nodes.empty()){
     Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_ASSET,L"SkinnedAnimationPlayerの初期化に失敗しました。モデルにノードがありません。");
     return false;
   }
 
-  // チャンネルの名前から番号を引く表を作り、ノードごとに、同じ名前のチャンネルの番号を調べる。対応がなければ-1。
+  // チャンネルの名前から番号を引く表を作る。
   std::unordered_map<std::string,int> channel_lookup;
-  for(std::size_t channel_index = 0; channel_index < clip.channels.size(); ++channel_index){
-    channel_lookup[clip.channels[channel_index].nodeName] = static_cast<int>(channel_index);
-  }
+
+  // 全てのチャンネルを、名前をキーにして登録する。
+  for(std::size_t channel_index = 0; channel_index < clip.channels.size(); ++channel_index)channel_lookup[clip.channels[channel_index].nodeName] = static_cast<int>(channel_index);
+
+  // ノードごとに、同じ名前のチャンネルの番号を調べる。対応がなければ-1。
   std::vector<int> channel_index_by_node(model.nodes.size(),-1);
   std::size_t matched_node_count = 0;
+
+  // 全てのノードについて、同じ名前のチャンネルを探す。
   for(std::size_t node_index = 0; node_index < model.nodes.size(); ++node_index){
     const auto found = channel_lookup.find(model.nodes[node_index].name);
+
+    // 同じ名前のチャンネルがないノードは、対応なしのまま次へ進む。
     if(found == channel_lookup.end())continue;
     channel_index_by_node[node_index] = found->second;
     ++matched_node_count;
   }
+
+  // 1つもノードに対応しない場合は、動かせないため、警告を記録して失敗を返す。
   if(matched_node_count == 0){
     Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_ASSET,L"SkinnedAnimationPlayerの初期化に失敗しました。ノードに対応するチャンネルがありません。");
     return false;
   }
 
-  // 動かされるボーンの数を数えて、対応の状況を出す。
-  std::size_t animated_bone_count = 0;
-  for(const SKINNED_BONE& bone : model.bones){
-    if(channel_index_by_node[static_cast<std::size_t>(bone.nodeIndex)] >= 0)++animated_bone_count;
-  }
+  // 動かされるボーンの数を数えて、対応の状況を出す。ボーンのノードがチャンネルに対応していれば、動くボーンとする。
+  const std::size_t animated_bone_count = static_cast<std::size_t>(std::count_if(model.bones.begin(),model.bones.end(),
+                                                                   [&channel_index_by_node](const SKINNED_BONE& bone){ return channel_index_by_node[static_cast<std::size_t>(bone.nodeIndex)] >= 0; }));
   Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,
                 L"アニメーションを対応づけました: チャンネル " + std::to_wstring(clip.channels.size())
                 + L" 中 " + std::to_wstring(matched_node_count) + L" がノードに対応 / ボーン " + std::to_wstring(model.bones.size())
@@ -139,6 +153,8 @@ void SkinnedAnimationPlayer::Uninit()
 float SkinnedAnimationPlayer::NormalizeTime(float timeSeconds,bool isLooping) const
 {
   const float duration = GetDurationSeconds();
+
+  // 長さが0以下なら、整える範囲がないため、0を返す。
   if(duration <= 0.0f)return 0.0f;
 
   // 繰り返す場合は、長さで割った余り（負の時刻は、後ろから数える）、繰り返さない場合は、範囲へ制限する。
@@ -154,6 +170,8 @@ void SkinnedAnimationPlayer::Evaluate(float timeSeconds,BoneMatrixArray& outBone
   XMFLOAT4X4 identity{};
   XMStoreFloat4x4(&identity,XMMatrixIdentity());
   outBoneMatrices.fill(identity);
+
+  // 借用していなければ、単位行列のまま返す。
   if(m_model == nullptr)return;
 
   ComputeGlobalTransforms(timeSeconds,nullptr);
@@ -167,6 +185,8 @@ void SkinnedAnimationPlayer::EvaluateBlended(float timeSeconds,const ANIMATION_B
   XMFLOAT4X4 identity{};
   XMStoreFloat4x4(&identity,XMMatrixIdentity());
   outBoneMatrices.fill(identity);
+
+  // 借用していなければ、単位行列のまま返す。
   if(m_model == nullptr)return;
 
   // 混ぜる相手がない、または、別のモデルの場合は、この動きだけで計算する。
@@ -181,13 +201,19 @@ void SkinnedAnimationPlayer::EvaluateNodePositions(float timeSeconds,const std::
 {
   // 先に、全て原点にする。借用していない場合や、範囲外の番号は、原点のまま。
   outPositions.assign(nodeIndices.size(),XMFLOAT3{});
+
+  // 借用していなければ、原点のまま返す。
   if(m_model == nullptr)return;
 
   // 全体の変換を求め、ボーン行列と同じように、根の逆行列を掛けて、スキニング後の頂点と同じ空間にする。位置は、行列の4行目。
   ComputeGlobalTransforms(timeSeconds,nullptr);
   const XMMATRIX global_inverse = XMLoadFloat4x4(&m_model->globalInverseTransform);
+
+  // 指定された全てのノードについて、位置を求める。
   for(std::size_t position_index = 0; position_index < nodeIndices.size(); ++position_index){
     const int node_index = nodeIndices[position_index];
+
+    // 範囲外の番号は、原点のままにする。
     if(node_index < 0 || static_cast<std::size_t>(node_index) >= m_globalTransforms.size())continue;
 
     const XMMATRIX node_in_model = XMMatrixMultiply(XMLoadFloat4x4(&m_globalTransforms[static_cast<std::size_t>(node_index)]),global_inverse);
@@ -204,13 +230,15 @@ float SkinnedAnimationPlayer::GetDurationSeconds() const
 // 名前の末尾が一致する、最初のノードの番号を返す。
 int SkinnedAnimationPlayer::FindNodeIndexBySuffix(const std::string& suffix) const
 {
+  // 借用していない場合と、探す名前が空の場合は、見つからないものとして扱う。
   if(m_model == nullptr || suffix.empty())return -1;
 
+  // 全てのノードを先頭から調べる。
   for(std::size_t node_index = 0; node_index < m_model->nodes.size(); ++node_index){
     const std::string& name = m_model->nodes[node_index].name;
-    if(name.size() >= suffix.size() && name.compare(name.size() - suffix.size(),suffix.size(),suffix) == 0){
-      return static_cast<int>(node_index);
-    }
+
+    // 名前の末尾が一致する最初のノードの番号を返す。
+    if(name.size() >= suffix.size() && name.compare(name.size() - suffix.size(),suffix.size(),suffix) == 0)return static_cast<int>(node_index);
   }
   return -1;
 }
@@ -222,6 +250,7 @@ void SkinnedAnimationPlayer::ComputeGlobalTransforms(float timeSeconds,const ANI
   // 水平の位置を固定するノードを決める。固定がなければ、-1で、どのノードにも一致しない。
   const int lock_node_index = DecideHorizontalLockNode(blend);
 
+  // 全てのノードを、親が先の順に計算する。
   for(std::size_t node_index = 0; node_index < m_model->nodes.size(); ++node_index){
     const XMMATRIX local_transform = BuildLocalTransform(static_cast<int>(node_index),timeSeconds,blend);
     const int parent_index = m_model->nodes[node_index].parentIndex;
@@ -230,15 +259,14 @@ void SkinnedAnimationPlayer::ComputeGlobalTransforms(float timeSeconds,const ANI
     if(parent_index < 0){
       XMStoreFloat4x4(&m_globalTransforms[node_index],local_transform);
     }
+    // 親があるノードは、親の全体の変換を掛ける。
     else{
       const XMMATRIX parent_global = XMLoadFloat4x4(&m_globalTransforms[static_cast<std::size_t>(parent_index)]);
       XMStoreFloat4x4(&m_globalTransforms[node_index],XMMatrixMultiply(local_transform,parent_global));
     }
 
     // 固定するノードは、子の計算より先に、水平の位置を戻す。子は、戻した後の位置を、親として使う。
-    if(static_cast<int>(node_index) == lock_node_index){
-      ApplyHorizontalLock(node_index);
-    }
+    if(static_cast<int>(node_index) == lock_node_index)ApplyHorizontalLock(node_index);
   }
 }
 
@@ -271,6 +299,8 @@ void SkinnedAnimationPlayer::ApplyHorizontalLock(std::size_t nodeIndex)
 void SkinnedAnimationPlayer::ComposeBoneMatrices(BoneMatrixArray& outBoneMatrices) const
 {
   const XMMATRIX global_inverse = XMLoadFloat4x4(&m_model->globalInverseTransform);
+
+  // 全てのボーンについて、最終の行列を合成する。
   for(std::size_t bone_index = 0; bone_index < m_model->bones.size(); ++bone_index){
     const SKINNED_BONE& bone = m_model->bones[bone_index];
     const XMMATRIX offset = XMLoadFloat4x4(&bone.offsetMatrix);
@@ -292,6 +322,8 @@ XMMATRIX SkinnedAnimationPlayer::BuildLocalTransform(int nodeIndex,float timeSec
 
   // 混ぜる場合は、直前の動きの姿勢から、今の動きの姿勢へ、割合で混ぜる。
   const SkinnedAnimationPlayer& previous = *blend->previousPlayer;
+
+  // どちらの動きにもチャンネルがないノードは、基準の姿勢のまま返す。
   if(!has_current_channel && previous.m_channelIndexByNode[node_slot] < 0)return bind_transform;
 
   const ANIMATION_NODE_POSE previous_pose = previous.SampleNodePose(nodeIndex,blend->previousTimeSeconds);
@@ -308,8 +340,10 @@ ANIMATION_NODE_POSE SkinnedAnimationPlayer::SampleNodePose(int nodeIndex,float t
   XMVECTOR translation{};
   XMMatrixDecompose(&scale,&rotation,&translation,XMLoadFloat4x4(&m_model->nodes[node_slot].localTransform));
 
-  // チャンネルがあるノードだけ、時刻の拡大・回転・位置を、補間で求める。
+  // このノードに対応するチャンネルの番号を取り出す。
   const int channel_index = m_channelIndexByNode[node_slot];
+
+  // チャンネルがあるノードだけ、時刻の拡大・回転・位置を、補間で求める。
   if(channel_index >= 0){
     const ANIMATION_CHANNEL& channel = m_clip->channels[static_cast<std::size_t>(channel_index)];
     scale = SampleVector(channel.scaleKeys,timeSeconds,scale);

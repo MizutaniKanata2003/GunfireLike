@@ -104,7 +104,7 @@ void ButtonMenuView::Draw(GraphicsSystem& graphicsSystem)
   // MeasureTextはCanvas倍率を含まない基準Canvas上の寸法を返すため、基準Canvasの幅と同じ単位で計算できる。
   m_textRenderer.Begin();
   const XMFLOAT2 guide_size = m_textRenderer.MeasureText(m_config.guideText,ns_GUIDE_SCALE);
-  const XMFLOAT2 guide_position{(HUDCanvas::VIRTUAL_WIDTH - guide_size.x) * 0.5f,ns_GUIDE_POSITION_Y};
+  const XMFLOAT2 guide_position{(HUDCanvas::m_VIRTUAL_WIDTH - guide_size.x) * 0.5f,ns_GUIDE_POSITION_Y};
   m_textRenderer.DrawText(m_config.guideText,guide_position,DirectX::Colors::White,ns_GUIDE_SCALE);
   m_textRenderer.End();
 

@@ -17,16 +17,16 @@ HUDCanvas::HUDCanvas(unsigned int renderWidth,unsigned int renderHeight)
   // 実幅/1280と実高さ/720を別々に算出し、次の共通倍率の選択に使う。
   const float render_width_float = static_cast<float>(renderWidth);
   const float render_height_float = static_cast<float>(renderHeight);
-  const float width_scale = render_width_float / VIRTUAL_WIDTH;
-  const float height_scale = render_height_float / VIRTUAL_HEIGHT;
+  const float width_scale = render_width_float / m_VIRTUAL_WIDTH;
+  const float height_scale = render_height_float / m_VIRTUAL_HEIGHT;
 
   // 小さい倍率を両軸へ使い、片側がはみ出す拡縮と縦横別倍率による変形を避ける。
   // 拡大も縮小も同じ式で行い、等倍以下に制限する処理はない。
   m_scale = std::min(width_scale,height_scale);
 
   // 共通倍率を掛けたCanvasのpixel寸法を求める。この寸法はRender Target全体ではなく、配置される基準領域の大きさ。
-  const float canvas_width = VIRTUAL_WIDTH * m_scale;
-  const float canvas_height = VIRTUAL_HEIGHT * m_scale;
+  const float canvas_width = m_VIRTUAL_WIDTH * m_scale;
+  const float canvas_height = m_VIRTUAL_HEIGHT * m_scale;
 
   // 実寸法との差が余白の合計。0.5倍して左右・上下へ均等に割り当て、Canvas左上の移動量とする。
   // 小数pixelもfloatのまま保持する。余白を描画・Clearしたり、Canvas外をClipしたりする処理ではない。

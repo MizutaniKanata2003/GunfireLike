@@ -56,7 +56,7 @@ public:
   [[nodiscard]] const XMFLOAT3& GetBoundsMin() const { return m_boundsMin; }
   // モデルの空間での、境界の箱の最大の角を返す。
   [[nodiscard]] const XMFLOAT3& GetBoundsMax() const { return m_boundsMax; }
-  // モデルの空間での、最も高い（Yが最大の）頂点の位置を返す。デスクライトの頭の位置を推定する起点に使う。
+  // モデルの空間での、最も高い（Yが最大の）頂点の位置を返す。モデルの上端の位置を求める起点に使う。
   [[nodiscard]] const XMFLOAT3& GetTopPoint() const { return m_topPoint; }
 
 private:
