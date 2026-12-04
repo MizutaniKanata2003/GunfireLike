@@ -19,7 +19,7 @@ public:
   // XZ平面（Y=0）に置く、原点を中心にした長方形の板を生成する。法線は+Y。4頂点・6Indexになる。向きを変える場合は、World行列で回転する。
   // size: X方向とZ方向の長さ。単位はワールド距離。両方とも0より大きいこと。
   // uvRepeat: UVを繰り返す回数。(1,1)で画像を1回貼る。床や壁の画像を、板全体へ何回並べるかに使う。両方とも0より大きいこと。
-  [[nodiscard]] static STATIC_MESH_DATA CreatePlane(const XMFLOAT2& size,const XMFLOAT2& uvRepeat);
+  [[nodiscard]] static STATIC_MESH_DATA CreatePlane(const XMFLOAT2& size,const XMFLOAT2& UVRepeat);
   // Y軸を中心にした、円柱を生成する。上下の面と、側面を持つ。側面は、滑らかな法線になる。
   // radius: 半径。単位はワールド距離。0より大きいこと。
   // height: 高さ。単位はワールド距離。0より大きいこと。原点が、高さの中央になる。

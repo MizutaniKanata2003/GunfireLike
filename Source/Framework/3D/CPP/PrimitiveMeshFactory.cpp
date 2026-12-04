@@ -30,7 +30,7 @@ namespace
     // 原点から面の中心までの距離。法線方向。
     float halfDepth{};
     // UVの倍率。(1,1)で画像を1回貼る。
-    XMFLOAT2 uvScale{1.0f,1.0f};
+    XMFLOAT2 UVScale{1.0f,1.0f};
   };
 
   //========= 円柱の指定=========
@@ -98,7 +98,7 @@ namespace
       vertex.position.y = face.normal.y * face.halfDepth + face.uAxis.y * u_signs[corner] * face.halfU + face.vAxis.y * v_signs[corner] * face.halfV;
       vertex.position.z = face.normal.z * face.halfDepth + face.uAxis.z * u_signs[corner] * face.halfU + face.vAxis.z * v_signs[corner] * face.halfV;
       vertex.normal = face.normal;
-      vertex.uv = XMFLOAT2{uv_u[corner] * face.uvScale.x,uv_v[corner] * face.uvScale.y};
+      vertex.uv = XMFLOAT2{uv_u[corner] * face.UVScale.x,uv_v[corner] * face.UVScale.y};
       mesh.vertices.push_back(vertex);
     }
 
@@ -120,9 +120,9 @@ namespace
       const float angle_end = XM_2PI * static_cast<float>(segment + 1) / static_cast<float>(spec.segmentCount);
       const float angles[4]{angle_start,angle_start,angle_end,angle_end};
       const float heights[4]{-half_height,half_height,half_height,-half_height};
-      const float uv_u[4]{static_cast<float>(segment) / static_cast<float>(spec.segmentCount),static_cast<float>(segment) / static_cast<float>(spec.segmentCount),
+      const float UV_u[4]{static_cast<float>(segment) / static_cast<float>(spec.segmentCount),static_cast<float>(segment) / static_cast<float>(spec.segmentCount),
         static_cast<float>(segment + 1) / static_cast<float>(spec.segmentCount),static_cast<float>(segment + 1) / static_cast<float>(spec.segmentCount)};
-      const float uv_v[4]{1.0f,0.0f,0.0f,1.0f};
+      const float UV_v[4]{1.0f,0.0f,0.0f,1.0f};
       const unsigned int base_index = static_cast<unsigned int>(mesh.vertices.size());
 
       // 下の角、上の角、上の次の角、下の次の角の順に、頂点を追加する。法線は、水平で、円の外側を向く。
@@ -130,7 +130,7 @@ namespace
         STATIC_MESH_VERTEX vertex{};
         vertex.normal = XMFLOAT3{std::cos(angles[corner]),0.0f,std::sin(angles[corner])};
         vertex.position = XMFLOAT3{vertex.normal.x * spec.radius,heights[corner],vertex.normal.z * spec.radius};
-        vertex.uv = XMFLOAT2{uv_u[corner],uv_v[corner]};
+        vertex.uv = XMFLOAT2{UV_u[corner],UV_v[corner]};
         mesh.vertices.push_back(vertex);
       }
 
@@ -203,14 +203,14 @@ STATIC_MESH_DATA PrimitiveMeshFactory::CreateBox(const XMFLOAT3& size)
 }
 
 // XZ平面に置く、原点を中心にした板を生成する。
-STATIC_MESH_DATA PrimitiveMeshFactory::CreatePlane(const XMFLOAT2& size,const XMFLOAT2& uvRepeat)
+STATIC_MESH_DATA PrimitiveMeshFactory::CreatePlane(const XMFLOAT2& size,const XMFLOAT2& UVRepeat)
 {
   // 長さまたは繰り返し回数が0以下なら、面積または画像のない板になるため、空のメッシュを返す。
   STATIC_MESH_DATA mesh{};
-  if(size.x <= 0.0f || size.y <= 0.0f || uvRepeat.x <= 0.0f || uvRepeat.y <= 0.0f)return mesh;
+  if(size.x <= 0.0f || size.y <= 0.0f || UVRepeat.x <= 0.0f || UVRepeat.y <= 0.0f)return mesh;
 
   // 法線+Y、横方向+X、縦方向+Zの面を、奥行き0で1つ追加する。
-  const FACE_SPEC face{XMFLOAT3{0.0f,1.0f,0.0f},XMFLOAT3{1.0f,0.0f,0.0f},XMFLOAT3{0.0f,0.0f,1.0f},size.x * 0.5f,size.y * 0.5f,0.0f,uvRepeat};
+  const FACE_SPEC face{XMFLOAT3{0.0f,1.0f,0.0f},XMFLOAT3{1.0f,0.0f,0.0f},XMFLOAT3{0.0f,0.0f,1.0f},size.x * 0.5f,size.y * 0.5f,0.0f,UVRepeat};
   AppendFace(mesh,face);
   return mesh;
 }
