@@ -1,0 +1,142 @@
+﻿file,total,non_U1,rules
+Source/Debug/CPP/CollisionDebugDrawer.cpp,3,3,B1 2、N8 1
+Source/Debug/CPP/CollisionDebugView.cpp,1,1,B1 1
+Source/Debug/CPP/FreeCamera.cpp,1,1,C1 1
+Source/Debug/CPP/GameDebugController.cpp,1,1,N8 1
+Source/Debug/CPP/GameDebugUi.cpp,1,1,T7 1
+Source/Debug/CPP/ShadowDepthViewer.cpp,7,7,C1 6、H1 1
+Source/Debug/H/FreeCamera.h,4,2,T8 2、U1 2
+Source/Debug/H/GameDebugController.h,1,1,N8 1
+Source/Debug/H/GameDebugUi.h,2,2,N8 1、T7 1
+Source/Debug/H/ShadowDepthViewer.h,3,0,U1 3
+Source/Framework/2D/CPP/HUDSpriteRenderer.cpp,2,2,C1 2
+Source/Framework/2D/CPP/HudRenderer.cpp,5,3,C1 1、T2 2、U1 2
+Source/Framework/2D/CPP/HudTextRenderer.cpp,3,3,T2 1、T4 2
+Source/Framework/2D/H/HUDCanvas.h,6,6,N4 2、T2 3、T4 1
+Source/Framework/2D/H/HUDRenderer.h,1,1,T2 1
+Source/Framework/2D/H/HUDSpriteRenderer.h,1,1,T3 1
+Source/Framework/2D/H/HUDTextRenderer.h,2,2,T2 1、T3 1
+Source/Framework/3D/CPP/BasicColorPipeline.cpp,1,1,H1 1
+Source/Framework/3D/CPP/BasicMeshRenderer.cpp,5,5,C2 4、T2 1
+Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,9,6,B1 1、C1 3、N8 2、U1 3
+Source/Framework/3D/CPP/ShadowLitPipeline.cpp,8,5,C1 4、H1 1、U1 3
+Source/Framework/3D/CPP/ShadowModel.cpp,12,11,C1 10、T6 1、U1 1
+Source/Framework/3D/CPP/SkinnedAnimationLoader.cpp,14,14,B1 2、C1 11、I1 1
+Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,29,29,B1 4、C1 25
+Source/Framework/3D/CPP/SkinnedModelLoader.cpp,42,42,B1 7、C1 29、I1 1、T2 1、T4 3、T5 1
+Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,19,19,C1 19
+Source/Framework/3D/CPP/StaticModelLoader.cpp,26,26,B1 2、C1 20、I1 1、T5 1、T6 1、T7 1
+Source/Framework/3D/H/BasicColorPipeline.h,1,1,N8 1
+Source/Framework/3D/H/BasicMeshRenderer.h,7,7,N1 1、N2 4、T2 1、T3 1
+Source/Framework/3D/H/PrimitiveMeshFactory.h,1,0,U1 1
+Source/Framework/3D/H/ShadowLitPipeline.h,2,1,N8 1、U1 1
+Source/Framework/3D/H/ShadowModel.h,5,1,T8 1、U1 4
+Source/Framework/3D/H/SkinnedAnimationPlayer.h,1,0,U1 1
+Source/Framework/3D/H/SkinnedModelData.h,1,1,N8 1
+Source/Framework/3D/H/SkinnedModelRenderer.h,2,1,I1 1、U1 1
+Source/Framework/3D/H/StaticMeshData.h,2,2,N8 1、T6 1
+Source/Framework/3D/H/StaticModelData.h,1,1,T8 1
+Source/Framework/3D/H/StaticModelLoader.h,1,0,U1 1
+Source/Framework/Audio/CPP/AudioSystem.cpp,31,22,C1 5、I3 3、N8 12、T2 2、U1 9
+Source/Framework/Audio/H/AudioSystem.h,15,15,I3 1、N8 12、T2 2
+Source/Framework/Collision/CPP/CollisionMath.cpp,10,9,B1 3、N8 4、T1 2、U1 1
+Source/Framework/Collision/CPP/CollisionResolver.cpp,1,1,N8 1
+Source/Framework/Collision/CPP/CollisionWorld.cpp,5,3,B1 1、N8 2、U1 2
+Source/Framework/Collision/H/CollisionShapes.h,1,1,N8 1
+Source/Framework/DirectX/CPP/GraphicsErrorLog.cpp,1,1,T2 1
+Source/Framework/DirectX/CPP/GraphicsSystem.cpp,5,5,C1 2、T2 1、T3 2
+Source/Framework/DirectX/CPP/MeshBuffers.cpp,1,1,T3 1
+Source/Framework/DirectX/CPP/RenderStateSet.cpp,4,4,T2 4
+Source/Framework/DirectX/CPP/ShaderBinaryLoader.cpp,1,1,T2 1
+Source/Framework/DirectX/CPP/ShadowLight.cpp,3,1,C1 1、U1 2
+Source/Framework/DirectX/CPP/ShadowPass.cpp,5,4,B1 2、C1 1、T2 1、U1 1
+Source/Framework/DirectX/CPP/TextureLoader.cpp,19,19,C1 13、I1 2、T2 4
+Source/Framework/DirectX/H/GraphicsConstants.h,3,2,N8 1、T4 1、U1 1
+Source/Framework/DirectX/H/GraphicsSystem.h,2,2,C1 1、H2 1
+Source/Framework/DirectX/H/MeshBuffers.h,1,1,I1 1
+Source/Framework/DirectX/H/RenderStateSet.h,2,2,N1 1、T2 1
+Source/Framework/DirectX/H/ShaderBinaryLoader.h,2,2,T2 1、T3 1
+Source/Framework/DirectX/H/ShadowConstants.h,1,1,T8 1
+Source/Framework/DirectX/H/ShadowLight.h,3,0,U1 3
+Source/Framework/DirectX/H/ShadowMap.h,2,0,U1 2
+Source/Framework/DirectX/H/ShadowPass.h,1,0,U1 1
+Source/Framework/DirectX/H/TextureLoader.h,1,1,T2 1
+Source/Framework/DirectX/H/ViewportArea.h,3,3,C1 2、H2 1
+Source/Framework/Etc/CPP/GameTimer.cpp,2,2,I4 1、T2 1
+Source/Framework/Etc/CPP/Logger.cpp,1,1,I1 1
+Source/Framework/Etc/H/AppConfig.h,14,14,N6 1、N7 5、T2 5、T4 2、T6 1
+Source/Framework/Etc/H/FrameMonitor.h,14,14,B1 3、C1 4、H2 6、T1 1
+Source/Framework/Etc/H/GameObject.h,3,0,U1 3
+Source/Framework/Etc/H/GameTimer.h,4,1,T3 1、U1 3
+Source/Framework/Etc/H/InitCheck.h,2,2,B1 1、H2 1
+Source/Framework/Etc/H/Logger.h,4,4,N1 2、T2 2
+Source/Framework/Input/CPP/FpsCamera.cpp,3,3,T2 1、T3 1、T4 1
+Source/Framework/Input/CPP/InputSystem.cpp,3,2,T2 2、U1 1
+Source/Framework/Input/H/FpsCamera.h,4,4,N8 1、T1 1、T2 1、T5 1
+Source/Framework/Input/H/InputSystem.h,1,1,H2 1
+Source/Framework/SceneParts/CPP/FadeOverlay.cpp,2,2,T2 1、T3 1
+Source/Framework/SceneParts/CPP/LoadingScreen.cpp,10,10,B1 1、C1 7、T1 2
+Source/Framework/SceneParts/H/FadeOverlay.h,2,2,T3 1、T4 1
+Source/Framework/SceneParts/H/LoadingScreen.h,1,0,U1 1
+Source/Scene/Common/Camera/CPP/CameraFovController.cpp,6,6,H1 1、T1 5
+Source/Scene/Common/Camera/H/CameraFovController.h,4,4,N8 3、T1 1
+Source/Scene/Common/Combat/CPP/JustDodgeJudge.cpp,1,1,T4 1
+Source/Scene/Common/Combat/H/JustDodgeJudge.h,1,1,T4 1
+Source/Scene/Common/Combat/H/PlayerCombatController.h,1,1,H2 1
+Source/Scene/Common/Core/CPP/SceneManager.cpp,4,4,C1 1、I3 2、T2 1
+Source/Scene/Common/Core/H/SceneManager.h,3,3,I3 1、I4 1、T2 1
+Source/Scene/Common/Enemy/CPP/BossController.cpp,1,1,T4 1
+Source/Scene/Common/Enemy/CPP/Enemy.cpp,1,0,U1 1
+Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp,10,10,B1 1、C1 9
+Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp,34,34,B1 5、C1 23、N8 1、T1 2、T5 1、T8 2
+Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp,36,36,B1 2、C1 19、C2 4、T1 10、T6 1
+Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp,1,1,B1 1
+Source/Scene/Common/Enemy/H/AreaTelegraph.h,2,2,T1 2
+Source/Scene/Common/Enemy/H/BossController.h,1,1,T4 1
+Source/Scene/Common/Enemy/H/Enemy.h,3,2,N8 2、U1 1
+Source/Scene/Common/Enemy/H/EnemyAnimationTable.h,15,15,T1 14、T5 1
+Source/Scene/Common/Enemy/H/EnemyCorpseFader.h,1,1,T1 1
+Source/Scene/Common/Enemy/H/EnemyManager.h,15,15,B1 5、C1 2、H2 8
+Source/Scene/Common/Enemy/H/EnemyModelLibrary.h,3,1,T8 1、U1 2
+Source/Scene/Common/Enemy/H/EnemyModelPlayback.h,2,1,N8 1、U1 1
+Source/Scene/Common/Enemy/H/EnemyRangedBehavior.h,4,4,T1 4
+Source/Scene/Common/Enemy/H/EnemyTable.h,2,2,T1 2
+Source/Scene/Common/Enemy/H/EnemyWaveTable.h,2,1,T1 1、U1 1
+Source/Scene/Common/Player/H/HealItems.h,7,6,B1 2、H2 4、U1 1
+Source/Scene/Common/Player/H/PlayerController.h,2,0,U1 2
+Source/Scene/Common/Player/H/PlayerHealth.h,5,5,B1 2、H2 3
+Source/Scene/Common/Player/H/PlayerSuite.h,2,2,N8 2
+Source/Scene/Common/Player/H/Wallet.h,5,5,C1 1、H2 2、T1 2
+Source/Scene/Common/Reward/H/RewardController.h,22,22,B1 4、C1 5、H2 6、T1 7
+Source/Scene/Common/Shop/H/ShopController.h,34,34,B1 5、C1 22、H2 7
+Source/Scene/Common/Stage/CPP/ExitDoor.cpp,1,1,B1 1
+Source/Scene/Common/Stage/CPP/RoomController.cpp,4,4,B1 1、H1 3
+Source/Scene/Common/Stage/CPP/StageController.cpp,2,2,B1 1、H1 1
+Source/Scene/Common/Stage/H/ExitDoor.h,1,1,T1 1
+Source/Scene/Common/UI/CPP/ButtonMenuView.cpp,3,3,C1 1、D1 1、T2 1
+Source/Scene/Common/UI/H/UiButton.h,3,3,H2 2、N8 1
+Source/Scene/Common/Weapon/H/ShotController.h,1,1,H2 1
+Source/Scene/Common/Weapon/H/WeaponInventory.h,22,22,B1 3、C1 10、H2 9
+Source/Scene/Common/Weapon/H/WeaponSystem.h,4,4,H2 4
+Source/Scene/Common/Weapon/H/WeaponTable.h,3,3,T1 1、T5 2
+Source/Scene/Common/Weapon/H/WeaponUpgrade.h,3,3,T1 3
+Source/Scene/GameScene/CPP/EconomyController.cpp,5,5,B1 2、C1 3
+Source/Scene/GameScene/CPP/EffectController.cpp,5,5,C1 5
+Source/Scene/GameScene/CPP/GameHUD.cpp,5,5,B1 2、C1 1、T1 2
+Source/Scene/GameScene/CPP/GameHUDScreenEffect.cpp,11,11,B1 2、C1 3、T1 6
+Source/Scene/GameScene/CPP/GameHUDShop.cpp,9,9,B1 6、C2 3
+Source/Scene/GameScene/CPP/ShopFlow.cpp,1,1,C2 1
+Source/Scene/GameScene/CPP/WeaponView.cpp,1,1,N8 1
+Source/Scene/GameScene/H/EffectController.h,1,0,U1 1
+Source/Scene/GameScene/H/GameHUD.h,5,2,N8 2、U1 3
+Source/Scene/GameScene/H/GameHUDScreenEffect.h,1,1,N8 1
+Source/Scene/GameScene/H/GameHUDStyle.h,1,1,T1 1
+Source/Scene/GameScene/H/GameInputHelper.h,4,4,B1 1、C1 3
+Source/Scene/GameScene/H/GameScene.h,2,2,T6 1、T7 1
+Source/Scene/GameScene/H/RunController.h,4,4,C1 1、H2 2、T1 1
+Source/Scene/GameScene/H/WeaponView.h,2,1,N8 1、U1 1
+Source/Scene/ResultScene/CPP/ResultScene.cpp,2,2,B1 1、T7 1
+Source/Scene/ResultScene/H/ResultScene.h,1,1,T7 1
+Source/Scene/TitleScene/CPP/TitleScene.cpp,2,2,B1 1、T7 1
+Source/Scene/TitleScene/H/TitleScene.h,1,1,T7 1
+Source/main.cpp,27,27,B1 2、C1 10、C2 4、I3 2、T2 7、T3 1、T7 1
