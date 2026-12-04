@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 // WICで画像の先頭フレームをCPU側の32bit BGRA配列へ変換し、D3D11 TextureとSRVを生成する。
-// 成功したSRVの所有参照を呼出側へ渡す。ShaderへのBind、Sampler設定、描画、自動Mip生成は担当しない。
+// 成功したSRVの所有参照を呼出側へ渡す。ShaderへのBind、Sampler設定、描画は担当しない。
 
 //========= C++標準ライブラリ インクルード=========
 #include <cstddef> // std::size_tで、画像のバイト数を表す。
@@ -37,20 +37,20 @@ public:
   // filePath: 画像のワイド文字パス。空ならAssetログを出してfalse。終端付きwstringへコピーし、参照は保持しない。
   // textureView: 呼出側が所有するSRVの出力先。引数検証より前にResetし、成功したViewの所有参照へ置き換える。
   // 戻り値: 全処理成功ならtrue。検出した引数不正・WIC処理失敗・GPU生成失敗ではfalseで出力先は空。
-  // 旧SRVへの復帰、別形式の再試行は行わない。画像の失敗はAsset、GPU生成の失敗はGraphicsへ記録する。
+  // 失敗しても旧SRVへ戻らず、別形式での再試行もしない。画像の失敗はAsset、GPU生成の失敗はGraphicsへ記録する。
   // 前提: 呼出スレッドのCOM初期化は呼出側が済ませる。この関数はCoInitialize/CoUninitializeを行わない。
   // 返すViewが参照先Textureの寿命も保持する。返却後の所有・Bind・解放は呼出側が管理する。
   // メモリ確保・ログ生成等のC++例外は捕捉せず、例外経路をfalse返却時の状態保証には含めない。
-  // UINTによる画像容量の乗算オーバーフロー検証、埋込NULL検査、向き補正、明示的色空間変換は行わない。
-  // アニメーション処理・自動Mip生成は行わない。公開名LoadWicTextureは既存参照との互換性のため維持する。
-  static bool LoadWicTexture(ID3D11Device* device,std::wstring_view filePath,ComPtr<ID3D11ShaderResourceView>& textureView);
+  // UINTによる画像容量の乗算はオーバーフローを検査せず、埋込NULL・向き・明示的な色空間変換も扱わない。
+  // アニメーション処理・自動Mip生成は行わない。
+  [[nodiscard]] static bool LoadWicTexture(ID3D11Device* device,std::wstring_view filePath,ComPtr<ID3D11ShaderResourceView>& textureView);
 
   // メモリ上の、圧縮された画像の、先頭フレームをBGRAへ変換し、TextureとSRVを生成する。条件・失敗の扱いは、LoadWicTextureと同じ。
   // device: 生成に使うDevice。nullptrならGraphicsログを出してfalse。
   // image: 画像のファイルの中身。dataがnullptr、またはsizeが0ならAssetログを出してfalse。
   // textureView: SRVの出力先。引数検証より前にResetし、成功したViewの所有参照へ置き換える。
   // 戻り値: 全処理成功ならtrue。
-  static bool LoadWicTextureFromMemory(ID3D11Device* device,const ENCODED_IMAGE_VIEW& image,ComPtr<ID3D11ShaderResourceView>& textureView);
+  [[nodiscard]] static bool LoadWicTextureFromMemory(ID3D11Device* device,const ENCODED_IMAGE_VIEW& image,ComPtr<ID3D11ShaderResourceView>& textureView);
 private:
   //========= 生成禁止関数=========
   // 静的な読込関数だけを使用するため、インスタンス生成を禁止する。

@@ -1,15 +1,17 @@
 ﻿#include "../H/TextureLoader.h"
 
 // WIC Factory→Decoder→Frame→Converter→CPU画素配列→GPU Texture→SRVの順で、画像を描画用Resourceへ変換する。
-// 既存の形式・設定・条件・ログ・出力Reset順を維持する。COM初期化、Shader Bind、Sampler設定は呼出側の責務。
+// COM初期化、Shader Bind、Sampler設定は呼出側の責務。
 
 //========= Windows インクルード=========
-#include <Windows.h> // HRESULT判定、CoCreateInstance、プロセス内COM生成や読取アクセスの指定に使用する。
-#include <wincodec.h> // WICのFactory・Decoder・Frame・Converter、変換先BGRA形式とデコード設定を使用する。
+#include <windows.h> // HRESULT判定、CoCreateInstance、プロセス内COM生成や読取アクセスの指定に使用する。
 
 //========= C++標準ライブラリ インクルード=========
 #include <string> // std::wstringで終端付きファイル名と、API名・画像パス・HRESULTを含むログを組み立てる。
 #include <vector> // std::vector<unsigned char>で変換済みBGRA画素の連続したCPU領域を所有する。
+
+//========= 外部ライブラリ インクルード=========
+#include <wincodec.h> // WICのFactory・Decoder・Frame・Converter、変換先BGRA形式とデコード設定を使用する。
 
 //========= Framework インクルード=========
 #include "Framework/Etc/H/Logger.h"
@@ -44,6 +46,21 @@ namespace
     UINT rowPitch{};
     // 全行のBGRA画素。総容量はrowPitch*heightのバイト数。
     std::vector<unsigned char> pixels{};
+  };
+
+  // GPU TextureとSRVを生成する共通処理へ渡す要求。Textureの記述・初期データ・失敗ログの表示をまとめる。
+  struct TEXTURE_CREATE_REQUEST
+  {
+    // 生成するTextureの記述。
+    D3D11_TEXTURE2D_DESC description{};
+    // 初期データ。nullptrなら、初期データなしで生成する。生成呼出の間だけ、有効であればよい。
+    const D3D11_SUBRESOURCE_DATA* initialData{};
+    // ログに使う画像のパス。呼出中に読み取り、参照は保持しない。
+    std::wstring_view filePath{};
+    // Texture生成の失敗ログに使うAPI名。有効な終端付きワイド文字列。nullptr不可。
+    const wchar_t* textureApiName{};
+    // SRV生成の失敗ログに使うAPI名。有効な終端付きワイド文字列。nullptr不可。
+    const wchar_t* viewApiName{};
   };
 
   //========= ログ補助関数=========
@@ -95,13 +112,13 @@ namespace
     message += L" HRESULT: ";
     message += GetHRESULTText(result);
 
-    // Graphics分類で記録する。メモリ確保等の例外捕捉やResource復旧は追加しない。
+    // Graphics分類で記録する。メモリ確保等の例外捕捉やResource復旧は行わない。
     Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_GRAPHICS,message);
   }
 
   //========= 読込・変換・生成の補助関数=========
   // WIC Factoryを生成し、画像ファイルを開いて、先頭フレームを取得する。失敗はAsset分類へ記録する。
-  // filePath: 画像のワイド文字パス。相対パスは作業ディレクトリ基準。埋込NULL検査や正規化は追加しない。
+  // filePath: 画像のワイド文字パス。相対パスは作業ディレクトリ基準。埋込NULLの検査や正規化は行わない。
   // source: Factory・Decoder・Frameの出力先。呼出中は、Frameの使用が終わるまで、保持する。
   // 戻り値: 全て成功したらtrue。
   bool OpenFirstFrame(std::wstring_view filePath,WIC_SOURCE& source)
@@ -141,7 +158,9 @@ namespace
   // 戻り値: 全て成功したらtrue。
   bool OpenFirstFrameFromMemory(const ENCODED_IMAGE_VIEW& image,WIC_SOURCE& source)
   {
+    // プロセス内WIC Factoryを生成する。失敗では、画像の名前・HRESULTを記録して失敗を返す。
     const HRESULT factory_result = CoCreateInstance(CLSID_WICImagingFactory,nullptr,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(source.factory.GetAddressOf()));
+    // Factory生成失敗なら、以降のStream・Decoderを作らず戻る。
     if(FAILED(factory_result)){
       WriteTextureAssetError(L"CoCreateInstance(IWICImagingFactory)",image.name,factory_result);
       return false;
@@ -150,11 +169,13 @@ namespace
     // メモリの範囲を、読取専用のStreamとして開く。WICは、読込の間だけ、このメモリを参照する。
     ComPtr<IWICStream> stream{};
     const HRESULT stream_result = source.factory->CreateStream(stream.GetAddressOf());
+    // Stream生成失敗なら、メモリの範囲を結び付けず戻る。
     if(FAILED(stream_result)){
       WriteTextureAssetError(L"IWICImagingFactory::CreateStream",image.name,stream_result);
       return false;
     }
     const HRESULT stream_initialize_result = stream->InitializeFromMemory(const_cast<BYTE*>(image.data),static_cast<DWORD>(image.size));
+    // メモリの範囲の結び付けに失敗したら、Decoderを作らず戻る。
     if(FAILED(stream_initialize_result)){
       WriteTextureAssetError(L"IWICStream::InitializeFromMemory",image.name,stream_initialize_result);
       return false;
@@ -162,11 +183,13 @@ namespace
 
     // StreamからDecoderを作り、Index 0の先頭フレームだけを取得する。
     const HRESULT decoder_result = source.factory->CreateDecoderFromStream(stream.Get(),nullptr,WICDecodeMetadataCacheOnLoad,source.decoder.GetAddressOf());
+    // Decoder生成失敗なら、フレームの取得へ進まず戻る。
     if(FAILED(decoder_result)){
       WriteTextureAssetError(L"IWICImagingFactory::CreateDecoderFromStream",image.name,decoder_result);
       return false;
     }
     const HRESULT frame_result = source.decoder->GetFrame(0,source.frame.GetAddressOf());
+    // 先頭フレーム取得失敗なら、デコードを続けずfalseを返す。
     if(FAILED(frame_result)){
       WriteTextureAssetError(L"IWICBitmapDecoder::GetFrame",image.name,frame_result);
       return false;
@@ -203,8 +226,8 @@ namespace
       return false;
     }
 
-    // BGRA各8bitの出力形式をD3DのB8G8R8A8と対応させる。Ditherなし・Paletteなし・閾値0の既存設定を維持する。
-    // 閾値0は画像全体のAlphaを0へ書き換える指定ではない。CanConvertの追加検証や色空間変換は行わない。
+    // BGRA各8bitの出力形式をD3DのB8G8R8A8と対応させる。Ditherなし・Paletteなし・閾値0で変換する。
+    // 閾値0は画像全体のAlphaを0へ書き換える指定ではない。CanConvertによる事前確認や色空間変換は行わない。
     const HRESULT converter_initialize_result = converter->Initialize(source.frame.Get(),GUID_WICPixelFormat32bppBGRA,WICBitmapDitherTypeNone,
                                                                       nullptr,0.0,WICBitmapPaletteTypeCustom);
     // BGRA変換の初期化に失敗した場合は、未準備のConverterから画素を読まずAssetログとfalseを返す。
@@ -214,7 +237,7 @@ namespace
     }
 
     // rowPitchは1行のバイト数でwidth*4、image_sizeは全行の総容量。pixel数とバイト数を区別する。
-    // 既存のUINT乗算のままでオーバーフロー検証はしない。CPU配列確保の例外もfalseへ変換せず伝播する。
+    // UINTの乗算はオーバーフローを検査しない。CPU配列確保の例外はfalseへ変換せず、そのまま伝播する。
     image.rowPitch = image.width * ns_BYTES_PER_PIXEL;
     const UINT image_size = image.rowPitch * image.height;
     image.pixels.resize(image_size);
@@ -229,6 +252,57 @@ namespace
     return true;
   }
 
+  // 変換済みBGRA画像に対応するTextureの記述を作る。Mipの段数・Bind用途・Misc用途だけが、生成する種類ごとに変わる。
+  // image: BGRA変換済みの画像。幅と高さをTextureの寸法に使う。
+  // mipLevels: Mipの段数。1は1段のみ、0は1×1までの全てのMip。
+  // bindFlags: Textureの用途を示すD3D11_BIND_FLAGの組合せ。
+  // miscFlags: その他の指定を示すD3D11_RESOURCE_MISC_FLAGの組合せ。指定がなければ0。
+  // 戻り値: 生成に渡すTextureの記述。
+  D3D11_TEXTURE2D_DESC MakeTextureDescription(const DECODED_IMAGE& image,UINT mipLevels,UINT bindFlags,UINT miscFlags)
+  {
+    // Width/Heightはpixel、ArraySize=1は1画像、Count=1は非MSAA。
+    // B8G8R8A8_UNORMは変換済みBGRAに対応し、sRGB形式ではない。UsageのDEFAULTは、GPUが読み書きする用途。
+    // ゼロ初期化したQuality・CPUAccessFlagsは0で、CPUからのMapは使わない。
+    D3D11_TEXTURE2D_DESC texture_description{};
+    texture_description.Width = image.width;
+    texture_description.Height = image.height;
+    texture_description.MipLevels = mipLevels;
+    texture_description.ArraySize = 1;
+    texture_description.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+    texture_description.SampleDesc.Count = 1;
+    texture_description.Usage = D3D11_USAGE_DEFAULT;
+    texture_description.BindFlags = bindFlags;
+    texture_description.MiscFlags = miscFlags;
+    return texture_description;
+  }
+
+  // GPU TextureとSRVを生成する。失敗はGraphics分類へ記録する。
+  // device: 生成に使うDevice。nullptr不可。
+  // request: Textureの記述・初期データ・失敗ログのAPI名。
+  // texture: 生成したTextureの出力先。SRVを作るため、成功時に呼出側へ残す。
+  // textureView: SRVの出力先。成功時だけ、所有参照を受け取る。SRV生成の失敗時は、空にする。
+  // 戻り値: Textureと、全てのMipを含む既定のSRVの両方の生成に成功したらtrue。
+  bool CreateTextureAndView(ID3D11Device* device,const TEXTURE_CREATE_REQUEST& request,ComPtr<ID3D11Texture2D>& texture,ComPtr<ID3D11ShaderResourceView>& textureView)
+  {
+    // 記述と初期データでTextureを生成し、出力ComPtrへ所有参照を渡す。
+    const HRESULT texture_result = device->CreateTexture2D(&request.description,request.initialData,texture.GetAddressOf());
+    // GPU Texture生成失敗をGraphicsへ記録し、SRVの出力先には触れずに失敗を返す。
+    if(FAILED(texture_result)){
+      WriteTextureGraphicsError(request.textureApiName,request.filePath,texture_result);
+      return false;
+    }
+
+    // nullptrのView記述でResourceに基づく既定SRVを生成し、出力ComPtrへ所有参照を渡す。BindやSampler設定はしない。
+    const HRESULT texture_view_result = device->CreateShaderResourceView(texture.Get(),nullptr,textureView.GetAddressOf());
+    // SRV生成失敗ならログ後に出力先を明示的に空へ戻す。Textureの所有参照は、呼出側のComPtrが解放する。
+    if(FAILED(texture_view_result)){
+      WriteTextureGraphicsError(request.viewApiName,request.filePath,texture_view_result);
+      textureView.Reset();
+      return false;
+    }
+    return true;
+  }
+
   // CPU側の画素配列から、GPU TextureとSRVを生成する。失敗はGraphics分類へ記録する。
   // device: 生成に使うDevice。nullptr不可。
   // image: BGRAの画素配列と寸法。呼出中に有効であること。
@@ -237,43 +311,19 @@ namespace
   // 戻り値: 成功したらtrue。
   bool CreateShaderResource(ID3D11Device* device,const DECODED_IMAGE& image,std::wstring_view filePath,ComPtr<ID3D11ShaderResourceView>& textureView)
   {
-    // Width/Heightはpixel、MipLevels=1は1段、ArraySize=1は1画像、Count=1は非MSAA。
-    // B8G8R8A8_UNORMは変換済みBGRAに対応する。sRGB形式へ変更せず、DEFAULT・Shader参照用途の既存設定を維持する。
-    // ゼロ初期化したQuality・CPUAccessFlags・MiscFlags等は0。自動Mip生成、Render Target、直接Map用途は追加しない。
-    D3D11_TEXTURE2D_DESC texture_description{};
-    texture_description.Width = image.width;
-    texture_description.Height = image.height;
-    texture_description.MipLevels = 1;
-    texture_description.ArraySize = 1;
-    texture_description.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
-    texture_description.SampleDesc.Count = 1;
-    texture_description.Usage = D3D11_USAGE_DEFAULT;
-    texture_description.BindFlags = D3D11_BIND_SHADER_RESOURCE;
-
     // 1Mip×1画像に対して初期データ記述を1個用意する。WICで使った行間隔をそのままD3Dにも渡す。
     // CPU配列の所有権は移さず、生成呼出中に有効に保つ。2Dで不要なSysMemSlicePitchは0のまま。
     D3D11_SUBRESOURCE_DATA texture_data{};
     texture_data.pSysMem = image.pixels.data();
     texture_data.SysMemPitch = image.rowPitch;
 
+    // MipLevels=1は1段、Shader参照用途だけを指定する。自動Mip生成とRender Targetの指定は持たない。
     // 一時Textureはローカルで所有する。SRV生成後はView側の参照でTextureの寿命を保持する構成。
+    const TEXTURE_CREATE_REQUEST request{
+      MakeTextureDescription(image,1,D3D11_BIND_SHADER_RESOURCE,0),&texture_data,filePath,
+      L"ID3D11Device::CreateTexture2D",L"ID3D11Device::CreateShaderResourceView"};
     ComPtr<ID3D11Texture2D> texture{};
-    const HRESULT texture_result = device->CreateTexture2D(&texture_description,&texture_data,texture.GetAddressOf());
-    // GPU Texture生成失敗をGraphicsへ記録し、SRVを空のまま失敗を返す。
-    if(FAILED(texture_result)){
-      WriteTextureGraphicsError(L"ID3D11Device::CreateTexture2D",filePath,texture_result);
-      return false;
-    }
-
-    // nullptrのView記述でResourceに基づく既定SRVを生成し、出力ComPtrへ所有参照を渡す。BindやSampler設定はしない。
-    const HRESULT texture_view_result = device->CreateShaderResourceView(texture.Get(),nullptr,textureView.GetAddressOf());
-    // SRV生成失敗ならログ後に出力先も明示的に空へ戻す。一時Textureの所有参照はローカルComPtrが解放する。
-    if(FAILED(texture_view_result)){
-      WriteTextureGraphicsError(L"ID3D11Device::CreateShaderResourceView",filePath,texture_view_result);
-      textureView.Reset();
-      return false;
-    }
-    return true;
+    return CreateTextureAndView(device,request,texture,textureView);
   }
 
   // CPU側の画素配列から、全てのMipを持つGPU TextureとSRVを生成する。Mipは、GPUで、最上位の画像から生成する。失敗はGraphics分類へ記録する。
@@ -285,31 +335,12 @@ namespace
   bool CreateMippedShaderResource(ID3D11Device* device,const DECODED_IMAGE& image,std::wstring_view filePath,ComPtr<ID3D11ShaderResourceView>& textureView)
   {
     // MipLevels=0は、1×1までの全てのMipを作る指定。Mipの生成には、Render Target用途とGENERATE_MIPSの指定が要る。初期データは渡さない。
-    D3D11_TEXTURE2D_DESC texture_description{};
-    texture_description.Width = image.width;
-    texture_description.Height = image.height;
-    texture_description.MipLevels = 0;
-    texture_description.ArraySize = 1;
-    texture_description.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
-    texture_description.SampleDesc.Count = 1;
-    texture_description.Usage = D3D11_USAGE_DEFAULT;
-    texture_description.BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET;
-    texture_description.MiscFlags = D3D11_RESOURCE_MISC_GENERATE_MIPS;
-
+    const TEXTURE_CREATE_REQUEST request{
+      MakeTextureDescription(image,0,D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET,D3D11_RESOURCE_MISC_GENERATE_MIPS),nullptr,filePath,
+      L"ID3D11Device::CreateTexture2D(Mip)",L"ID3D11Device::CreateShaderResourceView(Mip)"};
     ComPtr<ID3D11Texture2D> texture{};
-    const HRESULT texture_result = device->CreateTexture2D(&texture_description,nullptr,texture.GetAddressOf());
-    if(FAILED(texture_result)){
-      WriteTextureGraphicsError(L"ID3D11Device::CreateTexture2D(Mip)",filePath,texture_result);
-      return false;
-    }
-
-    // 全てのMipを含む既定のSRVを生成する。
-    const HRESULT texture_view_result = device->CreateShaderResourceView(texture.Get(),nullptr,textureView.GetAddressOf());
-    if(FAILED(texture_view_result)){
-      WriteTextureGraphicsError(L"ID3D11Device::CreateShaderResourceView(Mip)",filePath,texture_view_result);
-      textureView.Reset();
-      return false;
-    }
+    // Textureと全てのMipを含む既定のSRVを生成する。失敗は、共通処理がログに記録し、SRVを空にする。
+    if(!CreateTextureAndView(device,request,texture,textureView))return false;
 
     // 最上位の画像を転送し、残りのMipを、GPUで生成する。即時Contextは、読込を呼んだスレッドで使う。
     ComPtr<ID3D11DeviceContext> context{};
@@ -344,7 +375,9 @@ bool TextureLoader::LoadWicTexture(ID3D11Device* device,std::wstring_view filePa
   // 一時WIC参照とCPU画素配列は、ローカルが所有し、各returnや例外で解放する。
   WIC_SOURCE source{};
   DECODED_IMAGE image{};
+  // 先頭フレームの取得に失敗したら、変換とGPU生成へ進まずfalseを返す。
   if(!OpenFirstFrame(filePath,source))return false;
+  // BGRAへの変換に失敗したら、GPU生成へ進まずfalseを返す。
   if(!ConvertToBGRA(source,filePath,image))return false;
 
   // 成功した出力SRVだけを残す。
@@ -356,10 +389,13 @@ bool TextureLoader::LoadWicTextureFromMemory(ID3D11Device* device,const ENCODED_
 {
   // 引数検証より先に、旧SRVの所有参照を解放する。失敗しても、旧画像へ戻さない。
   textureView.Reset();
+
+  // Device未指定なら画像処理へ進まず、Graphics分類へ記録してfalseを返す。
   if(device == nullptr){
     Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_GRAPHICS,L"TextureLoaderにDeviceが渡されていません。");
     return false;
   }
+  // 画像の中身が空（先頭がnullptrまたはサイズ0）なら、Asset分類へ記録してfalseを返す。
   if(image.data == nullptr || image.size == 0){
     Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_ASSET,L"Textureの画像データが空です。");
     return false;
@@ -368,10 +404,12 @@ bool TextureLoader::LoadWicTextureFromMemory(ID3D11Device* device,const ENCODED_
   // 先頭フレームの取得→BGRAへの変換→GPU生成の順に進め、最初の失敗で止める。
   WIC_SOURCE source{};
   DECODED_IMAGE decoded{};
+  // 先頭フレームの取得に失敗したら、変換とGPU生成へ進まずfalseを返す。
   if(!OpenFirstFrameFromMemory(image,source))return false;
+  // BGRAへの変換に失敗したら、GPU生成へ進まずfalseを返す。
   if(!ConvertToBGRA(source,image.name,decoded))return false;
   Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,
                 L"画像を展開しました: " + std::wstring{image.name} + L" | " + std::to_wstring(decoded.width) + L" x " + std::to_wstring(decoded.height));
-  // Mipの指定がある場合だけ、Mip付きのTextureを作る。ない場合は、従来どおり、1段のTextureにする。
+  // Mipの指定がある場合だけ、Mip付きのTextureを作る。ない場合は、1段のTextureにする。
   return image.generateMips ? CreateMippedShaderResource(device,decoded,image.name,textureView) : CreateShaderResource(device,decoded,image.name,textureView);
 }

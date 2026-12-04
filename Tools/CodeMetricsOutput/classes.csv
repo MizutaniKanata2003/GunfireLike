@@ -76,8 +76,9 @@ Source/Framework/Collision/H/CollisionShapes.h,COLLIDER_ENTRY,106,6,6,0
 Source/Framework/Collision/H/CollisionWorld.h,COLLISION_RAY_QUERY,16,3,3,0
 Source/Framework/Collision/H/CollisionWorld.h,CollisionWorld,27,14,2,0
 Source/Framework/DirectX/CPP/GraphicsSystem.cpp,DEVICE_OUTPUTS,24,3,3,0
-Source/Framework/DirectX/CPP/TextureLoader.cpp,WIC_SOURCE,27,3,3,0
-Source/Framework/DirectX/CPP/TextureLoader.cpp,DECODED_IMAGE,38,4,4,0
+Source/Framework/DirectX/CPP/TextureLoader.cpp,WIC_SOURCE,29,3,3,0
+Source/Framework/DirectX/CPP/TextureLoader.cpp,DECODED_IMAGE,40,4,4,0
+Source/Framework/DirectX/CPP/TextureLoader.cpp,TEXTURE_CREATE_REQUEST,53,5,5,0
 Source/Framework/DirectX/H/ConstantBuffer.h,ConstantBuffer,18,23,1,0
 Source/Framework/DirectX/H/GraphicsConstants.h,CAMERA_CONSTANTS,13,1,1,0
 Source/Framework/DirectX/H/GraphicsConstants.h,OBJECT_CONSTANTS,22,2,2,0

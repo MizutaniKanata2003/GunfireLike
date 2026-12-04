@@ -1,6 +1,6 @@
 # コード指標レポート（I1。M19で、例外の自動分類を追加。M22で、規約チェックを追加）
 
-対象: ファイル 215 個、関数 943 個、クラス・構造体 220 個
+対象: ファイル 215 個、関数 945 個、クラス・構造体 221 個
 
 例外のパス（規約02の13.10）: `Source/main.cpp`、`Source/Debug/`
 
@@ -13,7 +13,7 @@
 | 関数の引数の数 | 4個 | 0 | 0 |
 | クラスの行数・メンバー数 | 400行・15個 | 0 | 1 |
 | ファイルの物理行数 | 500行 | 0 | 0 |
-| 重複（同じ並び） | 10行以上 | 11 | 1 |
+| 重複（同じ並び） | 10行以上 | 10 | 1 |
 
 
 「解消が必要」は、例外のパス以外の超過。以下の2〜7章は、「解消が必要」の項目だけを載せる。例外は、9章に載せる。
@@ -53,7 +53,6 @@
 | 14 | Source/Scene/ResultScene/H/ResultScene.h:20<br>Source/Scene/TitleScene/H/TitleScene.h:20 |
 | 13 | Source/Scene/GameScene/H/GameScene.h:18<br>Source/Scene/ResultScene/H/ResultScene.h:11<br>Source/Scene/TitleScene/H/TitleScene.h:11 |
 | 12 | Source/Framework/3D/CPP/SkinnedAnimationLoader.cpp:32<br>Source/Framework/3D/CPP/SkinnedModelLoader.cpp:45<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:48 |
-| 11 | Source/Framework/DirectX/CPP/TextureLoader.cpp:227<br>Source/Framework/DirectX/CPP/TextureLoader.cpp:274 |
 | 11 | Source/Scene/Common/Enemy/CPP/AreaTelegraph.cpp:15<br>Source/Scene/GameScene/CPP/EffectController.cpp:98 |
 | 10 | Source/Framework/3D/CPP/BasicColorPipeline.cpp:40<br>Source/Framework/3D/CPP/ShadowLitPipeline.cpp:138 |
 | 10 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp:430<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:243 |
@@ -86,38 +85,38 @@
 
 | 規則 | 重要度 | 内容 | 根拠 | 件数 | 新規 |
 |---|---|---|---|---|---|
-| F1 | error | タブ文字がある | 規約02の2節 | 0 | 0 |
-| F2 | error | 1行が180文字を超える | 規約02の2節 | 0 | 0 |
-| F3 | error | 関数の中に、連続した空行（2行以上）がある | 規約02の7節 | 0 | 0 |
-| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 80 | 0 |
-| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 286 | 0 |
-| C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 16 | 0 |
-| I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 8 | 0 |
-| I2 | error | includeグループの見出しコメントがない | 規約02の3節 | 0 | 0 |
-| I3 | error | C++標準・Windows Headerの、用途コメントがない | 規約02の3節・9節 | 9 | 0 |
-| I4 | warn | 対応Header以外の、相対パスのinclude | 規約02の3節 | 2 | 0 |
-| H1 | warn | Getter・Setterに近い1文の関数を、cppに定義している | 規約02の8節 | 8 | 0 |
-| H2 | warn | Header内の関数に、制御構造または複数文がある | 規約02の8節 | 59 | 0 |
-| T1 | error | 暫定のコメント（仮値・調整する値・調整対象など） | 規約02の9節（2026-12-04に検査語を拡張） | 72 | 0 |
-| T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 53 | 0 |
-| T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 12 | 0 |
-| T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 15 | 0 |
-| T5 | warn | 工程名・タスクIDらしい記述のコメント | 規約02の9節（2026-12-03） | 7 | 0 |
-| T6 | warn | 将来の予定のコメント | 規約02の9節（2026-12-03） | 6 | 0 |
-| T7 | error | 13.10の範囲外で、例外を主張するコメント | 規約02の13.10 | 9 | 0 |
-| T8 | warn | 別プロジェクトの具体物・メートルの断定のコメント | 規約02の9節 | 8 | 0 |
-| N1 | error | 列挙型名が、アッパースネークケースでない | 規約03の2節 | 4 | 0 |
-| N2 | error | 列挙子が、e_ + アッパースネークケースでない | 規約03の2節 | 4 | 0 |
-| N3 | error | 構造体名がアッパースネークケースでない／クラス名がアッパーキャメルケースでない | 規約03の2節 | 0 | 0 |
-| N4 | error | メンバー変数・フィールドの名前が、規約と合わない | 規約03の2節 | 2 | 0 |
-| N5 | error | 関数・メソッド名が、アッパーキャメルケースでない | 規約03の2節 | 0 | 0 |
-| N6 | error | 名前付きnamespaceが、アッパースネークケースでない | 規約03の2節 | 1 | 0 |
-| N7 | error | namespace内の定数に、ns_ がない（または形が違う） | 規約03の2節 | 5 | 0 |
-| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 59 | 0 |
-| N9 | warn | 関数の引数名が、ローワーキャメルケースでない | 規約03の2節 | 0 | 0 |
-| U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 67 | 0 |
-| D1 | error | 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く） | 06の依存関係 | 1 | 0 |
-| D2 | info | Scene配下から、Debugへの依存（`#ifdef _DEBUG` の外） | 規約02の10節 | 0 | 0 |
+| F1 | error | タブ文字がある | 規約02の2節 | 0 | - |
+| F2 | error | 1行が180文字を超える | 規約02の2節 | 0 | - |
+| F3 | error | 関数の中に、連続した空行（2行以上）がある | 規約02の7節 | 0 | - |
+| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 80 | - |
+| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 273 | - |
+| C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 16 | - |
+| I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 6 | - |
+| I2 | error | includeグループの見出しコメントがない | 規約02の3節 | 0 | - |
+| I3 | error | C++標準・Windows Headerの、用途コメントがない | 規約02の3節・9節 | 9 | - |
+| I4 | warn | 対応Header以外の、相対パスのinclude | 規約02の3節 | 2 | - |
+| H1 | warn | Getter・Setterに近い1文の関数を、cppに定義している | 規約02の8節 | 8 | - |
+| H2 | warn | Header内の関数に、制御構造または複数文がある | 規約02の8節 | 59 | - |
+| T1 | error | 暫定のコメント（仮値・調整する値・調整対象など） | 規約02の9節（2026-12-04に検査語を拡張） | 72 | - |
+| T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 48 | - |
+| T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 12 | - |
+| T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 15 | - |
+| T5 | warn | 工程名・タスクIDらしい記述のコメント | 規約02の9節（2026-12-03） | 7 | - |
+| T6 | warn | 将来の予定のコメント | 規約02の9節（2026-12-03） | 6 | - |
+| T7 | error | 13.10の範囲外で、例外を主張するコメント | 規約02の13.10 | 9 | - |
+| T8 | warn | 別プロジェクトの具体物・メートルの断定のコメント | 規約02の9節 | 8 | - |
+| N1 | error | 列挙型名が、アッパースネークケースでない | 規約03の2節 | 4 | - |
+| N2 | error | 列挙子が、e_ + アッパースネークケースでない | 規約03の2節 | 4 | - |
+| N3 | error | 構造体名がアッパースネークケースでない／クラス名がアッパーキャメルケースでない | 規約03の2節 | 0 | - |
+| N4 | error | メンバー変数・フィールドの名前が、規約と合わない | 規約03の2節 | 2 | - |
+| N5 | error | 関数・メソッド名が、アッパーキャメルケースでない | 規約03の2節 | 0 | - |
+| N6 | error | 名前付きnamespaceが、アッパースネークケースでない | 規約03の2節 | 1 | - |
+| N7 | error | namespace内の定数に、ns_ がない（または形が違う） | 規約03の2節 | 5 | - |
+| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 59 | - |
+| N9 | warn | 関数の引数名が、ローワーキャメルケースでない | 規約03の2節 | 0 | - |
+| U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 67 | - |
+| D1 | error | 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く） | 06の依存関係 | 1 | - |
+| D2 | info | Scene配下から、Debugへの依存（`#ifdef _DEBUG` の外） | 規約02の10節 | 0 | - |
 
 ### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（80件）
 
@@ -138,7 +137,7 @@
 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp | 77 | for(unsigned int child_index = 0; child_index < node.mNumChi |  |
 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp | 85 | for(std::size_t node_index = 0; node_index < nodes.size(); + |  |
 
-### C1 条件・繰り返しの直前に、コメントがない（286件）
+### C1 条件・繰り返しの直前に、コメントがない（273件）
 
 上位のファイル: `Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 29件、`Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp` 25件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 23件、`Source/Scene/Common/Shop/H/ShopController.h` 22件、`Source/Framework/3D/CPP/StaticModelLoader.cpp` 20件
 
@@ -176,9 +175,9 @@
 | Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 76 | case ENEMY_CLIP::e_DOWN: |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 79 | case ENEMY_CLIP::e_GET_UP: |  |
 
-### I1 includeの並びが、規約の順でない（8件）
+### I1 includeの並びが、規約の順でない（6件）
 
-上位のファイル: `Source/Framework/DirectX/CPP/TextureLoader.cpp` 2件、`Source/Framework/3D/CPP/SkinnedAnimationLoader.cpp` 1件、`Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 1件、`Source/Framework/3D/CPP/StaticModelLoader.cpp` 1件、`Source/Framework/3D/H/SkinnedModelRenderer.h` 1件
+上位のファイル: `Source/Framework/3D/CPP/SkinnedAnimationLoader.cpp` 1件、`Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 1件、`Source/Framework/3D/CPP/StaticModelLoader.cpp` 1件、`Source/Framework/3D/H/SkinnedModelRenderer.h` 1件、`Source/Framework/DirectX/H/MeshBuffers.h` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
@@ -186,8 +185,6 @@
 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp | 13 | windows.h | 順位2が、順位3の後にある |
 | Source/Framework/3D/CPP/StaticModelLoader.cpp | 18 | windows.h | 順位2が、順位3の後にある |
 | Source/Framework/3D/H/SkinnedModelRenderer.h | 12 | vector | 順位3が、順位4の後にある |
-| Source/Framework/DirectX/CPP/TextureLoader.cpp | 11 | string | 順位3が、順位4の後にある |
-| Source/Framework/DirectX/CPP/TextureLoader.cpp | 12 | vector | 順位3が、順位4の後にある |
 | Source/Framework/DirectX/H/MeshBuffers.h | 11 | cstddef | 順位3が、順位4の後にある |
 | Source/Framework/Etc/CPP/Logger.cpp | 9 | string | 順位3が、順位4の後にある |
 
@@ -269,9 +266,9 @@
 | Source/Scene/Common/Camera/CPP/CameraFovController.cpp | 22 | 視野角が目標値へ近づく速さ。1秒あたりに差の何倍を縮めるかを表し、大きいほど速い。仮値。 |  |
 | Source/Scene/Common/Camera/H/CameraFovController.h | 4 | 視野角の値を保持するだけで、投影行列の生成・Clip面の距離・描画は担当しない。数値は企画書で未確定 |  |
 
-### T2 既存維持・互換性のための維持を書くコメント（53件）
+### T2 既存維持・互換性のための維持を書くコメント（48件）
 
-上位のファイル: `Source/main.cpp` 7件、`Source/Framework/Etc/H/AppConfig.h` 5件、`Source/Framework/DirectX/CPP/RenderStateSet.cpp` 4件、`Source/Framework/DirectX/CPP/TextureLoader.cpp` 4件、`Source/Framework/2D/H/HUDCanvas.h` 3件
+上位のファイル: `Source/main.cpp` 7件、`Source/Framework/Etc/H/AppConfig.h` 5件、`Source/Framework/DirectX/CPP/RenderStateSet.cpp` 4件、`Source/Framework/2D/H/HUDCanvas.h` 3件、`Source/Framework/2D/CPP/HudRenderer.cpp` 2件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
