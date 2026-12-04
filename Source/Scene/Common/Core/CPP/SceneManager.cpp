@@ -32,7 +32,7 @@ SceneManager::~SceneManager()
 }
 
 //========= ライフサイクル関数=========
-// 既存の管理状態を終了し、登録したSystemを使ってフェード用の画像を読み込み、TitleSceneの開始を試行する。
+// 既存の管理状態を終了し、登録したSystemを使ってフェードの描画基盤と画像を用意し、TitleSceneの開始を試行する。
 void SceneManager::Initialize(InputSystem& inputSystem,GraphicsSystem& graphicsSystem,AudioSystem& audioSystem)
 {
   // 再初期化でも以前のSceneを残さず、以前のSystem参照を使って終了を完了させる。
@@ -43,10 +43,8 @@ void SceneManager::Initialize(InputSystem& inputSystem,GraphicsSystem& graphicsS
   m_graphicsSystem = &graphicsSystem;
   m_audioSystem = &audioSystem;
 
-  // フェード用の黒い画像を読み込む。失敗しても起動は続け、フェードの進行と切替は動作する。黒い画像は描画されない。
-  if(!m_fadeOverlay.Initialize(graphicsSystem)){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"フェード用の画像の初期化に失敗しました。フェードの画像は描画されません。");
-  }
+  // フェードの描画基盤と黒い画像を用意する。黒い画像の読込の失敗は、FadeOverlayが記録し、ここではtrueが返る。基盤の生成に失敗しても起動は続け、フェードの進行と切替は動作する。黒い画像は描画されない。
+  if(!m_fadeOverlay.Initialize(graphicsSystem))Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_SCENE,L"フェードの描画基盤の初期化に失敗しました。フェードの画像は描画されません。");
 
   // 起動時は黒への待機を挟まずTitleSceneの初期化を試行し、フェードインへ進む。
   RequestSceneChange<TitleScene>();

@@ -42,16 +42,11 @@ bool FadeOverlay::Initialize(GraphicsSystem& graphicsSystem)
   // 旧所有参照を先に解放する。以後の生成失敗でも旧描画状態へは復帰しない。
   Uninit();
 
-  // スプライト描画の基盤を生成する。失敗のログは、HudSpriteRendererの下位処理が記録する。
+  // スプライト描画の基盤を生成する。基盤がないと画像を描けないため、失敗した場合はfalseを返す。失敗のログは、HudSpriteRendererの下位処理が記録し、部分Resourceも、その中で解放される。
   if(!m_spriteRenderer.Initialize(graphicsSystem))return false;
 
-  // 黒い画像を読み込む。失敗した場合は、TextureLoaderがログを記録し、識別値は0のままになる。
+  // 黒い画像を読み込む。失敗した場合は、TextureLoaderがログを記録し、識別値は0のままになる。画像がなくても、フェードの進行と完了の判定は動作し、Drawが何も描かないだけなので、trueを返す。
   m_fadeTexture = m_spriteRenderer.LoadTexture(graphicsSystem,ns_FADE_TEXTURE_PATH);
-  // 読込失敗なら、先に生成した基盤も解放してfalseを返す。
-  if(m_fadeTexture == 0){
-    m_spriteRenderer.Uninit();
-    return false;
-  }
   return true;
 }
 

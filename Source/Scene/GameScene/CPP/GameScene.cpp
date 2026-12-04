@@ -48,8 +48,8 @@ bool GameScene::Init()
     return false;
   }
 
-  // 暗転の画像を用意する。失敗しても、暗転の進行と完了の判定は動作し、画像が描かれないだけなので、読込は続ける。
-  if(!m_fadeOverlay.Initialize(m_graphicsSystem))Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_SCENE,L"GameSceneの暗転の画像の初期化に失敗しました。暗転の画像は描画されません。");
+  // 暗転の描画基盤と画像を用意する。画像の読込の失敗は、FadeOverlayが記録し、ここではtrueが返る。基盤の生成に失敗しても、暗転の進行と完了の判定は動作し、画像が描かれないだけなので、読込は続ける。
+  if(!m_fadeOverlay.Initialize(m_graphicsSystem))Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_SCENE,L"GameSceneの暗転の描画基盤の初期化に失敗しました。暗転の画像は描画されません。");
 
   // 工程を登録する。実行は、Updateの中で、1フレームに1工程ずつ行う。
   m_loadingScreen.Begin(BuildLoadingSteps());
