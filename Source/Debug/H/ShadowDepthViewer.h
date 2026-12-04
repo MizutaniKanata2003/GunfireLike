@@ -50,7 +50,7 @@ public:
   // メンバーの所有参照を解放する。未初期化・部分初期化・終了済みでも呼出可能。ContextのBind解除・GPU完了待機は行わない。
   void Uninit();
   // 描画に必要なResourceが全て揃っているかを返す。
-  [[nodiscard]] bool IsValid() const;
+  [[nodiscard]] bool IsValid() const { return m_vertexShader && m_pixelShader && m_constantBuffer.IsValid(); }
 
   //========= 描画関数=========
   // シャドウマップを、指定した正方形の範囲へ、濃淡の画像として描く。描き終えたら、Viewportと、t0のSRVを元に戻す。
