@@ -1,4 +1,4 @@
-﻿#include "../H/FpsCamera.h"
+﻿#include "../H/FPSCamera.h"
 
 // マウス差分を視線角度へ変換し、反動によるずれの補間と復帰、方向ベクトルと左手系View行列の計算を行う。
 // 感度・回転符号・Pitch制限・外積順・行列生成を維持し、条件・値・計算の意味を補完する。
@@ -31,7 +31,7 @@ namespace
 
 //========= 更新関数=========
 // FPS操作中の累積マウス差分を一度消費し、角度へ反映してからPitchを制限する。
-void FpsCamera::Update(InputSystem& input)
+void FPSCamera::Update(InputSystem& input)
 {
   // Capture解除中は視線を変えず、累積差分も消費しない。差分破棄やCapture切替はInputSystem側が担当する。
   if(!input.IsMouseCaptureEnabled())return;
@@ -47,7 +47,7 @@ void FpsCamera::Update(InputSystem& input)
 }
 
 // 反動の目標を、戻し始める条件を満たすと0へ戻し、実際のずれを目標へ滑らかに近づける。
-void FpsCamera::UpdateRecoil(float deltaTime)
+void FPSCamera::UpdateRecoil(float deltaTime)
 {
   // 射撃を続けている間は戻さない方式で、今まさに射撃を続けているかを求める。他の方式では、常にfalseとして扱う。
   // 伝えられた値は、ここで使い切る。射撃の更新が止まっている間（Captureの解除中など）は、伝わらないため、続けていないものとして戻し始める。
@@ -84,7 +84,7 @@ void FpsCamera::UpdateRecoil(float deltaTime)
 }
 
 // 反動の目標へ、引数の回転量を加え、上限を超えないよう制限して、待ち時間の経過を0へ戻す。
-void FpsCamera::ApplyRecoil(float yawRadians,float pitchRadians)
+void FPSCamera::ApplyRecoil(float yawRadians,float pitchRadians)
 {
   // 反動の設定の上限（度）を、保持角度と同じラジアンへ変換する。
   const float max_recoil_yaw = XMConvertToRadians(m_recoilProfile.maxYawDegrees);
@@ -100,7 +100,7 @@ void FpsCamera::ApplyRecoil(float yawRadians,float pitchRadians)
 
 //========= Getter関数=========
 // 保持角度と反動のずれから前方向を生成する。位置を加えないため、注視点ではなく方向ベクトルを返す。
-XMFLOAT3 FpsCamera::GetForward() const
+XMFLOAT3 FPSCamera::GetForward() const
 {
   // マウスで決めた角度に、反動のずれを加える。Pitchは、反動を加えた後も、上下限の内に収める。
   const float yaw = m_yaw + m_recoilYaw;
@@ -117,7 +117,7 @@ XMFLOAT3 FpsCamera::GetForward() const
 }
 
 // 前方向とワールド上方向から、水平移動に使う単位右方向を求める。
-XMFLOAT3 FpsCamera::GetRight() const
+XMFLOAT3 FPSCamera::GetRight() const
 {
   // up×forwardの順で右方向を求める。順序を逆にすると符号が反転し、左右移動も反転する。
   const XMFLOAT3 forward = GetForward();
@@ -133,7 +133,7 @@ XMFLOAT3 FpsCamera::GetRight() const
 }
 
 // 現在の位置と向きから、World座標をCameraのView座標へ変換する行列を返す。
-XMMATRIX FpsCamera::GetViewMatrix() const
+XMMATRIX FPSCamera::GetViewMatrix() const
 {
   // LookToは注視点ではなく方向を受け取るため、位置を足さずGetForwardの結果をそのまま読み込む。
   const XMVECTOR position_vector = XMLoadFloat3(&m_position); // 視点のワールド座標を演算用型へ読み込む。

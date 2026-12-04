@@ -362,7 +362,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClInclude Include="Source\Framework\Etc\H\GameTimer.h" />
     <ClInclude Include="Source\Framework\Input\H\InputSystem.h" />
     <ClInclude Include="Source\Framework\Imgui\H\ImGuiManager.h" />
-    <ClInclude Include="Source\Framework\Input\H\FpsCamera.h" />
+    <ClInclude Include="Source\Framework\Input\H\FPSCamera.h" />
     <ClInclude Include="Source\Framework\Etc\H\GameObject.h" />
     <ClInclude Include="Source\Framework\3D\H\BasicMeshRenderer.h" />
     <ClInclude Include="Source\Framework\2D\H\HUDRenderer.h" />

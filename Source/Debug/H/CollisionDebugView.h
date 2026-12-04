@@ -14,7 +14,7 @@
 
 //========= 前方宣言=========
 class CollisionWorld;
-class FpsCamera;
+class FPSCamera;
 class GraphicsSystem;
 
 // Collisionの可視化の状態と描画。
@@ -36,7 +36,7 @@ public:
   // 表示中だけ、カメラ位置から視線方向へRayを飛ばして、最も近い命中を調べる。視線と位置の更新後に呼ぶ。
   // camera: Rayの始点と方向の取得元。
   // collisionWorld: 命中判定を行うCollisionWorld。読み取りだけを行う。
-  void UpdateRay(const FpsCamera& camera,const CollisionWorld& collisionWorld);
+  void UpdateRay(const FPSCamera& camera,const CollisionWorld& collisionWorld);
   // 直近の弾道の終点を記録し、弾道の線を表示する時間を数え直す。
   // traceEnd: 弾の終点のワールド座標。命中していれば命中点、していなければ表示用の長さまで進んだ点。
   void NotifyShot(const XMFLOAT3& traceEnd);
@@ -49,7 +49,7 @@ public:
   // collisionWorld: 表示するColliderを持つCollisionWorld。読み取りだけを行う。
   // camera: 線の始点を求めるための位置と向きの取得元。
   // cameraMatrices: 描画に使う、View行列とProjection行列。
-  void Draw(GraphicsSystem& graphicsSystem,const CollisionWorld& collisionWorld,const FpsCamera& camera,const CAMERA_MATRICES& cameraMatrices);
+  void Draw(GraphicsSystem& graphicsSystem,const CollisionWorld& collisionWorld,const FPSCamera& camera,const CAMERA_MATRICES& cameraMatrices);
 
   //========= Getter関数=========
   // 表示中かを返す。

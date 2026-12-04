@@ -28,7 +28,7 @@ void PlayerSuite::Initialize()
   m_playerController.Initialize(ns_PLAYER_START_POSITION);
   m_playerHealth.Initialize(COMBAT_TABLE::ns_PLAYER_MAX_HP);
   m_healItems.Initialize(COMBAT_TABLE::ns_HEAL_INITIAL_COUNT,COMBAT_TABLE::ns_HEAL_MAX_COUNT);
-  m_FPSCamera = FpsCamera{};
+  m_FPSCamera = FPSCamera{};
   m_shotController.Reset();
   m_cameraFov.Reset();
 

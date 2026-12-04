@@ -16,7 +16,7 @@ class CollisionDebugView;
 #endif // _DEBUG
 class CollisionWorld;
 class EnemyManager;
-class FpsCamera;
+class FPSCamera;
 class InputSystem;
 class PlayerCombatController;
 class PlayerController;
@@ -27,7 +27,7 @@ struct SHOT_CONTROLLER_LINKS
   // 構え・射撃の可否の読み取り元となるプレイヤー。読み取りだけを行う。
   const PlayerController* playerController{};
   // 発射の始点と方向の取得元で、発射時に反動を加える先となるカメラ。視線と位置を、先に更新しておくこと。
-  FpsCamera* camera{};
+  FPSCamera* camera{};
   // 左クリック（射撃）とRキー（リロード）の取得元。読み取りだけを行う。
   const InputSystem* inputSystem{};
   // 命中判定を行うCollisionWorld。敵が死亡する際にColliderを解除するため、読み取り専用ではない。

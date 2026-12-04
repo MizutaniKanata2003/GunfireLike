@@ -14,7 +14,7 @@
 //========= Framework インクルード=========
 #include "Framework/Collision/H/CollisionResolver.h"
 #include "Framework/Collision/H/CollisionWorld.h"
-#include "Framework/Input/H/FpsCamera.h"
+#include "Framework/Input/H/FPSCamera.h"
 #include "Framework/Input/H/InputSystem.h"
 
 //========= Scene インクルード=========
@@ -26,7 +26,7 @@ namespace
   // カメラの前方向を水平面へ投影し、単位化して返す。上下を向いても移動を水平に保つため、Y成分を除き、水平成分の長さで割る。
   // camera: 視線の取得元。参照は保持しない。
   // 戻り値: 水平な前方向。Yは0。真上・真下を向いて水平成分が0の場合は、割らずに0のまま返す。
-  XMFLOAT3 GetHorizontalForward(const FpsCamera& camera)
+  XMFLOAT3 GetHorizontalForward(const FPSCamera& camera)
   {
     XMFLOAT3 forward = camera.GetForward();
     forward.y = 0.0f;
@@ -66,7 +66,7 @@ void PlayerController::Initialize(const XMFLOAT3& startPosition)
 }
 
 // 動作の状態の切替・移動・視点の高さ・構えを更新し、分割した移動ごとに押し戻す。
-void PlayerController::Update(float deltaTime,const InputSystem& input,const FpsCamera& camera,const CollisionWorld& collisionWorld)
+void PlayerController::Update(float deltaTime,const InputSystem& input,const FPSCamera& camera,const CollisionWorld& collisionWorld)
 {
   // 入力を読み取り、経過時間を進める。回避からの経過時間は、回避中も、回避後も増え続ける。怯みの残り時間は0未満にしない。
   const PLAYER_MOVE_INPUT move_input = ReadMoveInput(input,camera);
@@ -146,7 +146,7 @@ bool PlayerController::IsShootingAllowed() const
 
 //========= 入力の読取関数=========
 // W・A・S・Dの入力を、カメラの水平な向きを基準に合成し、単位化する。
-PLAYER_MOVE_INPUT PlayerController::ReadMoveInput(const InputSystem& input,const FpsCamera& camera)
+PLAYER_MOVE_INPUT PlayerController::ReadMoveInput(const InputSystem& input,const FPSCamera& camera)
 {
   // 水平な前方向と、左右移動に使うカメラの右方向を取得する。右方向は、X・Z成分だけを使う。
   const XMFLOAT3 forward = GetHorizontalForward(camera);

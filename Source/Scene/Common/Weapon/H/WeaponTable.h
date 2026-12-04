@@ -4,7 +4,7 @@
 // 武器の動作や状態は担当しない。性能値を1か所に集約するための定義だけを持つ。
 
 //========= Framework インクルード=========
-#include "Framework/Input/H/FpsCamera.h" // 武器ごとの反動の制御方式・追従・復帰・上限を表すRECOIL_PROFILEを、性能値へ含めるために使用する。
+#include "Framework/Input/H/FPSCamera.h" // 武器ごとの反動の制御方式・追従・復帰・上限を表すRECOIL_PROFILEを、性能値へ含めるために使用する。
 
 // 武器の種類。表（WEAPON_TABLE::ns_WEAPONS）の並びと対応し、値は表の添字になる。並びは、ショップの価格の順（拳銃 ＜ 散弾銃 ＝ 連射銃 ＜ 単発高威力銃）。
 enum class WEAPON_TYPE

@@ -335,7 +335,7 @@
     <ClInclude Include="External\imgui\imgui.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Framework\Input\H\FpsCamera.h">
+    <ClInclude Include="Source\Framework\Input\H\FPSCamera.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Source\Scene\GameScene\H\GameScene.h">

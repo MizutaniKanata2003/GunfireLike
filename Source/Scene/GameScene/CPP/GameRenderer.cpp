@@ -7,7 +7,7 @@
 #include "Framework/DirectX/H/GraphicsSystem.h"
 #include "Framework/Etc/H/InitCheck.h"
 #include "Framework/Etc/H/Logger.h"
-#include "Framework/Input/H/FpsCamera.h"
+#include "Framework/Input/H/FPSCamera.h"
 
 //========= Scene インクルード=========
 #include "Scene/Common/Enemy/H/EnemyController.h"

@@ -19,7 +19,7 @@
 
 //========= 前方宣言=========
 class EnemyController;
-class FpsCamera;
+class FPSCamera;
 class GraphicsSystem;
 class ShotController;
 class StageController;
@@ -32,7 +32,7 @@ struct GAME_RENDERER_LINKS
   // 範囲の予告・敵・敵の弾の描画元。
   EnemyController* enemyController{};
   // Collisionの線の始点を求めるための、位置と向きの取得元となるカメラ。読み取りだけを行う。
-  const FpsCamera* camera{};
+  const FPSCamera* camera{};
   // 一人称の銃として描く、装備中の武器の取得元となる射撃。読み取りだけを行う。
   const ShotController* shotController{};
 };
@@ -94,7 +94,7 @@ private:
   // 範囲の予告・敵・敵の弾の描画元。非所有。未登録はnullptr。
   EnemyController* m_enemyController{};
   // Collisionの線の始点を求めるカメラ。非所有。未登録はnullptr。
-  const FpsCamera* m_camera{};
+  const FPSCamera* m_camera{};
   // 装備中の武器の取得元。非所有。未登録はnullptr。
   const ShotController* m_shotController{};
 

@@ -8,7 +8,7 @@
 #include <functional> // std::functionで、ヒットストップの通知先（呼出側の関数）を受け取り、プレイヤーの戦闘へ渡す。
 
 //========= Framework インクルード=========
-#include "Framework/Input/H/FpsCamera.h"
+#include "Framework/Input/H/FPSCamera.h"
 
 //========= Scene インクルード=========
 #include "Scene/Common/Camera/H/CameraFovController.h"
@@ -86,7 +86,7 @@ public:
   // 射撃の参照を返す。デバッグ・HUDが借用する。戻り値の参照は、このPlayerSuiteの寿命を超えて保持しない。
   [[nodiscard]] ShotController& GetShotController() { return m_shotController; }
   // カメラの参照を返す。描画のView行列とCollision可視化が使う。戻り値の参照は、このPlayerSuiteの寿命を超えて保持しない。
-  [[nodiscard]] FpsCamera& GetCamera() { return m_FPSCamera; }
+  [[nodiscard]] FPSCamera& GetCamera() { return m_FPSCamera; }
   // 現在の垂直方向の視野角を返す。単位は度。
   [[nodiscard]] float GetFovDegrees() const { return m_cameraFov.GetFovDegrees(); }
 
@@ -105,7 +105,7 @@ private:
   // 回復アイテムの所持数と、連続使用の間隔。
   HealItems m_healItems{};
   // マウスによる視線方向と、プレイヤー位置に追従するView行列の生成状態。
-  FpsCamera m_FPSCamera{};
+  FPSCamera m_FPSCamera{};
   // 殴打の当たり・敵との接触・スライディングの転倒・回復アイテムの使用・被弾の反応と、一撃で倒すデバッグ設定を担当する。
   PlayerCombatController m_playerCombat{};
   // 射撃・リロードの更新、弾道の終点の通知、命中した敵へのダメージ、命中表示の時間を担当し、武器を所有する。

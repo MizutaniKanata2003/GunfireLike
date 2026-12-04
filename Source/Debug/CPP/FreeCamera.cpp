@@ -1,7 +1,7 @@
 ﻿#include "../H/FreeCamera.h"
 
 // マウス差分を視線角度へ変換し、キー入力から位置を移動して、方向ベクトルと左手系View行列を計算する。
-// FpsCameraと同じ回転符号・Pitch制限・LookToLH生成を使い、移動だけを自由飛行にする。
+// FPSCameraと同じ回転符号・Pitch制限・LookToLH生成を使い、移動だけを自由飛行にする。
 
 //========= Windows インクルード=========
 #include <windows.h> // ConsumeMouseDeltaが返すPOINTを受け取り、VK_SHIFTの仮想キーコードをIsKeyPressedへ渡す。
@@ -18,7 +18,7 @@
 namespace
 {
   //========= Pitch制限定数=========
-  // 上下に許可する角度の絶対値。FpsCameraと同じ89度を使い、視線が真上・真下で反転することを避ける。
+  // 上下に許可する角度の絶対値。FPSCameraと同じ89度を使い、視線が真上・真下で反転することを避ける。
   constexpr float ns_MAX_PITCH_DEGREES = 89.0f;
   // 保持角度がラジアンのため、上限を度から変換した値。
   constexpr float ns_MAX_PITCH_RADIANS = XMConvertToRadians(ns_MAX_PITCH_DEGREES);
@@ -120,7 +120,7 @@ XMFLOAT3 FreeCamera::GetForward() const
 // Yawだけから、水平面上の単位右方向を求める。
 XMFLOAT3 FreeCamera::GetRight() const
 {
-  // ワールド上方向(0,1,0)と前方向の外積を水平へ投影し、正規化した結果と同じ値になる。FpsCameraと同じ左右の符号。
+  // ワールド上方向(0,1,0)と前方向の外積を水平へ投影し、正規化した結果と同じ値になる。FPSCameraと同じ左右の符号。
   return
   {
     std::cos(m_yaw), // X: Yaw=0で+X（右）。

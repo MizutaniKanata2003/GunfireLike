@@ -13,7 +13,7 @@
 
 //========= Framework インクルード=========
 #include "Framework/Collision/H/CollisionWorld.h"
-#include "Framework/Input/H/FpsCamera.h"
+#include "Framework/Input/H/FPSCamera.h"
 #include "Framework/Input/H/InputSystem.h"
 
 // 射撃の判定に使う固定設定をまとめる。
@@ -46,7 +46,7 @@ void WeaponSystem::Initialize(const WEAPON_DATA& weaponData)
 }
 
 // リロード中なら時間を進め、そうでなければリロード開始と射撃を判定する。
-WEAPON_UPDATE_RESULT WeaponSystem::Update(const WEAPON_UPDATE_REQUEST& request,const InputSystem& input,FpsCamera& camera,const CollisionWorld& collisionWorld)
+WEAPON_UPDATE_RESULT WeaponSystem::Update(const WEAPON_UPDATE_REQUEST& request,const InputSystem& input,FPSCamera& camera,const CollisionWorld& collisionWorld)
 {
   // 戻す結果。発射しなければ全て初期値のまま。
   WEAPON_UPDATE_RESULT result{};
@@ -142,7 +142,7 @@ bool WeaponSystem::UpdateFireRequest(const WEAPON_UPDATE_REQUEST& request,const 
 }
 
 // 弾（ペレット）ごとに、別の方向のRayを作り、命中を調べる。
-void WeaponSystem::CastPellets(const FpsCamera& camera,float spreadDegrees,const CollisionWorld& collisionWorld,WEAPON_UPDATE_RESULT& result)
+void WeaponSystem::CastPellets(const FPSCamera& camera,float spreadDegrees,const CollisionWorld& collisionWorld,WEAPON_UPDATE_RESULT& result)
 {
   // 撃つ弾の数を、1から上限の範囲へ収める。性能値の誤りで、結果の配列の外へ書き込まないため。
   result.pelletCount = std::clamp(m_weaponData.pelletCount,1,WEAPON_TABLE::ns_MAX_PELLET_COUNT);
@@ -161,7 +161,7 @@ void WeaponSystem::CastPellets(const FpsCamera& camera,float spreadDegrees,const
 }
 
 // 視線方向・右方向・上方向の3つで作る円錐の内側から、方向を1つ選ぶ。
-XMFLOAT3 WeaponSystem::BuildShotDirection(const FpsCamera& camera,float spreadDegrees)
+XMFLOAT3 WeaponSystem::BuildShotDirection(const FPSCamera& camera,float spreadDegrees)
 {
   // 視線方向と右方向を取得し、外積（前方向×右方向）でカメラの上方向を求める。3つはほぼ直交している。
   const XMFLOAT3 forward = camera.GetForward();

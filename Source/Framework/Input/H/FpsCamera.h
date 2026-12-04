@@ -44,7 +44,7 @@ struct RECOIL_PROFILE
 };
 
 // マウス入力で視線方向を更新するカメラ。公開クラス名は既存参照との互換性のため維持する。
-class FpsCamera final
+class FPSCamera final
 {
 public:
   //========= 更新関数=========

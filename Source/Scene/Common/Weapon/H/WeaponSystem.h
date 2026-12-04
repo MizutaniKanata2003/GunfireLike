@@ -21,7 +21,7 @@
 
 //========= 前方宣言=========
 class CollisionWorld;
-class FpsCamera;
+class FPSCamera;
 class InputSystem;
 
 // 1回の発射で撃った、弾（ペレット）1つ分の結果。
@@ -82,7 +82,7 @@ public:
   // camera: 発射の始点と方向の取得元で、発射時に反動を加える先。呼出側が先に視線と位置を更新しておくこと。
   // collisionWorld: 命中判定を行うCollisionWorld。読み取りだけを行う。
   // 戻り値: この更新で起きた射撃の結果。リロード中は発射しない。
-  [[nodiscard]] WEAPON_UPDATE_RESULT Update(const WEAPON_UPDATE_REQUEST& request,const InputSystem& input,FpsCamera& camera,const CollisionWorld& collisionWorld);
+  [[nodiscard]] WEAPON_UPDATE_RESULT Update(const WEAPON_UPDATE_REQUEST& request,const InputSystem& input,FPSCamera& camera,const CollisionWorld& collisionWorld);
   // リロードを途中でやめる。弾は補充せず、装填弾数と予備弾薬は変わらない。殴打など、リロードをキャンセルする動作から呼ぶ。
   // リロード中でなければ何もしない。弾切れの自動リロードは、射撃が許可されると、次の更新で、再び始まる。
   void CancelReload()
@@ -155,12 +155,12 @@ private:
   // spreadDegrees: 弾のばらつきの円錐の半角。単位は度。弾ごとに、この範囲から方向を選ぶ。
   // collisionWorld: 命中判定を行うCollisionWorld。読み取りだけを行う。
   // result: 弾の数と、弾ごとの結果の書込み先。
-  void CastPellets(const FpsCamera& camera,float spreadDegrees,const CollisionWorld& collisionWorld,WEAPON_UPDATE_RESULT& result);
+  void CastPellets(const FPSCamera& camera,float spreadDegrees,const CollisionWorld& collisionWorld,WEAPON_UPDATE_RESULT& result);
   // 視線方向を中心にした円錐の内側から、一様な乱数で弾の方向を選ぶ。
   // camera: 視線方向と右方向の取得元。
   // spreadDegrees: 円錐の半角。単位は度。0なら視線方向をそのまま返す。
   // 戻り値: 長さ1の弾の方向。
-  [[nodiscard]] XMFLOAT3 BuildShotDirection(const FpsCamera& camera,float spreadDegrees);
+  [[nodiscard]] XMFLOAT3 BuildShotDirection(const FPSCamera& camera,float spreadDegrees);
 
   //========= 性能値=========
   // 使用中の武器の性能値のコピー。

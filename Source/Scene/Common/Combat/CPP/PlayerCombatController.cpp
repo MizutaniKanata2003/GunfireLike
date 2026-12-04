@@ -11,7 +11,7 @@
 #include "Framework/Collision/H/CollisionWorld.h"
 #include "Framework/Etc/H/Logger.h"
 #include "Framework/Etc/H/MathTypes.h"
-#include "Framework/Input/H/FpsCamera.h"
+#include "Framework/Input/H/FPSCamera.h"
 #include "Framework/Input/H/InputSystem.h"
 
 //========= Scene インクルード=========

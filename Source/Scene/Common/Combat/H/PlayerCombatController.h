@@ -12,7 +12,7 @@
 class CollisionWorld;
 class Enemy;
 class EnemyManager;
-class FpsCamera;
+class FPSCamera;
 class HealItems;
 class InputSystem;
 class PlayerController;
@@ -32,7 +32,7 @@ struct PLAYER_COMBAT_LINKS
   // 敵が死亡する際にColliderを解除する登録先のCollisionWorld。
   CollisionWorld* collisionWorld{};
   // 近接攻撃の対象検索に使う視点と視線の取得元。読み取りだけを行う。
-  const FpsCamera* camera{};
+  const FPSCamera* camera{};
   // 回復の入力（Q）の取得元。読み取りだけを行う。
   const InputSystem* inputSystem{};
   // ヒットストップの通知先。引数は求めるヒットストップの長さ（単位は秒）。更新の途中で呼ばれる。空のままではInitializeが失敗する。

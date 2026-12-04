@@ -10,7 +10,7 @@
 
 //========= 前方宣言=========
 class CollisionWorld;
-class FpsCamera;
+class FPSCamera;
 class InputSystem;
 
 // プレイヤーの動作の状態。同時に1つだけ取る。
@@ -65,7 +65,7 @@ public:
   // input: W・A・S・D・Space・E・C・左Shift・左右クリックの取得先。参照は保持しない。
   // camera: 移動方向の基準にする視線の取得元。上下の向きは移動に使わない。参照は保持しない。
   // collisionWorld: 押し戻しの基準にするCollisionWorld。STATICレイヤーのAABBを読み取る。参照は保持しない。
-  void Update(float deltaTime,const InputSystem& input,const FpsCamera& camera,const CollisionWorld& collisionWorld);
+  void Update(float deltaTime,const InputSystem& input,const FPSCamera& camera,const CollisionWorld& collisionWorld);
   // 被弾などで、プレイヤーを短く怯ませる。怯み中は、通常・ダッシュ・しゃがみの移動速度が下がる。
   // seconds: 怯む時間。単位は秒。すでに怯み中の場合は、長い方の残り時間にする。
   void ApplyFlinch(float seconds);
@@ -99,7 +99,7 @@ private:
   // input: キー入力の取得先。
   // camera: 移動方向の基準にする視線の取得元。
   // 戻り値: 移動の入力と、水平な前方向。
-  [[nodiscard]] PLAYER_MOVE_INPUT ReadMoveInput(const InputSystem& input,const FpsCamera& camera);
+  [[nodiscard]] PLAYER_MOVE_INPUT ReadMoveInput(const InputSystem& input,const FPSCamera& camera);
 
   //========= 動作の状態の関数=========
   // 動作の状態を切り替え、その状態の経過時間を0へ戻す。殴打に入る場合は、当たりの通知を待つ状態にする。

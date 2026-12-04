@@ -2,7 +2,7 @@
 
 // 自由に飛び回るデバッグ用カメラの位置・Yaw・Pitchを保持し、マウスとキーで更新して、方向ベクトルと左手系View行列を生成する。
 // 影のジオラマや、GunfireLikeのデバッグ表示で、ゲームの操作とは独立して視点を動かすために使う。
-// 描画・衝突判定・ゲームの移動規則は担当しない。FpsCameraとは別のクラスで、FpsCameraの状態（反動など）には触れない。
+// 描画・衝突判定・ゲームの移動規則は担当しない。FPSCameraとは別のクラスで、FPSCameraの状態（反動など）には触れない。
 // 操作は、マウスCaptureが有効な間だけ受け付ける。Captureの切替は、呼出側がInputSystemへ行う。
 
 //========= Framework インクルード=========
@@ -56,7 +56,7 @@ private:
   void UpdatePosition(const InputSystem& input,float deltaTime);
 
   //========= カメラ操作設定=========
-  // マウス差分1pixelに対する回転倍率。単位はラジアン/pixel。FpsCameraと同じ値にして、操作感をそろえる。
+  // マウス差分1pixelに対する回転倍率。単位はラジアン/pixel。FPSCameraと同じ値にして、操作感をそろえる。
   float m_mouseSensitivity{0.0025f};
   // 通常の移動速度。単位は、1秒あたりのワールド距離。ワールド距離を、根拠なくメートルとは呼ばない。
   float m_moveSpeed{6.0f};

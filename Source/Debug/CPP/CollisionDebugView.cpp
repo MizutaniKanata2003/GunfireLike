@@ -9,7 +9,7 @@
 //========= Framework インクルード=========
 #include "Framework/Collision/H/CollisionWorld.h"
 #include "Framework/DirectX/H/GraphicsSystem.h"
-#include "Framework/Input/H/FpsCamera.h"
+#include "Framework/Input/H/FPSCamera.h"
 
 // 可視化に使う距離・長さ・色の固定設定をまとめる。
 namespace
@@ -75,7 +75,7 @@ void CollisionDebugView::Update(float deltaTime)
 }
 
 // 表示中だけ、視線のRayを調べる。
-void CollisionDebugView::UpdateRay(const FpsCamera& camera,const CollisionWorld& collisionWorld)
+void CollisionDebugView::UpdateRay(const FPSCamera& camera,const CollisionWorld& collisionWorld)
 {
   // 非表示の間は、判定を行わず、命中なしの状態にする。
   if(!m_isVisible){
@@ -99,7 +99,7 @@ void CollisionDebugView::NotifyShot(const XMFLOAT3& traceEnd)
 
 //========= 描画関数=========
 // Collider・Ray・弾道の線を作り、深度比較を切って描画する。
-void CollisionDebugView::Draw(GraphicsSystem& graphicsSystem,const CollisionWorld& collisionWorld,const FpsCamera& camera,const CAMERA_MATRICES& cameraMatrices)
+void CollisionDebugView::Draw(GraphicsSystem& graphicsSystem,const CollisionWorld& collisionWorld,const FPSCamera& camera,const CAMERA_MATRICES& cameraMatrices)
 {
   // 非表示なら、線を作らず描画しない。
   if(!m_isVisible)return;

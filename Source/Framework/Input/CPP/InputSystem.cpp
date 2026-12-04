@@ -71,7 +71,7 @@ void InputSystem::OnWindowMessage(UINT message,WPARAM wParam,LPARAM lParam)
     ClientToScreen(m_windowHandle,&mouse_position);
 
     // 中央からの差を各通知ごとに加算する。右向きX・下向きYで、直前通知との差分を取る方式ではない。
-    // 中央へ戻す操作に伴う通知も特別扱いせず、FpsCameraによる消費まで累積する既存方式を維持する。
+    // 中央へ戻す操作に伴う通知も特別扱いせず、FPSCameraによる消費まで累積する既存方式を維持する。
     m_mouseDelta.x += mouse_position.x - m_screenCenter.x;
     m_mouseDelta.y += mouse_position.y - m_screenCenter.y;
     break;
