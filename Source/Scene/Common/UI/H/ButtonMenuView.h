@@ -4,8 +4,8 @@
 // ButtonMenuFlowが、メンバーとして所有して使う。Sceneの遷移は、使う側のSceneが担当する。マウスキャプチャ・BGMの設定とEnterの判定は、ButtonMenuFlowが担当する。
 
 //========= Framework インクルード=========
-#include "Framework/2D/H/HudSpriteRenderer.h"
-#include "Framework/2D/H/HudTextRenderer.h"
+#include "Framework/2D/H/HUDSpriteRenderer.h"
+#include "Framework/2D/H/HUDTextRenderer.h"
 
 //========= Scene インクルード=========
 #include "Scene/Common/UI/H/UiButton.h"

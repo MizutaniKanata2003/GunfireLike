@@ -1,4 +1,4 @@
-﻿#include "../H/HudRenderer.h"
+﻿#include "../H/HUDRenderer.h"
 
 // 固定Quadの生成・解放と、Canvas変換→矩形転送→Bind→Blend設定→DrawIndexedを実装する。
 // 配置・色・判定・生成失敗時の終了順は維持し、描画状態の復元や機能追加は行わない。

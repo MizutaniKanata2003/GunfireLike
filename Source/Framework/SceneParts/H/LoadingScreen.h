@@ -13,7 +13,7 @@
 #include <vector> // 読込の工程を、実行する順に保持する。
 
 //========= Framework インクルード=========
-#include "Framework/2D/H/HudSpriteRenderer.h"
+#include "Framework/2D/H/HUDSpriteRenderer.h"
 
 //========= 前方宣言=========
 class GraphicsSystem;

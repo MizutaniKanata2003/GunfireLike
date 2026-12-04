@@ -1,4 +1,4 @@
-﻿#include "../H/HudTextRenderer.h"
+﻿#include "../H/HUDTextRenderer.h"
 
 // 誤置換前の文字描画実装を基準に、Batch/Font生成、Canvas変換、計測、明示終了を実装する。
 // 復元元d65e80e61cbddaf9b076465163b7beb19bffad1cの処理を維持し、コメントと書式だけを整理する。
@@ -42,8 +42,7 @@ bool HUDTextRenderer::Initialize(GraphicsSystem& graphicsSystem)
   // Fontの読込は、ファイルがない場合などに例外を投げるため、この呼出しだけを捕捉する。
   try{
     m_spriteFont = std::make_unique<SpriteFont>(device,ns_HUD_FONT_PATH);
-  }
-  catch(const std::exception&){
+  } catch(const std::exception&){
     // 読込に失敗した場合は、先に生成したBatchも解放し、ログを記録して失敗を返す。
     Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,std::wstring(L"HudTextRendererのFontの読込に失敗しました。: ") + ns_HUD_FONT_PATH);
     Uninit();

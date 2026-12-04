@@ -6,7 +6,7 @@
 // 描画には、Initializeによる画像の読込が必要。GraphicsSystemは各呼出中だけ借用し、保持しない。
 
 //========= Framework インクルード=========
-#include "Framework/2D/H/HudSpriteRenderer.h"
+#include "Framework/2D/H/HUDSpriteRenderer.h"
 
 //========= 前方宣言=========
 class GraphicsSystem;

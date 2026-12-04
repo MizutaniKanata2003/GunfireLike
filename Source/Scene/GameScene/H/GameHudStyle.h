@@ -4,7 +4,7 @@
 // 描画の処理は持たない。色は、企画書で未確定の見た目の仮値。
 
 //========= Framework インクルード=========
-#include "Framework/2D/H/HudTextRenderer.h" // XMFLOAT2・XMFLOAT4・XMVECTORF32を使用する。
+#include "Framework/2D/H/HUDTextRenderer.h" // XMFLOAT2・XMFLOAT4・XMVECTORF32を使用する。
 
 // 文字を置く領域。DrawFittedTextへ、領域の位置・大きさ・文字の高さの目標を、まとめて渡すために使う。
 struct HUD_TEXT_AREA

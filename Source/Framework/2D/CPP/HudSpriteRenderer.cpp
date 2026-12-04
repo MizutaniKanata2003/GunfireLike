@@ -1,4 +1,4 @@
-﻿#include "../H/HudSpriteRenderer.h"
+﻿#include "../H/HUDSpriteRenderer.h"
 
 // 単位Quad・Samplerの生成と、画像の読込、Canvas座標からpixelへの変換、スプライトの描画を実装する。
 // BasicColorのShader・定数Bufferは、BasicColorPipelineを使う。描画Stateの復元や、画像の拡縮以外の加工は行わない。

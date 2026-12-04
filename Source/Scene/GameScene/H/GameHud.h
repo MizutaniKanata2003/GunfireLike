@@ -9,8 +9,8 @@
 #include <string> // 描画する文字列を、std::wstringの参照として受け取る。
 
 //========= Framework インクルード=========
-#include "Framework/2D/H/HudSpriteRenderer.h"
-#include "Framework/2D/H/HudTextRenderer.h"
+#include "Framework/2D/H/HUDSpriteRenderer.h"
+#include "Framework/2D/H/HUDTextRenderer.h"
 
 //========= Scene インクルード=========
 #include "Scene/Common/Reward/H/RewardController.h" // 報酬の表（見出し・説明）と、カードの数を使用する。

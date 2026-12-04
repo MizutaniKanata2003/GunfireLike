@@ -9,7 +9,7 @@
 #include <chrono> // std::chronoで、前回の描画からの実時間を測り、速度線とフラッシュの濃さを時間で変える。
 
 //========= Framework インクルード=========
-#include "Framework/2D/H/HudSpriteRenderer.h" // 画像用Rendererと、画像の識別値（HudTextureHandle）を使用する。
+#include "Framework/2D/H/HUDSpriteRenderer.h" // 画像用Rendererと、画像の識別値（HudTextureHandle）を使用する。
 
 //========= 前方宣言=========
 class GraphicsSystem;
