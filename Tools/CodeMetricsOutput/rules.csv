@@ -260,29 +260,19 @@ B1,error,Source/Framework/Collision/CPP/CollisionWorld.cpp,178,for(std::size_t i
 N8,warn,Source/Framework/Collision/CPP/CollisionWorld.cpp,28,aabb,CollisionWorld::AddAABB
 N8,warn,Source/Framework/Collision/CPP/CollisionWorld.cpp,79,aabb,CollisionWorld::UpdateAABB
 N8,warn,Source/Framework/Collision/H/CollisionShapes.h,121,aabb,
-T2,error,Source/Framework/DirectX/CPP/GraphicsErrorLog.cpp,17,result: 表示するHRESULT。unsigned表現へ変換して既存の桁表記を維持する。,
 C1,error,Source/Framework/DirectX/CPP/GraphicsSystem.cpp,119,if(SUCCEEDED(m_context.As(&context_1))){,
 C1,error,Source/Framework/DirectX/CPP/GraphicsSystem.cpp,124,else{,
 T3,warn,Source/Framework/DirectX/CPP/GraphicsSystem.cpp,62,要求は11_0の1要素。別Levelへの新しい分岐は追加しない。,
 T2,error,Source/Framework/DirectX/CPP/GraphicsSystem.cpp,160,Buffer数0で既存数を維持し、Format UNKNOWNで既存形式を維持する。Flag 0も既,
 T3,warn,Source/Framework/DirectX/CPP/GraphicsSystem.cpp,231,警告を記録して同じ設定で再試行する。ここに新しいResetやAdapter選択は追加しない。,
 T3,warn,Source/Framework/DirectX/CPP/MeshBuffers.cpp,4,既存のBuffer記述（ByteWidth・Usage・BindFlags以外は0）を維持し、新しい,
-T2,error,Source/Framework/DirectX/CPP/RenderStateSet.cpp,4,既存の設定値・生成順・失敗時のログのAPI名を維持する。,
-T2,error,Source/Framework/DirectX/CPP/RenderStateSet.cpp,16,全成分0の既存設定。使用するBlend式がBLEND_FACTORを参照しない場合、RGB合成の係数,
-T2,error,Source/Framework/DirectX/CPP/RenderStateSet.cpp,83,SampleMaskは全Sampleを許可し、Stencil参照値0も既存値を維持する。,
-T2,error,Source/Framework/DirectX/CPP/RenderStateSet.cpp,165,Sky/UI用はDepth無効・書込なし・Stencil無効。比較値ALWAYSも既存設定として維持,
 T2,error,Source/Framework/DirectX/CPP/ShaderBinaryLoader.cpp,27,終端NULLに達するまで1文字ずつ進める。マルチバイト列のデコードではなく、既存の単純キャストを維持,
 C1,error,Source/Framework/DirectX/CPP/ShadowLight.cpp,36,"if(length <= ns_MIN_DIRECTION_LENGTH)return XMFLOAT3{0.0f,-1",
-B1,error,Source/Framework/DirectX/CPP/ShadowPass.cpp,104,if(m_hasSavedViewport){,
-B1,error,Source/Framework/DirectX/CPP/ShadowPass.cpp,170,for(int color_index = 0; color_index < 4; ++color_index){,
-C1,error,Source/Framework/DirectX/CPP/ShadowPass.cpp,170,for(int color_index = 0; color_index < 4; ++color_index){,
-T2,error,Source/Framework/DirectX/CPP/ShadowPass.cpp,129,未生成なら、nullptrをBindして既存の設定を消すことは避け、何もしない。,
 T4,error,Source/Framework/DirectX/H/GraphicsConstants.h,59,環境光の強さの既存パラメーター。既定0.1を維持する。具体値の採用経緯や適用式は断定しない。,
 N8,warn,Source/Framework/DirectX/H/GraphicsConstants.h,40,uvTiling,
 C1,error,Source/Framework/DirectX/H/GraphicsSystem.h,70,if(m_context.Get() == nullptr || m_depthStencilView.Get() ==,
 H2,warn,Source/Framework/DirectX/H/GraphicsSystem.h,69,ClearDepth,
 I1,error,Source/Framework/DirectX/H/MeshBuffers.h,11,cstddef,順位3が、順位4の後にある
-T2,error,Source/Framework/DirectX/H/RenderStateSet.h,16,Blend・Depth・Rasterizerの組合せを選ぶ。公開名e_RenderPass、列挙順と,
 N1,error,Source/Framework/DirectX/H/RenderStateSet.h,19,e_RenderPass,
 T2,error,Source/Framework/DirectX/H/ShaderBinaryLoader.h,19,ログのパス表示はcharを1文字ずつwchar_tへキャストする既存方式。UTF-8等のデコードは行,
 T3,warn,Source/Framework/DirectX/H/ShaderBinaryLoader.h,21,巨大ファイルの型変換上限や、サイズ取得後のファイル変化に対する追加の整合検証・再試行は行わない。,
@@ -751,7 +741,7 @@ U1,warn,Source/Framework/Collision/CPP/CollisionWorld.cpp,79,CollisionWorld::Upd
 U1,warn,Source/Framework/Collision/CPP/CollisionWorld.cpp,142,CollisionWorld::OverlapSphere,全体の出現数 2
 U1,warn,Source/Framework/DirectX/CPP/ShadowLight.cpp,46,ShadowLight::SetSettings,全体の出現数 2
 U1,warn,Source/Framework/DirectX/CPP/ShadowLight.cpp,91,ShadowLight::MakeConstants,全体の出現数 2
-U1,warn,Source/Framework/DirectX/CPP/ShadowPass.cpp,128,ShadowPass::BindComparisonSampler,全体の出現数 2
+U1,warn,Source/Framework/DirectX/CPP/ShadowPass.cpp,126,ShadowPass::BindComparisonSampler,全体の出現数 2
 U1,warn,Source/Framework/DirectX/H/ShadowLight.h,51,GetSettings,全体の出現数 1
 U1,warn,Source/Framework/DirectX/H/ShadowMap.h,36,GetShaderResourceView,全体の出現数 1
 U1,warn,Source/Framework/DirectX/H/ShadowMap.h,40,GetTexelSize,全体の出現数 1

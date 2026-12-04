@@ -85,7 +85,7 @@ Source/Framework/DirectX/H/GraphicsConstants.h,OBJECT_CONSTANTS,22,2,2,0
 Source/Framework/DirectX/H/GraphicsConstants.h,MATERIAL_CONSTANTS,35,4,4,0
 Source/Framework/DirectX/H/GraphicsConstants.h,LIGHT_CONSTANTS,52,4,4,0
 Source/Framework/DirectX/H/GraphicsConstants.h,POST_PROCESS_CONSTANTS,67,5,5,0
-Source/Framework/DirectX/H/GraphicsErrorLog.h,GraphicsErrorLog,11,4,0,0
+Source/Framework/DirectX/H/GraphicsErrorLog.h,GraphicsErrorLog,11,5,0,0
 Source/Framework/DirectX/H/GraphicsSystem.h,GraphicsSystem,20,32,10,0
 Source/Framework/DirectX/H/MeshBuffers.h,MESH_BUFFER_SOURCE,19,5,5,0
 Source/Framework/DirectX/H/MeshBuffers.h,MeshBuffers,34,4,0,0
@@ -97,7 +97,7 @@ Source/Framework/DirectX/H/ShadowConstants.h,SHADOW_SCENE_CONSTANTS,64,3,3,0
 Source/Framework/DirectX/H/ShadowLight.h,SHADOW_LIGHT_SETTINGS,13,8,8,0
 Source/Framework/DirectX/H/ShadowLight.h,ShadowLight,41,9,1,0
 Source/Framework/DirectX/H/ShadowMap.h,ShadowMap,16,14,3,0
-Source/Framework/DirectX/H/ShadowPass.h,ShadowPass,26,21,10,0
+Source/Framework/DirectX/H/ShadowPass.h,ShadowPass,26,24,10,0
 Source/Framework/DirectX/H/TextureLoader.h,ENCODED_IMAGE_VIEW,19,4,4,0
 Source/Framework/DirectX/H/TextureLoader.h,TextureLoader,32,5,0,0
 Source/Framework/DirectX/H/ViewportArea.h,VIEWPORT_AREA,11,4,4,0
