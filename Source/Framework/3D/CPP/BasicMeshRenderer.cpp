@@ -1,7 +1,7 @@
 ﻿#include "../H/BasicMeshRenderer.h"
 
 // CubeのCPU配列をGPUへ生成し、描画ごとに定数転送・Bind・DrawIndexedを実行する。
-// 原本の頂点・Index・UV・API設定と失敗経路を維持し、描画Stateの復元や新機能は追加しない。BasicColorのShader・定数Bufferは、BasicColorPipelineを使う。
+// 描画Stateの復元は行わない。BasicColorのShader・定数Bufferは、BasicColorPipelineを使う。
 
 //========= Framework インクルード=========
 #include "Framework/DirectX/H/GraphicsSystem.h"
@@ -19,7 +19,7 @@ namespace
   constexpr unsigned int ns_CUBE_INDEX_COUNT = 36;
 
   // Cubeの各軸における最小座標と最大座標。
-  // 原点を中心に各軸-0.5〜+0.5のLocal座標を使う。一辺1の既存寸法で、Worldでの寸法は行列に従う。
+  // 原点を中心に各軸-0.5〜+0.5のLocal座標を使う。一辺は1で、Worldでの寸法は行列に従う。
   constexpr float ns_CUBE_MIN_COORDINATE = -0.5f;
   constexpr float ns_CUBE_MAX_COORDINATE = 0.5f;
 
@@ -31,7 +31,7 @@ namespace
 
   //========= Cubeの頂点・Index配列=========
   // Cubeの各面で独立したUVを持つ頂点配列。
-  // 位置は各面で重複しても独立頂点とし、各面へUV(0〜1)を割り当てる。配列順・面の向きは維持する。
+  // 位置は各面で重複しても独立頂点とし、各面へUV(0〜1)を割り当てる。
   const BASIC_COLOR_VERTEX ns_CUBE_VERTICES[ns_CUBE_VERTEX_COUNT]
   {
     // 前面: Z = -0.5
@@ -125,7 +125,7 @@ void BasicMeshRenderer::DrawCube(GraphicsSystem& graphicsSystem,const XMMATRIX& 
   // Contextがなければ描画しない。GraphicsSystemは借用し、このRendererに参照を登録しない。
   if(context == nullptr)return;
 
-  // Floor・Wall・Objectは画像を使い、Colorと未定義値は画像を使わない単色経路とする。個別SRVのnull判定は追加しない。
+  // e_FLOOR・e_WALL・e_OBJECTは画像を使い、e_COLORと未定義値は画像を使わない単色経路とする。個別SRVのnull判定は行わない。
   const TEXTURE_TYPE texture_type = appearance.textureType;
   const bool uses_texture = texture_type == TEXTURE_TYPE::e_FLOOR || texture_type == TEXTURE_TYPE::e_WALL || texture_type == TEXTURE_TYPE::e_OBJECT;
 
@@ -159,7 +159,7 @@ void BasicMeshRenderer::Uninit()
 // CubeのVertex BufferとIndex Bufferを、この順に生成する。
 bool BasicMeshRenderer::CreateCubeBuffers(ID3D11Device* device)
 {
-  // Vertex Bufferの指定。ByteWidthは配列の総バイト数。DEFAULT・頂点用途、CPUAccessFlags等0の既存設定を維持する。
+  // Vertex Bufferの指定。ByteWidthは配列の総バイト数。DEFAULT・頂点用途で、CPUAccessFlags等は0。
   const MESH_BUFFER_SOURCE vertex_source{ns_CUBE_VERTICES,sizeof(ns_CUBE_VERTICES),D3D11_USAGE_DEFAULT,D3D11_BIND_VERTEX_BUFFER,
     L"ID3D11Device::CreateBuffer(VertexBuffer)"};
 
@@ -183,14 +183,21 @@ bool BasicMeshRenderer::LoadTextures(ID3D11Device* device)
 // 画像の種別から、使うSRVを選ぶ。
 ID3D11ShaderResourceView* BasicMeshRenderer::SelectTextureView(TEXTURE_TYPE textureType) const
 {
-  // Texture選択でSRVを決める。個別SRVのnull判定は追加せず、Color・未定義値はnullptrの単色経路とする。
+  // Texture選択でSRVを決める。個別SRVのnull判定は行わず、e_COLOR・未定義値はnullptrの単色経路とする。
   switch(textureType){
+    // 床の画像。
   case TEXTURE_TYPE::e_FLOOR:
   return m_floorTextureView.Get();
+
+  // 壁の画像。
   case TEXTURE_TYPE::e_WALL:
   return m_wallTextureView.Get();
+
+  // Objectの画像。
   case TEXTURE_TYPE::e_OBJECT:
   return m_objectTextureView.Get();
+
+  // 単色と未定義値は、画像を使わない。
   case TEXTURE_TYPE::e_COLOR:
   default:
   return nullptr;

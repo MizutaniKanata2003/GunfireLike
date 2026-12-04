@@ -21,7 +21,7 @@ class BasicMeshRenderer final
 {
 public:
   //========= 列挙型=========
-  // 画像選択。公開名TextureType・列挙子・列挙順は、呼出側との互換性のため命名例外として維持する。
+  // 画像選択。
   enum class TEXTURE_TYPE
   {
     e_FLOOR, // 床用SRVと画像使用値1を選ぶ。
@@ -38,7 +38,7 @@ public:
     XMFLOAT4 color{1.0f,1.0f,1.0f,1.0f};
     // U・Vへ掛ける単位なし倍率。画像の繰り返しはSampler設定と組み合わせる。
     XMFLOAT2 UVTiling{1.0f,1.0f};
-    // 画像選択。Colorと未定義値は単色扱い。選んだ個別SRVのnull検証は行わない。
+    // 画像選択。e_COLORと未定義値は単色扱い。選んだ個別SRVのnull検証は行わない。
     TEXTURE_TYPE textureType{TEXTURE_TYPE::e_COLOR};
   };
 
@@ -58,7 +58,7 @@ public:
   // worldMatrix: Local→World行列。内部で転置してObject転送型へ保存する。
   // camera: View行列とProjection行列。view*projectionの順で合成し、転置してCamera転送型へ保存する。
   // appearance: 色・UV倍率・画像選択。
-  // 必須Resource・Context・Index数がなければ何もしない。追加の行列や有限値検証は行わない。
+  // 必須Resource・Context・Index数がなければ何もしない。行列や値の有限性の検証は行わない。
   // Bind先はCamera=VS b0、Object=VS/PS b1、Material=VS/PS b2、画像=PS t0、Sampler=PS s0。
   void DrawCube(GraphicsSystem& graphicsSystem,const XMMATRIX& worldMatrix,const CAMERA_MATRICES& camera,const CUBE_APPEARANCE& appearance);
   // メンバーの所有参照とIndex数を解除する。未初期化・部分初期化・終了済みでも呼出可能。
@@ -75,7 +75,7 @@ private:
   // device: 生成に使うDevice。
   // 戻り値: 全て成功したらtrue。
   [[nodiscard]] bool LoadTextures(ID3D11Device* device);
-  // 画像の種別から、使うSRVを選ぶ。Colorと未定義値はnullptr。
+  // 画像の種別から、使うSRVを選ぶ。e_COLORと未定義値はnullptr。
   // textureType: 画像選択。
   // 戻り値: SRVの借用ポインター。所有権は移さない。
   [[nodiscard]] ID3D11ShaderResourceView* SelectTextureView(TEXTURE_TYPE textureType) const;

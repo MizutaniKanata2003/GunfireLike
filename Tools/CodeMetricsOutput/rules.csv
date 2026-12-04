@@ -1,42 +1,15 @@
 ﻿rule,severity,file,line,name,detail
 B1,error,Source/Debug/CPP/CollisionDebugDrawer.cpp,194,for(LINE_BATCH& batch : m_batches){,
-T7,error,Source/Debug/CPP/GameDebugUi.cpp,9,3つの関数は、列挙型の値ごとにcaseで名前を返す同じ形になり、重複として検出されるが、例外とする（,
-C1,error,Source/Debug/CPP/ShadowDepthViewer.cpp,42,"if(!CreateShaders(*device) || !m_constantBuffer.Init(device,",
-C1,error,Source/Debug/CPP/ShadowDepthViewer.cpp,76,if(viewport_count == 0)return;,
-C1,error,Source/Debug/CPP/ShadowDepthViewer.cpp,109,"if(!ShaderBinaryLoader::Load(ns_VERTEX_SHADER_CSO_PATH,verte",
-C1,error,Source/Debug/CPP/ShadowDepthViewer.cpp,113,if(FAILED(vertex_result)){,
-C1,error,Source/Debug/CPP/ShadowDepthViewer.cpp,120,"if(!ShaderBinaryLoader::Load(ns_PIXEL_SHADER_CSO_PATH,pixel_",
-C1,error,Source/Debug/CPP/ShadowDepthViewer.cpp,124,if(FAILED(pixel_result)){,
-H1,warn,Source/Debug/CPP/ShadowDepthViewer.cpp,61,ShadowDepthViewer::IsValid,
-T7,error,Source/Debug/H/GameDebugUi.h,15,13.3の例外：デバッグ表示の値を運ぶだけの構造体で、振る舞いを持たない。メンバーは26個で15個を,
 C1,error,Source/Framework/2D/CPP/HudRenderer.cpp,246,"if(!ShaderBinaryLoader::Load(ns_HUD_PIXEL_SHADER_PATH,pixel_",
 T2,error,Source/Framework/2D/CPP/HudRenderer.cpp,57,照準・現在HPのAlpha0.95。既存外観を維持する。,
 T2,error,Source/Framework/2D/CPP/HudRenderer.cpp,168,RGB1の白に前景Alphaを適用する。線の交点で2Quadが重なる既存構成を維持する。,
-C1,error,Source/Framework/2D/CPP/HudSpriteRenderer.cpp,74,if(rectangle.width <= 0.0f || rectangle.height <= 0.0f || vi,
-C1,error,Source/Framework/2D/CPP/HudSpriteRenderer.cpp,75,if(texture == 0 || texture > m_textures.size())return;,
-T4,error,Source/Framework/2D/CPP/HudTextRenderer.cpp,3,誤置換前の文字描画実装を基準に、Batch/Font生成、Canvas変換、計測、明示終了を実装する,
-T4,error,Source/Framework/2D/CPP/HudTextRenderer.cpp,4,復元元d65e80e61cbddaf9b076465163b7beb19bffad1cの処理を維持し,
-T2,error,Source/Framework/2D/CPP/HudTextRenderer.cpp,82,"回転0ラジアン・原点(0,0)の既存設定で描く。Font・Batchの所有はメンバーへ残り、文字列参",
-T2,error,Source/Framework/2D/H/HudCanvas.h,16,公開名VIRTUAL_WIDTHは既存参照との互換性のため維持し、m_付き定数名への移行は今回行わな,
-T2,error,Source/Framework/2D/H/HudCanvas.h,18,基準高さ720。幅と合わせた基準比率は16:9。具体値の採用経緯は未確認のため既存設定を維持する。,
-T4,error,Source/Framework/2D/H/HudCanvas.h,18,基準高さ720。幅と合わせた基準比率は16:9。具体値の採用経緯は未確認のため既存設定を維持する。,
-T2,error,Source/Framework/2D/H/HudCanvas.h,19,公開名VIRTUAL_HEIGHTも維持する。AppConfigの起動サイズと自動連動する定数ではな,
-N4,error,Source/Framework/2D/H/HudCanvas.h,17,VIRTUAL_WIDTH,HUDCanvas
-N4,error,Source/Framework/2D/H/HudCanvas.h,20,VIRTUAL_HEIGHT,HUDCanvas
 T2,error,Source/Framework/2D/H/HudRenderer.h,19,固定の単位Quadを、矩形・色の定数転送で配置するHUD Renderer。公開名HudRender,
-T3,warn,Source/Framework/2D/H/HudSpriteRenderer.h,4,BasicColorのShader・定数Bufferは、BasicColorPipelineが所有す,
-T2,error,Source/Framework/2D/H/HudTextRenderer.h,21,ImGuiに依存せず文字を描くRenderer。公開名HudTextRendererは既存参照との互,
-T3,warn,Source/Framework/2D/H/HudTextRenderer.h,47,"scale: Font元寸法に掛ける倍率。0以下なら(0,0)、既定は1。追加の有限性検証は行わない",
 I1,error,Source/Framework/3D/CPP/AssimpModelSupport.cpp,10,windows.h,順位2が、順位3の後にある
-C2,warn,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,188,case TextureType::Floor:,
-C2,warn,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,190,case TextureType::Wall:,
-C2,warn,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,192,case TextureType::Object:,
-C2,warn,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,194,case TextureType::Color:,
+C2,warn,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,188,case TEXTURE_TYPE::e_FLOOR:,
+C2,warn,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,190,case TEXTURE_TYPE::e_WALL:,
+C2,warn,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,192,case TEXTURE_TYPE::e_OBJECT:,
+C2,warn,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,194,case TEXTURE_TYPE::e_COLOR:,
 T2,error,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,162,Vertex Bufferの指定。ByteWidthは配列の総バイト数。DEFAULT・頂点用途、C,
-B1,error,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,199,for(const FACE_SPEC& face : faces){,
-C1,error,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,182,if(size.x <= 0.0f || size.y <= 0.0f || size.z <= 0.0f)return,
-C1,error,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,210,if(size.x <= 0.0f || size.y <= 0.0f || UVRepeat.x <= 0.0f ||,
-C1,error,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,223,if(radius <= 0.0f || height <= 0.0f)return mesh;,
 C1,error,Source/Framework/3D/CPP/ShadowModel.cpp,30,if(material.diffuseImageData.empty())continue;,
 C1,error,Source/Framework/3D/CPP/ShadowModel.cpp,47,if(low < limitLow)return limitLow - low;,
 C1,error,Source/Framework/3D/CPP/ShadowModel.cpp,48,if(high > limitHigh)return limitHigh - high;,
@@ -99,11 +72,6 @@ C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,271,if(view)continue;,
 I1,error,Source/Framework/3D/CPP/StaticModelLoader.cpp,14,windows.h,順位2が、順位3の後にある
 T2,error,Source/Framework/3D/H/BasicMeshRenderer.h,24,画像選択。公開名TextureType・列挙子・列挙順は、呼出側との互換性のため命名例外として維持す,
 T3,warn,Source/Framework/3D/H/BasicMeshRenderer.h,61,必須Resource・Context・Index数がなければ何もしない。追加の行列や有限値検証は行わ,
-N1,error,Source/Framework/3D/H/BasicMeshRenderer.h,26,TextureType,
-N2,error,Source/Framework/3D/H/BasicMeshRenderer.h,26,Floor,TextureType
-N2,error,Source/Framework/3D/H/BasicMeshRenderer.h,26,Wall,TextureType
-N2,error,Source/Framework/3D/H/BasicMeshRenderer.h,26,Object,TextureType
-N2,error,Source/Framework/3D/H/BasicMeshRenderer.h,26,Color,TextureType
 T8,warn,Source/Framework/3D/H/ShadowModel.h,59,モデルの空間での、最も高い（Yが最大の）頂点の位置を返す。デスクライトの頭の位置を推定する起点に使う,
 I1,error,Source/Framework/3D/H/SkinnedModelRenderer.h,12,vector,順位3が、順位4の後にある
 T6,warn,Source/Framework/3D/H/StaticMeshData.h,4,値を持つだけで、生成・読込・GPU Buffer・描画は担当しない。PrimitiveMeshFac,
@@ -547,7 +515,7 @@ U1,warn,Source/Framework/2D/CPP/HudRenderer.cpp,182,HUDRenderer::DrawPlayerHealt
 U1,warn,Source/Framework/2D/CPP/HudRenderer.cpp,205,HUDRenderer::DrawLowHealthWarning,全体の出現数 2
 U1,warn,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,179,PrimitiveMeshFactory::CreateBox,全体の出現数 2
 U1,warn,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,207,PrimitiveMeshFactory::CreatePlane,全体の出現数 2
-U1,warn,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,220,PrimitiveMeshFactory::CreateCylinder,全体の出現数 2
+U1,warn,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,222,PrimitiveMeshFactory::CreateCylinder,全体の出現数 2
 U1,warn,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,153,ShadowLitPipeline::BeginDepthPass,全体の出現数 2
 U1,warn,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,175,ShadowLitPipeline::BeginLitPass,全体の出現数 2
 U1,warn,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,212,ShadowLitPipeline::BindShadowMaps,全体の出現数 2
