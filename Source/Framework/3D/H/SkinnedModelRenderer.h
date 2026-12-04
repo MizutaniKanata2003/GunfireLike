@@ -5,11 +5,11 @@
 // Pixel Shader・Camera・Object・Materialの定数Bufferは、BasicColorPipelineを借りて共用する。BasicColorPipelineのVertex Shaderは使わず、Bindの後に、スキニング用のVertex Shaderへ上書きする。
 // アニメーションの時刻・ボーン行列の計算は担当しない。描画先・Render Passは、呼出側が設定する。
 
-//========= 外部ライブラリ インクルード=========
-#include <d3d11.h> // Buffer・Shader・LayoutのCOM型を使用する。
-
 //========= C++標準ライブラリ インクルード=========
 #include <vector> // 描画範囲と、材質ごとの画像のViewを、可変長配列で保持する。
+
+//========= 外部ライブラリ インクルード=========
+#include <d3d11.h> // Buffer・Shader・LayoutのCOM型を使用する。
 
 //========= Framework インクルード=========
 #include "Framework/3D/H/BasicColorPipeline.h"

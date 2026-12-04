@@ -85,12 +85,16 @@ namespace
     const D3D11_SUBRESOURCE_DATA initial_data{&pixel,sizeof(pixel),0};
     ComPtr<ID3D11Texture2D> texture;
     const HRESULT texture_result = device->CreateTexture2D(&texture_desc,&initial_data,texture.GetAddressOf());
+
+    // Textureの生成に失敗したら、API名とHRESULTを記録して失敗を返す。
     if(FAILED(texture_result)){
       GraphicsErrorLog::Write(L"ID3D11Device::CreateTexture2D(MissingTexture)",texture_result);
       return false;
     }
 
     const HRESULT view_result = device->CreateShaderResourceView(texture.Get(),nullptr,outView.GetAddressOf());
+
+    // Viewの生成に失敗したら、API名とHRESULTを記録して失敗を返す。
     if(FAILED(view_result)){
       GraphicsErrorLog::Write(L"ID3D11Device::CreateShaderResourceView(MissingTexture)",view_result);
       return false;
@@ -106,9 +110,13 @@ bool SkinnedModelRenderer::Initialize(GraphicsSystem& graphicsSystem,const SKINN
   // 旧所有参照を先に解放する。以後の失敗でも旧状態へは復帰しない。
   Uninit();
 
-  // Deviceがない場合と、頂点・Index・描画範囲が空の場合は、生成できない。
+  // 生成に使うDeviceを取得する。
   ID3D11Device* device = graphicsSystem.GetDevice();
+
+  // Deviceがない場合は、生成できない。
   if(device == nullptr)return false;
+
+  // 頂点・Index・描画範囲が空の場合は、生成できない。
   if(model.vertices.empty() || model.indices.empty() || model.submeshes.empty()){
     Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_GRAPHICS,L"SkinnedModelRendererの初期化に失敗しました。頂点・Index・描画範囲のどれかが空です。");
     return false;
@@ -122,6 +130,8 @@ bool SkinnedModelRenderer::Initialize(GraphicsSystem& graphicsSystem,const SKINN
 
   // ボーンの定数Bufferを生成する。
   HRESULT bone_buffer_result{};
+
+  // ボーンの定数Bufferの生成に失敗したら、API名とHRESULTを記録して、全て解放して失敗を返す。
   if(!m_boneBuffer.Init(device,bone_buffer_result)){
     GraphicsErrorLog::Write(L"ID3D11Device::CreateBuffer(BONE_CONSTANTS)",bone_buffer_result);
     Uninit();
@@ -130,6 +140,8 @@ bool SkinnedModelRenderer::Initialize(GraphicsSystem& graphicsSystem,const SKINN
 
   // 光の定数Bufferを生成する。
   HRESULT light_buffer_result{};
+
+  // 光の定数Bufferの生成に失敗したら、API名とHRESULTを記録して、全て解放して失敗を返す。
   if(!m_lightBuffer.Init(device,light_buffer_result)){
     GraphicsErrorLog::Write(L"ID3D11Device::CreateBuffer(LIGHT_CONSTANTS)",light_buffer_result);
     Uninit();
@@ -164,12 +176,17 @@ void SkinnedModelRenderer::Draw(GraphicsSystem& graphicsSystem,const CAMERA_MATR
   if(params.boneMatrices == nullptr || !m_vertexBuffer || !m_indexBuffer || !m_vertexShader || !m_inputLayout
      || !m_boneBuffer.IsValid() || !m_pipeline.IsValid() || m_submeshes.empty() || !m_pixelShader || !m_lightBuffer.IsValid())return;
   ID3D11DeviceContext* context = graphicsSystem.GetContext();
+
+  // Contextがなければ、描かない。
   if(context == nullptr)return;
 
   // ボーン行列を、HLSLの行列の格納に合わせて、転置して転送する。
   BONE_CONSTANTS bone_constants{};
+
+  // 全てのボーンの行列を、転置して詰める。
   for(std::size_t bone_index = 0; bone_index < params.boneMatrices->size(); ++bone_index){
-    XMStoreFloat4x4(&bone_constants.boneMatrices[bone_index],XMMatrixTranspose(XMLoadFloat4x4(&(*params.boneMatrices)[bone_index])));
+    const XMMATRIX bone_matrix = XMLoadFloat4x4(&(*params.boneMatrices)[bone_index]);
+    XMStoreFloat4x4(&bone_constants.boneMatrices[bone_index],XMMatrixTranspose(bone_matrix));
   }
   m_boneBuffer.Update(context,bone_constants);
   m_lightBuffer.Update(context,MakeLightConstants());
@@ -187,8 +204,12 @@ bool SkinnedModelRenderer::CreateShader(ID3D11Device* device)
 {
   // CSOを読み込み、Vertex Shaderを生成する。読込の失敗のログは、ShaderBinaryLoaderが記録する。
   std::vector<char> vertex_shader_binary{};
+
+  // Vertex ShaderのCSOを読み込めなければ、失敗を返す。
   if(!ShaderBinaryLoader::Load(ns_SKINNED_VERTEX_SHADER_CSO_PATH,vertex_shader_binary))return false;
   const HRESULT vertex_shader_result = device->CreateVertexShader(vertex_shader_binary.data(),vertex_shader_binary.size(),nullptr,m_vertexShader.GetAddressOf());
+
+  // Vertex Shaderの生成に失敗したら、API名とHRESULTを記録して失敗を返す。
   if(FAILED(vertex_shader_result)){
     GraphicsErrorLog::Write(L"ID3D11Device::CreateVertexShader(SkinnedVS)",vertex_shader_result);
     return false;
@@ -205,6 +226,8 @@ bool SkinnedModelRenderer::CreateShader(ID3D11Device* device)
   };
   const HRESULT input_layout_result = device->CreateInputLayout(input_elements,ARRAYSIZE(input_elements),
                                                                 vertex_shader_binary.data(),vertex_shader_binary.size(),m_inputLayout.GetAddressOf());
+
+  // Input Layoutの生成に失敗したら、API名とHRESULTを記録して失敗を返す。
   if(FAILED(input_layout_result)){
     GraphicsErrorLog::Write(L"ID3D11Device::CreateInputLayout(SKINNED_VERTEX)",input_layout_result);
     return false;
@@ -212,8 +235,12 @@ bool SkinnedModelRenderer::CreateShader(ID3D11Device* device)
 
   // スキニング用のPixel Shaderを読み込み、生成する。読込の失敗のログは、ShaderBinaryLoaderが記録する。
   std::vector<char> pixel_shader_binary{};
+
+  // Pixel ShaderのCSOを読み込めなければ、失敗を返す。
   if(!ShaderBinaryLoader::Load(ns_SKINNED_PIXEL_SHADER_CSO_PATH,pixel_shader_binary))return false;
   const HRESULT pixel_shader_result = device->CreatePixelShader(pixel_shader_binary.data(),pixel_shader_binary.size(),nullptr,m_pixelShader.GetAddressOf());
+
+  // Pixel Shaderの生成に失敗したら、API名とHRESULTを記録して失敗を返す。
   if(FAILED(pixel_shader_result)){
     GraphicsErrorLog::Write(L"ID3D11Device::CreatePixelShader(SkinnedPS)",pixel_shader_result);
     return false;
@@ -245,11 +272,17 @@ bool SkinnedModelRenderer::CreateMaterialTextures(ID3D11Device* device,const SKI
   // 材質ごとに、画像を読む。同じパスの材質は、読み込み済みの画像を共有する。画像がない材質は、空のままにする。
   std::unordered_map<std::string,std::size_t> loaded_materials{};
   m_materialViews.resize(model.materials.size());
+
+  // 全ての材質を順に調べる。
   for(std::size_t material_index = 0; material_index < model.materials.size(); ++material_index){
     const SKINNED_MATERIAL& material = model.materials[material_index];
+
+    // 画像のない材質は、空のままにして次へ進む。
     if(material.diffuseImageData.empty())continue;
 
     const auto found = loaded_materials.find(material.diffuseTexturePath);
+
+    // 同じパスの画像を読み込み済みなら、そのViewを共有して次へ進む。
     if(found != loaded_materials.end()){
       m_materialViews[material_index] = m_materialViews[found->second];
       continue;
@@ -258,6 +291,8 @@ bool SkinnedModelRenderer::CreateMaterialTextures(ID3D11Device* device,const SKI
     // 縮小表示のちらつきを防ぐため、Mipを生成して読む。
     const std::wstring image_name = L"SkinnedModel material " + std::to_wstring(material_index);
     const ENCODED_IMAGE_VIEW image{material.diffuseImageData.data(),material.diffuseImageData.size(),image_name,true};
+
+    // 画像を展開できなければ、失敗を返す。
     if(!TextureLoader::LoadWicTextureFromMemory(device,image,m_materialViews[material_index]))return false;
     loaded_materials[material.diffuseTexturePath] = material_index;
     m_hasTexture = true;
@@ -267,7 +302,10 @@ bool SkinnedModelRenderer::CreateMaterialTextures(ID3D11Device* device,const SKI
   if(!m_hasTexture)return true;
 
   ComPtr<ID3D11ShaderResourceView> missing_view;
+
+  // 画像のない材質に、灰色の1画素の画像を割り当てる。
   for(ComPtr<ID3D11ShaderResourceView>& view : m_materialViews){
+    // 画像がある材質は、そのままにする。
     if(view)continue;
 
     // 最初に必要になった時に、1回だけ作り、以後は共有する。

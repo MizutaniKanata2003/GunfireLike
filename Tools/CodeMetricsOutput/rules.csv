@@ -5,51 +5,7 @@ T2,error,Source/Framework/2D/CPP/HudRenderer.cpp,57,照準・現在HPのAlpha0.9
 T2,error,Source/Framework/2D/CPP/HudRenderer.cpp,168,RGB1の白に前景Alphaを適用する。線の交点で2Quadが重なる既存構成を維持する。,
 T2,error,Source/Framework/2D/H/HudRenderer.h,19,固定の単位Quadを、矩形・色の定数転送で配置するHUD Renderer。公開名HudRender,
 I1,error,Source/Framework/3D/CPP/AssimpModelSupport.cpp,10,windows.h,順位2が、順位3の後にある
-C2,warn,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,188,case TEXTURE_TYPE::e_FLOOR:,
-C2,warn,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,190,case TEXTURE_TYPE::e_WALL:,
-C2,warn,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,192,case TEXTURE_TYPE::e_OBJECT:,
-C2,warn,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,194,case TEXTURE_TYPE::e_COLOR:,
-T2,error,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,162,Vertex Bufferの指定。ByteWidthは配列の総バイト数。DEFAULT・頂点用途、C,
-C1,error,Source/Framework/3D/CPP/ShadowModel.cpp,30,if(material.diffuseImageData.empty())continue;,
-C1,error,Source/Framework/3D/CPP/ShadowModel.cpp,47,if(low < limitLow)return limitLow - low;,
-C1,error,Source/Framework/3D/CPP/ShadowModel.cpp,48,if(high > limitHigh)return limitHigh - high;,
-C1,error,Source/Framework/3D/CPP/ShadowModel.cpp,67,for(const STATIC_MESH_VERTEX& vertex : part.mesh.vertices){,
-C1,error,Source/Framework/3D/CPP/ShadowModel.cpp,68,if(vertex.position.y > limit_height)continue;,
-C1,error,Source/Framework/3D/CPP/ShadowModel.cpp,88,for(const STATIC_MODEL_PART& part : data.parts){,
-C1,error,Source/Framework/3D/CPP/ShadowModel.cpp,89,for(const STATIC_MESH_VERTEX& vertex : part.mesh.vertices){,
-C1,error,Source/Framework/3D/CPP/ShadowModel.cpp,90,if(vertex.position.y <= top_height)continue;,
-C1,error,Source/Framework/3D/CPP/ShadowModel.cpp,117,"if(!draw_part.renderer.Initialize(device,part.mesh)){",
-C1,error,Source/Framework/3D/CPP/ShadowModel.cpp,165,for(std::size_t corner_index = 0; corner_index < 4; ++corner,
-T6,warn,Source/Framework/3D/CPP/ShadowModel.cpp,129,自発光色は、画像を持たない材質だけ使う。画像つきの材質（ライトなど）の自発光は、発光の画像を扱う工程,
-B1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,94,for(std::size_t channel_index = 0; channel_index < clip.chan,
-B1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,112,for(const SKINNED_BONE& bone : model.bones){,
-B1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,211,if(name.size() >= suffix.size() && name.compare(name.size() ,
-B1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,239,if(static_cast<int>(node_index) == lock_node_index){,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,36,if(keys.empty())return fallback;,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,40,if(index + 1 >= keys.size())return XMLoadFloat3(&keys[index],
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,49,if(keys.empty())return fallback;,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,54,if(index + 1 >= keys.size())return XMQuaternionNormalize(sta,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,87,if(model.nodes.empty()){,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,94,for(std::size_t channel_index = 0; channel_index < clip.chan,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,99,for(std::size_t node_index = 0; node_index < model.nodes.siz,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,101,if(found == channel_lookup.end())continue;,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,105,if(matched_node_count == 0){,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,112,for(const SKINNED_BONE& bone : model.bones){,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,113,if(channel_index_by_node[static_cast<std::size_t>(bone.nodeI,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,142,if(duration <= 0.0f)return 0.0f;,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,157,if(m_model == nullptr)return;,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,170,if(m_model == nullptr)return;,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,184,if(m_model == nullptr)return;,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,189,for(std::size_t position_index = 0; position_index < nodeInd,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,191,if(node_index < 0 || static_cast<std::size_t>(node_index) >=,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,207,if(m_model == nullptr || suffix.empty())return -1;,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,209,for(std::size_t node_index = 0; node_index < m_model->nodes.,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,211,if(name.size() >= suffix.size() && name.compare(name.size() ,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,225,for(std::size_t node_index = 0; node_index < m_model->nodes.,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,233,else{,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,274,for(std::size_t bone_index = 0; bone_index < m_model->bones.,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,295,if(!has_current_channel && previous.m_channelIndexByNode[nod,
-C1,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,313,if(channel_index >= 0){,
+F2,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,128,[&channel_index_by_node](const SKINNED_BONE& bone){ return c,200文字
 C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,88,if(FAILED(texture_result)){,
 C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,94,if(FAILED(view_result)){,
 C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,111,if(device == nullptr)return false;,
@@ -70,9 +26,6 @@ C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,261,"if(!TextureLoader
 C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,270,for(ComPtr<ID3D11ShaderResourceView>& view : m_materialViews,
 C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,271,if(view)continue;,
 I1,error,Source/Framework/3D/CPP/StaticModelLoader.cpp,14,windows.h,順位2が、順位3の後にある
-T2,error,Source/Framework/3D/H/BasicMeshRenderer.h,24,画像選択。公開名TextureType・列挙子・列挙順は、呼出側との互換性のため命名例外として維持す,
-T3,warn,Source/Framework/3D/H/BasicMeshRenderer.h,61,必須Resource・Context・Index数がなければ何もしない。追加の行列や有限値検証は行わ,
-T8,warn,Source/Framework/3D/H/ShadowModel.h,59,モデルの空間での、最も高い（Yが最大の）頂点の位置を返す。デスクライトの頭の位置を推定する起点に使う,
 I1,error,Source/Framework/3D/H/SkinnedModelRenderer.h,12,vector,順位3が、順位4の後にある
 T6,warn,Source/Framework/3D/H/StaticMeshData.h,4,値を持つだけで、生成・読込・GPU Buffer・描画は担当しない。PrimitiveMeshFac,
 T8,warn,Source/Framework/3D/H/StaticModelData.h,3,影のジオラマで使う、静的モデル（ボーンを持たないモデル）の、CPU側のデータを定義する。,
@@ -519,7 +472,7 @@ U1,warn,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,222,PrimitiveMeshFactor
 U1,warn,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,153,ShadowLitPipeline::BeginDepthPass,全体の出現数 2
 U1,warn,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,175,ShadowLitPipeline::BeginLitPass,全体の出現数 2
 U1,warn,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,212,ShadowLitPipeline::BindShadowMaps,全体の出現数 2
-U1,warn,Source/Framework/3D/CPP/ShadowModel.cpp,160,ShadowModel::CalculateFootprintShift,全体の出現数 2
+U1,warn,Source/Framework/3D/CPP/ShadowModel.cpp,175,ShadowModel::CalculateFootprintShift,全体の出現数 2
 U1,warn,Source/Framework/3D/H/ShadowModel.h,56,GetBoundsMin,全体の出現数 1
 U1,warn,Source/Framework/3D/H/ShadowModel.h,58,GetBoundsMax,全体の出現数 1
 U1,warn,Source/Framework/3D/H/ShadowModel.h,60,GetTopPoint,全体の出現数 1
