@@ -123,6 +123,18 @@ void EnemyController::ResetAttackState()
   m_bossController.Reset();
 }
 
+// 現在のウェーブの敵・Collider・預かっている死体を消し、攻撃の状態を初期状態へ戻す。
+void EnemyController::ClearWave()
+{
+  // 登録先のCollisionWorldが分かっていない（未初期化）場合は、消す対象がないため、何もしない。
+  if(m_collisionWorld == nullptr)return;
+
+  // 全枠の敵とColliderを解除する。敵のモデルの読込と、各枠の共有の読込への参照は、残す。旧プレイの死体を持ち越さないよう消し、攻撃の状態も初期状態へ戻す。
+  m_enemyManager.Clear(*m_collisionWorld);
+  m_corpseFader.Clear();
+  ResetAttackState();
+}
+
 //========= 生成関数=========
 // 指定した部屋とウェーブを生成し、成功した場合だけ攻撃状態を新しい編成に合わせる。
 bool EnemyController::TrySpawnWave(int roomNumber,int waveNumber)
@@ -203,8 +215,9 @@ void EnemyController::InitModelLibrary(GraphicsSystem& graphicsSystem)
 // 倒されている敵の死体を、全て、死体を預かるクラスへ預ける。
 void EnemyController::StoreCorpses()
 {
-  // 倒された敵（初期化済みで、死亡している枠）だけを預ける。未使用の枠は、預けない。
+  // 全枠を先頭から調べ、倒された敵（初期化済みで、死亡している枠）だけを預ける。
   for(const Enemy& enemy : m_enemyManager.GetEnemies()){
+    // 未使用の枠と、生きている敵は、預けず、次の枠へ進む。
     if(!enemy.IsCorpse())continue;
 
     static_cast<void>(m_corpseFader.Add(enemy.GetPlayback(),enemy.GetPlaybackState()));
@@ -216,8 +229,8 @@ void EnemyController::UpdateActions(float worldDeltaTime)
 {
   // 全枠を先頭から更新する。死亡枠や行動不能の敵は、枠ごとの更新の中で予告を中断する。
   for(std::size_t slot_index = 0; slot_index < m_attackJudges.size(); ++slot_index){
-    // 敵の種類ごとに、対応する更新を呼ぶ。
     const ENEMY_KIND kind = m_enemyManager.GetEnemies()[slot_index].GetKind();
+    // 敵の種類ごとに、対応する更新を呼ぶ。
     switch(kind){
       // 接近型は、追従と近接の攻撃予告・命中を更新する。
     case ENEMY_KIND::e_MELEE:
@@ -253,12 +266,12 @@ void EnemyController::UpdateActions(float worldDeltaTime)
 // 戦闘不能な敵の攻撃予告を取り消し、再攻撃待ちを設定する。
 bool EnemyController::CancelIfIncapacitated(std::size_t slotIndex,float recoverySeconds)
 {
-  // 生きていて、怯み・転倒・起き上がりの動きの再生をしておらず、プレイヤーも死亡していなければ、戦闘不能ではない。
   const Enemy& enemy = m_enemyManager.GetEnemies()[slotIndex];
+  // 生きていて、怯み・転倒・起き上がりの動きの再生をしておらず、プレイヤーも死亡していなければ、戦闘不能ではない。
   if(enemy.IsAlive() && !enemy.IsFlinching() && !enemy.IsKnockedDown() && !enemy.GetPlayback().IsGettingUp() && !m_playerHealth->IsDead())return false;
 
-  // 予告中断時だけ再攻撃待ちを設定し、行動不能が続いても毎回は設定しない。
   JustDodgeJudge& judge = m_attackJudges[slotIndex];
+  // 予告中断時だけ再攻撃待ちを設定し、行動不能が続いても毎回は設定しない。
   if(judge.HasIncomingAttack()){
     judge.Initialize();
     m_recoverySeconds[slotIndex] = recoverySeconds;
