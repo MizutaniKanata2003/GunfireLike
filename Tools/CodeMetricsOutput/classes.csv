@@ -26,14 +26,14 @@ Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,TRIANGLE_SPEC,51,4,4,0
 Source/Framework/3D/CPP/ShadowLitPipeline.cpp,SHADER_SOURCE,50,2,2,0
 Source/Framework/3D/H/BasicColorPipeline.h,BASIC_COLOR_VERTEX,18,2,2,0
 Source/Framework/3D/H/BasicColorPipeline.h,BASIC_COLOR_APPEARANCE,27,3,3,0
-Source/Framework/3D/H/BasicColorPipeline.h,BasicColorPipeline,38,16,6,0
+Source/Framework/3D/H/BasicColorPipeline.h,BasicColorPipeline,38,19,6,0
 Source/Framework/3D/H/BasicMeshRenderer.h,CUBE_APPEARANCE,36,3,3,0
 Source/Framework/3D/H/BasicMeshRenderer.h,BasicMeshRenderer,21,31,8,0
 Source/Framework/3D/H/CameraMatrices.h,CAMERA_MATRICES,11,2,2,0
 Source/Framework/3D/H/PrimitiveMeshFactory.h,PrimitiveMeshFactory,13,6,0,0
 Source/Framework/3D/H/ShadowLitPipeline.h,SHADOW_MATERIAL_CONSTANTS,23,2,2,0
 Source/Framework/3D/H/ShadowLitPipeline.h,SHADOW_DRAW_PARAMS,32,6,6,0
-Source/Framework/3D/H/ShadowLitPipeline.h,ShadowLitPipeline,49,22,10,0
+Source/Framework/3D/H/ShadowLitPipeline.h,ShadowLitPipeline,49,26,10,0
 Source/Framework/3D/H/ShadowModel.h,DRAW_PART,66,5,5,0
 Source/Framework/3D/H/ShadowModel.h,ShadowModel,23,24,6,0
 Source/Framework/3D/H/ShadowModelRenderer.h,ShadowModelRenderer,18,11,4,0

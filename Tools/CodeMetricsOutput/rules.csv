@@ -36,7 +36,6 @@ T2,error,Source/Framework/2D/H/HUDRenderer.h,19,固定の単位Quadを、矩形�
 T3,warn,Source/Framework/2D/H/HUDSpriteRenderer.h,4,BasicColorのShader・定数Bufferは、BasicColorPipelineが所有す,
 T2,error,Source/Framework/2D/H/HUDTextRenderer.h,21,ImGuiに依存せず文字を描くRenderer。公開名HudTextRendererは既存参照との互,
 T3,warn,Source/Framework/2D/H/HUDTextRenderer.h,47,"scale: Font元寸法に掛ける倍率。0以下なら(0,0)、既定は1。追加の有限性検証は行わない",
-H1,warn,Source/Framework/3D/CPP/BasicColorPipeline.cpp,63,BasicColorPipeline::IsValid,
 C2,warn,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,188,case TextureType::Floor:,
 C2,warn,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,190,case TextureType::Wall:,
 C2,warn,Source/Framework/3D/CPP/BasicMeshRenderer.cpp,192,case TextureType::Object:,
@@ -48,11 +47,6 @@ C1,error,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,210,if(size.x <= 0.0f 
 C1,error,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,223,if(radius <= 0.0f || height <= 0.0f)return mesh;,
 N8,warn,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,33,uvScale,
 N8,warn,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,207,uvRepeat,PrimitiveMeshFactory::CreatePlane
-C1,error,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,70,if(FAILED(shader_result)){,
-C1,error,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,86,"if(!ShaderBinaryLoader::Load(source.path,binary))return fals",
-C1,error,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,90,if(FAILED(shader_result)){,
-C1,error,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,274,"if(!CreateVertexShader(device,SHADER_SOURCE{ns_LIT_VERTEX_SH",
-H1,warn,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,161,ShadowLitPipeline::IsValid,
 C1,error,Source/Framework/3D/CPP/ShadowModel.cpp,30,if(material.diffuseImageData.empty())continue;,
 C1,error,Source/Framework/3D/CPP/ShadowModel.cpp,47,if(low < limitLow)return limitLow - low;,
 C1,error,Source/Framework/3D/CPP/ShadowModel.cpp,48,if(high > limitHigh)return limitHigh - high;,
@@ -194,7 +188,6 @@ I1,error,Source/Framework/3D/CPP/StaticModelLoader.cpp,18,windows.h,順位2が�
 T7,error,Source/Framework/3D/CPP/StaticModelLoader.cpp,6,画像のファイルを探す補助関数は、SkinnedModelLoader.cppと同じ作りになり、重複と,
 T5,warn,Source/Framework/3D/CPP/StaticModelLoader.cpp,7,理由は、SkinnedModelLoader.cppが500行の上限に近く、共通化のために、既存の読,
 T6,warn,Source/Framework/3D/CPP/StaticModelLoader.cpp,7,理由は、SkinnedModelLoader.cppが500行の上限に近く、共通化のために、既存の読,
-N8,warn,Source/Framework/3D/H/BasicColorPipeline.h,31,uvTiling,
 T2,error,Source/Framework/3D/H/BasicMeshRenderer.h,24,画像選択。公開名TextureType・列挙子・列挙順は、呼出側との互換性のため命名例外として維持す,
 T3,warn,Source/Framework/3D/H/BasicMeshRenderer.h,61,必須Resource・Context・Index数がなければ何もしない。追加の行列や有限値検証は行わ,
 N1,error,Source/Framework/3D/H/BasicMeshRenderer.h,26,TextureType,
@@ -202,7 +195,6 @@ N2,error,Source/Framework/3D/H/BasicMeshRenderer.h,26,Floor,TextureType
 N2,error,Source/Framework/3D/H/BasicMeshRenderer.h,26,Wall,TextureType
 N2,error,Source/Framework/3D/H/BasicMeshRenderer.h,26,Object,TextureType
 N2,error,Source/Framework/3D/H/BasicMeshRenderer.h,26,Color,TextureType
-N8,warn,Source/Framework/3D/H/ShadowLitPipeline.h,38,uvTiling,
 T8,warn,Source/Framework/3D/H/ShadowModel.h,59,モデルの空間での、最も高い（Yが最大の）頂点の位置を返す。デスクライトの頭の位置を推定する起点に使う,
 N8,warn,Source/Framework/3D/H/SkinnedModelData.h,34,uv,
 I1,error,Source/Framework/3D/H/SkinnedModelRenderer.h,12,vector,順位3が、順位4の後にある
@@ -269,7 +261,6 @@ T3,warn,Source/Framework/DirectX/CPP/MeshBuffers.cpp,4,既存のBuffer記述（B
 T2,error,Source/Framework/DirectX/CPP/ShaderBinaryLoader.cpp,27,終端NULLに達するまで1文字ずつ進める。マルチバイト列のデコードではなく、既存の単純キャストを維持,
 C1,error,Source/Framework/DirectX/CPP/ShadowLight.cpp,36,"if(length <= ns_MIN_DIRECTION_LENGTH)return XMFLOAT3{0.0f,-1",
 T4,error,Source/Framework/DirectX/H/GraphicsConstants.h,59,環境光の強さの既存パラメーター。既定0.1を維持する。具体値の採用経緯や適用式は断定しない。,
-N8,warn,Source/Framework/DirectX/H/GraphicsConstants.h,40,uvTiling,
 C1,error,Source/Framework/DirectX/H/GraphicsSystem.h,70,if(m_context.Get() == nullptr || m_depthStencilView.Get() ==,
 H2,warn,Source/Framework/DirectX/H/GraphicsSystem.h,69,ClearDepth,
 I1,error,Source/Framework/DirectX/H/MeshBuffers.h,11,cstddef,順位3が、順位4の後にある
@@ -720,9 +711,9 @@ U1,warn,Source/Framework/2D/CPP/HudRenderer.cpp,205,HUDRenderer::DrawLowHealthWa
 U1,warn,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,179,PrimitiveMeshFactory::CreateBox,全体の出現数 2
 U1,warn,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,207,PrimitiveMeshFactory::CreatePlane,全体の出現数 2
 U1,warn,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,220,PrimitiveMeshFactory::CreateCylinder,全体の出現数 2
-U1,warn,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,169,ShadowLitPipeline::BeginDepthPass,全体の出現数 2
-U1,warn,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,191,ShadowLitPipeline::BeginLitPass,全体の出現数 2
-U1,warn,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,228,ShadowLitPipeline::BindShadowMaps,全体の出現数 2
+U1,warn,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,153,ShadowLitPipeline::BeginDepthPass,全体の出現数 2
+U1,warn,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,175,ShadowLitPipeline::BeginLitPass,全体の出現数 2
+U1,warn,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,212,ShadowLitPipeline::BindShadowMaps,全体の出現数 2
 U1,warn,Source/Framework/3D/CPP/ShadowModel.cpp,160,ShadowModel::CalculateFootprintShift,全体の出現数 2
 U1,warn,Source/Framework/3D/H/ShadowModel.h,56,GetBoundsMin,全体の出現数 1
 U1,warn,Source/Framework/3D/H/ShadowModel.h,58,GetBoundsMax,全体の出現数 1

@@ -13,7 +13,7 @@
 | 関数の引数の数 | 4個 | 0 | 0 |
 | クラスの行数・メンバー数 | 400行・15個 | 0 | 1 |
 | ファイルの物理行数 | 500行 | 0 | 0 |
-| 重複（同じ並び） | 10行以上 | 7 | 1 |
+| 重複（同じ並び） | 10行以上 | 6 | 1 |
 
 
 「解消が必要」は、例外のパス以外の超過。以下の2〜7章は、「解消が必要」の項目だけを載せる。例外は、9章に載せる。
@@ -52,7 +52,6 @@
 | 14 | Source/Scene/ResultScene/H/ResultScene.h:20<br>Source/Scene/TitleScene/H/TitleScene.h:20 |
 | 13 | Source/Scene/GameScene/H/GameScene.h:18<br>Source/Scene/ResultScene/H/ResultScene.h:11<br>Source/Scene/TitleScene/H/TitleScene.h:11 |
 | 12 | Source/Framework/3D/CPP/SkinnedAnimationLoader.cpp:32<br>Source/Framework/3D/CPP/SkinnedModelLoader.cpp:45<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:48 |
-| 10 | Source/Framework/3D/CPP/BasicColorPipeline.cpp:40<br>Source/Framework/3D/CPP/ShadowLitPipeline.cpp:138 |
 | 10 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp:430<br>Source/Framework/3D/CPP/StaticModelLoader.cpp:243 |
 
 
@@ -86,13 +85,13 @@
 | F2 | error | 1行が180文字を超える | 規約02の2節 | 0 | - |
 | F3 | error | 関数の中に、連続した空行（2行以上）がある | 規約02の7節 | 0 | - |
 | B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 78 | - |
-| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 267 | - |
+| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 263 | - |
 | C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 16 | - |
 | I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 6 | - |
 | I2 | error | includeグループの見出しコメントがない | 規約02の3節 | 0 | - |
 | I3 | error | C++標準・Windows Headerの、用途コメントがない | 規約02の3節・9節 | 9 | - |
 | I4 | warn | 対応Header以外の、相対パスのinclude | 規約02の3節 | 2 | - |
-| H1 | warn | Getter・Setterに近い1文の関数を、cppに定義している | 規約02の8節 | 8 | - |
+| H1 | warn | Getter・Setterに近い1文の関数を、cppに定義している | 規約02の8節 | 6 | - |
 | H2 | warn | Header内の関数に、制御構造または複数文がある | 規約02の8節 | 59 | - |
 | T1 | error | 暫定のコメント（仮値・調整する値・調整対象など） | 規約02の9節（2026-12-04に検査語を拡張） | 70 | - |
 | T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 41 | - |
@@ -109,7 +108,7 @@
 | N5 | error | 関数・メソッド名が、アッパーキャメルケースでない | 規約03の2節 | 0 | - |
 | N6 | error | 名前付きnamespaceが、アッパースネークケースでない | 規約03の2節 | 1 | - |
 | N7 | error | namespace内の定数に、ns_ がない（または形が違う） | 規約03の2節 | 5 | - |
-| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 59 | - |
+| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 56 | - |
 | N9 | warn | 関数の引数名が、ローワーキャメルケースでない | 規約03の2節 | 0 | - |
 | U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 67 | - |
 | D1 | error | 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く） | 06の依存関係 | 1 | - |
@@ -134,7 +133,7 @@
 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp | 77 | for(unsigned int child_index = 0; child_index < node.mNumChi |  |
 | Source/Framework/3D/CPP/SkinnedModelLoader.cpp | 85 | for(std::size_t node_index = 0; node_index < nodes.size(); + |  |
 
-### C1 条件・繰り返しの直前に、コメントがない（267件）
+### C1 条件・繰り返しの直前に、コメントがない（263件）
 
 上位のファイル: `Source/Framework/3D/CPP/SkinnedModelLoader.cpp` 29件、`Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp` 25件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 23件、`Source/Scene/Common/Shop/H/ShopController.h` 22件、`Source/Framework/3D/CPP/StaticModelLoader.cpp` 20件
 
@@ -210,15 +209,13 @@
 | Source/Framework/Etc/CPP/GameTimer.cpp | 10 | ../H/AppConfig.h |  |
 | Source/Scene/Common/Core/H/SceneManager.h | 13 | IScene.h |  |
 
-### H1 Getter・Setterに近い1文の関数を、cppに定義している（8件）
+### H1 Getter・Setterに近い1文の関数を、cppに定義している（6件）
 
-上位のファイル: `Source/Scene/Common/Stage/CPP/RoomController.cpp` 3件、`Source/Debug/CPP/ShadowDepthViewer.cpp` 1件、`Source/Framework/3D/CPP/BasicColorPipeline.cpp` 1件、`Source/Framework/3D/CPP/ShadowLitPipeline.cpp` 1件、`Source/Scene/Common/Camera/CPP/CameraFovController.cpp` 1件
+上位のファイル: `Source/Scene/Common/Stage/CPP/RoomController.cpp` 3件、`Source/Debug/CPP/ShadowDepthViewer.cpp` 1件、`Source/Scene/Common/Camera/CPP/CameraFovController.cpp` 1件、`Source/Scene/Common/Stage/CPP/StageController.cpp` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
 | Source/Debug/CPP/ShadowDepthViewer.cpp | 61 | ShadowDepthViewer::IsValid |  |
-| Source/Framework/3D/CPP/BasicColorPipeline.cpp | 63 | BasicColorPipeline::IsValid |  |
-| Source/Framework/3D/CPP/ShadowLitPipeline.cpp | 161 | ShadowLitPipeline::IsValid |  |
 | Source/Scene/Common/Camera/CPP/CameraFovController.cpp | 29 | CameraFovController::Reset |  |
 | Source/Scene/Common/Stage/CPP/RoomController.cpp | 63 | RoomController::GetRoomNumber |  |
 | Source/Scene/Common/Stage/CPP/RoomController.cpp | 69 | RoomController::GetWaveNumber |  |
@@ -429,7 +426,7 @@
 | Source/Framework/Etc/H/AppConfig.h | 25 | WINDOW_TITLE | Config |
 | Source/Framework/Etc/H/AppConfig.h | 32 | MAX_DELTA_TIME | Config |
 
-### N8 略語（規約03の3節の一覧）が、大文字で維持されていない（59件）
+### N8 略語（規約03の3節の一覧）が、大文字で維持されていない（56件）
 
 上位のファイル: `Source/Framework/Audio/CPP/AudioSystem.cpp` 12件、`Source/Framework/Audio/H/AudioSystem.h` 12件、`Source/Framework/Collision/CPP/CollisionMath.cpp` 4件、`Source/Scene/Common/Camera/H/CameraFovController.h` 3件、`Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp` 2件
 
@@ -441,12 +438,12 @@
 | Source/Debug/H/GameDebugUi.h | 87 | GameDebugUi |  |
 | Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp | 33 | uvScale |  |
 | Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp | 207 | uvRepeat | PrimitiveMeshFactory::CreatePlane |
-| Source/Framework/3D/H/BasicColorPipeline.h | 31 | uvTiling |  |
-| Source/Framework/3D/H/ShadowLitPipeline.h | 38 | uvTiling |  |
 | Source/Framework/3D/H/SkinnedModelData.h | 34 | uv |  |
 | Source/Framework/3D/H/StaticMeshData.h | 21 | uv |  |
 | Source/Framework/Audio/CPP/AudioSystem.cpp | 217 | PlayTitleBgm |  |
 | Source/Framework/Audio/CPP/AudioSystem.cpp | 233 | PlayShopBgm |  |
+| Source/Framework/Audio/CPP/AudioSystem.cpp | 249 | PlayGameBgm |  |
+| Source/Framework/Audio/CPP/AudioSystem.cpp | 265 | PlayResultBgm |  |
 
 ### U1 使用箇所のない可能性（要確認。全検索で確かめる）（67件）
 

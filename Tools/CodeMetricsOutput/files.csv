@@ -22,10 +22,10 @@ Source/Framework/2D/H/HUDRect.h,29,11,0
 Source/Framework/2D/H/HUDRenderer.h,115,34,0
 Source/Framework/2D/H/HUDSpriteRenderer.h,100,24,0
 Source/Framework/2D/H/HUDTextRenderer.h,71,15,0
-Source/Framework/3D/CPP/BasicColorPipeline.cpp,201,116,0
+Source/Framework/3D/CPP/BasicColorPipeline.cpp,179,97,0
 Source/Framework/3D/CPP/BasicMeshRenderer.cpp,224,123,0
 Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,231,143,0
-Source/Framework/3D/CPP/ShadowLitPipeline.cpp,305,174,0
+Source/Framework/3D/CPP/ShadowLitPipeline.cpp,286,155,0
 Source/Framework/3D/CPP/ShadowModel.cpp,194,120,0
 Source/Framework/3D/CPP/ShadowModelRenderer.cpp,95,48,0
 Source/Framework/3D/CPP/SkinnedAnimationLoader.cpp,174,112,0
@@ -33,11 +33,11 @@ Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,325,219,0
 Source/Framework/3D/CPP/SkinnedModelLoader.cpp,474,306,0
 Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,311,204,0
 Source/Framework/3D/CPP/StaticModelLoader.cpp,286,174,0
-Source/Framework/3D/H/BasicColorPipeline.h,95,30,0
+Source/Framework/3D/H/BasicColorPipeline.h,98,33,0
 Source/Framework/3D/H/BasicMeshRenderer.h,110,35,0
 Source/Framework/3D/H/CameraMatrices.h,16,5,0
 Source/Framework/3D/H/PrimitiveMeshFactory.h,33,9,0
-Source/Framework/3D/H/ShadowLitPipeline.h,126,40,0
+Source/Framework/3D/H/ShadowLitPipeline.h,130,44,0
 Source/Framework/3D/H/ShadowModel.h,96,27,0
 Source/Framework/3D/H/ShadowModelRenderer.h,58,14,0
 Source/Framework/3D/H/SkinnedAnimationData.h,54,23,0
