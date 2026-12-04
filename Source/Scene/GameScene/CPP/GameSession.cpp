@@ -204,7 +204,7 @@ void GameSession::Draw()
 
   // 3D・画像のHUDの順に描画する。
   m_renderer.DrawWorld(m_graphicsSystem,view_matrix,projection_matrix);
-  DrawHud();
+  DrawHUD();
 
 #ifdef _DEBUG // Debug構成だけで出す、デバッグUI。
   // 最後に、デバッグUIを描画する。デバッグUIはゲームの状態を変更しない。
@@ -488,8 +488,8 @@ void GameSession::UpdateExitPass()
 
 //========= 描画の補助関数=========
 // 現在の値を集めて、画像のHUDの描画をGameRendererへ求める。
-void GameSession::DrawHud()
+void GameSession::DrawHUD()
 {
   // 現在の値をHUDの状態にまとめ、描画をGameRendererへ求める。状態の組立は、HUD_STATE_BUILDERが行う。
-  m_renderer.DrawHud(m_graphicsSystem,HUD_STATE_BUILDER::Build(m_player,m_economy,m_shopFlow));
+  m_renderer.DrawHUD(m_graphicsSystem,HUD_STATE_BUILDER::Build(m_player,m_economy,m_shopFlow));
 }

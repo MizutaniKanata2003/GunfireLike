@@ -83,7 +83,7 @@ namespace
 
 //========= 初期化・描画関数=========
 // 画像用・文字用のRendererを初期化し、表の画像を全て読み込む。
-bool GameHud::Initialize(GraphicsSystem& graphicsSystem)
+bool GameHUD::Initialize(GraphicsSystem& graphicsSystem)
 {
   // 旧Resourceを先に解放する。以後の失敗でも旧状態へは復帰しない。
   Uninit();
@@ -120,14 +120,14 @@ bool GameHud::Initialize(GraphicsSystem& graphicsSystem)
 }
 
 // 画像を描いてから、文字を描く。画像と文字でBatchの状態が異なるため、この順に分ける。
-void GameHud::Draw(GraphicsSystem& graphicsSystem,const GAME_HUD_STATE& state)
+void GameHUD::Draw(GraphicsSystem& graphicsSystem,const GAME_HUD_STATE& state)
 {
   // 画像を、描く順に描く。
   DrawSprites(graphicsSystem,state);
 
   // 文字を描く。HUDの文字を先に、報酬選択中とショップが開いている間は、その文字を、最後に重ねて描く。
   m_textRenderer.Begin();
-  DrawHudTexts(state);
+  DrawHUDTexts(state);
 
   // 報酬選択中だけ、報酬選択の文字を描く。
   if(state.reward.isSelecting){
@@ -142,7 +142,7 @@ void GameHud::Draw(GraphicsSystem& graphicsSystem,const GAME_HUD_STATE& state)
 }
 
 // 画像用・文字用のRendererを解放する。
-void GameHud::Uninit()
+void GameHUD::Uninit()
 {
   // 文字用・画像用のRendererを解放する。画像の識別値は、画像用Rendererの解放で無効になるため、0へ戻す。
   m_textRenderer.Uninit();
@@ -165,7 +165,7 @@ void GameHud::Uninit()
 
 //========= 画像の描画関数=========
 // 画像を、暗幕・HUDの画像・報酬のカード・ショップの画像の順に描く。
-void GameHud::DrawSprites(GraphicsSystem& graphicsSystem,const GAME_HUD_STATE& state)
+void GameHUD::DrawSprites(GraphicsSystem& graphicsSystem,const GAME_HUD_STATE& state)
 {
   // 報酬選択中とショップが開いている間は、画面全体を暗くする背景を最初に描き、他のHUDとカード・パネルがその上に重なるようにする。
   if(state.reward.isSelecting || state.shop.isOpen)m_screenEffect.DrawBackdrop(graphicsSystem);
@@ -181,7 +181,7 @@ void GameHud::DrawSprites(GraphicsSystem& graphicsSystem,const GAME_HUD_STATE& s
 }
 
 // 速度線・低HP警告・照準・HPバー・弾薬の枠・通貨のアイコンを描く。
-void GameHud::DrawStatusSprites(GraphicsSystem& graphicsSystem,const GAME_HUD_STATE& state)
+void GameHUD::DrawStatusSprites(GraphicsSystem& graphicsSystem,const GAME_HUD_STATE& state)
 {
   // 最大HPが正の場合だけ、HPの割合を0〜1で求める。0以下なら割合を0とし、HPに関する表示を省く。
   const bool has_health = state.vitals.maxHP > 0.0f;
@@ -213,7 +213,7 @@ void GameHud::DrawStatusSprites(GraphicsSystem& graphicsSystem,const GAME_HUD_ST
 }
 
 // 照準を、配置表の中心を保ったまま、構え中は小さく描く。
-void GameHud::DrawCrosshair(GraphicsSystem& graphicsSystem,bool isAiming)
+void GameHUD::DrawCrosshair(GraphicsSystem& graphicsSystem,bool isAiming)
 {
   // 中心 = 左上 + 大きさ/2、描く左上 = 中心 - 描く大きさ/2。構え中は大きさだけを縮め、中心の位置を保つ。
   const float crosshair_scale = isAiming ? ns_AIM_CROSSHAIR_SCALE : 1.0f;
@@ -225,12 +225,12 @@ void GameHud::DrawCrosshair(GraphicsSystem& graphicsSystem,bool isAiming)
 }
 
 // 報酬のカードの枠を、カードの数だけ描く。
-void GameHud::DrawRewardCards(GraphicsSystem& graphicsSystem,int hoveredIndex)
+void GameHUD::DrawRewardCards(GraphicsSystem& graphicsSystem,int hoveredIndex)
 {
   // 全てのカードを左から順に描く。カーソルが乗っているカードだけ、ホバー用の画像にする。
   const HUD_SPRITE_APPEARANCE white_appearance{GAME_HUD_STYLE::ns_WHITE,1.0f};
   for(int card_index = 0; card_index < REWARD_LAYOUT::ns_CARD_COUNT; ++card_index){
-    const HudTextureHandle card_texture = (card_index == hoveredIndex) ? m_rewardCardHoverTexture : m_rewardCardTexture;
+    const HUDTextureHandle card_texture = (card_index == hoveredIndex) ? m_rewardCardHoverTexture : m_rewardCardTexture;
     const HUD_RECT card_rect = HUD_RECT::FromPositionAndSize(REWARD_LAYOUT::ns_CARD_POSITIONS[card_index],REWARD_LAYOUT::ns_CARD_SIZE);
     m_spriteRenderer.DrawSprite(graphicsSystem,card_texture,card_rect,white_appearance);
   }
@@ -238,7 +238,7 @@ void GameHud::DrawRewardCards(GraphicsSystem& graphicsSystem,int hoveredIndex)
 
 //========= 文字の描画関数=========
 // 文字の大きさを測り、高さの目標と領域の幅から拡大率を決めて、領域の中央へ描く。
-void GameHud::DrawFittedText(const std::wstring& text,const HUD_TEXT_AREA& area,const XMVECTORF32& color)
+void GameHUD::DrawFittedText(const std::wstring& text,const HUD_TEXT_AREA& area,const XMVECTORF32& color)
 {
   // 文字を拡大率1で測った幅と高さ。Font未生成や空文字列では0になる。改行を含む文字列は、全行を合わせた大きさになる。
   const XMFLOAT2 base_size = m_textRenderer.MeasureText(text,1.0f);
@@ -257,7 +257,7 @@ void GameHud::DrawFittedText(const std::wstring& text,const HUD_TEXT_AREA& area,
 }
 
 // 弾薬・回復アイテム数・通貨・リロード表示の文字を描く。
-void GameHud::DrawHudTexts(const GAME_HUD_STATE& state)
+void GameHUD::DrawHUDTexts(const GAME_HUD_STATE& state)
 {
   // 装填弾数と予備弾薬を「装填 / 予備」の形で、弾薬の枠の右側へ描く。数字の領域は、枠の左側の弾のアイコンを避けて、右へ余白を残す。
   const HUD_TEXT_AREA ammo_area{XMFLOAT2{HUD_LAYOUT::ns_AMMO_FRAME.position.x + ns_AMMO_TEXT_AREA_LEFT,HUD_LAYOUT::ns_AMMO_FRAME.position.y},
@@ -286,7 +286,7 @@ void GameHud::DrawHudTexts(const GAME_HUD_STATE& state)
 }
 
 // 報酬選択の文字を描く。
-void GameHud::DrawRewardTexts(const HUD_REWARD_STATE& reward)
+void GameHUD::DrawRewardTexts(const HUD_REWARD_STATE& reward)
 {
   // 画面の見出しと、操作の案内を描く。
   DrawFittedText(L"REWARD",ns_REWARD_TITLE_AREA,GAME_HUD_STYLE::ns_TITLE_TEXT_COLOR);

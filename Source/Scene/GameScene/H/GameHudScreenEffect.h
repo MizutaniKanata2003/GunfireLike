@@ -15,14 +15,14 @@
 class GraphicsSystem;
 
 // 画面全体に重ねる画像を担当するクラス。
-class GameHudScreenEffect final
+class GameHUDScreenEffect final
 {
 public:
   //========= 初期化・終了関数=========
   // 画像用Rendererを借用し、画面全体の画像を全て読み込む。画像の読込に失敗したもの（識別値が0）は、描かない。
   // graphicsSystem: 画像の生成に使う描画基盤。
   // spriteRenderer: 借用する画像用Renderer。Initialize済みであること。このGameHudScreenEffectより長く生存させる。COMの初期化は、呼出側が済ませておくこと。
-  void Initialize(GraphicsSystem& graphicsSystem,HudSpriteRenderer& spriteRenderer);
+  void Initialize(GraphicsSystem& graphicsSystem,HUDSpriteRenderer& spriteRenderer);
   // 借用した参照と、画像の識別値と、速度線・フラッシュの状態を手放す。画像そのものは、画像用Rendererの解放で無効になる。未初期化・終了済みでも呼出可能。
   void Uninit();
 
@@ -56,17 +56,17 @@ private:
 
   //========= 参照先=========
   // 画像の読込と描画に使う画像用Renderer。非所有で、GameHudが所有する。未登録はnullptr。
-  HudSpriteRenderer* m_spriteRenderer{};
+  HUDSpriteRenderer* m_spriteRenderer{};
 
   //========= 読み込んだ画像=========
   // 報酬選択とショップの背景（暗幕）の画像。
-  HudTextureHandle m_backdropTexture{};
+  HUDTextureHandle m_backdropTexture{};
   // 低HP警告の画像。
-  HudTextureHandle m_lowHpWarningTexture{};
+  HUDTextureHandle m_lowHpWarningTexture{};
   // スライディングの速度線の画像。
-  HudTextureHandle m_slideLinesTexture{};
+  HUDTextureHandle m_slideLinesTexture{};
   // 被弾の赤いフラッシュの画像。
-  HudTextureHandle m_hitFlashTexture{};
+  HUDTextureHandle m_hitFlashTexture{};
 
   //========= 時間と濃さ=========
   // 前回、時間を測った時刻。前回からの実時間を求めるために使う。

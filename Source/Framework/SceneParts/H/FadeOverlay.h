@@ -59,9 +59,9 @@ private:
 
   //========= 描画Resource=========
   // 黒い画像を貼る矩形を描画するRendererを所有する。Initializeで生成し、Uninitで解放する。
-  HudSpriteRenderer m_spriteRenderer{};
+  HUDSpriteRenderer m_spriteRenderer{};
   // 黒い画像の識別値。0は未読込または読込失敗で、Drawは何も描かない。
-  HudTextureHandle m_fadeTexture{};
+  HUDTextureHandle m_fadeTexture{};
 
   //========= フェード進行状態=========
   // 黒い画像の不透明度。構築時0は透明、1は黒い終端。描画順による表示条件は別に存在する。

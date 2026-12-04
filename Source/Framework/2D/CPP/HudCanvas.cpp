@@ -8,7 +8,7 @@
 
 //========= 生成関数=========
 // Render Target寸法から、変換に使う倍率とOffsetを一度計算する。
-HudCanvas::HudCanvas(unsigned int renderWidth,unsigned int renderHeight)
+HUDCanvas::HUDCanvas(unsigned int renderWidth,unsigned int renderHeight)
 {
   // 片方でも0なら比率計算へ進まず、メンバー初期値の倍率0・Offset(0,0)を維持する。
   if(renderWidth == 0 || renderHeight == 0)return;
@@ -36,7 +36,7 @@ HudCanvas::HudCanvas(unsigned int renderWidth,unsigned int renderHeight)
 
 //========= 座標変換関数=========
 // Canvas位置を描画先のpixel位置へ変換する。
-XMFLOAT2 HudCanvas::ToScreenPosition(const XMFLOAT2& virtualPosition) const
+XMFLOAT2 HUDCanvas::ToScreenPosition(const XMFLOAT2& virtualPosition) const
 {
   // 各座標へ倍率を掛け、その後に中央寄せOffsetを加える。原点は配置後Canvasの左上へ移る。
   // 範囲外の入力も計算する。倍率0時は有限の通常入力で(0,0)となるが、NaN等を0へ置換する安全策はない。
@@ -44,14 +44,14 @@ XMFLOAT2 HudCanvas::ToScreenPosition(const XMFLOAT2& virtualPosition) const
 }
 
 // Canvas寸法を描画先のpixel寸法へ変換する。
-XMFLOAT2 HudCanvas::ToScreenSize(const XMFLOAT2& virtualSize) const
+XMFLOAT2 HUDCanvas::ToScreenSize(const XMFLOAT2& virtualSize) const
 {
   // 長さには原点移動が影響しないため、位置用Offsetを加えず幅・高さへ同じ倍率だけを適用する。
   return XMFLOAT2{virtualSize.x * m_scale,virtualSize.y * m_scale};
 }
 
 // 基準の文字倍率を現在の描画先に対応する倍率へ変換する。
-float HudCanvas::ToScreenScale(float virtualScale) const
+float HUDCanvas::ToScreenScale(float virtualScale) const
 {
   // 基準倍率とCanvasの共通倍率を乗算する。中央寄せ位置やFontの元サイズを加算する処理は行わない。
   return virtualScale * m_scale;

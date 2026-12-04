@@ -22,7 +22,7 @@ namespace
 
 //========= 初期化・読込関数=========
 // 単位Quad、BasicColorPipeline、Samplerを生成する。
-bool HudSpriteRenderer::Initialize(GraphicsSystem& graphicsSystem)
+bool HUDSpriteRenderer::Initialize(GraphicsSystem& graphicsSystem)
 {
   // 旧所有参照を先に解放する。以後の生成失敗でも旧描画状態へは復帰しない。
   Uninit();
@@ -45,7 +45,7 @@ bool HudSpriteRenderer::Initialize(GraphicsSystem& graphicsSystem)
 }
 
 // 画像を読み込み、SRVを保持して識別値を返す。
-HudTextureHandle HudSpriteRenderer::LoadTexture(GraphicsSystem& graphicsSystem,std::wstring_view filePath)
+HUDTextureHandle HUDSpriteRenderer::LoadTexture(GraphicsSystem& graphicsSystem,std::wstring_view filePath)
 {
   // 初期化前（Index数が0）なら、描画できないため読み込まず無効値を返す。
   if(m_indexCount == 0)return 0;
@@ -62,12 +62,12 @@ HudTextureHandle HudSpriteRenderer::LoadTexture(GraphicsSystem& graphicsSystem,s
 
   // 成功したSRVを末尾へ保持し、その位置+1を識別値として返す。0を無効値として使うため、1から始める。
   m_textures.push_back(texture_view);
-  return static_cast<HudTextureHandle>(m_textures.size());
+  return static_cast<HUDTextureHandle>(m_textures.size());
 }
 
 //========= 描画関数=========
 // Canvas座標をpixel座標の矩形へ変換し、画像を貼った単位Quadを描画する。
-void HudSpriteRenderer::DrawSprite(GraphicsSystem& graphicsSystem,HudTextureHandle texture,const HUD_RECT& rectangle,const HUD_SPRITE_APPEARANCE& appearance)
+void HUDSpriteRenderer::DrawSprite(GraphicsSystem& graphicsSystem,HUDTextureHandle texture,const HUD_RECT& rectangle,const HUD_SPRITE_APPEARANCE& appearance)
 {
   // 描く大きさが0以下、または表示割合が0以下なら、何も描かない。識別値が無効値、または範囲外でも、描く画像がないため何も描かない。
   const float visible_width_ratio = appearance.visibleWidthRatio;
@@ -85,7 +85,7 @@ void HudSpriteRenderer::DrawSprite(GraphicsSystem& graphicsSystem,HudTextureHand
   if(context == nullptr || render_width == 0 || render_height == 0)return;
 
   // Canvas座標の位置と大きさを、描画先のpixel座標へ変換する。位置には倍率と中央寄せのOffset、大きさには倍率だけを適用する。
-  const HudCanvas canvas{render_width,render_height};
+  const HUDCanvas canvas{render_width,render_height};
   const XMFLOAT2 screen_position = canvas.ToScreenPosition(XMFLOAT2{rectangle.x,rectangle.y});
   const XMFLOAT2 screen_size = canvas.ToScreenSize(XMFLOAT2{rectangle.width,rectangle.height});
 
@@ -118,7 +118,7 @@ void HudSpriteRenderer::DrawSprite(GraphicsSystem& graphicsSystem,HudTextureHand
 
 //========= 終了関数=========
 // 画像・Buffer・BasicColorPipeline・Samplerの所有参照を解放する。
-void HudSpriteRenderer::Uninit()
+void HUDSpriteRenderer::Uninit()
 {
   // 読み込んだ画像のSRVを全て解放し、識別値を全て無効にする。
   m_textures.clear();
@@ -135,7 +135,7 @@ void HudSpriteRenderer::Uninit()
 
 //========= 生成・描画の補助関数=========
 // 固定4頂点のVertex Bufferと、6要素のIndex Bufferを、この順に生成する。
-bool HudSpriteRenderer::CreateQuadBuffers(ID3D11Device* device)
+bool HUDSpriteRenderer::CreateQuadBuffers(ID3D11Device* device)
 {
   // 左上から順に固定4頂点を作る。位置は0〜1の単位Quadで、UVも同じ値。大きさと位置はWorld行列が与える。
   const std::array<BASIC_COLOR_VERTEX,4> vertices
@@ -159,7 +159,7 @@ bool HudSpriteRenderer::CreateQuadBuffers(ID3D11Device* device)
 }
 
 // 単位Quadと、画像・Samplerを接続して描画する。
-void HudSpriteRenderer::BindAndDraw(ID3D11DeviceContext* context,ID3D11ShaderResourceView* texture) const
+void HUDSpriteRenderer::BindAndDraw(ID3D11DeviceContext* context,ID3D11ShaderResourceView* texture) const
 {
   // Input Assemblerへ設定する頂点Buffer情報と、Shaderへ設定する画像・Samplerをまとめる。
   const UINT vertex_stride = sizeof(BASIC_COLOR_VERTEX);

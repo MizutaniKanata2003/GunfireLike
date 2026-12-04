@@ -97,14 +97,14 @@ void ButtonMenuView::Draw(GraphicsSystem& graphicsSystem)
   m_spriteRenderer.DrawSprite(graphicsSystem,m_backgroundTexture,HUD_RECT::FromPositionAndSize(m_config.background.position,m_config.background.size),
                               white_appearance);
   m_spriteRenderer.DrawSprite(graphicsSystem,m_logoTexture,HUD_RECT::FromPositionAndSize(m_config.logo.position,m_config.logo.size),white_appearance);
-  const HudTextureHandle button_texture = m_button.IsHovered() ? m_buttonHoverTexture : m_buttonTexture;
+  const HUDTextureHandle button_texture = m_button.IsHovered() ? m_buttonHoverTexture : m_buttonTexture;
   m_spriteRenderer.DrawSprite(graphicsSystem,button_texture,HUD_RECT::FromPositionAndSize(m_config.button.position,m_config.button.size),white_appearance);
 
   // 画像の後に、操作の案内を、一つの文字描画Batchとして描く。文字の幅を測って、基準Canvasの横方向の中央へ置く。左端 = (Canvasの幅 - 文字の幅) / 2。
   // MeasureTextはCanvas倍率を含まない基準Canvas上の寸法を返すため、基準Canvasの幅と同じ単位で計算できる。
   m_textRenderer.Begin();
   const XMFLOAT2 guide_size = m_textRenderer.MeasureText(m_config.guideText,ns_GUIDE_SCALE);
-  const XMFLOAT2 guide_position{(HudCanvas::VIRTUAL_WIDTH - guide_size.x) * 0.5f,ns_GUIDE_POSITION_Y};
+  const XMFLOAT2 guide_position{(HUDCanvas::VIRTUAL_WIDTH - guide_size.x) * 0.5f,ns_GUIDE_POSITION_Y};
   m_textRenderer.DrawText(m_config.guideText,guide_position,DirectX::Colors::White,ns_GUIDE_SCALE);
   m_textRenderer.End();
 

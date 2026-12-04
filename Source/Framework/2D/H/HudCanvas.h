@@ -8,7 +8,7 @@
 #include "Framework/Etc/H/MathTypes.h"
 
 // HUDの基準座標を、縦横比を保って実描画先のpixel座標へ変換する。
-class HudCanvas final
+class HUDCanvas final
 {
 public:
   //========= Canvas定数=========
@@ -24,7 +24,7 @@ public:
   // renderWidth: Render Target全体の幅。単位はpixel。Viewportの部分領域を別に指定する引数ではない。
   // renderHeight: Render Target全体の高さ。単位はpixel。
   // どちらかが0なら倍率0・Offset(0,0)のまま戻る。例外や成功フラグによる通知、代替サイズの選択は行わない。
-  HudCanvas(unsigned int renderWidth,unsigned int renderHeight);
+  HUDCanvas(unsigned int renderWidth,unsigned int renderHeight);
 
   //========= 座標変換関数=========
   // 基準位置へ倍率とOffsetを反映し、描画先pixel座標を値で返す。Clip座標への変換は行わない。

@@ -74,7 +74,7 @@ namespace
 
 //========= 初期化関数=========
 // Shader・Layout・単位Quad用Buffer・可変の定数Bufferを順に生成する。
-bool HudRenderer::Initialize(GraphicsSystem& graphicsSystem)
+bool HUDRenderer::Initialize(GraphicsSystem& graphicsSystem)
 {
   // Deviceを借用する。先頭でUninitしないため、再初期化前の解放は利用側の前提。
   ID3D11Device* device = graphicsSystem.GetDevice();
@@ -103,7 +103,7 @@ bool HudRenderer::Initialize(GraphicsSystem& graphicsSystem)
 
 //========= 描画関数=========
 // Canvas矩形を実描画先へ変換し、固定Quadへ適用して描画する。
-void HudRenderer::DrawQuad(GraphicsSystem& graphicsSystem,const HUD_RECT& rectangle,const XMFLOAT4& color)
+void HUDRenderer::DrawQuad(GraphicsSystem& graphicsSystem,const HUD_RECT& rectangle,const XMFLOAT4& color)
 {
   // 幅・高さが0以下なら描かない。HP0の現在値バーなどもこの条件で省略する。
   if(rectangle.width <= 0.0f || rectangle.height <= 0.0f)return;
@@ -118,7 +118,7 @@ void HudRenderer::DrawQuad(GraphicsSystem& graphicsSystem,const HUD_RECT& rectan
      !m_vertexBuffer || !m_indexBuffer || !m_HUDBuffer.IsValid())return;
 
   // 位置にはCanvas倍率と中央寄せOffset、サイズには倍率だけを適用する。結果は実pixel単位。
-  const HudCanvas HUD_canvas{render_width,render_height};
+  const HUDCanvas HUD_canvas{render_width,render_height};
   const XMFLOAT2 screen_position = HUD_canvas.ToScreenPosition(XMFLOAT2{rectangle.x,rectangle.y});
   const XMFLOAT2 screen_size = HUD_canvas.ToScreenSize(XMFLOAT2{rectangle.width,rectangle.height});
 
@@ -163,7 +163,7 @@ void HudRenderer::DrawQuad(GraphicsSystem& graphicsSystem,const HUD_RECT& rectan
 }
 
 // 基準画面中央へ横線と縦線を重ねる。
-void HudRenderer::DrawCrosshair(GraphicsSystem& graphicsSystem)
+void HUDRenderer::DrawCrosshair(GraphicsSystem& graphicsSystem)
 {
   // RGB1の白に前景Alphaを適用する。線の交点で2Quadが重なる既存構成を維持する。
   const XMFLOAT4 crosshair_color{1.0f,1.0f,1.0f,ns_HUD_FOREGROUND_ALPHA};
@@ -178,7 +178,7 @@ void HudRenderer::DrawCrosshair(GraphicsSystem& graphicsSystem)
 }
 
 // 背景と内側の現在値を順に描画する。
-void HudRenderer::DrawPlayerHealthBar(GraphicsSystem& graphicsSystem,float currentHP,float maxHP)
+void HUDRenderer::DrawPlayerHealthBar(GraphicsSystem& graphicsSystem,float currentHP,float maxHP)
 {
   // 最大HPが0以下なら除算も背景描画も行わない。追加のNaN等の検証はしない。
   if(maxHP <= 0.0f)return;
@@ -201,7 +201,7 @@ void HudRenderer::DrawPlayerHealthBar(GraphicsSystem& graphicsSystem,float curre
 }
 
 // 低HP時に基準Canvas四辺へ半透明の赤い枠を描く。
-void HudRenderer::DrawLowHealthWarning(GraphicsSystem& graphicsSystem,float currentHP,float maxHP)
+void HUDRenderer::DrawLowHealthWarning(GraphicsSystem& graphicsSystem,float currentHP,float maxHP)
 {
   // 最大HPが非正なら短絡評価で除算しない。比率が25%より大きい場合も描かず、HPバーと違い比率clampはしない。
   if(maxHP <= 0.0f || currentHP / maxHP > ns_LOW_HP_RATIO)return;
@@ -218,7 +218,7 @@ void HudRenderer::DrawLowHealthWarning(GraphicsSystem& graphicsSystem,float curr
 
 //========= 終了関数=========
 // メンバーの所有参照を解放し、描画数も初期状態へ戻す。
-void HudRenderer::Uninit()
+void HUDRenderer::Uninit()
 {
   // 定数→Index→頂点Bufferの所有参照を解放する。Contextが持つBind参照の解除やGPU完了待機は行わない。
   m_HUDBuffer.Uninit();
@@ -236,7 +236,7 @@ void HudRenderer::Uninit()
 
 //========= 生成の補助関数=========
 // VS・PSのCSOを読み、VS・PS・Input Layoutを、この順に生成する。
-bool HudRenderer::CreateShaders(ID3D11Device* device)
+bool HUDRenderer::CreateShaders(ID3D11Device* device)
 {
   // CSOの先頭とバイト長を生成APIへ渡せる連続領域に保持する。
   std::vector<char> vertex_shader_data{};
@@ -278,7 +278,7 @@ bool HudRenderer::CreateShaders(ID3D11Device* device)
 }
 
 // 固定4頂点のVertex Bufferと、6要素のIndex Bufferを、この順に生成する。
-bool HudRenderer::CreateQuadBuffers(ID3D11Device* device)
+bool HUDRenderer::CreateQuadBuffers(ID3D11Device* device)
 {
   // 左上から順に固定4頂点を作る。実pixel位置ではなく0〜1のQuadで、矩形の拡縮・移動はVSが行う。
   const std::array<VERTEX,4> vertices

@@ -71,7 +71,7 @@ public:
   //========= HUD=========
   // HUDへ渡す状態のうち、ショップと武器の所持に関する項目を書き込む。他の項目は変えない。
   // hudState: 書き込み先。
-  void FillHudState(GAME_HUD_STATE& hudState) const;
+  void FillHUDState(GAME_HUD_STATE& hudState) const;
 
   //========= Getter関数=========
   // ショップが開いているかを返す。開いている間は、時間とプレイヤーの操作が止まる。

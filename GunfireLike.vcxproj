@@ -217,8 +217,8 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClCompile Include="Source\Debug\CPP\GameDebugController.cpp" />
     <ClCompile Include="Source\Debug\CPP\GameDebugUi.cpp" />
     <ClCompile Include="Source\Debug\CPP\ShadowDepthViewer.cpp" />
-    <ClCompile Include="Source\Framework\2D\CPP\HudCanvas.cpp" />
-    <ClCompile Include="Source\Framework\2D\CPP\HudSpriteRenderer.cpp" />
+    <ClCompile Include="Source\Framework\2D\CPP\HUDCanvas.cpp" />
+    <ClCompile Include="Source\Framework\2D\CPP\HUDSpriteRenderer.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\BasicColorPipeline.cpp" />
     <ClCompile Include="Source\Debug\CPP\DebugLineRenderer.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\PrimitiveMeshFactory.cpp" />
@@ -251,8 +251,8 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClCompile Include="Source\Framework\Imgui\CPP\ImGuiManager.cpp" />
     <ClCompile Include="Source\Framework\Input\CPP\FpsCamera.cpp" />
     <ClCompile Include="Source\Framework\3D\CPP\BasicMeshRenderer.cpp" />
-    <ClCompile Include="Source\Framework\2D\CPP\HudRenderer.cpp" />
-    <ClCompile Include="Source\Framework\2D\CPP\HudTextRenderer.cpp" />
+    <ClCompile Include="Source\Framework\2D\CPP\HUDRenderer.cpp" />
+    <ClCompile Include="Source\Framework\2D\CPP\HUDTextRenderer.cpp" />
     <ClCompile Include="Source\Framework\SceneParts\CPP\LoadingScreen.cpp" />
     <ClCompile Include="Source\Scene\Common\Enemy\CPP\AreaTelegraph.cpp" />
     <ClCompile Include="Source\Scene\Common\Enemy\CPP\BossController.cpp" />
@@ -310,9 +310,9 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClInclude Include="Source\Debug\H\GameDebugController.h" />
     <ClInclude Include="Source\Debug\H\GameDebugUi.h" />
     <ClInclude Include="Source\Debug\H\ShadowDepthViewer.h" />
-    <ClInclude Include="Source\Framework\2D\H\HudCanvas.h" />
-    <ClInclude Include="Source\Framework\2D\H\HudRect.h" />
-    <ClInclude Include="Source\Framework\2D\H\HudSpriteRenderer.h" />
+    <ClInclude Include="Source\Framework\2D\H\HUDCanvas.h" />
+    <ClInclude Include="Source\Framework\2D\H\HUDRect.h" />
+    <ClInclude Include="Source\Framework\2D\H\HUDSpriteRenderer.h" />
     <ClInclude Include="Source\Framework\3D\H\BasicColorPipeline.h" />
     <ClInclude Include="Source\Debug\H\DebugLineRenderer.h" />
     <ClInclude Include="Source\Framework\3D\H\CameraMatrices.h" />
@@ -361,8 +361,8 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClInclude Include="Source\Framework\Input\H\FpsCamera.h" />
     <ClInclude Include="Source\Framework\Etc\H\GameObject.h" />
     <ClInclude Include="Source\Framework\3D\H\BasicMeshRenderer.h" />
-    <ClInclude Include="Source\Framework\2D\H\HudRenderer.h" />
-    <ClInclude Include="Source\Framework\2D\H\HudTextRenderer.h" />
+    <ClInclude Include="Source\Framework\2D\H\HUDRenderer.h" />
+    <ClInclude Include="Source\Framework\2D\H\HUDTextRenderer.h" />
     <ClInclude Include="Source\Framework\SceneParts\H\LoadingScreen.h" />
     <ClInclude Include="Source\Scene\Common\Combat\H\FlinchJudge.h" />
     <ClInclude Include="Source\Scene\Common\Enemy\H\AreaTelegraph.h" />

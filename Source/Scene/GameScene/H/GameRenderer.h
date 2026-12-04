@@ -66,7 +66,7 @@ public:
   // 3Dの上に、画像のHUDを描画する。この関数の中で、Render Passを画面UI用へ設定する。
   // graphicsSystem: 描画基盤。
   // hudState: 描画する値。参照は保持しない。
-  void DrawHud(GraphicsSystem& graphicsSystem,const GAME_HUD_STATE& hudState);
+  void DrawHUD(GraphicsSystem& graphicsSystem,const GAME_HUD_STATE& hudState);
 
   //========= Getter関数=========
 #ifdef _DEBUG // Debug構成だけで使う、Collisionの可視化。
@@ -100,7 +100,7 @@ private:
 
   //========= 所有Resource=========
   // 画像で描くHUD。
-  GameHud m_gameHud{};
+  GameHUD m_gameHUD{};
 #ifdef _DEBUG // Debug構成だけで使う、Collisionの可視化。
   // Collisionの可視化（Colliderの線・視線のRay・弾道）。F3で表示を切り替える。
   CollisionDebugView m_collisionDebugView{};

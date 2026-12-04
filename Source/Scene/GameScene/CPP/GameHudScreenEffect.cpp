@@ -35,7 +35,7 @@ namespace
 
 //========= 初期化・終了関数=========
 // 画像用Rendererを借用し、画面全体の画像を全て読み込む。
-void GameHudScreenEffect::Initialize(GraphicsSystem& graphicsSystem,HudSpriteRenderer& spriteRenderer)
+void GameHUDScreenEffect::Initialize(GraphicsSystem& graphicsSystem,HUDSpriteRenderer& spriteRenderer)
 {
   // 画像用Rendererを借用し、配置表の画像を順に読み込む。識別値が0（読込失敗）のものがあっても、全体の失敗にはせず、その画像だけを描かない。
   m_spriteRenderer = &spriteRenderer;
@@ -46,7 +46,7 @@ void GameHudScreenEffect::Initialize(GraphicsSystem& graphicsSystem,HudSpriteRen
 }
 
 // 借用した参照と、画像の識別値と、速度線・フラッシュの状態を手放す。
-void GameHudScreenEffect::Uninit()
+void GameHUDScreenEffect::Uninit()
 {
   // 画像の識別値は、画像用Rendererの解放で無効になるため、0へ戻す。画像用Rendererは、所有しないため、解放しない。
   m_spriteRenderer = nullptr;
@@ -65,7 +65,7 @@ void GameHudScreenEffect::Uninit()
 
 //========= 描画関数=========
 // 画面全体を暗くする背景を描く。
-void GameHudScreenEffect::DrawBackdrop(GraphicsSystem& graphicsSystem)
+void GameHUDScreenEffect::DrawBackdrop(GraphicsSystem& graphicsSystem)
 {
   // 画像用Rendererを借用していない場合は、描画しない。
   if(m_spriteRenderer == nullptr)return;
@@ -77,7 +77,7 @@ void GameHudScreenEffect::DrawBackdrop(GraphicsSystem& graphicsSystem)
 }
 
 // 速度線・被弾のフラッシュ・低HP警告を、この順に描く。
-void GameHudScreenEffect::DrawOverlays(GraphicsSystem& graphicsSystem,bool isSliding,bool isLowHealth,float currentHP)
+void GameHUDScreenEffect::DrawOverlays(GraphicsSystem& graphicsSystem,bool isSliding,bool isLowHealth,float currentHP)
 {
   // 画像用Rendererを借用していない場合は、描画しない。濃さも進めない。
   if(m_spriteRenderer == nullptr)return;
@@ -97,7 +97,7 @@ void GameHudScreenEffect::DrawOverlays(GraphicsSystem& graphicsSystem,bool isSli
 
 //========= 描画の補助関数=========
 // 前回の呼出しからの実時間を測る。
-float GameHudScreenEffect::MeasureDeltaSeconds()
+float GameHUDScreenEffect::MeasureDeltaSeconds()
 {
   // 初回は、前回の時刻がないため、0とする。長く止まった後は、上限までに抑える。
   const std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
@@ -111,7 +111,7 @@ float GameHudScreenEffect::MeasureDeltaSeconds()
 }
 
 // 速度線の濃さを進めて、見える間だけ描く。
-void GameHudScreenEffect::DrawSlideLines(GraphicsSystem& graphicsSystem,bool isSliding,float deltaSeconds)
+void GameHUDScreenEffect::DrawSlideLines(GraphicsSystem& graphicsSystem,bool isSliding,float deltaSeconds)
 {
   // スライディング中は、出る時間で上げ、そうでなければ、消える時間で下げる。割合は、0〜1へ制限する。
   const float change_per_second = isSliding ? 1.0f / ns_SLIDE_LINES_FADE_IN_SECONDS : -1.0f / ns_SLIDE_LINES_FADE_OUT_SECONDS;
@@ -127,7 +127,7 @@ void GameHudScreenEffect::DrawSlideLines(GraphicsSystem& graphicsSystem,bool isS
 }
 
 // HPが減ったらフラッシュを始め、濃さを下げて、見える間だけ描く。
-void GameHudScreenEffect::DrawHitFlash(GraphicsSystem& graphicsSystem,float currentHP,float deltaSeconds)
+void GameHUDScreenEffect::DrawHitFlash(GraphicsSystem& graphicsSystem,float currentHP,float deltaSeconds)
 {
   // 前回のHPがある場合だけ、減ったかを調べる。減った瞬間に、濃さを最大へ戻す。最初の呼出しと、回復・やり直し（HPが増える場合）では、始めない。
   if(m_hasPreviousHP && currentHP < m_previousHP - ns_HP_DECREASE_EPSILON){

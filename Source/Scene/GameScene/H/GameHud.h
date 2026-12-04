@@ -126,7 +126,7 @@ struct GAME_HUD_STATE
 };
 
 // 画像と文字でHUDを描画するクラス。
-class GameHud final
+class GameHUD final
 {
 public:
   //========= 初期化・描画関数=========
@@ -170,7 +170,7 @@ private:
   void DrawFittedText(const std::wstring& text,const HUD_TEXT_AREA& area,const XMVECTORF32& color);
   // 弾薬・回復アイテム数・通貨・リロード表示の文字を描く。Begin・Endの間に呼ぶ。
   // state: 描画する値。
-  void DrawHudTexts(const GAME_HUD_STATE& state);
+  void DrawHUDTexts(const GAME_HUD_STATE& state);
   // 報酬選択の文字（見出し・各カードの見出しと説明と取得数・操作の案内）を描く。Begin・Endの間に呼ぶ。
   // reward: 描画する報酬選択の値。
   void DrawRewardTexts(const HUD_REWARD_STATE& reward);
@@ -200,35 +200,35 @@ private:
 
   //========= 描画Renderer=========
   // 画像を矩形で描画するRenderer。
-  HudSpriteRenderer m_spriteRenderer{};
+  HUDSpriteRenderer m_spriteRenderer{};
   // 文字を描画するRenderer。
-  HudTextRenderer m_textRenderer{};
+  HUDTextRenderer m_textRenderer{};
 
   //========= 画面全体の画像=========
   // 画面全体に重ねる画像（暗幕・低HP警告・速度線）。画像の読込と描画に、上の画像用Rendererを借用する。
-  GameHudScreenEffect m_screenEffect{};
+  GameHUDScreenEffect m_screenEffect{};
 
   //========= 読み込んだ画像=========
   // 照準の画像。
-  HudTextureHandle m_crosshairTexture{};
+  HUDTextureHandle m_crosshairTexture{};
   // HPバーの枠の画像。
-  HudTextureHandle m_hpFrameTexture{};
+  HUDTextureHandle m_hpFrameTexture{};
   // HPバーの中身の画像。
-  HudTextureHandle m_hpFillTexture{};
+  HUDTextureHandle m_hpFillTexture{};
   // 弾薬の枠の画像。
-  HudTextureHandle m_ammoFrameTexture{};
+  HUDTextureHandle m_ammoFrameTexture{};
   // 通貨のアイコンの画像。
-  HudTextureHandle m_currencyIconTexture{};
+  HUDTextureHandle m_currencyIconTexture{};
   // 報酬のカードの枠の画像（通常）。
-  HudTextureHandle m_rewardCardTexture{};
+  HUDTextureHandle m_rewardCardTexture{};
   // 報酬のカードの枠の画像（カーソルが乗っている時）。
-  HudTextureHandle m_rewardCardHoverTexture{};
+  HUDTextureHandle m_rewardCardHoverTexture{};
   // ショップのパネルの画像。
-  HudTextureHandle m_shopPanelTexture{};
+  HUDTextureHandle m_shopPanelTexture{};
   // ショップのボタンの画像（通常）。
-  HudTextureHandle m_shopButtonTexture{};
+  HUDTextureHandle m_shopButtonTexture{};
   // ショップのボタンの画像（カーソルが乗っている時）。
-  HudTextureHandle m_shopButtonHoverTexture{};
+  HUDTextureHandle m_shopButtonHoverTexture{};
   // ショップのボタンの画像（押せない時）。
-  HudTextureHandle m_shopButtonDisabledTexture{};
+  HUDTextureHandle m_shopButtonDisabledTexture{};
 };

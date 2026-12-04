@@ -63,10 +63,10 @@
     <ClCompile Include="Source\Framework\3D\CPP\BasicMeshRenderer.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Framework\2D\CPP\HudRenderer.cpp">
+    <ClCompile Include="Source\Framework\2D\CPP\HUDRenderer.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Framework\2D\CPP\HudTextRenderer.cpp">
+    <ClCompile Include="Source\Framework\2D\CPP\HUDTextRenderer.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Source\Framework\Audio\CPP\AudioSystem.cpp">
@@ -81,7 +81,7 @@
     <ClCompile Include="Source\Framework\DirectX\CPP\TextureLoader.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Framework\2D\CPP\HudCanvas.cpp">
+    <ClCompile Include="Source\Framework\2D\CPP\HUDCanvas.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Source\Debug\CPP\DebugLineRenderer.cpp">
@@ -99,7 +99,7 @@
     <ClCompile Include="Source\Framework\Collision\CPP\CollisionWorld.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Framework\2D\CPP\HudSpriteRenderer.cpp">
+    <ClCompile Include="Source\Framework\2D\CPP\HUDSpriteRenderer.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Source\Scene\GameScene\CPP\GameHud.cpp">
@@ -341,10 +341,10 @@
     <ClInclude Include="Source\Framework\3D\H\BasicMeshRenderer.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Framework\2D\H\HudRenderer.h">
+    <ClInclude Include="Source\Framework\2D\H\HUDRenderer.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Framework\2D\H\HudTextRenderer.h">
+    <ClInclude Include="Source\Framework\2D\H\HUDTextRenderer.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Source\Framework\Audio\H\AudioSystem.h">
@@ -368,7 +368,7 @@
     <ClInclude Include="Source\Framework\DirectX\H\VertexFormat.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Framework\2D\H\HudCanvas.h">
+    <ClInclude Include="Source\Framework\2D\H\HUDCanvas.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Source\Framework\Etc\H\MathTypes.h">
@@ -392,7 +392,7 @@
     <ClInclude Include="Source\Framework\Collision\H\CollisionWorld.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Framework\2D\H\HudSpriteRenderer.h">
+    <ClInclude Include="Source\Framework\2D\H\HUDSpriteRenderer.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Source\Scene\GameScene\H\GameHud.h">
@@ -587,7 +587,7 @@
     <ClInclude Include="Source\Framework\3D\H\CameraMatrices.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Framework\2D\H\HudRect.h">
+    <ClInclude Include="Source\Framework\2D\H\HUDRect.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Source\Framework\DirectX\H\SamplerFactory.h">

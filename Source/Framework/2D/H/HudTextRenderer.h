@@ -19,15 +19,15 @@
 class GraphicsSystem;
 
 // ImGuiに依存せず文字を描くRenderer。公開名HudTextRendererは既存参照との互換性のため維持する。
-class HudTextRenderer final
+class HUDTextRenderer final
 {
 public:
   //========= 初期化関数=========
-  // Batch→Fontの順に生成し、両生成後だけサイズ取得用Systemを登録する。再初期化前はUninitを呼ぶこと。
+  // 旧ResourceをUninitした後、Batch→Fontの順に生成し、両生成後だけサイズ取得用Systemを登録する。
   // graphicsSystem: Device・Contextと描画先サイズの取得元。登録後Uninitまで実体を有効に保つ。
-  // 戻り値: DeviceかContextがなければfalse、両生成を完了すればtrue。生成・読込例外は捕捉しない。
-  // Font生成で例外になれば、先に代入したBatchはメンバーへ残る。例外をfalse経路と同じ後始末とは扱わない。
-  bool Initialize(GraphicsSystem& graphicsSystem);
+  // 戻り値: DeviceとContextを取得でき、BatchとFontを生成できたらtrue。
+  // DeviceかContextを取得できない場合と、Fontの読込が例外になった場合は、ログを記録し、生成済みのResourceを解放してfalse。Font以外の生成の例外は捕捉しない。
+  [[nodiscard]] bool Initialize(GraphicsSystem& graphicsSystem);
 
   //========= 描画関数=========
   // Batchがあれば描画受付を開始する。正常に開始した後はEndを対応させ、多重Beginは行わない。
@@ -55,7 +55,7 @@ public:
 
   //========= 終了関数=========
   // Font→Batchを解放し、最後に非所有Systemを解除する。Begin/Endの区間を終えてから呼ぶ。
-  // 解放済みでも呼出可能。System本体は終了しない。Device/Contextは依存する描画Resourceの利用終了まで有効に保つ。
+  // 未初期化・初期化に失敗した後・解放済みでも呼出可能。System本体は終了しない。Device/Contextは依存する描画Resourceの利用終了まで有効に保つ。
   void Uninit();
 
 private:

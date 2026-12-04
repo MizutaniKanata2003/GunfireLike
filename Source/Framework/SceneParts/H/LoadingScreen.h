@@ -98,15 +98,15 @@ private:
 
   //========= 描画Resource=========
   // バーと文字を貼る矩形を描画するRenderer。Initializeで生成し、Uninitで解放する。
-  HudSpriteRenderer m_spriteRenderer{};
+  HUDSpriteRenderer m_spriteRenderer{};
   // バーの枠の画像。0は未読込で、描かない。
-  HudTextureHandle m_frameTexture{};
+  HUDTextureHandle m_frameTexture{};
   // バーの中身の画像。枠と同じ大きさで、左から進み具合の割合だけ描く。0は未読込で、描かない。
-  HudTextureHandle m_fillTexture{};
+  HUDTextureHandle m_fillTexture{};
   // 「読込中」の文字の画像。読込中に描く。0は未読込で、描かない。
-  HudTextureHandle m_loadingLabelTexture{};
+  HUDTextureHandle m_loadingLabelTexture{};
   // 「確認待ち」の文字の画像。確認待ちの間、点滅して描く。0は未読込で、描かない。
-  HudTextureHandle m_readyLabelTexture{};
+  HUDTextureHandle m_readyLabelTexture{};
 
   //========= 工程の状態=========
   // 実行する工程。Beginで登録する。

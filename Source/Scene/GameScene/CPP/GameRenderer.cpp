@@ -41,7 +41,7 @@ bool GameRenderer::Initialize(GraphicsSystem& graphicsSystem,const GAME_RENDERER
 #endif // _DEBUG
   return is_initialized
     // 画像のHUDの初期化失敗を検出する。個々の画像の読込失敗はここでは失敗にならない。
-    && InitCheck::Succeeded(m_gameHud.Initialize(graphicsSystem),e_LogCategory::e_SCENE,L"GameRendererのHUD初期化に失敗しました。")
+    && InitCheck::Succeeded(m_gameHUD.Initialize(graphicsSystem),e_LogCategory::e_SCENE,L"GameRendererのHUD初期化に失敗しました。")
     // 演出のCube Renderer借用の失敗を検出する。ステージの初期化の後に呼ぶため、共有Registryは初期化済み。
     && InitCheck::Succeeded(m_effectController.Initialize(m_stage->GetModelRegistry()),e_LogCategory::e_SCENE,L"GameRendererの演出の初期化に失敗しました。");
 }
@@ -52,7 +52,7 @@ void GameRenderer::Uninit()
   // 銃のモデルと、演出の借用を手放し、HUDと線描画Rendererを解放する。
   m_weaponView.Uninit();
   m_effectController.Uninit();
-  m_gameHud.Uninit();
+  m_gameHUD.Uninit();
 #ifdef _DEBUG // Debug構成だけで使う、Collision可視化。
   m_collisionDebugView.Uninit();
 #endif // _DEBUG
@@ -104,11 +104,11 @@ void GameRenderer::DrawWorld(GraphicsSystem& graphicsSystem,const XMMATRIX& view
 }
 
 // 3Dの上に、画像のHUDを描画する。
-void GameRenderer::DrawHud(GraphicsSystem& graphicsSystem,const GAME_HUD_STATE& hudState)
+void GameRenderer::DrawHUD(GraphicsSystem& graphicsSystem,const GAME_HUD_STATE& hudState)
 {
   // 3Dの上に画像のHUDを重ねるため、深度比較なし・アルファ合成の画面UI用Passへ切り替える。
   graphicsSystem.SetRenderPass(e_RenderPass::e_SCREEN_UI);
-  m_gameHud.Draw(graphicsSystem,hudState);
+  m_gameHUD.Draw(graphicsSystem,hudState);
 }
 
 //========= 描画の補助関数=========

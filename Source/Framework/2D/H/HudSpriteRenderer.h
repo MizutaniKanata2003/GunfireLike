@@ -23,7 +23,7 @@ class GraphicsSystem;
 
 //========= 画像の識別値=========
 // 読み込んだ画像を指す識別値。1から順に割り当て、0は無効値。Uninitで全て無効になる。
-using HudTextureHandle = std::uint32_t;
+using HUDTextureHandle = std::uint32_t;
 
 //========= スプライトの見た目=========
 // スプライトの見た目の指定。DrawSpriteの引数の数を減らすため、色と、画像を描く横幅の割合を1つにまとめる。
@@ -36,7 +36,7 @@ struct HUD_SPRITE_APPEARANCE
 };
 
 // 画像を貼った矩形を、Canvas座標で描画するRenderer。
-class HudSpriteRenderer final
+class HUDSpriteRenderer final
 {
 public:
   //========= 初期化・読込関数=========
@@ -50,7 +50,7 @@ public:
   // filePath: 画像のパス。作業ディレクトリ基準。WICが読める形式（PNGなど）で、Alphaを含められる。
   // 戻り値: 読み込んだ画像の識別値。未初期化・Device未取得・読込失敗では0。読込失敗はTextureLoaderがログへ記録する。
   // COMの初期化は呼出側が済ませておくこと。Scene初期化中にだけ呼ぶ。
-  [[nodiscard]] HudTextureHandle LoadTexture(GraphicsSystem& graphicsSystem,std::wstring_view filePath);
+  [[nodiscard]] HUDTextureHandle LoadTexture(GraphicsSystem& graphicsSystem,std::wstring_view filePath);
 
   //========= 描画関数=========
   // 画像を、Canvas座標の位置と大きさで描画する。画像の左側の一部分だけを描くことで、バーの表示割合も表せる。
@@ -60,7 +60,7 @@ public:
   // appearance: 色と、画像を描く横幅の割合。描く矩形の幅は、rectangleの幅にこの割合を掛けた値になる。
   // 必須Resourceがない、またはContextがない、または描画先サイズが0なら何もしない。
   // Bind状態（Topology・Shader・Layout・定数Buffer・画像・Sampler）は描画後も元へ戻さない。
-  void DrawSprite(GraphicsSystem& graphicsSystem,HudTextureHandle texture,const HUD_RECT& rectangle,const HUD_SPRITE_APPEARANCE& appearance);
+  void DrawSprite(GraphicsSystem& graphicsSystem,HUDTextureHandle texture,const HUD_RECT& rectangle,const HUD_SPRITE_APPEARANCE& appearance);
 
   //========= 終了関数=========
   // 読み込んだ画像と、所有する全Resourceを解放する。識別値は全て無効になる。未初期化・終了済みでも呼出可能。

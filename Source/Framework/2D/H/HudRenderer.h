@@ -17,7 +17,7 @@
 class GraphicsSystem;
 
 // 固定の単位Quadを、矩形・色の定数転送で配置するHUD Renderer。公開名HudRendererは既存参照との互換性のため維持する。
-class HudRenderer final
+class HUDRenderer final
 {
 public:
   //========= Getter関数=========

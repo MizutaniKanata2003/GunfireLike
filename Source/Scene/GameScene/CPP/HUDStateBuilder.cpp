@@ -30,6 +30,6 @@ GAME_HUD_STATE HUD_STATE_BUILDER::Build(PlayerSuite& player,const EconomyControl
   hud_state.reward.isSelecting = reward.IsSelecting();
   hud_state.reward.hoveredIndex = reward.GetHoveredIndex();
   hud_state.reward.ownedCounts = reward.GetAcquiredCounts();
-  shopFlow.FillHudState(hud_state);
+  shopFlow.FillHUDState(hud_state);
   return hud_state;
 }

@@ -168,7 +168,7 @@ namespace
 
 //========= ショップの描画関数=========
 // ショップのパネルと、現在のページのボタンの画像を描く。
-void GameHud::DrawShopSprites(GraphicsSystem& graphicsSystem,const HUD_SHOP_STATE& shop)
+void GameHUD::DrawShopSprites(GraphicsSystem& graphicsSystem,const HUD_SHOP_STATE& shop)
 {
   // パネルとボタンの画像は、全て画像本来の色（白）で、全体を描く。見た目の指定を1つにまとめて使い回す。
   const HUD_SPRITE_APPEARANCE white_appearance{GAME_HUD_STYLE::ns_WHITE,1.0f};
@@ -182,7 +182,7 @@ void GameHud::DrawShopSprites(GraphicsSystem& graphicsSystem,const HUD_SHOP_STAT
     // 現在のページに属さないボタンは、描かずに次へ進む。
     if(!SHOP_TABLE::IsButtonOnPage(button_index,shop.page))continue;
 
-    HudTextureHandle button_texture = m_shopButtonDisabledTexture;
+    HUDTextureHandle button_texture = m_shopButtonDisabledTexture;
     // 押せるボタンだけ、通常の画像か、カーソルが乗っている時の画像へ切り替える。
     if(IsShopButtonPressable(button_index,shop)){
       button_texture = (button_index == shop.hoveredIndex) ? m_shopButtonHoverTexture : m_shopButtonTexture;
@@ -193,7 +193,7 @@ void GameHud::DrawShopSprites(GraphicsSystem& graphicsSystem,const HUD_SHOP_STAT
 }
 
 // ショップの文字を、現在のページに応じて描く。
-void GameHud::DrawShopTexts(const GAME_HUD_STATE& state)
+void GameHUD::DrawShopTexts(const GAME_HUD_STATE& state)
 {
   // 現在のページの文字を描く。
   if(state.shop.page == SHOP_PAGE::e_TRADE){
@@ -210,7 +210,7 @@ void GameHud::DrawShopTexts(const GAME_HUD_STATE& state)
 }
 
 // 売買のページの文字を描く。
-void GameHud::DrawShopTradeTexts(const GAME_HUD_STATE& state)
+void GameHUD::DrawShopTradeTexts(const GAME_HUD_STATE& state)
 {
   // 見出しと、所持数（上限との比）と、操作の案内を描く。
   DrawFittedText(L"SHOP",ns_TITLE_AREA,GAME_HUD_STYLE::ns_TITLE_TEXT_COLOR);
@@ -225,7 +225,7 @@ void GameHud::DrawShopTradeTexts(const GAME_HUD_STATE& state)
 }
 
 // 売買のページの1行の文字を描く。
-void GameHud::DrawShopTradeRowTexts(const GAME_HUD_STATE& state,int rowIndex)
+void GameHUD::DrawShopTradeRowTexts(const GAME_HUD_STATE& state,int rowIndex)
 {
   // 武器名を、行の上側へ描く。領域のYは、行の上端からの距離のため、行の上端の座標を加える。
   const XMFLOAT2 row_origin{0.0f,SHOP_LAYOUT::ns_ROW_TOP + SHOP_LAYOUT::ns_ROW_HEIGHT * static_cast<float>(rowIndex)};
@@ -249,7 +249,7 @@ void GameHud::DrawShopTradeRowTexts(const GAME_HUD_STATE& state,int rowIndex)
 }
 
 // 強化のページの文字を描く。
-void GameHud::DrawShopUpgradeTexts(const HUD_SHOP_STATE& shop)
+void GameHUD::DrawShopUpgradeTexts(const HUD_SHOP_STATE& shop)
 {
   // 見出しを描く。
   DrawFittedText(L"UPGRADE",ns_TITLE_AREA,GAME_HUD_STYLE::ns_TITLE_TEXT_COLOR);
@@ -266,7 +266,7 @@ void GameHud::DrawShopUpgradeTexts(const HUD_SHOP_STATE& shop)
 }
 
 // 強化のページの1項目の文字を描く。
-void GameHud::DrawShopUpgradeRowTexts(const HUD_SHOP_STATE& shop,int itemIndex)
+void GameHUD::DrawShopUpgradeRowTexts(const HUD_SHOP_STATE& shop,int itemIndex)
 {
   // 項目の名前と段階を「名前   LV 現在 / 最大」の形で描く。領域は、項目の行の上端から、行の高さの分だけ取る。
   const float row_top = SHOP_LAYOUT::ns_UPGRADE_ROW_TOP + SHOP_LAYOUT::ns_UPGRADE_ROW_STEP * static_cast<float>(itemIndex);

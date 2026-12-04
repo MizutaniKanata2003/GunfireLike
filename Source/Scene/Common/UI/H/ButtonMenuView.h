@@ -69,17 +69,17 @@ private:
 
   //========= 描画Resource=========
   // 画像の描画Resourceを所有する。Uninitで明示的に解放する。
-  HudSpriteRenderer m_spriteRenderer{};
+  HUDSpriteRenderer m_spriteRenderer{};
   // 操作の案内の文字の描画Resourceを所有する。Uninitで明示的に解放する。
-  HudTextRenderer m_textRenderer{};
+  HUDTextRenderer m_textRenderer{};
   // 背景の画像の識別値。読込失敗や未初期化は0で、0の画像は描かない。
-  HudTextureHandle m_backgroundTexture{};
+  HUDTextureHandle m_backgroundTexture{};
   // 見出しの画像の識別値。0なら描かない。
-  HudTextureHandle m_logoTexture{};
+  HUDTextureHandle m_logoTexture{};
   // ボタンの画像（通常）の識別値。0なら描かない。
-  HudTextureHandle m_buttonTexture{};
+  HUDTextureHandle m_buttonTexture{};
   // ボタンの画像（カーソルが乗っている時）の識別値。0なら描かない。
-  HudTextureHandle m_buttonHoverTexture{};
+  HUDTextureHandle m_buttonHoverTexture{};
 
   //========= ボタン=========
   // ボタンの当たりとホバーの判定。

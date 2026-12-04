@@ -30,7 +30,7 @@ namespace GAME_INPUT_HELPER
   [[nodiscard]] inline XMFLOAT2 ConvertCursorToCanvas(const InputSystem& inputSystem,const GraphicsSystem& graphicsSystem)
   {
     // HUDの描画と同じ、描画先の大きさから決まる倍率と余白を求める。倍率が0以下なら、変換できない。
-    const HudCanvas hud_canvas{graphicsSystem.GetRenderWidth(),graphicsSystem.GetRenderHeight()};
+    const HUDCanvas hud_canvas{graphicsSystem.GetRenderWidth(),graphicsSystem.GetRenderHeight()};
     const float canvas_scale = hud_canvas.GetScale();
     if(canvas_scale <= 0.0f)return XMFLOAT2{ns_CURSOR_OUTSIDE_CANVAS,ns_CURSOR_OUTSIDE_CANVAS};
 
