@@ -114,7 +114,7 @@ public:
   //========= 更新関数=========
   // ボスを1回分更新する。攻撃の予告中は、その場に立ち止まって予告を進め、判定の瞬間に結果を返す。
   // 予告中でなければ、待ち時間を減らし、攻撃を選べる距離なら予告を始め、そうでなければプレイヤーへ近づく。
-  // 怯みでは、攻撃も移動も止まらない。ボスの死亡と、プレイヤーの死亡では、予告を取り消す。
+  // 怯みでは、攻撃も移動も止まらない。ボスの死亡と、プレイヤーの死亡では、予告を中止する。
   // boss: 更新するボス。
   // slotIndex: ボスがいる敵の固定枠の番号。範囲の表示に使う。
   // worldDeltaTime: 敵側の経過時間。単位は秒。0以下（ヒットストップ中）では、何も進めない。
@@ -123,7 +123,10 @@ public:
 
   //========= Getter関数=========
   // 攻撃を予告中かを返す。ボスの表示を、予告の色にするために使う。
-  [[nodiscard]] bool IsTelegraphing() const { return m_judge.HasIncomingAttack(); }
+  [[nodiscard]] bool IsTelegraphing() const
+  {
+    return m_judge.HasIncomingAttack();
+  }
 
 private:
   //========= 補助関数=========
@@ -143,19 +146,13 @@ private:
   // worldDeltaTime: 敵側の経過時間。単位は秒。正の値。
   // 戻り値: 判定の瞬間の攻撃の結果。予告が続いている間や、範囲の外で空振りした場合は、hasAttackEventがfalse。
   [[nodiscard]] BOSS_UPDATE_RESULT UpdateAttack(std::size_t slotIndex,const XMFLOAT3& bossPosition,const XMFLOAT3& playerPosition,float worldDeltaTime);
-  // 予告中の攻撃を取り消し、範囲の表示を消す。予告中だった場合だけ、待ち時間を設定する。
+  // 予告中の攻撃を中止し、範囲の表示を消す。予告中だった場合だけ、待ち時間を設定する。
   // slotIndex: ボスがいる敵の固定枠の番号。
   void CancelAttack(std::size_t slotIndex);
 
   //========= 参照先=========
-  // プレイヤーの位置・状態の読み取り元。非所有。未登録はnullptr。
-  const PlayerController* m_playerController{};
-  // プレイヤーの死亡の確認元。非所有。未登録はnullptr。
-  const PlayerHealth* m_playerHealth{};
-  // ボスの移動の押し戻しに使うCollisionWorld。非所有。未登録はnullptr。
-  CollisionWorld* m_collisionWorld{};
-  // 叩きつけの範囲の表示先。非所有。未登録はnullptr。
-  AreaTelegraph* m_areaTelegraph{};
+  // 登録した参照先。全て非所有。未登録の間は、全てnullptr。Uninitで空に戻る。
+  BOSS_CONTROLLER_LINKS m_links{};
 
   //========= 攻撃の状態=========
   // 攻撃の予告と、判定の瞬間の回避の判定。

@@ -16,7 +16,7 @@
 #include "Scene/Common/Player/H/PlayerController.h"
 #include "Scene/Common/Player/H/PlayerHealth.h"
 
-// ボスの距離の計算に使う補助関数をまとめる。
+// ボスの距離の計算と、参照先の検査に使う補助関数をまとめる。
 namespace
 {
   // 2点のXZ平面での距離を返す。高さは使わない。
@@ -29,6 +29,14 @@ namespace
     const float offset_z = to.z - from.z;
     return std::sqrt(offset_x * offset_x + offset_z * offset_z);
   }
+
+  // 参照先が全て揃っているかを調べる。欠けている場合は、以後の更新で空の参照を使ってしまう。
+  // links: 調べる参照先。
+  // 戻り値: 全て揃っていればtrue。
+  bool HasAllLinks(const BOSS_CONTROLLER_LINKS& links)
+  {
+    return links.playerController != nullptr && links.playerHealth != nullptr && links.collisionWorld != nullptr && links.areaTelegraph != nullptr;
+  }
 }
 
 //========= 初期化・終了関数=========
@@ -36,31 +44,26 @@ namespace
 bool BossController::Initialize(const BOSS_CONTROLLER_LINKS& links)
 {
   // 参照先が1つでも欠けている場合は、以後の更新で空の参照を使ってしまうため、何も登録せず失敗を返す。
-  if(links.playerController == nullptr || links.playerHealth == nullptr || links.collisionWorld == nullptr || links.areaTelegraph == nullptr){
+  if(!HasAllLinks(links)){
     Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"BossControllerの参照先の登録に失敗しました。");
     return false;
   }
 
-  m_playerController = links.playerController;
-  m_playerHealth = links.playerHealth;
-  m_collisionWorld = links.collisionWorld;
-  m_areaTelegraph = links.areaTelegraph;
+  // 参照先を、まとめて登録する。以後の更新は、この参照先を使う。
+  m_links = links;
   return true;
 }
 
 // 参照先を手放す。
 void BossController::Uninit()
 {
-  m_playerController = nullptr;
-  m_playerHealth = nullptr;
-  m_collisionWorld = nullptr;
-  m_areaTelegraph = nullptr;
+  m_links = BOSS_CONTROLLER_LINKS{};
 }
 
 // 攻撃の予告と待ち時間を初期状態へ戻す。
 void BossController::Reset()
 {
-  // 予告を取り消し、攻撃の履歴を消す。最初の攻撃は、出現してから一定時間が過ぎるまで予告しない。
+  // 予告を中止し、攻撃の履歴を消す。最初の攻撃は、出現してから一定時間が過ぎるまで予告しない。
   m_judge.Initialize();
   m_currentAttack = BOSS_ATTACK::e_NONE;
   m_lastAttack = BOSS_ATTACK::e_NONE;
@@ -75,10 +78,10 @@ BOSS_UPDATE_RESULT BossController::Update(Enemy& boss,std::size_t slotIndex,floa
   BOSS_UPDATE_RESULT result{};
 
   // 参照先が未登録の場合は、何も更新しない。
-  if(m_playerController == nullptr || m_playerHealth == nullptr || m_collisionWorld == nullptr || m_areaTelegraph == nullptr)return result;
+  if(!HasAllLinks(m_links))return result;
 
-  // ボスが死亡している、またはプレイヤーが死亡している場合は、予告を取り消し、範囲の表示を消して戻る。怯みでは、取り消さない。
-  if(!boss.IsAlive() || m_playerHealth->IsDead()){
+  // ボスが死亡している、またはプレイヤーが死亡している場合は、予告を中止し、範囲の表示を消して戻る。怯みでは、中止しない。
+  if(!boss.IsAlive() || m_links.playerHealth->IsDead()){
     CancelAttack(slotIndex);
     return result;
   }
@@ -88,7 +91,7 @@ BOSS_UPDATE_RESULT BossController::Update(Enemy& boss,std::size_t slotIndex,floa
 
   // ボスとプレイヤーの位置と、水平距離を求める。
   const XMFLOAT3 boss_position = boss.GetBodySphere().center;
-  const XMFLOAT3& player_position = m_playerController->GetPosition();
+  const XMFLOAT3& player_position = m_links.playerController->GetPosition();
 
   // 予告中は、その場に立ち止まり、予告を進める。判定の瞬間だけ、結果が返る。
   if(m_judge.HasIncomingAttack())return UpdateAttack(slotIndex,boss_position,player_position,worldDeltaTime);
@@ -105,7 +108,7 @@ BOSS_UPDATE_RESULT BossController::Update(Enemy& boss,std::size_t slotIndex,floa
 
   // 攻撃を始めない間は、プレイヤーへ近づく。停止距離の内では動かない。怯み中も動く。
   ENEMY_APPROACH::MoveToward(boss,ENEMY_APPROACH::ENEMY_MOVE_ORDER{player_position,BOSS_TABLE::ns_SPEED,BOSS_TABLE::ns_STOP_DISTANCE},
-                             worldDeltaTime,*m_collisionWorld);
+                             worldDeltaTime,*m_links.collisionWorld);
   return result;
 }
 
@@ -130,7 +133,7 @@ void BossController::StartAttack(BOSS_ATTACK attack,std::size_t slotIndex,const 
 
   // 叩きつけは、プレイヤーのいる位置へ範囲を固定して表示し、予告の時間を設定する。範囲は、プレイヤーが動いても追わない。
   if(attack == BOSS_ATTACK::e_SLAM){
-    m_areaTelegraph->Begin(slotIndex,playerPosition);
+    m_links.areaTelegraph->Begin(slotIndex,playerPosition);
     m_judge.StartIncomingAttack(BOSS_TABLE::ns_SLAM_WINDUP_SECONDS);
     return;
   }
@@ -145,9 +148,9 @@ BOSS_UPDATE_RESULT BossController::UpdateAttack(std::size_t slotIndex,const XMFL
   BOSS_UPDATE_RESULT result{};
 
   // 回避以外の無敵も被弾を防ぐが、回避開始時刻としては使わない。回避の動作中だけ、回避の開始からの経過時間を渡す。
-  const bool is_dodging = m_playerController->GetActionState() == PLAYER_ACTION_STATE::e_DODGE;
-  const float dodge_age_seconds = is_dodging ? m_playerController->GetSecondsSinceDodgeStart() : BOSS_TABLE::ns_NON_DODGE_AGE_SECONDS;
-  const DODGE_JUDGE_RESULT judge_result = m_judge.Update(worldDeltaTime,m_playerController->IsInvincible(),dodge_age_seconds);
+  const bool is_dodging = m_links.playerController->GetActionState() == PLAYER_ACTION_STATE::e_DODGE;
+  const float dodge_age_seconds = is_dodging ? m_links.playerController->GetSecondsSinceDodgeStart() : BOSS_TABLE::ns_NON_DODGE_AGE_SECONDS;
+  const DODGE_JUDGE_RESULT judge_result = m_judge.Update(worldDeltaTime,m_links.playerController->IsInvincible(),dodge_age_seconds);
 
   // 予告が続いている間は、範囲を表示したまま、何も起こさない。
   if(judge_result == DODGE_JUDGE_RESULT::e_NONE)return result;
@@ -168,8 +171,8 @@ BOSS_UPDATE_RESULT BossController::UpdateAttack(std::size_t slotIndex,const XMFL
   }
   // 叩きつけの場合は、固定した範囲の中心を取り出して、表示を終えてから、範囲の内にいるかを調べる。
   else{
-    const XMFLOAT3 area_center = m_areaTelegraph->GetCenter(slotIndex);
-    m_areaTelegraph->End(slotIndex);
+    const XMFLOAT3 area_center = m_links.areaTelegraph->GetCenter(slotIndex);
+    m_links.areaTelegraph->End(slotIndex);
     is_in_range = std::fabs(playerPosition.x - area_center.x) <= AREA_TELEGRAPH::ns_HALF_SIZE &&
       std::fabs(playerPosition.z - area_center.z) <= AREA_TELEGRAPH::ns_HALF_SIZE;
     damage = BOSS_TABLE::ns_SLAM_DAMAGE;
@@ -186,7 +189,7 @@ BOSS_UPDATE_RESULT BossController::UpdateAttack(std::size_t slotIndex,const XMFL
   return result;
 }
 
-// 予告中の攻撃を取り消す。
+// 予告中の攻撃を中止する。
 void BossController::CancelAttack(std::size_t slotIndex)
 {
   // 予告中だった場合だけ、予告を消して、待ち時間を設定する。行動不能が続いても、毎回は設定しない。
@@ -198,5 +201,5 @@ void BossController::CancelAttack(std::size_t slotIndex)
   // 攻撃の状態を消す。
   m_currentAttack = BOSS_ATTACK::e_NONE;
   // 範囲の表示先がある場合は、範囲の表示を消す。範囲を表示していない場合も、呼出可能。
-  if(m_areaTelegraph != nullptr)m_areaTelegraph->End(slotIndex);
+  if(m_links.areaTelegraph != nullptr)m_links.areaTelegraph->End(slotIndex);
 }

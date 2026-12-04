@@ -52,16 +52,6 @@ public:
 
 private:
   //========= 参照先=========
-  // キー・クリックの取得元と、Captureの切替先。非所有。未登録はnullptr。
-  InputSystem* m_inputSystem{};
-  // カーソルの位置の変換に使う描画基盤。非所有。未登録はnullptr。
-  GraphicsSystem* m_graphicsSystem{};
-  // 報酬選択と、報酬の取得数・効果の倍率。非所有。未登録はnullptr。
-  EconomyController* m_economyController{};
-  // 報酬選択の後に開く、ショップ。非所有。未登録はnullptr。
-  ShopFlow* m_shopFlow{};
-  // 制圧射撃の反映先となる射撃。非所有。未登録はnullptr。
-  ShotController* m_shotController{};
-  // 殴打追撃の反映先となるプレイヤーの戦闘。非所有。未登録はnullptr。
-  PlayerCombatController* m_playerCombat{};
+  // 登録した参照先。全て非所有。未登録の間は、全てnullptr。Unlinkで空に戻る。
+  SESSION_ECONOMY_FLOW_LINKS m_links{};
 };
