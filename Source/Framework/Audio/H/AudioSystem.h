@@ -41,31 +41,31 @@ public:
   //========= BGM再生関数=========
   // Title用BGMを固定音量でループ再生する。対象未読込なら何もしない。
   // 以下のBGM開始関数は現在BGMを止めてInstanceを作り直す。同一曲でも再開始し、例外は捕捉しない。
-  void PlayTitleBgm();
+  void PlayTitleBGM();
   // Shop用BGMへ切り替えてループ再生する。対象未読込なら何もしない。
-  void PlayShopBgm();
+  void PlayShopBGM();
   // Game用BGMへ切り替えてループ再生する。対象未読込なら何もしない。
-  void PlayGameBgm();
+  void PlayGameBGM();
   // Result用BGMへ切り替えてループ再生する。対象未読込なら何もしない。
-  void PlayResultBgm();
+  void PlayResultBGM();
   // 現在BGMを即時停止し、再生Instanceを解放する。Instanceがなければ何もしない。
-  void StopBgm();
+  void StopBGM();
 
   //========= SE再生関数=========
   // 発射SEを単発再生する。以下のSE関数も、対象未読込なら何もせず、例外は捕捉しない。
-  void PlayGunSe();
+  void PlayGunSE();
   // ワープSEを単発再生する。
-  void PlayWarpSe();
+  void PlayWarpSE();
   // 低HP警告SEを単発再生する。HPの判定や繰返し制御は呼出側が担当する。
-  void PlayLowHpSe();
+  void PlayLowHpSE();
   // 購入SEを単発再生する。
-  void PlayPurchaseSe();
+  void PlayPurchaseSE();
   // ダメージSEを単発再生する。
-  void PlayDamageSe();
+  void PlayDamageSE();
   // 特殊攻撃SEを単発再生する。
-  void PlaySpecialSe();
+  void PlaySpecialSE();
   // 敵撃破SEを単発再生する。
-  void PlayEnemyDefeatSe();
+  void PlayEnemyDefeatSE();
 
 private:
   //========= 前方宣言=========

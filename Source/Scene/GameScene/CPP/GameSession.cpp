@@ -103,7 +103,7 @@ bool GameSession::RunInitStep(int stepIndex)
 void GameSession::StartPlay()
 {
   m_inputSystem.SetMouseCaptureEnabled(true);
-  m_audioSystem.PlayGameBgm();
+  m_audioSystem.PlayGameBGM();
 }
 
 // 読み込み済みのモデルとステージの床・壁・出口を残して、プレイを初期状態へ戻す。

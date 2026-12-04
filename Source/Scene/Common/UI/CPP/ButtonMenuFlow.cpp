@@ -18,7 +18,7 @@ bool ButtonMenuFlow::Init(GraphicsSystem& graphicsSystem,InputSystem& inputSyste
 
   // Resource生成の成功後にだけCaptureとBGMを変更し、false返却時にはこの副作用を発生させない。専用のBGMはないため、タイトルのBGMを使う。
   inputSystem.SetMouseCaptureEnabled(false);
-  audioSystem.PlayTitleBgm();
+  audioSystem.PlayTitleBGM();
   return true;
 }
 

@@ -31,7 +31,7 @@ struct SKINNED_VERTEX
   // 法線。単位ベクトル。
   XMFLOAT3 normal{};
   // 画像のUV。左手系へ変換済みで、そのまま使える向き。
-  XMFLOAT2 uv{};
+  XMFLOAT2 UV{};
   // 影響を与えるボーンの番号。SKINNED_MODEL_DATAのbonesの添字。重みが0の枠の番号は、無視する。
   std::array<std::uint8_t,SKINNED_MODEL::ns_BONES_PER_VERTEX> boneIndices{};
   // ボーンごとの重み。合計が1。重みが全て0の頂点は、どのボーンにも属さない。

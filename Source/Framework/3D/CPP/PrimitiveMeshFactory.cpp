@@ -98,7 +98,7 @@ namespace
       vertex.position.y = face.normal.y * face.halfDepth + face.uAxis.y * u_signs[corner] * face.halfU + face.vAxis.y * v_signs[corner] * face.halfV;
       vertex.position.z = face.normal.z * face.halfDepth + face.uAxis.z * u_signs[corner] * face.halfU + face.vAxis.z * v_signs[corner] * face.halfV;
       vertex.normal = face.normal;
-      vertex.uv = XMFLOAT2{uv_u[corner] * face.UVScale.x,uv_v[corner] * face.UVScale.y};
+      vertex.UV = XMFLOAT2{uv_u[corner] * face.UVScale.x,uv_v[corner] * face.UVScale.y};
       mesh.vertices.push_back(vertex);
     }
 
@@ -130,7 +130,7 @@ namespace
         STATIC_MESH_VERTEX vertex{};
         vertex.normal = XMFLOAT3{std::cos(angles[corner]),0.0f,std::sin(angles[corner])};
         vertex.position = XMFLOAT3{vertex.normal.x * spec.radius,heights[corner],vertex.normal.z * spec.radius};
-        vertex.uv = XMFLOAT2{UV_u[corner],UV_v[corner]};
+        vertex.UV = XMFLOAT2{UV_u[corner],UV_v[corner]};
         mesh.vertices.push_back(vertex);
       }
 

@@ -182,7 +182,7 @@ namespace
         vertex.normal = XMFLOAT3{mesh.mNormals[vertex_index].x,mesh.mNormals[vertex_index].y,mesh.mNormals[vertex_index].z};
       }
       if(mesh.HasTextureCoords(0)){
-        vertex.uv = XMFLOAT2{mesh.mTextureCoords[0][vertex_index].x,mesh.mTextureCoords[0][vertex_index].y};
+        vertex.UV = XMFLOAT2{mesh.mTextureCoords[0][vertex_index].x,mesh.mTextureCoords[0][vertex_index].y};
       }
       part.mesh.vertices.push_back(vertex);
       ExpandBounds(vertex.position,part_minimum,part_maximum);

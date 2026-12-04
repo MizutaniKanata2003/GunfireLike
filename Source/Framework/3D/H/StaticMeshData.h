@@ -18,7 +18,7 @@ struct STATIC_MESH_VERTEX
   // 法線。単位ベクトル。モデルの空間で、面の外側を向く。
   XMFLOAT3 normal{0.0f,1.0f,0.0f};
   // 画像のUV。左上が(0,0)で、下へ向かうほどVが大きい。
-  XMFLOAT2 uv{};
+  XMFLOAT2 UV{};
 };
 
 // 静的モデル1つ分の、頂点とIndex。頂点を共有する三角形のリストとして保持する。

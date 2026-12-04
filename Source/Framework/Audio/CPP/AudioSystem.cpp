@@ -213,13 +213,13 @@ void AudioSystem::Uninit()
 
 //========= BGM再生関数=========
 // Title用BGMをループ再生する。
-void AudioSystem::PlayTitleBgm()
+void AudioSystem::PlayTitleBGM()
 {
   // 対象音声が未読込の場合は、現在のBGMへ影響を与えず戻る。
   if(!m_impl || !m_impl->m_titleBGM)return;
 
   // 現在のBGMを即時停止・解放してから、新しい再生Instanceを生成する。
-  StopBgm();
+  StopBGM();
   m_impl->m_BGMInstance = m_impl->m_titleBGM->CreateInstance();
   if(!m_impl->m_BGMInstance)return;
 
@@ -229,13 +229,13 @@ void AudioSystem::PlayTitleBgm()
 }
 
 // Shop用BGMをループ再生する。
-void AudioSystem::PlayShopBgm()
+void AudioSystem::PlayShopBGM()
 {
   // 対象音声が未読込の場合は、現在のBGMへ影響を与えず戻る。
   if(!m_impl || !m_impl->m_shopBGM)return;
 
   // 現在のBGMを即時停止・解放してから、新しい再生Instanceを生成する。
-  StopBgm();
+  StopBGM();
   m_impl->m_BGMInstance = m_impl->m_shopBGM->CreateInstance();
   if(!m_impl->m_BGMInstance)return;
 
@@ -245,13 +245,13 @@ void AudioSystem::PlayShopBgm()
 }
 
 // Game用BGMをループ再生する。
-void AudioSystem::PlayGameBgm()
+void AudioSystem::PlayGameBGM()
 {
   // 対象音声が未読込の場合は、現在のBGMへ影響を与えず戻る。
   if(!m_impl || !m_impl->m_gameBGM)return;
 
   // 現在のBGMを即時停止・解放してから、新しい再生Instanceを生成する。
-  StopBgm();
+  StopBGM();
   m_impl->m_BGMInstance = m_impl->m_gameBGM->CreateInstance();
   if(!m_impl->m_BGMInstance)return;
 
@@ -261,13 +261,13 @@ void AudioSystem::PlayGameBgm()
 }
 
 // Result用BGMをループ再生する。
-void AudioSystem::PlayResultBgm()
+void AudioSystem::PlayResultBGM()
 {
   // 対象音声が未読込の場合は、現在のBGMへ影響を与えず戻る。
   if(!m_impl || !m_impl->m_resultBGM)return;
 
   // 現在のBGMを即時停止・解放してから、新しい再生Instanceを生成する。
-  StopBgm();
+  StopBGM();
   m_impl->m_BGMInstance = m_impl->m_resultBGM->CreateInstance();
   if(!m_impl->m_BGMInstance)return;
 
@@ -277,7 +277,7 @@ void AudioSystem::PlayResultBgm()
 }
 
 // 現在再生しているBGMを即時停止する。
-void AudioSystem::StopBgm()
+void AudioSystem::StopBGM()
 {
   // 再生Instanceがない場合は停止処理を行わない。
   if(!m_impl || !m_impl->m_BGMInstance)return;
@@ -289,7 +289,7 @@ void AudioSystem::StopBgm()
 
 //========= SE再生関数=========
 // 銃の発射SEを再生する。
-void AudioSystem::PlayGunSe()
+void AudioSystem::PlayGunSE()
 {
   // 対象音声が未読込の場合は、再生を行わない。
   if(!m_impl || !m_impl->m_gunSE)return;
@@ -299,7 +299,7 @@ void AudioSystem::PlayGunSe()
 }
 
 // ワープSEを再生する。
-void AudioSystem::PlayWarpSe()
+void AudioSystem::PlayWarpSE()
 {
   // 対象音声が未読込の場合は、再生を行わない。
   if(!m_impl || !m_impl->m_warpSE)return;
@@ -309,7 +309,7 @@ void AudioSystem::PlayWarpSe()
 }
 
 // 低HP警告SEを再生する。
-void AudioSystem::PlayLowHpSe()
+void AudioSystem::PlayLowHpSE()
 {
   // 対象音声が未読込の場合は、再生を行わない。
   if(!m_impl || !m_impl->m_lowHPSE)return;
@@ -319,7 +319,7 @@ void AudioSystem::PlayLowHpSe()
 }
 
 // 購入SEを再生する。
-void AudioSystem::PlayPurchaseSe()
+void AudioSystem::PlayPurchaseSE()
 {
   // 対象音声が未読込の場合は、再生を行わない。
   if(!m_impl || !m_impl->m_purchaseSE)return;
@@ -329,7 +329,7 @@ void AudioSystem::PlayPurchaseSe()
 }
 
 // ダメージSEを再生する。
-void AudioSystem::PlayDamageSe()
+void AudioSystem::PlayDamageSE()
 {
   // 対象音声が未読込の場合は、再生を行わない。
   if(!m_impl || !m_impl->m_damageSE)return;
@@ -339,7 +339,7 @@ void AudioSystem::PlayDamageSe()
 }
 
 // 特殊攻撃SEを再生する。
-void AudioSystem::PlaySpecialSe()
+void AudioSystem::PlaySpecialSE()
 {
   // 対象音声が未読込の場合は、再生を行わない。
   if(!m_impl || !m_impl->m_specialSE)return;
@@ -349,7 +349,7 @@ void AudioSystem::PlaySpecialSe()
 }
 
 // 敵撃破SEを再生する。
-void AudioSystem::PlayEnemyDefeatSe()
+void AudioSystem::PlayEnemyDefeatSE()
 {
   // 対象音声が未読込の場合は、再生を行わない。
   if(!m_impl || !m_impl->m_enemyDefeatSE)return;
