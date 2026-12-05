@@ -3,7 +3,7 @@
 // 影付きの描画で使う、複数の光の位置・向き・色・影の設定を、Shaderへ転送するCPU側のデータ型を定義する。
 // ShadowLitPS.hlslのcbuffer（b6）と、フィールドの順・型・バイト幅を対応させる。
 // 値の計算・Resource生成・更新・Bindは行わない。利用側が値を準備し、行列は転置して格納する。
-// GraphicsConstants.hの既存の型（CAMERA_CONSTANTS・LIGHT_CONSTANTSなど）は、変更せず、ここへ新しい型を分けて定義する。
+// GraphicsConstants.hのCAMERA_CONSTANTS・LIGHT_CONSTANTSなどとは別に、この型を定義する。
 
 //========= C++標準ライブラリ インクルード=========
 #include <cstddef> // offsetofで、各フィールドのバイト位置を、HLSLの配置と照合する。
@@ -14,7 +14,7 @@
 // 影付きの光の数の上限をまとめる。
 namespace SHADOW_LIGHT
 {
-  // 1つの場面で、同時に扱える影付きの光の最大数。デスクライト1灯とモニター2灯と、部屋の光1灯の、計4灯。
+  // 1つの場面で、同時に扱える影付きの光の最大数。4灯。
   // 変更すると、ShadowCommon.hlslとShadowLitPS.hlslの配列・繰り返しの数と、シャドウマップ用のSRVのslot（t4〜）の数も、同時に変える必要がある。
   inline constexpr unsigned int ns_MAX_LIGHT_COUNT = 4;
 }
@@ -54,7 +54,7 @@ struct SHADOW_LIGHT_CONSTANTS final
   float depthBias{0.0005f};
   // シャドウマップの1画素の大きさ。UV単位（1 / 解像度）。PCFで、周囲の画素を読む間隔に使う。
   float shadowTexelSize{1.0f / 2048.0f};
-  // この光が影を落とすか。0で影なし、1で影あり。HLSLのuintと同じ4バイト。boolへ変えると転送型が変わるため、この型を維持する。
+  // この光が影を落とすか。0で影なし、1で影あり。HLSLのuintと同じ4バイト。boolへ変えると転送型が変わるため、この型にする。
   unsigned int isShadowEnabled{};
 };
 

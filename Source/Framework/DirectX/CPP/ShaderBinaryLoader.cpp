@@ -1,7 +1,7 @@
 ﻿#include "../H/ShaderBinaryLoader.h"
 
 // パスを検証して末尾位置からバイト数を取得し、領域確保・先頭移動・読込の順で出力先へ格納する。
-// 既存の条件・戻り値・ログ・出力消去のタイミングを維持し、安全策や文字コード変換は追加しない。
+// 安全策や文字コード変換は行わない。条件・戻り値・ログ・出力消去のタイミングは、下の関数の説明に従う。
 
 //========= C++標準ライブラリ インクルード=========
 #include <cstddef> // 取得したファイルサイズをvectorの要素数へ渡すstd::size_tに変換する。
@@ -24,13 +24,13 @@ namespace
     std::wstring message{errorText};
     message += L": ";
 
-    // 終端NULLに達するまで1文字ずつ進める。マルチバイト列のデコードではなく、既存の単純キャストを維持する。
+    // 終端NULLに達するまで1文字ずつ進める。マルチバイト列のデコードではなく、charをwchar_tへ単純にキャストする。
     while(*filePath != '\0'){
       message += static_cast<wchar_t>(*filePath); // 現在のchar値をwchar_tへ変換して末尾へ加える。
       ++filePath; // 次のcharへ進める。呼出元のポインター変数は変更しない。
     }
 
-    // Asset分類のErrorとして記録する。ログ用のメモリ確保や出力に独自の例外捕捉は追加しない。
+    // Asset分類のErrorとして記録する。ログ用のメモリ確保や出力に独自の例外捕捉は行わない。
     Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_ASSET,message);
   }
 }
@@ -56,16 +56,16 @@ bool ShaderBinaryLoader::Load(const char* filePath,std::vector<char>& binaryData
     return false;
   }
 
-  // 末尾の位置を読込バイト数として取得する。既存のstreamsize型への代入を維持する。
+  // 末尾の位置を読込バイト数として、streamsize型で取得する。
   const std::streamsize file_size = file.tellg();
-  // 0以下は空ファイルまたは有効な正サイズを得られない経路として失敗にする。既存ログ文言は変更しない。
+  // 0以下は空ファイルまたは有効な正サイズを得られない経路として失敗にする。
   if(file_size <= 0){
     WriteShaderAssetError(L"Shaderファイルが空です",filePath);
     return false;
   }
 
   // char要素数は読込バイト数に対応する。正サイズをsize_tへ変換して確保し、ateで進めた位置を先頭へ戻す。
-  // 型変換上限の検証やseekg単体の成否分岐は追加しない。確保失敗の例外は呼出側へ伝播する。
+  // 型変換上限の検証やseekg単体の成否分岐は行わない。確保失敗の例外は呼出側へ伝播する。
   binaryData.resize(static_cast<std::size_t>(file_size));
   file.seekg(0,std::ios::beg);
   // 指定バイト数を読み切れない等でReadが失敗した場合、部分データを消してからログを出しfalseを返す。

@@ -79,7 +79,7 @@ void GameRenderer::DrawWorld(GraphicsSystem& graphicsSystem,const XMMATRIX& view
   if(m_stage == nullptr || m_enemyController == nullptr || m_camera == nullptr || m_shotController == nullptr)return;
 
   // 床・壁・範囲の予告・出口・敵・敵の弾・演出はOPAQUE Passで描画するため、描画前にPassを設定する。
-  graphicsSystem.SetRenderPass(e_RenderPass::e_OPAQUE);
+  graphicsSystem.SetRenderPass(RENDER_PASS::e_OPAQUE);
 
   // 生成済みの全Objectを、表の順（床→左壁→右壁→手前壁→奥壁）に描画する。
   m_stage->DrawObjects(graphicsSystem,viewMatrix,projectionMatrix);
@@ -107,7 +107,7 @@ void GameRenderer::DrawWorld(GraphicsSystem& graphicsSystem,const XMMATRIX& view
 void GameRenderer::DrawHUD(GraphicsSystem& graphicsSystem,const GAME_HUD_STATE& HUDState)
 {
   // 3Dの上に画像のHUDを重ねるため、深度比較なし・アルファ合成の画面UI用Passへ切り替える。
-  graphicsSystem.SetRenderPass(e_RenderPass::e_SCREEN_UI);
+  graphicsSystem.SetRenderPass(RENDER_PASS::e_SCREEN_UI);
   m_gameHUD.Draw(graphicsSystem,HUDState);
 }
 
@@ -118,7 +118,7 @@ void GameRenderer::DrawWeaponView(GraphicsSystem& graphicsSystem,const XMMATRIX&
   // 装備中の武器を選び、深度を消して、不透明用のPassで描く。深度を消すことで、壁や敵に近づいても、銃が、めり込んだり、隠れたりしない。
   m_weaponView.SelectWeapon(m_shotController->GetEquippedWeaponType());
   graphicsSystem.ClearDepth();
-  graphicsSystem.SetRenderPass(e_RenderPass::e_OPAQUE);
+  graphicsSystem.SetRenderPass(RENDER_PASS::e_OPAQUE);
   m_weaponView.Draw(graphicsSystem,projectionMatrix);
 
 #ifdef _DEBUG // Debug構成だけで出す、調整の画面。

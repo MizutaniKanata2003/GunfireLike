@@ -97,7 +97,7 @@ bool GraphicsSystem::Init(HWND windowHandle,unsigned int width,unsigned int heig
   }
 
   // 全生成後にだけ不透明3D用Stateへ移す。Shaderや描画内容は設定しない。
-  SetRenderPass(e_RenderPass::e_OPAQUE);
+  SetRenderPass(RENDER_PASS::e_OPAQUE);
   return true;
 }
 
@@ -132,7 +132,7 @@ void GraphicsSystem::BeginFrame(const float clearColor[4])
   m_context->ClearDepthStencilView(m_depthStencilView.Get(),D3D11_CLEAR_DEPTH,1.0f,0);
 
   // 前フレームのBlend・Depth・Cullを引き継がずOPAQUEへ明示設定する。ViewportとShaderの再設定はここではしない。
-  SetRenderPass(e_RenderPass::e_OPAQUE);
+  SetRenderPass(RENDER_PASS::e_OPAQUE);
 }
 
 // 同期間隔1・FlagなしでPresentを要求する。
@@ -192,7 +192,7 @@ void GraphicsSystem::Uninit()
 
 //========= 描画State設定関数=========
 // Blend・Depth・Rasterizerを指定Passの組合せへ変更する。
-void GraphicsSystem::SetRenderPass(e_RenderPass renderPass)
+void GraphicsSystem::SetRenderPass(RENDER_PASS renderPass)
 {
   // ContextなしではState設定APIを呼ばない。
   if(!m_context)return;

@@ -135,7 +135,7 @@ void LoadingScreen::Draw(GraphicsSystem& graphicsSystem)
   m_hasDrawnSinceStep = true;
 
   // 直前のSceneのStateを引き継がず、Alpha Blend有効・Depth無効のScreen UI Passへ設定する。
-  graphicsSystem.SetRenderPass(e_RenderPass::e_SCREEN_UI);
+  graphicsSystem.SetRenderPass(RENDER_PASS::e_SCREEN_UI);
 
   // バーの枠を描き、その上に、中身を、進み具合の割合だけ描く。中身の画像は、左右に余白を持つため、割合を、余白を除いた幅へ直す。
   const HUD_SPRITE_APPEARANCE opaque_appearance{};

@@ -119,7 +119,7 @@ void FadeOverlay::Draw(GraphicsSystem& graphicsSystem)
   if(m_alpha <= ns_FULLY_TRANSPARENT_ALPHA || m_fadeTexture == 0)return;
 
   // 直前のSceneのStateを引き継がず、Alpha Blend有効・Depth無効のScreen UI Passへ設定する。
-  graphicsSystem.SetRenderPass(e_RenderPass::e_SCREEN_UI);
+  graphicsSystem.SetRenderPass(RENDER_PASS::e_SCREEN_UI);
 
   // 画像の色には白(1,1,1)を掛けて、画像本来の黒を保つ。Alphaだけを、現在のフェードのAlphaにする。画像の全体を描く。
   const HUD_SPRITE_APPEARANCE appearance{XMFLOAT4{1.0f,1.0f,1.0f,m_alpha},ns_FULL_VISIBLE_WIDTH_RATIO};

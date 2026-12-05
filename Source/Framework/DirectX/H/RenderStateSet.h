@@ -15,7 +15,7 @@
 //========= 列挙型=========
 // Blend・Depth・Rasterizerの組合せを選ぶ。
 // Render Target・Shaderを切り替える識別値ではなく、以前のStateも自動保存しない。
-enum class e_RenderPass
+enum class RENDER_PASS
 {
   e_SKY,         // DepthとCullを無効化し、Blendなしで描く。
   e_OPAQUE,      // 既定Depth・背面Cull・Blendなしの不透明3D設定。
@@ -39,7 +39,7 @@ public:
   // 指定したPassの、Blend・Depth・RasterizerをContextへBindする。以前の設定は保存・復元しない。
   // context: 設定先の即時Context。
   // renderPass: 選ぶ設定。未定義値では変更しない。各Stateの個別有効性検証は行わない。
-  void Apply(ID3D11DeviceContext& context,e_RenderPass renderPass) const;
+  void Apply(ID3D11DeviceContext& context,RENDER_PASS renderPass) const;
   // Blendだけを切り替える。Depth・Cullは変更しない。
   // context: 設定先の即時Context。
   // isEnabled: trueで生成済みAlpha Blend、falseでnullptrによる既定Blend。

@@ -4,11 +4,11 @@
 // 生成に失敗した時は、呼出側が指定したAPI名とHRESULTを、ログへ記録して失敗を返す。失敗後のResourceの解放・再試行は担当しない。
 // 生成したBufferの所有は、呼出側の出力先ComPtrが持つ。DeviceとCPU配列は借用し、保持しない。
 
-//========= 外部ライブラリ インクルード=========
-#include <d3d11.h> // Device・Bufferの型と、Usage・Bind Flagを使用する。
-
 //========= C++標準ライブラリ インクルード=========
 #include <cstddef> // std::size_tで、初期データの総バイト数を扱う。
+
+//========= 外部ライブラリ インクルード=========
+#include <d3d11.h> // Device・Bufferの型と、Usage・Bind Flagを使用する。
 
 //========= Framework インクルード=========
 #include "Framework/Etc/H/MathTypes.h"

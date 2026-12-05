@@ -65,34 +65,34 @@ void RenderStateSet::Release()
 
 //========= 設定関数=========
 // 指定したPassのBlend・Depth・RasterizerをContextへBindする。
-void RenderStateSet::Apply(ID3D11DeviceContext& context,e_RenderPass renderPass) const
+void RenderStateSet::Apply(ID3D11DeviceContext& context,RENDER_PASS renderPass) const
 {
   // SampleMaskは全Sampleを許可し、Stencil参照値は0にする。
   // nullptrのBlend/Depthはそれぞれ既定State。GetBlendFactorは静的配列で、以前の値の保存先ではない。
   switch(renderPass){
     // 奥行き比較・書込とCullを止め、BlendなしでSkyを描く。以前のStateは復元しない。
-  case e_RenderPass::e_SKY:
+  case RENDER_PASS::e_SKY:
   context.OMSetBlendState(nullptr,GetBlendFactor(),ns_SAMPLE_MASK_ALL);
   context.OMSetDepthStencilState(m_depthDisabledState.Get(),0);
   context.RSSetState(m_cullNoneRasterizerState.Get());
   return;
 
   // 既定Depth、背面Cull、Blendなしへ揃える。以前のStateは復元しない。
-  case e_RenderPass::e_OPAQUE:
+  case RENDER_PASS::e_OPAQUE:
   context.OMSetBlendState(nullptr,GetBlendFactor(),ns_SAMPLE_MASK_ALL);
   context.OMSetDepthStencilState(nullptr,0);
   context.RSSetState(m_cullBackRasterizerState.Get());
   return;
 
   // Depth比較を維持して書込だけを止め、Alpha Blendと背面Cullを使う。以前のStateは復元しない。
-  case e_RenderPass::e_TRANSPARENT:
+  case RENDER_PASS::e_TRANSPARENT:
   context.OMSetBlendState(m_alphaBlendState.Get(),GetBlendFactor(),ns_SAMPLE_MASK_ALL);
   context.OMSetDepthStencilState(m_depthReadOnlyState.Get(),0);
   context.RSSetState(m_cullBackRasterizerState.Get());
   return;
 
   // DepthとCullを止め、Alpha Blendで画面UIを描く。以前のStateは復元しない。
-  case e_RenderPass::e_SCREEN_UI:
+  case RENDER_PASS::e_SCREEN_UI:
   context.OMSetBlendState(m_alphaBlendState.Get(),GetBlendFactor(),ns_SAMPLE_MASK_ALL);
   context.OMSetDepthStencilState(m_depthDisabledState.Get(),0);
   context.RSSetState(m_cullNoneRasterizerState.Get());

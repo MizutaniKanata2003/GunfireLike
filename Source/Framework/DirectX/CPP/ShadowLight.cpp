@@ -31,8 +31,10 @@ namespace
   // direction: 正規化前の向き。
   XMFLOAT3 NormalizeDirection(const XMFLOAT3& direction)
   {
-    // 長さを求め、長さが0に近い場合は、向きを決められないため、真下へ置き換える。
+    // 向きの長さを求める。
     const float length = std::sqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
+
+    // 長さが0に近い場合は、向きを決められないため、真下へ置き換える。
     if(length <= ns_MIN_DIRECTION_LENGTH)return XMFLOAT3{0.0f,-1.0f,0.0f};
 
     // 長さで割り、単位ベクトルにする。

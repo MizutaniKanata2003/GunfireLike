@@ -57,7 +57,7 @@ public:
   //========= 描画State設定関数=========
   // PassごとのBlend・Depth・RasterizerをBindする。以前の設定は保存・復元しない。
   // renderPass: 選ぶ設定。未定義値やContextなしでは変更しない。各Stateの個別有効性検証は行わない。
-  void SetRenderPass(e_RenderPass renderPass);
+  void SetRenderPass(RENDER_PASS renderPass);
   // Blendだけを切り替える。Contextなしでは何もしない。
   // isEnabled: trueで生成済みAlpha Blend、falseでnullptrによる既定Blend。DepthやCullは変更しない。
   void SetAlphaBlendEnabled(bool isEnabled);

@@ -92,7 +92,7 @@ void ButtonMenuView::Draw(GraphicsSystem& graphicsSystem)
 
   // 画面UI用のPassを設定する。画像は、背景・見出し・ボタンの順に重ねる。ボタンは、カーソルが乗っている間、ホバー用の画像にする。
   // 3つの画像は全て、画像本来の色（白）で、全体を描く。見た目の指定を1つにまとめて使い回す。
-  graphicsSystem.SetRenderPass(e_RenderPass::e_SCREEN_UI);
+  graphicsSystem.SetRenderPass(RENDER_PASS::e_SCREEN_UI);
   const HUD_SPRITE_APPEARANCE white_appearance{ns_WHITE,1.0f};
   m_spriteRenderer.DrawSprite(graphicsSystem,m_backgroundTexture,HUD_RECT::FromPositionAndSize(m_config.background.position,m_config.background.size),
                               white_appearance);
@@ -109,5 +109,5 @@ void ButtonMenuView::Draw(GraphicsSystem& graphicsSystem)
   m_textRenderer.End();
 
   // 呼出前のPassへ戻す方式には変えず、既存どおりOPAQUEを明示的に設定する。
-  graphicsSystem.SetRenderPass(e_RenderPass::e_OPAQUE);
+  graphicsSystem.SetRenderPass(RENDER_PASS::e_OPAQUE);
 }
