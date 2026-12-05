@@ -34,10 +34,10 @@ public:
   void BeginFrame(const float clearColor[4]);
   // SwapChainへPresent(1,0)を要求する。未生成なら何もせず、失敗はログだけで呼出元へ成否を返さない。
   void EndFrame();
-  // 旧Viewと保持サイズを解除してBackBufferをResizeし、新しいViewと16:9のViewportを生成する。
+  // ContextのRender TargetのBindを外し、旧Viewと保持サイズを解除してBackBufferをResizeし、新しいViewと16:9のViewportを生成する。
   // width: 新しいBackBufferの幅。pixel単位。0なら全処理を省略する。
   // height: 新しいBackBufferの高さ。pixel単位。0なら全処理を省略する。
-  // SwapChainなしでも何もしない。失敗後の旧描画先の復元は行わない。Contextの旧Bind解除も追加しない。
+  // SwapChainなしでも何もしない。失敗後の旧描画先の復元は行わない。Viewport・Shader・描画Stateは変更せず、描画先は次のBeginFrameが改めてBindする。
   void Resize(unsigned int width,unsigned int height);
   // View→ContextのClearState→各State→SwapChain・Context・Deviceの順で終了する。
   // 部分初期化・未初期化・終了済みでも呼出可能。外部の借用参照の使用を終えてから呼ぶ。GPU完了待機はしない。
@@ -65,12 +65,8 @@ public:
   // isEnabled: trueで既定Depth、falseで比較・書込を無効化したState。BlendやCullは変更しない。
   void SetDepthTestEnabled(bool isEnabled);
   // 深度だけを、最も遠い値（1.0）へ戻す。一人称の銃を、ワールドの上に重ねて描く前に使う。Contextか深度のViewがなければ、何もしない。
-  void ClearDepth()
-  {
-    if(m_context.Get() == nullptr || m_depthStencilView.Get() == nullptr)return;
+  void ClearDepth();
 
-    m_context->ClearDepthStencilView(m_depthStencilView.Get(),D3D11_CLEAR_DEPTH,1.0f,0);
-  }
 private:
   //========= 補助関数=========
   // Device・即時Context・SwapChainを同時生成する。Debug構成では、Debug Layer付きを先に試し、失敗したら通常生成へ再試行する。
@@ -93,7 +89,7 @@ private:
   ComPtr<ID3D11Device> m_device{};
   // 描画・State設定用の即時Contextの所有参照。BindしたResourceを別参照として保持し得る。
   ComPtr<ID3D11DeviceContext> m_context{};
-  // BackBuffer管理・Present用SwapChainの所有参照。Flip Modelへの変更は今回行わない。
+  // BackBuffer管理・Present用SwapChainの所有参照。Blt Model（DISCARD）で生成する。
   ComPtr<IDXGISwapChain> m_swapChain{};
 
   //========= Render Target・Depth Stencil関連=========

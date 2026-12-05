@@ -31,7 +31,7 @@ namespace
   };
 
   //========= SwapChainの記述関数=========
-  // Buffer数2、RGBA各8bit、非MSAA、Windowed、DISCARDという既存のBlt Modelの記述を作る。
+  // Blt Modelの記述として、Buffer数2、RGBA各8bit、非MSAA、Windowed、DISCARDを指定する。
   // Width/Heightはpixel、Usageは描画先用途。その他のRefreshRate等はゼロ初期化のままで、選択理由は推測しない。
   // windowHandle: 表示先の有効なWindow。
   // width: BackBufferの幅。pixel単位。
@@ -59,7 +59,7 @@ namespace
   // 戻り値: D3D11CreateDeviceAndSwapChainのHRESULT。ログや巻き戻しは呼出元で行う。
   HRESULT CreateDeviceAndSwapChain(const DXGI_SWAP_CHAIN_DESC& swapChainDesc,UINT deviceFlags,const DEVICE_OUTPUTS& outputs)
   {
-    // 要求は11_0の1要素。別Levelへの新しい分岐は追加しない。
+    // 要求は11_0の1要素だけ。
     const D3D_FEATURE_LEVEL requested_feature_levels[]{D3D_FEATURE_LEVEL_11_0};
     D3D_FEATURE_LEVEL created_feature_level{};
 
@@ -116,11 +116,14 @@ void GraphicsSystem::BeginFrame(const float clearColor[4])
 
   // D3D11.1のContextを取得できた場合は、16:9の描画領域だけを呼出側の色で塗る。取得できない場合は、全体を呼出側の色で塗り、黒帯を作らない。
   ComPtr<ID3D11DeviceContext1> context_1{};
+
+  // D3D11.1のContextを取得できた場合は、描画領域の矩形だけを塗る。
   if(SUCCEEDED(m_context.As(&context_1))){
     const D3D11_RECT area_rect{static_cast<LONG>(m_viewportLeft),static_cast<LONG>(m_viewportTop),
       static_cast<LONG>(m_viewportLeft + m_renderWidth),static_cast<LONG>(m_viewportTop + m_renderHeight)};
     context_1->ClearView(m_renderTargetView.Get(),clearColor,&area_rect,1);
   }
+  // 取得できない場合は、BackBuffer全体を呼出側の色で塗る。
   else{
     m_context->ClearRenderTargetView(m_renderTargetView.Get(),clearColor);
   }
@@ -138,7 +141,7 @@ void GraphicsSystem::EndFrame()
   // SwapChain未生成・終了後は表示APIを呼ばない。
   if(!m_swapChain)return;
 
-  // HRESULTを受け取る。Device消失検出後の再生成や、Presentの再試行は追加しない。
+  // HRESULTを受け取る。Device消失の検出後の再生成や、Presentの再試行は行わない。
   const HRESULT present_result = m_swapChain->Present(1,0);
   // 失敗ならAPI名とHRESULTを記録するだけで、所有状態や戻り値を変更しない。
   if(FAILED(present_result))GraphicsErrorLog::Write(L"IDXGISwapChain::Present",present_result);
@@ -157,7 +160,7 @@ void GraphicsSystem::Resize(unsigned int width,unsigned int height)
   // メンバーViewと保持サイズを解除する。
   ReleaseRenderTargets();
 
-  // Buffer数0で既存数を維持し、Format UNKNOWNで既存形式を維持する。Flag 0も既存値のまま。
+  // Buffer数0で現在の数、Format UNKNOWNで現在の形式のまま変更しない。Flagは0。
   const HRESULT resize_buffers_result = m_swapChain->ResizeBuffers(0,width,height,DXGI_FORMAT_UNKNOWN,0);
   // ResizeBuffers失敗時は旧Viewを復元せず戻る。保持サイズは既に0で、ContextへのBindも外れている。
   if(FAILED(resize_buffers_result)){
@@ -215,6 +218,15 @@ void GraphicsSystem::SetDepthTestEnabled(bool isEnabled)
   m_renderStates.SetDepthTestEnabled(*m_context.Get(),isEnabled);
 }
 
+// 深度だけを、最も遠い値（1.0）へ戻す。
+void GraphicsSystem::ClearDepth()
+{
+  // Contextか深度のViewがなければ、何もしない。
+  if(m_context.Get() == nullptr || m_depthStencilView.Get() == nullptr)return;
+
+  m_context->ClearDepthStencilView(m_depthStencilView.Get(),D3D11_CLEAR_DEPTH,1.0f,0);
+}
+
 //========= 補助関数=========
 // Device・即時Context・SwapChainを同時生成する。
 bool GraphicsSystem::CreateDevice(HWND windowHandle,unsigned int width,unsigned int height)
@@ -228,7 +240,7 @@ bool GraphicsSystem::CreateDevice(HWND windowHandle,unsigned int width,unsigned 
   HRESULT result = CreateDeviceAndSwapChain(swap_chain_desc,D3D11_CREATE_DEVICE_DEBUG,device_outputs);
   // Debug生成が失敗した場合は原因を限定せず通常生成へ再試行する。SDK Layers不足だけを判別する条件ではない。
   if(FAILED(result)){
-    // 警告を記録して同じ設定で再試行する。ここに新しいResetやAdapter選択は追加しない。
+    // 警告を記録して、同じ設定のまま、Debug Layerなしで再試行する。
     Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_GRAPHICS,L"D3D11 Debug Layerの有効化に失敗しました。通常Device作成へ再試行します。");
     result = CreateDeviceAndSwapChain(swap_chain_desc,ns_NO_DEVICE_FLAGS,device_outputs);
   }
@@ -253,7 +265,7 @@ bool GraphicsSystem::CreateDevice(HWND windowHandle,unsigned int width,unsigned 
 // BackBufferのRTV、Depth用Texture/DSV、16:9のViewportと保持サイズを準備する。
 bool GraphicsSystem::CreateRenderTargets(unsigned int width,unsigned int height)
 {
-  // Device・Context・SwapChainが揃わなければ生成を始めない。この分岐自体では既存Viewを解除しない。
+  // Device・Context・SwapChainが揃わなければ生成を始めない。この分岐自体では、現在のViewを解除しない。
   if(!m_device || !m_context || !m_swapChain)return false;
 
   // Index 0のBackBufferを一時ComPtrで所有する。要求Interfaceと出力先をIID_PPV_ARGSで対応させる。
@@ -276,7 +288,7 @@ bool GraphicsSystem::CreateRenderTargets(unsigned int width,unsigned int height)
   }
 
   // Depthは指定pixel寸法、1Mip・1画像・非MSAA。D24_UNORM_S8_UINTは24bit Depthと8bit Stencilの形式。
-  // BindはDepth Stencil用途。ゼロ初期値のUsage=DEFAULT、Quality/CPUAccessFlags/MiscFlags=0を維持する。
+  // BindはDepth Stencil用途。Usage=DEFAULT、Quality/CPUAccessFlags/MiscFlags=0のゼロ初期値を使う。
   // 寸法はBackBuffer全体で、描画領域（Viewport）より小さくならない。
   D3D11_TEXTURE2D_DESC depth_texture_desc{};
   depth_texture_desc.Width = width;
@@ -327,7 +339,7 @@ bool GraphicsSystem::CreateRenderTargets(unsigned int width,unsigned int height)
 // メンバーの描画先Viewを解除し、利用側へ未生成サイズを返す状態へ戻す。
 void GraphicsSystem::ReleaseRenderTargets()
 {
-  // メンバーのCOM参照だけを解放する。Resizeでも使うため、ここにContextのUnbindやClearStateは追加しない。
+  // メンバーのCOM参照だけを解放する。Resizeでも使うため、ここではContextのUnbindやClearStateは行わない。
   m_depthStencilView.Reset();
   m_renderTargetView.Reset();
 
