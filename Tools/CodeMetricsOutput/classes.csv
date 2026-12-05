@@ -115,11 +115,11 @@ Source/Framework/SceneParts/H/LoadingScreen.h,LOADING_STEP,26,2,2,0
 Source/Framework/SceneParts/H/LoadingScreen.h,LOADING_SCREEN_SETTINGS,35,1,1,0
 Source/Framework/SceneParts/H/LoadingScreen.h,LoadingScreen,52,29,15,0
 Source/main.cpp,WINDOW_CONTEXT,41,2,2,1
-Source/Scene/Common/Camera/H/CameraFovController.h,CameraFOVController,11,6,1,0
+Source/Scene/Common/Camera/H/CameraFovController.h,CameraFOVController,11,7,2,0
 Source/Scene/Common/Combat/H/CombatResolver.h,CombatResolver,14,4,0,0
 Source/Scene/Common/Combat/H/JustDodgeJudge.h,JustDodgeJudge,17,8,2,0
 Source/Scene/Common/Combat/H/PlayerCombatController.h,PLAYER_COMBAT_LINKS,23,8,8,0
-Source/Scene/Common/Combat/H/PlayerCombatController.h,PlayerCombatController,44,26,6,0
+Source/Scene/Common/Combat/H/PlayerCombatController.h,PlayerCombatController,44,22,6,0
 Source/Scene/Common/Combat/H/TimeScaleController.h,TIME_SCALE_DELTAS,9,2,2,0
 Source/Scene/Common/Combat/H/TimeScaleController.h,TimeScaleController,18,10,2,0
 Source/Scene/Common/Core/H/IScene.h,IScene,8,7,0,0

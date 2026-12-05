@@ -84,12 +84,12 @@
 | I2 | error | includeグループの見出しコメントがない | 規約02の3節 | 0 | - |
 | I3 | error | C++標準・Windows Headerの、用途コメントがない | 規約02の3節・9節 | 0 | - |
 | I4 | warn | 対応Header以外の、相対パスのinclude | 規約02の3節 | 0 | - |
-| H1 | warn | Getter・Setterに近い1文の関数を、cppに定義している | 規約02の8節 | 7 | - |
-| H2 | warn | Header内の関数に、制御構造または複数文がある | 規約02の8節 | 49 | - |
+| H1 | warn | Getter・Setterに近い1文の関数を、cppに定義している | 規約02の8節 | 6 | - |
+| H2 | warn | Header内の関数に、制御構造または複数文がある | 規約02の8節 | 48 | - |
 | T1 | error | 暫定のコメント（仮値・調整する値・調整対象など） | 規約02の9節（2026-12-04に検査語を拡張） | 58 | - |
 | T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 4 | - |
 | T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 0 | - |
-| T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 2 | - |
+| T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 0 | - |
 | T5 | warn | 工程名・タスクIDらしい記述のコメント | 規約02の9節（2026-12-03） | 4 | - |
 | T6 | warn | 将来の予定のコメント | 規約02の9節（2026-12-03） | 1 | - |
 | T7 | error | 13.10の範囲外で、例外を主張するコメント | 規約02の13.10 | 0 | - |
@@ -178,13 +178,12 @@
 | Source/Framework/3D/CPP/StaticModelLoader.cpp | 14 | windows.h | 順位2が、順位3の後にある |
 | Source/Framework/Etc/CPP/Logger.cpp | 9 | string | 順位3が、順位4の後にある |
 
-### H1 Getter・Setterに近い1文の関数を、cppに定義している（7件）
+### H1 Getter・Setterに近い1文の関数を、cppに定義している（6件）
 
-上位のファイル: `Source/Scene/Common/Stage/CPP/RoomController.cpp` 3件、`Source/Scene/Common/Camera/CPP/CameraFovController.cpp` 1件、`Source/Scene/Common/Stage/CPP/StageController.cpp` 1件、`Source/Scene/ResultScene/CPP/ResultScene.cpp` 1件、`Source/Scene/TitleScene/CPP/TitleScene.cpp` 1件
+上位のファイル: `Source/Scene/Common/Stage/CPP/RoomController.cpp` 3件、`Source/Scene/Common/Stage/CPP/StageController.cpp` 1件、`Source/Scene/ResultScene/CPP/ResultScene.cpp` 1件、`Source/Scene/TitleScene/CPP/TitleScene.cpp` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Scene/Common/Camera/CPP/CameraFovController.cpp | 29 | CameraFOVController::Reset |  |
 | Source/Scene/Common/Stage/CPP/RoomController.cpp | 63 | RoomController::GetRoomNumber |  |
 | Source/Scene/Common/Stage/CPP/RoomController.cpp | 69 | RoomController::GetWaveNumber |  |
 | Source/Scene/Common/Stage/CPP/RoomController.cpp | 75 | RoomController::GetPhase |  |
@@ -192,13 +191,12 @@
 | Source/Scene/ResultScene/CPP/ResultScene.cpp | 23 | ResultScene::GetMenuConfig |  |
 | Source/Scene/TitleScene/CPP/TitleScene.cpp | 22 | TitleScene::GetMenuConfig |  |
 
-### H2 Header内の関数に、制御構造または複数文がある（49件）
+### H2 Header内の関数に、制御構造または複数文がある（48件）
 
 上位のファイル: `Source/Scene/Common/Weapon/H/WeaponInventory.h` 9件、`Source/Scene/Common/Enemy/H/EnemyManager.h` 8件、`Source/Scene/Common/Shop/H/ShopController.h` 7件、`Source/Scene/Common/Reward/H/RewardController.h` 6件、`Source/Scene/Common/Player/H/HealItems.h` 4件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Scene/Common/Combat/H/PlayerCombatController.h | 82 | SetFollowUpStrike |  |
 | Source/Scene/Common/Enemy/H/EnemyManager.h | 37 | SpawnWave |  |
 | Source/Scene/Common/Enemy/H/EnemyManager.h | 70 | Clear |  |
 | Source/Scene/Common/Enemy/H/EnemyManager.h | 80 | Update |  |
@@ -210,6 +208,7 @@
 | Source/Scene/Common/Player/H/HealItems.h | 15 | Initialize |  |
 | Source/Scene/Common/Player/H/HealItems.h | 25 | Update |  |
 | Source/Scene/Common/Player/H/HealItems.h | 39 | TryUse |  |
+| Source/Scene/Common/Player/H/HealItems.h | 51 | Add |  |
 
 ### T1 暫定のコメント（仮値・調整する値・調整対象など）（58件）
 
@@ -240,15 +239,6 @@
 | Source/Framework/2D/CPP/HudRenderer.cpp | 168 | RGB1の白に前景Alphaを適用する。線の交点で2Quadが重なる既存構成を維持する。 |  |
 | Source/Framework/2D/H/HudRenderer.h | 19 | 固定の単位Quadを、矩形・色の定数転送で配置するHUD Renderer。公開名HudRender |  |
 | Source/Scene/Common/UI/CPP/ButtonMenuView.cpp | 111 | 呼出前のPassへ戻す方式には変えず、既存どおりOPAQUEを明示的に設定する。 |  |
-
-### T4 経緯・作成過程のコメント（2件）
-
-上位のファイル: `Source/Scene/Common/Combat/CPP/JustDodgeJudge.cpp` 1件、`Source/Scene/Common/Combat/H/JustDodgeJudge.h` 1件
-
-| ファイル | 行 | 名前・該当の行 | 補足 |
-|---|---|---|---|
-| Source/Scene/Common/Combat/CPP/JustDodgeJudge.cpp | 16 | 予告を取り消す。 |  |
-| Source/Scene/Common/Combat/H/JustDodgeJudge.h | 20 | 予告中の攻撃を取り消す。 |  |
 
 ### T5 工程名・タスクIDらしい記述のコメント（4件）
 

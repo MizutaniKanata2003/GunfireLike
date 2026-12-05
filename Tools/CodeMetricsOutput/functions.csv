@@ -383,8 +383,8 @@ Source/Framework/SceneParts/H/LoadingScreen.h,IsFinished,81,1,0,0,0
 Source/Framework/SceneParts/H/LoadingScreen.h,HasFailed,83,1,0,0,0
 Source/main.cpp,WindowProcedure,56,22,2,4,1
 Source/main.cpp,WinMain,108,100,2,4,1
-Source/Scene/Common/Camera/CPP/CameraFovController.cpp,CameraFOVController::Reset,29,1,0,0,0
-Source/Scene/Common/Camera/CPP/CameraFovController.cpp,CameraFOVController::Update,36,15,1,3,0
+Source/Scene/Common/Camera/CPP/CameraFovController.cpp,CameraFOVController::Update,27,15,1,3,0
+Source/Scene/Common/Camera/H/CameraFovController.h,Reset,15,1,0,0,0
 Source/Scene/Common/Camera/H/CameraFovController.h,GetFOVDegrees,26,1,0,0,0
 Source/Scene/Common/Combat/CPP/CombatResolver.cpp,CombatResolver::IsEnemyInMeleeReach,15,10,0,3,0
 Source/Scene/Common/Combat/CPP/JustDodgeJudge.cpp,JustDodgeJudge::Initialize,18,2,0,0,0
@@ -397,10 +397,11 @@ Source/Scene/Common/Combat/CPP/PlayerCombatController.cpp,PlayerCombatController
 Source/Scene/Common/Combat/CPP/PlayerCombatController.cpp,PlayerCombatController::Update,73,3,0,1,0
 Source/Scene/Common/Combat/CPP/PlayerCombatController.cpp,PlayerCombatController::ApplyHitReaction,82,3,0,2,0
 Source/Scene/Common/Combat/CPP/PlayerCombatController.cpp,PlayerCombatController::GetAttackDamage,94,1,0,2,0
-Source/Scene/Common/Combat/CPP/PlayerCombatController.cpp,PlayerCombatController::UpdateMelee,101,7,0,0,0
-Source/Scene/Common/Combat/CPP/PlayerCombatController.cpp,PlayerCombatController::UpdateContact,123,15,2,1,0
-Source/Scene/Common/Combat/CPP/PlayerCombatController.cpp,PlayerCombatController::UpdateHeal,157,3,0,0,0
-Source/Scene/Common/Combat/CPP/PlayerCombatController.cpp,PlayerCombatController::RequestHitStop,170,2,0,1,0
+Source/Scene/Common/Combat/CPP/PlayerCombatController.cpp,PlayerCombatController::SetFollowUpStrike,101,2,0,2,0
+Source/Scene/Common/Combat/CPP/PlayerCombatController.cpp,PlayerCombatController::UpdateMelee,109,7,0,0,0
+Source/Scene/Common/Combat/CPP/PlayerCombatController.cpp,PlayerCombatController::UpdateContact,131,15,2,1,0
+Source/Scene/Common/Combat/CPP/PlayerCombatController.cpp,PlayerCombatController::UpdateHeal,165,3,0,0,0
+Source/Scene/Common/Combat/CPP/PlayerCombatController.cpp,PlayerCombatController::RequestHitStop,178,2,0,1,0
 Source/Scene/Common/Combat/CPP/TimeScaleController.cpp,TimeScaleController::Reset,14,2,0,0,0
 Source/Scene/Common/Combat/CPP/TimeScaleController.cpp,TimeScaleController::RequestHitStop,22,1,0,1,0
 Source/Scene/Common/Combat/CPP/TimeScaleController.cpp,TimeScaleController::StartSlowMotion,28,1,0,0,0
@@ -411,7 +412,6 @@ Source/Scene/Common/Combat/H/JustDodgeJudge.h,HasIncomingAttack,36,1,0,0,0
 Source/Scene/Common/Combat/H/PlayerCombatController.h,ToggleOneHitKill,71,1,0,0,0
 Source/Scene/Common/Combat/H/PlayerCombatController.h,IsOneHitKillEnabled,73,1,0,0,0
 Source/Scene/Common/Combat/H/PlayerCombatController.h,ClearSlideKnockdownRecord,75,1,0,0,0
-Source/Scene/Common/Combat/H/PlayerCombatController.h,SetFollowUpStrike,82,2,0,2,0
 Source/Scene/Common/Combat/H/TimeScaleController.h,IsHitStopActive,39,1,0,0,0
 Source/Scene/Common/Combat/H/TimeScaleController.h,IsSlowMotionActive,41,1,0,0,0
 Source/Scene/Common/Core/CPP/SceneManager.cpp,SceneManager::~SceneManager,29,1,0,0,0

@@ -21,7 +21,7 @@ class GraphicsSystem;
 // 預かれる死体の数をまとめる。
 namespace ENEMY_CORPSE
 {
-  // 同時に預かれる死体の数。1つのWaveの敵の数より多くする。仮値。
+  // 同時に預かれる死体の数。1つのWaveの敵の数より多くする。
   inline constexpr std::size_t ns_MAX_COUNT = 16;
 }
 
