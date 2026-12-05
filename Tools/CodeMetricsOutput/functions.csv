@@ -54,14 +54,6 @@ Source/Framework/2D/CPP/HudCanvas.cpp,HUDCanvas::HUDCanvas,12,10,0,2,0
 Source/Framework/2D/CPP/HudCanvas.cpp,HUDCanvas::ToScreenPosition,40,1,0,1,0
 Source/Framework/2D/CPP/HudCanvas.cpp,HUDCanvas::ToScreenSize,48,1,0,1,0
 Source/Framework/2D/CPP/HudCanvas.cpp,HUDCanvas::ToScreenScale,55,1,0,1,0
-Source/Framework/2D/CPP/HudRenderer.cpp,HUDRenderer::Initialize,78,14,1,1,0
-Source/Framework/2D/CPP/HudRenderer.cpp,HUDRenderer::DrawQuad,107,32,1,3,0
-Source/Framework/2D/CPP/HudRenderer.cpp,HUDRenderer::DrawCrosshair,167,5,0,1,0
-Source/Framework/2D/CPP/HudRenderer.cpp,HUDRenderer::DrawPlayerHealthBar,182,9,0,3,0
-Source/Framework/2D/CPP/HudRenderer.cpp,HUDRenderer::DrawLowHealthWarning,205,6,0,3,0
-Source/Framework/2D/CPP/HudRenderer.cpp,HUDRenderer::Uninit,222,7,0,0,0
-Source/Framework/2D/CPP/HudRenderer.cpp,HUDRenderer::CreateShaders,240,25,1,1,0
-Source/Framework/2D/CPP/HudRenderer.cpp,HUDRenderer::CreateQuadBuffers,284,12,0,1,0
 Source/Framework/2D/CPP/HudSpriteRenderer.cpp,HUDSpriteRenderer::Initialize,26,9,1,1,0
 Source/Framework/2D/CPP/HudSpriteRenderer.cpp,HUDSpriteRenderer::LoadTexture,49,7,0,2,0
 Source/Framework/2D/CPP/HudSpriteRenderer.cpp,HUDSpriteRenderer::DrawSprite,71,25,0,4,0
@@ -77,7 +69,6 @@ Source/Framework/2D/CPP/HudTextRenderer.cpp,HUDTextRenderer::Uninit,109,3,0,0,0
 Source/Framework/2D/H/HudCanvas.h,GetScale,40,1,0,0,0
 Source/Framework/2D/H/HudCanvas.h,GetOffset,42,1,0,0,0
 Source/Framework/2D/H/HudRect.h,FromPositionAndSize,26,1,0,2,0
-Source/Framework/2D/H/HudRenderer.h,GetVertexFormat,25,1,0,0,0
 Source/Framework/3D/CPP/AssimpModelSupport.cpp,ExtractEmbeddedImage,28,4,1,2,0
 Source/Framework/3D/CPP/AssimpModelSupport.cpp,ReadFileBytes,39,3,1,1,0
 Source/Framework/3D/CPP/AssimpModelSupport.cpp,LoadExternalImage,52,11,1,2,0
@@ -326,11 +317,6 @@ Source/Framework/Etc/CPP/Logger.cpp,GetLogLevelText,18,10,1,1,0
 Source/Framework/Etc/CPP/Logger.cpp,GetLogCategoryText,42,16,1,1,0
 Source/Framework/Etc/CPP/Logger.cpp,Logger::Write,79,8,0,3,0
 Source/Framework/Etc/H/FrameMonitor.h,ToMilliseconds,70,1,0,1,0
-Source/Framework/Etc/H/GameObject.h,Initialize,27,1,0,0,0
-Source/Framework/Etc/H/GameObject.h,Init,31,1,0,0,0
-Source/Framework/Etc/H/GameObject.h,Uninit,34,1,0,0,0
-Source/Framework/Etc/H/GameObject.h,SetDestroyRequested,39,1,0,0,0
-Source/Framework/Etc/H/GameObject.h,IsDestroyRequested,43,1,0,0,0
 Source/Framework/Etc/H/GameTimer.h,GetDeltaTime,27,1,0,0,0
 Source/Framework/Etc/H/GameTimer.h,GetTotalTime,29,1,0,0,0
 Source/Framework/Etc/H/GameTimer.h,GetFrameRate,31,1,0,0,0
@@ -942,7 +928,7 @@ Source/Scene/GameScene/H/ShopFlow.h,Open,60,1,0,0,0
 Source/Scene/GameScene/H/ShopFlow.h,Close,62,1,0,0,0
 Source/Scene/GameScene/H/ShopFlow.h,IsOpen,78,1,0,0,0
 Source/Scene/GameScene/H/WeaponView.h,GetMuzzleOffset,72,1,0,0,0
-Source/Scene/ResultScene/CPP/ResultScene.cpp,ResultScene::GetMenuConfig,23,1,0,0,0
-Source/Scene/ResultScene/CPP/ResultScene.cpp,ResultScene::RequestNextScene,29,1,0,0,0
-Source/Scene/TitleScene/CPP/TitleScene.cpp,TitleScene::GetMenuConfig,22,1,0,0,0
-Source/Scene/TitleScene/CPP/TitleScene.cpp,TitleScene::RequestNextScene,28,1,0,0,0
+Source/Scene/ResultScene/CPP/ResultScene.cpp,ResultScene::RequestNextScene,12,1,0,0,0
+Source/Scene/ResultScene/H/ResultScene.h,GetMenuConfig,32,1,0,0,0
+Source/Scene/TitleScene/CPP/TitleScene.cpp,TitleScene::RequestNextScene,12,1,0,0,0
+Source/Scene/TitleScene/H/TitleScene.h,GetMenuConfig,31,1,0,0,0

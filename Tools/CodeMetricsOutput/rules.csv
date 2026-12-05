@@ -1,38 +1,8 @@
 ﻿rule,severity,file,line,name,detail
-H1,warn,Source/Scene/ResultScene/CPP/ResultScene.cpp,23,ResultScene::GetMenuConfig,
-H1,warn,Source/Scene/TitleScene/CPP/TitleScene.cpp,22,TitleScene::GetMenuConfig,
-U1,warn,Source/Debug/H/FreeCamera.h,16,FreeCamera,他のファイルに、名前の出現がない
-U1,warn,Source/Debug/H/ShadowDepthViewer.h,17,DEPTH_VIEW_CONSTANTS,他のファイルに、名前の出現がない
-U1,warn,Source/Debug/H/ShadowDepthViewer.h,28,DEPTH_VIEW_PARAMS,他のファイルに、名前の出現がない
-U1,warn,Source/Debug/H/ShadowDepthViewer.h,43,ShadowDepthViewer,他のファイルに、名前の出現がない
-U1,warn,Source/Framework/2D/H/HudRenderer.h,21,HUDRenderer,他のファイルに、名前の出現がない
-U1,warn,Source/Framework/3D/H/PrimitiveMeshFactory.h,13,PrimitiveMeshFactory,他のファイルに、名前の出現がない
-U1,warn,Source/Framework/3D/H/ShadowLitPipeline.h,23,SHADOW_MATERIAL_CONSTANTS,他のファイルに、名前の出現がない
-U1,warn,Source/Framework/3D/H/ShadowModel.h,23,ShadowModel,他のファイルに、名前の出現がない
-U1,warn,Source/Framework/3D/H/SkinnedAnimationPlayer.h,26,ANIMATION_NODE_POSE,他のファイルに、名前の出現がない
-U1,warn,Source/Framework/3D/H/SkinnedModelRenderer.h,27,BONE_CONSTANTS,他のファイルに、名前の出現がない
-U1,warn,Source/Framework/3D/H/StaticModelLoader.h,15,StaticModelLoader,他のファイルに、名前の出現がない
-U1,warn,Source/Framework/DirectX/H/GraphicsConstants.h,67,POST_PROCESS_CONSTANTS,他のファイルに、名前の出現がない
-U1,warn,Source/Framework/DirectX/H/ShadowLight.h,13,SHADOW_LIGHT_SETTINGS,他のファイルに、名前の出現がない
-U1,warn,Source/Framework/DirectX/H/ShadowLight.h,41,ShadowLight,他のファイルに、名前の出現がない
-U1,warn,Source/Framework/DirectX/H/ShadowPass.h,26,ShadowPass,他のファイルに、名前の出現がない
-U1,warn,Source/Framework/Etc/H/GameObject.h,9,GameObject,他のファイルに、名前の出現がない
-U1,warn,Source/Framework/SceneParts/H/LoadingScreen.h,35,LOADING_SCREEN_SETTINGS,他のファイルに、名前の出現がない
-U1,warn,Source/Scene/Common/Enemy/H/Enemy.h,39,ENEMY_ANIMATION_STATE,他のファイルに、名前の出現がない
-U1,warn,Source/Scene/Common/Enemy/H/EnemyModelLibrary.h,60,ENEMY_APPEARANCE_PARAMS,他のファイルに、名前の出現がない
-U1,warn,Source/Scene/Common/Enemy/H/EnemyModelLibrary.h,75,ENEMY_APPEARANCE_ASSETS,他のファイルに、名前の出現がない
-U1,warn,Source/Scene/Common/Enemy/H/EnemyModelPlayback.h,48,ENEMY_CLIP_BLEND,他のファイルに、名前の出現がない
-U1,warn,Source/Scene/Common/Enemy/H/EnemyWaveTable.h,24,ENEMY_SPAWN,他のファイルに、名前の出現がない
-U1,warn,Source/Scene/Common/Player/H/PlayerController.h,29,PLAYER_MOVE_INPUT,他のファイルに、名前の出現がない
-U1,warn,Source/Scene/Common/Player/H/PlayerController.h,44,PLAYER_MOTION,他のファイルに、名前の出現がない
-U1,warn,Source/Scene/GameScene/H/EffectController.h,34,EFFECT_SPAWN_PARAMS,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/GameScene/H/GameHud.h,26,HUD_VITALS_STATE,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/GameScene/H/GameHud.h,40,HUD_AMMO_STATE,他のファイルに、名前の出現がない
 U1,warn,Source/Scene/GameScene/H/GameHud.h,58,HUD_REWARD_STATE,他のファイルに、名前の出現がない
-U1,warn,Source/Scene/GameScene/H/WeaponView.h,28,WEAPON_VIEW_PLACEMENT,他のファイルに、名前の出現がない
 U1,warn,Source/Debug/H/FreeCamera.h,49,SetMoveSpeed,全体の出現数 1
-U1,warn,Source/Framework/2D/CPP/HudRenderer.cpp,182,HUDRenderer::DrawPlayerHealthBar,全体の出現数 2
-U1,warn,Source/Framework/2D/CPP/HudRenderer.cpp,205,HUDRenderer::DrawLowHealthWarning,全体の出現数 2
 U1,warn,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,179,PrimitiveMeshFactory::CreateBox,全体の出現数 2
 U1,warn,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,207,PrimitiveMeshFactory::CreatePlane,全体の出現数 2
 U1,warn,Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp,222,PrimitiveMeshFactory::CreateCylinder,全体の出現数 2
@@ -40,6 +10,7 @@ U1,warn,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,153,ShadowLitPipeline::Beg
 U1,warn,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,175,ShadowLitPipeline::BeginLitPass,全体の出現数 2
 U1,warn,Source/Framework/3D/CPP/ShadowLitPipeline.cpp,212,ShadowLitPipeline::BindShadowMaps,全体の出現数 2
 U1,warn,Source/Framework/3D/CPP/ShadowModel.cpp,175,ShadowModel::CalculateFootprintShift,全体の出現数 2
+U1,warn,Source/Framework/3D/H/BasicMeshRenderer.h,47,GetVertexFormat,全体の出現数 1
 U1,warn,Source/Framework/3D/H/ShadowModel.h,56,GetBoundsMin,全体の出現数 1
 U1,warn,Source/Framework/3D/H/ShadowModel.h,58,GetBoundsMax,全体の出現数 1
 U1,warn,Source/Framework/3D/H/ShadowModel.h,60,GetTopPoint,全体の出現数 1
@@ -61,8 +32,6 @@ U1,warn,Source/Framework/DirectX/CPP/ShadowPass.cpp,126,ShadowPass::BindComparis
 U1,warn,Source/Framework/DirectX/H/ShadowLight.h,51,GetSettings,全体の出現数 1
 U1,warn,Source/Framework/DirectX/H/ShadowMap.h,36,GetShaderResourceView,全体の出現数 1
 U1,warn,Source/Framework/DirectX/H/ShadowMap.h,40,GetTexelSize,全体の出現数 1
-U1,warn,Source/Framework/Etc/H/GameObject.h,39,SetDestroyRequested,全体の出現数 1
-U1,warn,Source/Framework/Etc/H/GameObject.h,43,IsDestroyRequested,全体の出現数 1
 U1,warn,Source/Framework/Etc/H/GameTimer.h,29,GetTotalTime,全体の出現数 1
 U1,warn,Source/Framework/Etc/H/GameTimer.h,31,GetFrameRate,全体の出現数 1
 U1,warn,Source/Framework/Etc/H/GameTimer.h,36,SetTimeScale,全体の出現数 1

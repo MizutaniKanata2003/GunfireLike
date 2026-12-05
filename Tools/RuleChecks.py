@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""GunfireLike 規約チェック（M22。CodeMetrics.py から呼ぶ）。第5版。
+"""GunfireLike 規約チェック（M22。CodeMetrics.py から呼ぶ）。第6版。
 
 コード指標（規約02の13節）に加えて、規約01〜03の、機械で検出できる範囲を検査する。
 ソースは変更しない。結果は、rules.csv と、CodeMetrics_Report.md の10章・11章へ出す。
@@ -66,6 +66,9 @@ ABBREVIATIONS = {"UV", "UI", "HP", "GPU", "CPU", "FPS", "ID", "FOV", "OBJ", "SRV
 EXTERNAL_FUNCTION_NAMES = {"main", "WinMain", "wWinMain", "WndProc", "DllMain", "static_assert", "decltype", "sizeof", "alignas"}
 # 使用箇所の検査から除く名前
 UNUSED_EXCLUDE = EXTERNAL_FUNCTION_NAMES
+# 今のコードに呼出しがなくても、GameSceneで使う部品として残す、と判断した型（U1から除く）。
+UNUSED_ACCEPTED = {"FreeCamera", "ShadowDepthViewer", "DEPTH_VIEW_CONSTANTS", "DEPTH_VIEW_PARAMS", "ShadowModel", "StaticModelLoader",
+                   "ShadowLight", "SHADOW_LIGHT_SETTINGS", "ShadowPass", "PrimitiveMeshFactory"}
 # 名前付きnamespaceの検査から除く、外部のnamespace
 EXTERNAL_NAMESPACES = {"std", "DirectX", "Microsoft", "Assimp"}
 # 別プロジェクトの具体物（T8）
@@ -99,6 +102,8 @@ HEADING_LINE = re.compile(r"^\s*//=+.*インクルード.*=+")
 # `#ifdef _DEBUG` の開始と、その終わり（`#endif`・`#else`・`#elif`）。規約02の10節により、入れ子にしない。
 DEBUG_BLOCK_START = re.compile(r"^\s*#\s*(?:ifdef\s+_DEBUG\b|if\s+defined\s*\(\s*_DEBUG\s*\)|if\s+defined\s+_DEBUG\b)")
 DEBUG_BLOCK_END = re.compile(r"^\s*#\s*(?:endif|else|elif)\b")
+# includeの行から、includeするファイルの名前を取り出す（U1で、Headerが他のファイルから読まれているかを調べる）。
+INCLUDE_NAME = re.compile(r'#\s*include\s*[<"]([^>"]+)[>"]')
 UPPER_SNAKE = re.compile(r"^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*$")
 UPPER_CAMEL = re.compile(r"^[A-Z][A-Za-z0-9]*$")
 SEGMENT = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
@@ -447,19 +452,33 @@ def check_dependencies(rel, raw_lines, source, results):
             add(results, "D2", rel, index + 1, name, f"{mine}→{target}")
 
 
-def check_unused(function_rows, classes, tokens_by_file):
-    """U1: 全ファイルの識別子の出現数から、使用箇所のない可能性のある、クラス・構造体と関数を挙げる。"""
+def check_unused(function_rows, classes, tokens_by_file, includes_by_file):
+    """U1: 全ファイルの識別子の出現数から、使用箇所のない可能性のある、クラス・構造体と関数を挙げる。
+    function_rows: 関数の一覧。classes: クラス・構造体の一覧。tokens_by_file: ファイルごとの識別子の出現数。
+    includes_by_file: ファイルごとの、includeしているファイルの名前（拡張子なし）の集合。"""
     results = []
     total = Counter()
     for counter in tokens_by_file.values():
         total.update(counter)
+
+    # 他のファイルから、includeされているHeaderの名前（拡張子なし）を集める。自分のファイルからのincludeは、数えない。
+    included_stems = set()
+    for rel, stems in includes_by_file.items():
+        included_stems.update(stems - {Path(rel).stem})
+
     for cls in classes:
-        if cls["nested"] or cls["name"] == "?" or not cls["file"].lower().endswith((".h", ".hpp")):
+        if cls["nested"] or cls["name"] == "?" or not cls["file"].lower().endswith((".h", ".hpp")) or cls["name"] in UNUSED_ACCEPTED:
             continue
         stem = Path(cls["file"]).stem
         outside = sum(counter[cls["name"]] for rel, counter in tokens_by_file.items() if Path(rel).stem != stem)
-        if outside == 0:
-            add(results, "U1", cls["file"], cls["line"], cls["name"], "他のファイルに、名前の出現がない")
+        if outside > 0:
+            continue
+
+        # 構造体が、同じ名前のファイルの中で、定義の他にも使われ、そのHeaderが他のファイルからincludeされている場合は、親の型の部品として使われていると見なす。
+        inside = sum(counter[cls["name"]] for rel, counter in tokens_by_file.items() if Path(rel).stem == stem)
+        if cls.get("keyword") == "struct" and inside >= 2 and stem in included_stems:
+            continue
+        add(results, "U1", cls["file"], cls["line"], cls["name"], "他のファイルに、名前の出現がない")
     for function in function_rows:
         full_name = function["name"]
         short = full_name.split("::")[-1]
@@ -480,6 +499,7 @@ def run_rule_checks(files, functions, classes, decls_by_file, line_limit, except
     for function in functions:
         functions_by_file[function["file"]].append(function)
     tokens_by_file = {}
+    includes_by_file = {}
     for file_info in files:
         rel = file_info["file"]
         decls = decls_by_file[rel]
@@ -488,6 +508,7 @@ def run_rule_checks(files, functions, classes, decls_by_file, line_limit, except
         code_lines = decls["code_lines"]
         mine = functions_by_file.get(rel, [])
         tokens_by_file[rel] = Counter(re.findall(r"[A-Za-z_]\w*", "\n".join(code_lines)))
+        includes_by_file[rel] = {Path(name).stem for name in INCLUDE_NAME.findall(raw)}
         check_format(rel, raw_lines, code_lines, mine, results, line_limit)
         check_braces(rel, code_lines, results, line_limit)
         check_control_comments(rel, raw_lines, code_lines, results)
@@ -496,7 +517,10 @@ def run_rule_checks(files, functions, classes, decls_by_file, line_limit, except
         check_comments(rel, raw, is_exception(rel), results)
         check_naming(rel, mine, decls, results)
         check_dependencies(rel, raw_lines, source, results)
-    results += check_unused(functions, [dict(c, nested=c.get("nested", False)) for c in classes], tokens_by_file)
+    # 指標用のクラスの一覧には、class・structの区別がないため、宣言の記録から、(ファイル, 名前, 行) で引いて足す。見つからない場合は、classとして扱う。
+    keyword_by_class = {(rel, c["name"], c["line"]): c["keyword"] for rel, d in decls_by_file.items() for c in d["classes"]}
+    unused_classes = [dict(c, nested=c.get("nested", False), keyword=keyword_by_class.get((c["file"], c["name"], c["line"]), "class")) for c in classes]
+    results += check_unused(functions, unused_classes, tokens_by_file, includes_by_file)
     return results
 
 
@@ -572,6 +596,6 @@ def build_rule_report(results, new_items, has_baseline, file_count):
             "- H1: cppの、`クラス::関数` の形で、本体が `return 値;`（値は、メンバー・`==`・`!=`・論理積・論理和程度。計算・大小の比較・関数の呼出しを含まない）または `メンバー = 値;` の1文のものを挙げる。H2: Headerのクラス内の関数のうち、制御構造・2文以上のものを挙げる。テンプレートを含むHeaderは、除く。",
             "- T1〜T8: コメントの本文の、語句の一致。誤検出を含む。T1は、「仮値」「未確定」「暫定」「後で調整」「調整する値」「調整対象」「調整予定」「確認して調整」「プレイ確認後」に限る（2026-12-04に拡張。「調整画面」は、対象外）。T3は、「今回は〜しない」「新しい〜は追加しない」「機能・修正・変更を混ぜない」に限る（動作の契約の説明は、対象外）。T4は、採用経緯・復元元・撤回・前回の変更・工程名の適用前・以前や従来の実装へ戻す・元の実装や処理へ戻す、に限る（「初期状態へ戻す」「元の視線へ戻す」「前回との差分」は、動作の説明のため、対象外）。T5は、1〜2文字の英大文字と数字の語（F・VKなどの、技術用語を除く）を挙げる。T7は、13.10の範囲にあるファイルで、本文に13.10がある場合は、除く。",
             "- N1〜N9: 宣言された名前だけを検査する（型・列挙子・メンバー・関数・namespace・namespace内の定数・関数の引数）。ローカル変数は、対象外。`operator` の宣言は、除く。N8の略語の一覧は、規約03の3節の一覧と同じ（`RuleChecks.py` の `ABBREVIATIONS`。一覧を変えたときは、両方を更新する）。クラスの定数メンバーは、`constexpr`、または `static` かつ `const` のものを、定数と見なす。",
-            "- U1: 全ファイルの識別子の出現数による。同じ名前の別の関数・変数があると、使用箇所を見逃す。名前が、コメントや文字列の中だけにある場合は、数えない。クラス・構造体は、他のファイルに名前がないものを挙げる（自分のファイルの中だけで使うものを含む）。仮想関数のoverrideの呼出しは、基底クラスの宣言の出現で、使われているものと見なされる。結果は、全検索で確かめる。",
+            "- U1: 全ファイルの識別子の出現数による。同じ名前の別の関数・変数があると、使用箇所を見逃す。名前が、コメントや文字列の中だけにある場合は、数えない。クラス・構造体は、他のファイルに名前がないものを挙げる（自分のファイルの中だけで使うものを含む）。ただし、構造体は、同じ名前のファイルの中で、定義の他にも使われ、そのHeaderが他のファイルからincludeされている場合は、親の型の部品として使われていると見なし、挙げない。使う予定のために残すと判断した型は、`RuleChecks.py` の `UNUSED_ACCEPTED` に載せ、挙げない。仮想関数のoverrideの呼出しは、基底クラスの宣言の出現で、使われているものと見なされる。結果は、全検索で確かめる。",
             "- D1・D2: `Framework`→`Debug`・`Scene` と、`Scene/<名前>` どうし（`Scene/Common` への依存を除く）を、D1（error）、`Scene/<名前>`→`Debug` を、D2（info）とする。ただし、cppが、遷移先のSceneのHeader（`Scene/<名前>/H/<名前>.h`。Headerの名前が、Sceneの名前と同じもの）をincludeする場合は、Sceneの遷移（`RequestSceneChange<T>()` が、テンプレートで、遷移先の完全な型を必要とする）のため、D1から除く（M24の案A）。`SceneManager.cpp` が、最初のSceneをincludeする場合も、同じ。`GameInputHelper.h` のように、Headerの名前が、Sceneの名前と違うものは、D1に残す（置き場所を直して、解消する。2026-12-04の決定）。`#ifdef _DEBUG` から、次の `#endif`・`#else`・`#elif` までの、Debugのincludeは、D2に数えない（規約02の10節。入れ子にしない前提）。層の判断は、includeの文字列による。", ""]
     return "\n".join(out)

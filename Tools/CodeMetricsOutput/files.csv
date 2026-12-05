@@ -14,12 +14,10 @@ Source/Debug/H/GameDebugController.h,82,36,1
 Source/Debug/H/GameDebugUi.h,98,36,1
 Source/Debug/H/ShadowDepthViewer.h,82,28,1
 Source/Framework/2D/CPP/HudCanvas.cpp,58,25,0
-Source/Framework/2D/CPP/HudRenderer.cpp,304,157,0
 Source/Framework/2D/CPP/HudSpriteRenderer.cpp,187,93,0
 Source/Framework/2D/CPP/HudTextRenderer.cpp,116,55,0
 Source/Framework/2D/H/HudCanvas.h,50,15,0
 Source/Framework/2D/H/HudRect.h,29,11,0
-Source/Framework/2D/H/HudRenderer.h,115,34,0
 Source/Framework/2D/H/HudSpriteRenderer.h,100,24,0
 Source/Framework/2D/H/HudTextRenderer.h,71,15,0
 Source/Framework/3D/CPP/AssimpModelSupport.cpp,130,70,0
@@ -92,7 +90,6 @@ Source/Framework/Etc/CPP/InitCheck.cpp,12,5,0
 Source/Framework/Etc/CPP/Logger.cpp,94,46,0
 Source/Framework/Etc/H/AppConfig.h,30,8,0
 Source/Framework/Etc/H/FrameMonitor.h,104,41,0
-Source/Framework/Etc/H/GameObject.h,50,14,0
 Source/Framework/Etc/H/GameTimer.h,60,19,0
 Source/Framework/Etc/H/InitCheck.h,30,7,0
 Source/Framework/Etc/H/Logger.h,46,22,0
@@ -228,7 +225,7 @@ Source/Scene/GameScene/H/SessionEconomyFlow.h,57,24,0
 Source/Scene/GameScene/H/SessionInitPlan.h,54,26,0
 Source/Scene/GameScene/H/ShopFlow.h,117,41,0
 Source/Scene/GameScene/H/WeaponView.h,107,34,0
-Source/Scene/ResultScene/CPP/ResultScene.cpp,31,13,0
-Source/Scene/ResultScene/H/ResultScene.h,24,8,0
-Source/Scene/TitleScene/CPP/TitleScene.cpp,30,13,0
-Source/Scene/TitleScene/H/TitleScene.h,24,8,0
+Source/Scene/ResultScene/CPP/ResultScene.cpp,14,4,0
+Source/Scene/ResultScene/H/ResultScene.h,35,13,0
+Source/Scene/TitleScene/CPP/TitleScene.cpp,14,4,0
+Source/Scene/TitleScene/H/TitleScene.h,34,13,0

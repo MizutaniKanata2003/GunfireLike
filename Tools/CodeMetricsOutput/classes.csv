@@ -14,9 +14,6 @@ Source/Debug/H/ShadowDepthViewer.h,DEPTH_VIEW_PARAMS,28,5,5,1
 Source/Debug/H/ShadowDepthViewer.h,ShadowDepthViewer,43,10,3,1
 Source/Framework/2D/H/HudCanvas.h,HUDCanvas,12,12,4,0
 Source/Framework/2D/H/HudRect.h,HUD_RECT,11,8,4,0
-Source/Framework/2D/H/HudRenderer.h,VERTEX,65,1,1,0
-Source/Framework/2D/H/HudRenderer.h,HUD_BUFFER,72,4,4,0
-Source/Framework/2D/H/HudRenderer.h,HUDRenderer,21,30,7,0
 Source/Framework/2D/H/HudSpriteRenderer.h,HUD_SPRITE_APPEARANCE,31,2,2,0
 Source/Framework/2D/H/HudSpriteRenderer.h,HUDSpriteRenderer,40,14,6,0
 Source/Framework/2D/H/HudTextRenderer.h,HUDTextRenderer,23,11,3,0
@@ -103,7 +100,6 @@ Source/Framework/DirectX/H/TextureLoader.h,TextureLoader,32,5,0,0
 Source/Framework/DirectX/H/ViewportArea.h,VIEWPORT_AREA,8,4,4,0
 Source/Framework/DirectX/H/ViewportArea.h,ViewportFit,21,6,2,0
 Source/Framework/Etc/H/FrameMonitor.h,FrameMonitor,47,22,10,0
-Source/Framework/Etc/H/GameObject.h,GameObject,9,11,1,0
 Source/Framework/Etc/H/GameTimer.h,GameTimer,14,16,8,0
 Source/Framework/Etc/H/InitCheck.h,InitCheck,15,4,0,0
 Source/Framework/Etc/H/Logger.h,Logger,31,4,0,0
@@ -220,5 +216,5 @@ Source/Scene/GameScene/H/ShopFlow.h,ShopFlow,46,23,4,0
 Source/Scene/GameScene/H/WeaponView.h,WEAPON_VIEW_PLACEMENT,28,4,4,0
 Source/Scene/GameScene/H/WeaponView.h,WEAPON_VIEW_ASSETS,78,7,7,0
 Source/Scene/GameScene/H/WeaponView.h,WeaponView,41,23,3,0
-Source/Scene/ResultScene/H/ResultScene.h,ResultScene,11,5,0,0
-Source/Scene/TitleScene/H/TitleScene.h,TitleScene,11,5,0,0
+Source/Scene/ResultScene/H/ResultScene.h,ResultScene,22,5,0,0
+Source/Scene/TitleScene/H/TitleScene.h,TitleScene,21,5,0,0
