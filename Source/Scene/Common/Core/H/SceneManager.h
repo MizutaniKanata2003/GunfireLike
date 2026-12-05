@@ -4,13 +4,13 @@
 // Input・Graphics・Audioの各Systemは所有せず、Sceneへ渡す参照先として保持する。
 
 //========= C++標準ライブラリ インクルード=========
-#include <memory>
+#include <memory> // std::unique_ptrで現在Sceneと予約Sceneを所有し、std::make_uniqueで予約Sceneを生成する。
 
 //========= Framework インクルード=========
 #include "Framework/SceneParts/H/FadeOverlay.h"
 
 //========= Scene インクルード=========
-#include "IScene.h"
+#include "Scene/Common/Core/H/IScene.h"
 
 //========= 前方宣言=========
 class AudioSystem;
@@ -26,14 +26,14 @@ public:
   ~SceneManager();
 
   //========= ライフサイクル関数=========
-  // 既存Sceneを終了し、System参照を登録して、フェード用の黒い画像を読み込み、TitleSceneの初期化を試行する。
+  // 以前のSceneを終了し、System参照を登録して、フェード用の黒い画像を読み込み、TitleSceneの初期化を試行する。
   // inputSystem: Sceneへ渡す入力基盤。非所有で、Sceneの終了まで有効であること。
   // graphicsSystem: Sceneへ渡す描画基盤。非所有で、SceneのResource終了まで有効であること。
   // audioSystem: Sceneへ渡す音声基盤。非所有で、Sceneの終了まで有効であること。
   // 戻り値による成功通知は行わない。TitleSceneのInit失敗と、フェード用の画像の読込の失敗はログへ記録する。
   // 画像の読込の失敗では、フェードの進行と切替は動作するが、黒い画像は描画されない。呼出スレッドのCOM初期化は、呼出側で済ませる。
   void Initialize(InputSystem& inputSystem,GraphicsSystem& graphicsSystem,AudioSystem& audioSystem);
-  // Scene更新、遷移開始、フェード更新、黒画面での切替を既存順序で行う。
+  // Scene更新、遷移開始、フェード更新、黒画面での切替を、この順に行う。
   // deltaTime: この更新で進める経過時間。単位は秒。Sceneとフェードへそのまま渡す。
   // フェードイン・アウトのどちらの再生中も、現在SceneのUpdateは呼ばない。
   void Update(float deltaTime);
@@ -48,7 +48,7 @@ public:
   // Sceneを生成して次の遷移先として予約する。この呼出ではInitialize・Initは実行しない。
   // TScene: ISceneへ変換でき、Manager・Input・Graphics・Audio参照で構築できるScene型。
   // 事前条件: InitializeでSystem参照が登録済みであること。Finalize後には呼ばない。
-  // 既存予約がある場合は置き換える。生成・メモリ確保などの例外は捕捉しない。
+  // 予約がある場合は置き換える。生成・メモリ確保などの例外は捕捉しない。
   template<class TScene>
   void RequestSceneChange() { m_nextScene = std::make_unique<TScene>(*this,*m_inputSystem,*m_graphicsSystem,*m_audioSystem); }
 

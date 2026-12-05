@@ -3,8 +3,8 @@
 // Sceneの所有権移動、初期化成否に応じた切替、フェード進行と終了処理を実装する。
 
 //========= C++標準ライブラリ インクルード=========
-#include <memory>
-#include <utility>
+#include <memory> // std::unique_ptrで、予約Sceneを一時所有し、現在Sceneへ所有権を移す。
+#include <utility> // std::moveで、予約Sceneの所有権を一時所有へ移し、現在Sceneへ移す。
 
 //========= Framework インクルード=========
 #include "Framework/Audio/H/AudioSystem.h"
@@ -32,7 +32,7 @@ SceneManager::~SceneManager()
 }
 
 //========= ライフサイクル関数=========
-// 既存の管理状態を終了し、登録したSystemを使ってフェードの描画基盤と画像を用意し、TitleSceneの開始を試行する。
+// 以前の管理状態を終了し、登録したSystemを使ってフェードの描画基盤と画像を用意し、TitleSceneの開始を試行する。
 void SceneManager::Initialize(InputSystem& inputSystem,GraphicsSystem& graphicsSystem,AudioSystem& audioSystem)
 {
   // 再初期化でも以前のSceneを残さず、以前のSystem参照を使って終了を完了させる。
@@ -67,7 +67,7 @@ void SceneManager::Update(float deltaTime)
   if(m_nextScene && m_fadeOverlay.IsFadeOutFinished())ApplySceneChange();
 }
 
-// 現在Sceneとフェードを既存順序で描画する。
+// 現在Sceneを描画してから、フェードを重ねて描画する。
 void SceneManager::Draw()
 {
   // Sceneがない場合もフェードは描けるよう、Sceneの有無はこの描画だけで判定する。
@@ -111,6 +111,8 @@ void SceneManager::ApplySceneChange()
   // 初期状態の準備後に失敗し得るResource初期化を行い、falseなら候補だけを終了する。
   next_scene->Initialize();
   const bool is_next_scene_initialized = next_scene->Init();
+
+  // 初期化に失敗した場合は、候補だけを終了して、現在Sceneのまま戻る。
   if(!is_next_scene_initialized){
     // 候補の部分Resourceを終了し、保持した現在Sceneへフェードインで戻す。
     Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_SCENE,L"次Scene初期化失敗。現在Sceneを維持します。");
