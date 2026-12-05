@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 // ゲーム中のHUD（照準・HPバー・弾薬・リロード表示・回復アイテム数・通貨・低HP警告）と、報酬選択のカード、ショップ（武器と弾薬の購入・売却・強化の画面）を、画像と文字で描画する。
-// 画像の配置はUiLayoutの表から読み、描画する値はGAME_HUD_STATEとして受け取る。値の決定・ゲームの進行・クリックの判定は担当しない。
+// 画像の配置はUILayoutの表から読み、描画する値はGAME_HUD_STATEとして受け取る。値の決定・ゲームの進行・クリックの判定は担当しない。
 // 実装は、GameHUD.cpp（HUD・報酬選択）とGameHUDShop.cpp（ショップ）に分ける。
 
 //========= C++標準ライブラリ インクルード=========
@@ -212,9 +212,9 @@ private:
   // 照準の画像。
   HUDTextureHandle m_crosshairTexture{};
   // HPバーの枠の画像。
-  HUDTextureHandle m_hpFrameTexture{};
+  HUDTextureHandle m_HPFrameTexture{};
   // HPバーの中身の画像。
-  HUDTextureHandle m_hpFillTexture{};
+  HUDTextureHandle m_HPFillTexture{};
   // 弾薬の枠の画像。
   HUDTextureHandle m_ammoFrameTexture{};
   // 通貨のアイコンの画像。

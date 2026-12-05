@@ -13,15 +13,15 @@
 //========= Scene インクルード=========
 #include "Scene/Common/UI/H/UILayout.h"
 
-// HUDの表示ルールに使う固定設定をまとめる。企画書で未確定の見た目の数値は、仮値。
+// HUDの表示ルールに使う固定設定をまとめる。
 namespace
 {
   //========= 低HPの設定=========
-  // HPの割合がこの値以下なら、低HPとして警告を表示し、HPバーを赤くする。企画書や旧実装の25%を維持する。
+  // HPの割合がこの値以下なら、低HPとして警告を表示し、HPバーを赤くする。25%。
   constexpr float ns_LOW_HP_RATIO = 0.25f;
 
   //========= 照準の設定=========
-  // 構えている間の、照準の大きさの倍率。中心を保ったまま小さくして、精度が上がったことを示す。仮値。
+  // 構えている間の、照準の大きさの倍率。中心を保ったまま小さくして、精度が上がったことを示す。
   constexpr float ns_AIM_CROSSHAIR_SCALE = 0.5f;
 
   //========= HUDの色=========
@@ -102,8 +102,8 @@ bool GameHUD::Initialize(GraphicsSystem& graphicsSystem)
 
   // 配置表の画像を順に読み込む。識別値が0（読込失敗）のものがあっても、全体の失敗にはせず、その画像だけを描かない。
   m_crosshairTexture = m_spriteRenderer.LoadTexture(graphicsSystem,HUD_LAYOUT::ns_CROSSHAIR.texturePath);
-  m_hpFrameTexture = m_spriteRenderer.LoadTexture(graphicsSystem,HUD_LAYOUT::ns_HP_FRAME.texturePath);
-  m_hpFillTexture = m_spriteRenderer.LoadTexture(graphicsSystem,HUD_LAYOUT::ns_HP_FILL.texturePath);
+  m_HPFrameTexture = m_spriteRenderer.LoadTexture(graphicsSystem,HUD_LAYOUT::ns_HP_FRAME.texturePath);
+  m_HPFillTexture = m_spriteRenderer.LoadTexture(graphicsSystem,HUD_LAYOUT::ns_HP_FILL.texturePath);
   m_ammoFrameTexture = m_spriteRenderer.LoadTexture(graphicsSystem,HUD_LAYOUT::ns_AMMO_FRAME.texturePath);
   m_currencyIconTexture = m_spriteRenderer.LoadTexture(graphicsSystem,HUD_LAYOUT::ns_CURRENCY_ICON.texturePath);
   m_rewardCardTexture = m_spriteRenderer.LoadTexture(graphicsSystem,REWARD_LAYOUT::ns_CARD_FRAME_PATH);
@@ -130,14 +130,10 @@ void GameHUD::Draw(GraphicsSystem& graphicsSystem,const GAME_HUD_STATE& state)
   DrawHUDTexts(state);
 
   // 報酬選択中だけ、報酬選択の文字を描く。
-  if(state.reward.isSelecting){
-    DrawRewardTexts(state.reward);
-  }
+  if(state.reward.isSelecting)DrawRewardTexts(state.reward);
 
   // ショップが開いている間だけ、ショップの文字を描く。
-  if(state.shop.isOpen){
-    DrawShopTexts(state);
-  }
+  if(state.shop.isOpen)DrawShopTexts(state);
   m_textRenderer.End();
 }
 
@@ -148,8 +144,8 @@ void GameHUD::Uninit()
   m_textRenderer.Uninit();
   m_spriteRenderer.Uninit();
   m_crosshairTexture = 0;
-  m_hpFrameTexture = 0;
-  m_hpFillTexture = 0;
+  m_HPFrameTexture = 0;
+  m_HPFillTexture = 0;
   m_ammoFrameTexture = 0;
   m_currencyIconTexture = 0;
   m_rewardCardTexture = 0;
@@ -197,11 +193,11 @@ void GameHUD::DrawStatusSprites(GraphicsSystem& graphicsSystem,const GAME_HUD_ST
 
   // HPバーの枠を描き、続けて中身を、HPの割合の分だけ左から描く。低HPなら色を赤にする。最大HPがない場合は、HPバー自体を描かない。
   if(has_health){
-    m_spriteRenderer.DrawSprite(graphicsSystem,m_hpFrameTexture,
+    m_spriteRenderer.DrawSprite(graphicsSystem,m_HPFrameTexture,
                                 HUD_RECT::FromPositionAndSize(HUD_LAYOUT::ns_HP_FRAME.position,HUD_LAYOUT::ns_HP_FRAME.size),white_appearance);
     const XMFLOAT4& fill_color = health_ratio <= ns_LOW_HP_RATIO ? ns_HP_LOW_COLOR : ns_HP_NORMAL_COLOR;
     const HUD_SPRITE_APPEARANCE fill_appearance{fill_color,health_ratio};
-    m_spriteRenderer.DrawSprite(graphicsSystem,m_hpFillTexture,
+    m_spriteRenderer.DrawSprite(graphicsSystem,m_HPFillTexture,
                                 HUD_RECT::FromPositionAndSize(HUD_LAYOUT::ns_HP_FILL.position,HUD_LAYOUT::ns_HP_FILL.size),fill_appearance);
   }
 
@@ -227,8 +223,9 @@ void GameHUD::DrawCrosshair(GraphicsSystem& graphicsSystem,bool isAiming)
 // 報酬のカードの枠を、カードの数だけ描く。
 void GameHUD::DrawRewardCards(GraphicsSystem& graphicsSystem,int hoveredIndex)
 {
-  // 全てのカードを左から順に描く。カーソルが乗っているカードだけ、ホバー用の画像にする。
   const HUD_SPRITE_APPEARANCE white_appearance{GAME_HUD_STYLE::ns_WHITE,1.0f};
+
+  // 全てのカードを左から順に描く。カーソルが乗っているカードだけ、ホバー用の画像にする。
   for(int card_index = 0; card_index < REWARD_LAYOUT::ns_CARD_COUNT; ++card_index){
     const HUDTextureHandle card_texture = (card_index == hoveredIndex) ? m_rewardCardHoverTexture : m_rewardCardTexture;
     const HUD_RECT card_rect = HUD_RECT::FromPositionAndSize(REWARD_LAYOUT::ns_CARD_POSITIONS[card_index],REWARD_LAYOUT::ns_CARD_SIZE);
