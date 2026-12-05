@@ -4,6 +4,7 @@
 // 線分の生成は表示用の近似で、判定の精度には影響しない。
 
 //========= C++標準ライブラリ インクルード=========
+#include <algorithm> // std::find_ifで、同じ色のまとまりを探す。
 #include <cmath> // std::cos・std::sinで球の大円の頂点座標を、角度から求める。
 #include <cstdint> // std::uint32_tでレイヤーのbitと色の対応表を保持する。
 
@@ -191,10 +192,12 @@ void CollisionDebugDrawer::Draw(GraphicsSystem& graphicsSystem,DebugLineRenderer
 std::vector<XMFLOAT3>& CollisionDebugDrawer::FindOrAddBatch(const XMFLOAT4& color)
 {
   // 登録済みのまとまりを先頭から調べる。色の4成分が完全に一致するものを同じ色とする。同じ定数から渡す前提のため、誤差は考慮しない。
-  for(LINE_BATCH& batch : m_batches){
-    // 4成分が全て一致する場合だけ、そのまとまりの端点配列を返す。
-    if(batch.color.x == color.x && batch.color.y == color.y && batch.color.z == color.z && batch.color.w == color.w)return batch.points;
-  }
+  const auto found = std::find_if(m_batches.begin(),m_batches.end(),[&color](const LINE_BATCH& batch){
+    return batch.color.x == color.x && batch.color.y == color.y && batch.color.z == color.z && batch.color.w == color.w;
+  });
+
+  // 一致するまとまりがあれば、その端点配列を返す。
+  if(found != m_batches.end())return found->points;
 
   // 一致するまとまりがなければ、この色の新しいまとまりを末尾に追加して返す。
   LINE_BATCH new_batch{};

@@ -1,7 +1,7 @@
 ﻿#include "../H/HUDRenderer.h"
 
 // 固定Quadの生成・解放と、Canvas変換→矩形転送→Bind→Blend設定→DrawIndexedを実装する。
-// 配置・色・判定・生成失敗時の終了順は維持し、描画状態の復元や機能追加は行わない。
+// 描画状態の復元は行わない。生成失敗時は、各関数の説明に従って解放する。
 
 //========= C++標準ライブラリ インクルード=========
 #include <algorithm> // std::clampでHPバーの表示比率を0〜1へ制限する。
@@ -20,7 +20,7 @@ namespace
   //========= 画面サイズ定数=========
   // 配置計算に使う基準幅。Canvas座標単位で、実Render Target幅ではない。
   constexpr float ns_SCREEN_WIDTH = 1280.0f;
-  // 基準高さ720。HUDCanvasの基準領域と対応する既存値。
+  // 基準高さ720。HUDCanvasの基準領域と対応する値。
   constexpr float ns_SCREEN_HEIGHT = 720.0f;
 
   //========= 照準描画定数=========
@@ -52,9 +52,9 @@ namespace
   constexpr float ns_LOW_HP_BORDER_THICKNESS = 12.0f;
 
   //========= Alpha定数=========
-  // 不透明のAlpha1。既存コードではHP比率の上限1にも使用する。
+  // 不透明のAlpha1。HP比率の上限1にも使用する。
   constexpr float ns_FULLY_OPAQUE_ALPHA = 1.0f;
-  // 照準・現在HPのAlpha0.95。既存外観を維持する。
+  // 照準・現在HPのAlpha0.95。
   constexpr float ns_HUD_FOREGROUND_ALPHA = 0.95f;
   // HP背景のAlpha0.70。前景より先に描く。
   constexpr float ns_HUD_BACKGROUND_ALPHA = 0.70f;
@@ -64,11 +64,11 @@ namespace
   //========= Shaderファイルパス定数=========
   // コンパイル済みHUDVSの相対パス。実行時作業ディレクトリを基準に読み、ここでHLSLをコンパイルしない。
   constexpr const char* ns_HUD_VERTEX_SHADER_PATH = "Shaders/HUDVS.cso";
-  // コンパイル済みHUDPSの相対パス。位置・色の転送仕様は対応Shaderと維持する。
+  // コンパイル済みHUDPSの相対パス。位置・色の転送仕様は対応Shaderと揃える。
   constexpr const char* ns_HUD_PIXEL_SHADER_PATH = "Shaders/HUDPS.cso";
 
   //========= 単位Quadの定数=========
-  // 4頂点を(0,1,2)と(0,2,3)の2三角形へ分割する、16bit Index。Index順と面の向きは維持する。
+  // 4頂点を(0,1,2)と(0,2,3)の2三角形へ分割する、16bit Index。Index順と面の向きは、この並びで固定する。
   constexpr std::array<unsigned short,6> ns_QUAD_INDICES{0,1,2,0,2,3};
 }
 
@@ -78,7 +78,7 @@ bool HUDRenderer::Initialize(GraphicsSystem& graphicsSystem)
 {
   // Deviceを借用する。先頭でUninitしないため、再初期化前の解放は利用側の前提。
   ID3D11Device* device = graphicsSystem.GetDevice();
-  // Device未取得ではそのままfalseを返す。この分岐では既存Resourceを解放しない。
+  // Device未取得ではそのままfalseを返す。この分岐ではResourceを解放しない。
   if(device == nullptr)return false;
 
   // Shader・Layout→Quad Bufferの順に生成する。失敗のログは、各生成関数が記録する。最初に失敗した時点で、部分Resourceを解放してfalseを返す。
@@ -112,7 +112,7 @@ void HUDRenderer::DrawQuad(GraphicsSystem& graphicsSystem,const HUD_RECT& rectan
   ID3D11DeviceContext* context = graphicsSystem.GetContext();
   const unsigned int render_width = graphicsSystem.GetRenderWidth();
   const unsigned int render_height = graphicsSystem.GetRenderHeight();
-  // 必須Resource・Context・正の描画先サイズが揃わなければ転送・Bindを行わない。値の有限性の追加検証はない。
+  // 必須Resource・Context・正の描画先サイズが揃わなければ転送・Bindを行わない。値の有限性は検証しない。
   if(context == nullptr || render_width == 0 || render_height == 0 ||
      !m_vertexShader || !m_pixelShader || !m_inputLayout ||
      !m_vertexBuffer || !m_indexBuffer || !m_HUDBuffer.IsValid())return;
@@ -155,7 +155,7 @@ void HUDRenderer::DrawQuad(GraphicsSystem& graphicsSystem,const HUD_RECT& rectan
   context->VSSetConstantBuffers(0,1,constant_buffers);
   context->PSSetConstantBuffers(0,1,constant_buffers);
 
-  // Alpha<1ならBlend有効、それ以外は無効。Alpha0の省略や値のclamp、Depth/Cullの設定は追加しない。
+  // Alpha<1ならBlend有効、それ以外は無効。Alpha0の省略や値のclamp、Depth/Cullの設定は行わない。
   graphicsSystem.SetAlphaBlendEnabled(color.w < ns_FULLY_OPAQUE_ALPHA);
 
   // 保持する6Indexを先頭Index0・BaseVertex0で描く。IA・Shader・b0・Blendはこの後も残る。
@@ -165,7 +165,7 @@ void HUDRenderer::DrawQuad(GraphicsSystem& graphicsSystem,const HUD_RECT& rectan
 // 基準画面中央へ横線と縦線を重ねる。
 void HUDRenderer::DrawCrosshair(GraphicsSystem& graphicsSystem)
 {
-  // RGB1の白に前景Alphaを適用する。線の交点で2Quadが重なる既存構成を維持する。
+  // RGB1の白に前景Alphaを適用する。線の交点で2Quadが重なる。
   const XMFLOAT4 crosshair_color{1.0f,1.0f,1.0f,ns_HUD_FOREGROUND_ALPHA};
 
   // 中央から寸法の半分を引いて横線の左上を求める。
@@ -180,7 +180,7 @@ void HUDRenderer::DrawCrosshair(GraphicsSystem& graphicsSystem)
 // 背景と内側の現在値を順に描画する。
 void HUDRenderer::DrawPlayerHealthBar(GraphicsSystem& graphicsSystem,float currentHP,float maxHP)
 {
-  // 最大HPが0以下なら除算も背景描画も行わない。追加のNaN等の検証はしない。
+  // 最大HPが0以下なら除算も背景描画も行わない。NaN等の検証はしない。
   if(maxHP <= 0.0f)return;
 
   // 現在HP/最大HPを0〜1へ制限し、負HPや最大超過でバー幅が範囲外にならない表示比率にする。
@@ -189,7 +189,7 @@ void HUDRenderer::DrawPlayerHealthBar(GraphicsSystem& graphicsSystem,float curre
   // 黒い背景を先に描き、内側の現在値を後から重ねる。
   DrawQuad(graphicsSystem,HUD_RECT{ns_HP_BAR_POSITION_X,ns_HP_BAR_POSITION_Y,ns_HP_BAR_WIDTH,ns_HP_BAR_HEIGHT},XMFLOAT4{0.0f,0.0f,0.0f,ns_HUD_BACKGROUND_ALPHA});
 
-  // 両側余白を引いた内幅へ比率を掛ける。25%より大きければ緑、それ以外は赤寄りの既存色。
+  // 両側余白を引いた内幅へ比率を掛ける。25%より大きければ緑、それ以外は赤寄りの色。
   const float health_width = (ns_HP_BAR_WIDTH - ns_HP_BAR_BORDER * 2.0f) * HP_ratio;
   const XMFLOAT4 health_color = HP_ratio > ns_LOW_HP_RATIO ?
     XMFLOAT4{0.10f,0.95f,0.20f,ns_HUD_FOREGROUND_ALPHA} :
@@ -209,7 +209,7 @@ void HUDRenderer::DrawLowHealthWarning(GraphicsSystem& graphicsSystem,float curr
   // RGB(1,0,0)の赤と警告Alphaを使う。値の点滅・時間変化は行わない。
   const XMFLOAT4 warning_color{ns_FULLY_OPAQUE_ALPHA,0.0f,0.0f,ns_WARNING_ALPHA};
 
-  // 上→下→左→右の順に描く。四隅の重複を維持し、Render Target余白の外周へ広げる変更はしない。
+  // 上→下→左→右の順に描く。四隅は重複して描き、Render Target余白の外周へは広げない。
   DrawQuad(graphicsSystem,HUD_RECT{0.0f,0.0f,ns_SCREEN_WIDTH,ns_LOW_HP_BORDER_THICKNESS},warning_color);
   DrawQuad(graphicsSystem,HUD_RECT{0.0f,ns_SCREEN_HEIGHT - ns_LOW_HP_BORDER_THICKNESS,ns_SCREEN_WIDTH,ns_LOW_HP_BORDER_THICKNESS},warning_color);
   DrawQuad(graphicsSystem,HUD_RECT{0.0f,0.0f,ns_LOW_HP_BORDER_THICKNESS,ns_SCREEN_HEIGHT},warning_color);
@@ -241,8 +241,10 @@ bool HUDRenderer::CreateShaders(ID3D11Device* device)
   // CSOの先頭とバイト長を生成APIへ渡せる連続領域に保持する。
   std::vector<char> vertex_shader_data{};
   std::vector<char> pixel_shader_data{};
-  // VS・PSバイナリの読込失敗なら、falseを返す。読込済みCPU配列はローカルの寿命で解放する。例外の捕捉は追加しない。
+  // VSバイナリの読込失敗なら、falseを返す。読込済みCPU配列はローカルの寿命で解放する。例外の捕捉は行わない。
   if(!ShaderBinaryLoader::Load(ns_HUD_VERTEX_SHADER_PATH,vertex_shader_data))return false;
+
+  // PSバイナリの読込失敗なら、falseを返す。
   if(!ShaderBinaryLoader::Load(ns_HUD_PIXEL_SHADER_PATH,pixel_shader_data))return false;
 
   // CSOからVSを生成する。ClassLinkageは指定せず、所有先はメンバーComPtr。

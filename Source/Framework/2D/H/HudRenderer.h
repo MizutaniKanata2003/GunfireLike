@@ -16,7 +16,7 @@
 //========= 前方宣言=========
 class GraphicsSystem;
 
-// 固定の単位Quadを、矩形・色の定数転送で配置するHUD Renderer。公開名HudRendererは既存参照との互換性のため維持する。
+// 固定の単位Quadを、矩形・色の定数転送で配置するHUD Renderer。
 class HUDRenderer final
 {
 public:
@@ -28,7 +28,7 @@ public:
   // CSOを読み、Shader・Layout・単位Quad Buffer・矩形用定数Bufferを生成する。再初期化前はUninitが必要。
   // graphicsSystem: 生成Deviceの取得先。Resource使用中は対応する描画基盤を利用側が有効に保つ。
   // 戻り値: 全生成成功ならtrue。Device未取得、検出した読込・生成失敗ならfalse。
-  // Deviceなしでは既存状態を解放せず戻り、それ以外の検出失敗ではUninitで部分解放する。例外は捕捉しない。
+  // Deviceなしでは所有Resourceを解放せず戻り、それ以外の検出失敗ではUninitで部分解放する。例外は捕捉しない。
   bool Initialize(GraphicsSystem& graphicsSystem);
 
   //========= 描画関数=========
@@ -39,7 +39,7 @@ public:
   // Context・正の描画先サイズ・必要Resourceが揃わなければ何もしない。
   // IA・VS/PS・VS/PS b0・Blendを変更して元に戻さない。Render Target・Viewport・Depth・Cull等は呼出側で準備する。
   void DrawQuad(GraphicsSystem& graphicsSystem,const HUD_RECT& rectangle,const XMFLOAT4& color);
-  // 基準画面中央へ横線・縦線の順に照準を描く。交点の重複描画も維持する。
+  // 基準画面中央へ横線・縦線の順に照準を描く。交点は2本の線が重なる。
   // graphicsSystem: 各DrawQuadで借用する描画基盤。Bind/Blendの副作用を引き継ぐ。
   void DrawCrosshair(GraphicsSystem& graphicsSystem);
   // 背景の後に現在値を描く。比率を0〜1に制限し、25%以下は警告側の色にする。HP自体は変更しない。
@@ -48,7 +48,7 @@ public:
   // maxHP: 最大HP。0以下なら全体を描画しない。
   void DrawPlayerHealthBar(GraphicsSystem& graphicsSystem,float currentHP,float maxHP);
   // HP比率25%以下でCanvas四辺へ警告枠を描く。実描画先の余白外周へ自動拡張はしない。
-  // graphicsSystem: 各DrawQuadの描画基盤。四隅の重なりとState変更を維持する。
+  // graphicsSystem: 各DrawQuadの描画基盤。四隅は重なって描かれ、State変更は元へ戻さない。
   // currentHP: 現在HP。警告判定では比率をclampしない。
   // maxHP: 最大HP。0以下なら除算も描画も行わない。
   void DrawLowHealthWarning(GraphicsSystem& graphicsSystem,float currentHP,float maxHP);
@@ -76,7 +76,7 @@ private:
     XMFLOAT4 color{};
     // Render Target全体の幅・高さ。pixel→Clip座標の正規化に使用する。
     XMFLOAT2 renderSize{};
-    // 48バイトの総サイズとHLSL末尾の配置を維持する余白。DrawQuadで0を転送する。
+    // 48バイトの総サイズとHLSL末尾の配置を揃える余白。DrawQuadで0を転送する。
     XMFLOAT2 padding{};
   };
 
