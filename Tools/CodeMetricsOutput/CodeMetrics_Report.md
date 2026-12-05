@@ -1,6 +1,6 @@
 # コード指標レポート（I1。M19で、例外の自動分類を追加。M22で、規約チェックを追加）
 
-対象: ファイル 232 個、関数 947 個、クラス・構造体 223 個
+対象: ファイル 233 個、関数 947 個、クラス・構造体 223 個
 
 例外のパス（規約02の13.10）: `Source/main.cpp`、`Source/Debug/`
 
@@ -69,7 +69,7 @@
 
 ## 10. 規約チェック（形式・コメント・命名・include・依存）
 
-対象ファイル 232 個。全件は `rules.csv`。重要度: error＝規約の明文の検出、warn＝目安（要確認）、info＝判断の材料。
+対象ファイル 233 個。全件は `rules.csv`。重要度: error＝規約の明文の検出、warn＝目安（要確認）、info＝判断の材料。
 「新規」は、`--baseline` で渡した以前の `rules.csv` にない件数（基準なしは「-」）。
 
 | 規則 | 重要度 | 内容 | 根拠 | 件数 | 新規 |
@@ -77,16 +77,16 @@
 | F1 | error | タブ文字がある | 規約02の2節 | 0 | - |
 | F2 | error | 1行が180文字を超える | 規約02の2節 | 0 | - |
 | F3 | error | 関数の中に、連続した空行（2行以上）がある | 規約02の7節 | 0 | - |
-| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 10 | - |
-| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 5 | - |
-| C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 4 | - |
+| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 0 | - |
+| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 0 | - |
+| C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 0 | - |
 | I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 0 | - |
 | I2 | error | includeグループの見出しコメントがない | 規約02の3節 | 0 | - |
 | I3 | error | C++標準・Windows Headerの、用途コメントがない | 規約02の3節・9節 | 0 | - |
 | I4 | warn | 対応Header以外の、相対パスのinclude | 規約02の3節 | 0 | - |
 | H1 | warn | Getter・Setterに近い1文の関数を、cppに定義している | 規約02の8節 | 2 | - |
-| H2 | warn | Header内の関数に、制御構造または複数文がある | 規約02の8節 | 2 | - |
-| T1 | error | 暫定のコメント（仮値・調整する値・調整対象など） | 規約02の9節（2026-12-04に検査語を拡張） | 10 | - |
+| H2 | warn | Header内の関数に、制御構造または複数文がある | 規約02の8節 | 0 | - |
+| T1 | error | 暫定のコメント（仮値・調整する値・調整対象など） | 規約02の9節（2026-12-04に検査語を拡張） | 0 | - |
 | T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 0 | - |
 | T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 0 | - |
 | T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 0 | - |
@@ -101,51 +101,11 @@
 | N5 | error | 関数・メソッド名が、アッパーキャメルケースでない | 規約03の2節 | 0 | - |
 | N6 | error | 名前付きnamespaceが、アッパースネークケースでない | 規約03の2節 | 0 | - |
 | N7 | error | namespace内の定数に、ns_ がない（または形が違う） | 規約03の2節 | 0 | - |
-| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 5 | - |
+| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 0 | - |
 | N9 | warn | 関数の引数名が、ローワーキャメルケースでない | 規約03の2節 | 0 | - |
 | U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 68 | - |
 | D1 | error | 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く） | 06の依存関係 | 0 | - |
 | D2 | info | Scene配下から、Debugへの依存（`#ifdef _DEBUG` の外） | 規約02の10節 | 0 | - |
-
-### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（10件）
-
-上位のファイル: `Source/Scene/GameScene/CPP/GameHudShop.cpp` 6件、`Source/Scene/GameScene/CPP/GameHud.cpp` 2件、`Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp` 2件
-
-| ファイル | 行 | 名前・該当の行 | 補足 |
-|---|---|---|---|
-| Source/Scene/GameScene/CPP/GameHud.cpp | 133 | if(state.reward.isSelecting){ |  |
-| Source/Scene/GameScene/CPP/GameHud.cpp | 138 | if(state.shop.isOpen){ |  |
-| Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp | 105 | if(m_hasLastMeasureTime){ |  |
-| Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp | 133 | if(m_hasPreviousHP && currentHP < m_previousHP - ns_HP_DECRE |  |
-| Source/Scene/GameScene/CPP/GameHudShop.cpp | 125 | if(buttonIndex < SHOP_TABLE::ns_AMMO_BUTTON_OFFSET){ |  |
-| Source/Scene/GameScene/CPP/GameHudShop.cpp | 130 | if(buttonIndex < SHOP_TABLE::ns_UPGRADE_BUTTON_OFFSET){ |  |
-| Source/Scene/GameScene/CPP/GameHudShop.cpp | 135 | if(buttonIndex < SHOP_TABLE::ns_SWITCH_INDEX){ |  |
-| Source/Scene/GameScene/CPP/GameHudShop.cpp | 187 | if(IsShopButtonPressable(button_index,shop)){ |  |
-| Source/Scene/GameScene/CPP/GameHudShop.cpp | 222 | for(int row_index = 0; row_index < SHOP_TABLE::ns_ROW_COUNT; |  |
-| Source/Scene/GameScene/CPP/GameHudShop.cpp | 263 | for(int item_index = 0; item_index < SHOP_TABLE::ns_UPGRADE_ |  |
-
-### C1 条件・繰り返しの直前に、コメントがない（5件）
-
-上位のファイル: `Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp` 3件、`Source/Scene/GameScene/CPP/GameHud.cpp` 1件、`Source/Scene/GameScene/H/RunController.h` 1件
-
-| ファイル | 行 | 名前・該当の行 | 補足 |
-|---|---|---|---|
-| Source/Scene/GameScene/CPP/GameHud.cpp | 232 | for(int card_index = 0; card_index < REWARD_LAYOUT::ns_CARD_ |  |
-| Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp | 105 | if(m_hasLastMeasureTime){ |  |
-| Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp | 119 | if(m_slideLinesRatio <= 0.0f)return; |  |
-| Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp | 141 | if(m_hitFlashRatio <= 0.0f)return; |  |
-| Source/Scene/GameScene/H/RunController.h | 67 | if(is_final_room && is_room_cleared){ |  |
-
-### C2 case・defaultの直前に、コメントがない（4件）
-
-上位のファイル: `Source/Scene/GameScene/CPP/GameHudShop.cpp` 3件、`Source/Scene/GameScene/CPP/ShopFlow.cpp` 1件
-
-| ファイル | 行 | 名前・該当の行 | 補足 |
-|---|---|---|---|
-| Source/Scene/GameScene/CPP/GameHudShop.cpp | 64 | case SHOP_ROW_STATE::e_AVAILABLE: return L" " + std::to_wstr |  |
-| Source/Scene/GameScene/CPP/GameHudShop.cpp | 84 | case SHOP_AMMO_STATE::e_AVAILABLE: return L" " + std::to_wst |  |
-| Source/Scene/GameScene/CPP/GameHudShop.cpp | 102 | case SHOP_UPGRADE_STATE::e_AVAILABLE: return L" " + std::to_ |  |
-| Source/Scene/GameScene/CPP/ShopFlow.cpp | 71 | case SHOP_UPDATE_RESULT::e_PURCHASE_REQUESTED: ApplyPurchase |  |
 
 ### H1 Getter・Setterに近い1文の関数を、cppに定義している（2件）
 
@@ -155,44 +115,6 @@
 |---|---|---|---|
 | Source/Scene/ResultScene/CPP/ResultScene.cpp | 23 | ResultScene::GetMenuConfig |  |
 | Source/Scene/TitleScene/CPP/TitleScene.cpp | 22 | TitleScene::GetMenuConfig |  |
-
-### H2 Header内の関数に、制御構造または複数文がある（2件）
-
-上位のファイル: `Source/Scene/GameScene/H/RunController.h` 2件
-
-| ファイル | 行 | 名前・該当の行 | 補足 |
-|---|---|---|---|
-| Source/Scene/GameScene/H/RunController.h | 37 | Initialize |  |
-| Source/Scene/GameScene/H/RunController.h | 50 | Update |  |
-
-### T1 暫定のコメント（仮値・調整する値・調整対象など）（10件）
-
-上位のファイル: `Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp` 6件、`Source/Scene/GameScene/CPP/GameHud.cpp` 2件、`Source/Scene/GameScene/H/GameHUDStyle.h` 1件、`Source/Scene/GameScene/H/RunController.h` 1件
-
-| ファイル | 行 | 名前・該当の行 | 補足 |
-|---|---|---|---|
-| Source/Scene/GameScene/CPP/GameHud.cpp | 16 | HUDの表示ルールに使う固定設定をまとめる。企画書で未確定の見た目の数値は、仮値。 |  |
-| Source/Scene/GameScene/CPP/GameHud.cpp | 24 | 構えている間の、照準の大きさの倍率。中心を保ったまま小さくして、精度が上がったことを示す。仮値。 |  |
-| Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp | 12 | 画面全体の画像の見た目に使う固定設定をまとめる。企画書で未確定の見た目の数値は、仮値。 |  |
-| Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp | 20 | 速度線の最大の濃さ。画像の透明度へ掛ける。画像は、縁で濃くなるため、画面を覆いすぎないよう、下げて描 |  |
-| Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp | 22 | 速度線が、見えない状態から最も濃くなるまでの時間。単位は秒。短すぎると、一瞬で出たように見える。仮値 |  |
-| Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp | 24 | 速度線が、最も濃い状態から見えなくなるまでの時間。単位は秒。出る時より、ゆっくり消す。仮値。 |  |
-| Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp | 28 | 被弾のフラッシュの最大の濃さ。画像の透明度へ掛ける。仮値。 |  |
-| Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp | 30 | 被弾のフラッシュが、最も濃い状態から見えなくなるまでの時間。単位は秒。仮値。 |  |
-| Source/Scene/GameScene/H/GameHUDStyle.h | 4 | 描画の処理は持たない。色は、企画書で未確定の見た目の仮値。 |  |
-| Source/Scene/GameScene/H/RunController.h | 18 | プレイが終了（死亡・クリア）してから、呼出側が次へ進むまでの待ち時間。単位は実時間の秒。この間は、最 |  |
-
-### N8 略語（規約03の3節の一覧）が、大文字で維持されていない（5件）
-
-上位のファイル: `Source/Scene/GameScene/H/GameHud.h` 2件、`Source/Scene/GameScene/CPP/WeaponView.cpp` 1件、`Source/Scene/GameScene/H/GameHudScreenEffect.h` 1件、`Source/Scene/GameScene/H/WeaponView.h` 1件
-
-| ファイル | 行 | 名前・該当の行 | 補足 |
-|---|---|---|---|
-| Source/Scene/GameScene/CPP/WeaponView.cpp | 213 | DrawTuningUi |  |
-| Source/Scene/GameScene/H/GameHud.h | 215 | m_hpFrameTexture |  |
-| Source/Scene/GameScene/H/GameHud.h | 217 | m_hpFillTexture |  |
-| Source/Scene/GameScene/H/GameHudScreenEffect.h | 65 | m_lowHpWarningTexture |  |
-| Source/Scene/GameScene/H/WeaponView.h | 59 | DrawTuningUi |  |
 
 ### U1 使用箇所のない可能性（要確認。全検索で確かめる）（68件）
 
