@@ -144,7 +144,7 @@ public:
   // 敵の種類を返す。
   [[nodiscard]] ENEMY_KIND GetKind() const { return m_kind; }
   // Colliderへ付けた識別値を返す。
-  [[nodiscard]] std::uint32_t GetEnemyID() const { return m_enemyId; }
+  [[nodiscard]] std::uint32_t GetEnemyID() const { return m_enemyID; }
   // 敵の体の当たりを表す球を返す。中心は敵の位置、半径は種類の表の値でColliderと同じ。
   [[nodiscard]] COLLISION_SPHERE GetBodySphere() const;
   // 追従の移動速度を返す。モデルの歩きの動きから測った、足が地面を滑らない速度で、動きの位相によって変わる。モデルを使えない時は、既定の速度を返す。
@@ -207,7 +207,7 @@ private:
   // 登録中のColliderの識別値。死亡中や未登録は無効値。
   ColliderHandle m_colliderHandle{COLLIDER_HANDLE::ns_INVALID};
   // Colliderへ付ける識別値。
-  std::uint32_t m_enemyId{};
+  std::uint32_t m_enemyID{};
 
   //========= 戦闘状態=========
   // 現在のHP。0以下で死亡。

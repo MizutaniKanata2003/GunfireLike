@@ -77,10 +77,8 @@ void EnemyProjectileManager::Update(const ENEMY_PROJECTILE_UPDATE_INPUT& input,c
   std::vector<PROJECTILE_STATE> survivors;
   survivors.reserve(m_projectiles.size());
   // 全ての弾を生成順に進め、飛び続ける弾だけを新しい配列へ移す。消える弾は、判定結果を追加して除く。
-  for(PROJECTILE_STATE& projectile : m_projectiles){
-    // 飛び続ける弾だけを残す。
-    if(AdvanceProjectile(projectile,input,collisionWorld,results))survivors.push_back(projectile);
-  }
+  for(PROJECTILE_STATE& projectile : m_projectiles)if(AdvanceProjectile(projectile,input,collisionWorld,results))survivors.push_back(projectile);// 飛び続ける弾だけを残す。
+
   m_projectiles.swap(survivors);
 }
 

@@ -77,23 +77,23 @@
 | F1 | error | タブ文字がある | 規約02の2節 | 0 | - |
 | F2 | error | 1行が180文字を超える | 規約02の2節 | 1 | - |
 | F3 | error | 関数の中に、連続した空行（2行以上）がある | 規約02の7節 | 0 | - |
-| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 41 | - |
-| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 93 | - |
-| C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 8 | - |
+| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 34 | - |
+| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 51 | - |
+| C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 4 | - |
 | I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 3 | - |
 | I2 | error | includeグループの見出しコメントがない | 規約02の3節 | 0 | - |
 | I3 | error | C++標準・Windows Headerの、用途コメントがない | 規約02の3節・9節 | 0 | - |
 | I4 | warn | 対応Header以外の、相対パスのinclude | 規約02の3節 | 0 | - |
 | H1 | warn | Getter・Setterに近い1文の関数を、cppに定義している | 規約02の8節 | 6 | - |
 | H2 | warn | Header内の関数に、制御構造または複数文がある | 規約02の8節 | 40 | - |
-| T1 | error | 暫定のコメント（仮値・調整する値・調整対象など） | 規約02の9節（2026-12-04に検査語を拡張） | 57 | - |
+| T1 | error | 暫定のコメント（仮値・調整する値・調整対象など） | 規約02の9節（2026-12-04に検査語を拡張） | 24 | - |
 | T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 4 | - |
 | T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 0 | - |
 | T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 0 | - |
-| T5 | warn | 工程名・タスクIDらしい記述のコメント | 規約02の9節（2026-12-03） | 4 | - |
-| T6 | warn | 将来の予定のコメント | 規約02の9節（2026-12-03） | 1 | - |
+| T5 | warn | 工程名・タスクIDらしい記述のコメント | 規約02の9節（2026-12-03） | 2 | - |
+| T6 | warn | 将来の予定のコメント | 規約02の9節（2026-12-03） | 0 | - |
 | T7 | error | 13.10の範囲外で、例外を主張するコメント | 規約02の13.10 | 0 | - |
-| T8 | warn | 別プロジェクトの具体物・メートルの断定のコメント | 規約02の9節 | 3 | - |
+| T8 | warn | 別プロジェクトの具体物・メートルの断定のコメント | 規約02の9節 | 0 | - |
 | N1 | error | 列挙型名が、アッパースネークケースでない | 規約03の2節 | 0 | - |
 | N2 | error | 列挙子が、e_ + アッパースネークケースでない | 規約03の2節 | 0 | - |
 | N3 | error | 構造体名がアッパースネークケースでない／クラス名がアッパーキャメルケースでない | 規約03の2節 | 0 | - |
@@ -101,7 +101,7 @@
 | N5 | error | 関数・メソッド名が、アッパーキャメルケースでない | 規約03の2節 | 0 | - |
 | N6 | error | 名前付きnamespaceが、アッパースネークケースでない | 規約03の2節 | 0 | - |
 | N7 | error | namespace内の定数に、ns_ がない（または形が違う） | 規約03の2節 | 0 | - |
-| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 8 | - |
+| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 7 | - |
 | N9 | warn | 関数の引数名が、ローワーキャメルケースでない | 規約03の2節 | 0 | - |
 | U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 68 | - |
 | D1 | error | 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く） | 06の依存関係 | 1 | - |
@@ -115,54 +115,50 @@
 |---|---|---|---|
 | Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp | 128 | [&channel_index_by_node](const SKINNED_BONE& bone){ return c | 200文字 |
 
-### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（41件）
+### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（34件）
 
-上位のファイル: `Source/Scene/GameScene/CPP/GameHudShop.cpp` 6件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 5件、`Source/Scene/Common/Shop/H/ShopController.h` 5件、`Source/Scene/Common/Reward/H/RewardController.h` 4件、`Source/Scene/Common/Weapon/H/WeaponInventory.h` 3件
+上位のファイル: `Source/Scene/GameScene/CPP/GameHudShop.cpp` 6件、`Source/Scene/Common/Shop/H/ShopController.h` 5件、`Source/Scene/Common/Reward/H/RewardController.h` 4件、`Source/Scene/Common/Weapon/H/WeaponInventory.h` 3件、`Source/Scene/Common/Player/H/HealItems.h` 2件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
 | Source/Debug/CPP/CollisionDebugDrawer.cpp | 194 | for(LINE_BATCH& batch : m_batches){ |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 112 | for(const bool has_clip : assets.hasClip){ |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 172 | for(int offset = -ns_SMOOTH_HALF_WIDTH; offset <= ns_SMOOTH_ |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 193 | for(float& speed : speeds){ |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 199 | for(std::size_t index = 0; index < speeds.size(); ++index){ |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 235 | for(SkinnedAnimationPlayer& player : assets.players){ |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 173 | if(next_clip != m_clip \|\| (is_telegraph_start && next_clip = |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 314 | if(m_blend.elapsedSeconds >= m_blend.durationSeconds){ |  |
 | Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp | 80 | for(PROJECTILE_STATE& projectile : m_projectiles){ |  |
 | Source/Scene/Common/Player/H/HealItems.h | 30 | if(m_cooldownRemainingSeconds < 0.0f){ |  |
 | Source/Scene/Common/Player/H/HealItems.h | 58 | if(m_count > m_maxCount){ |  |
 | Source/Scene/Common/Player/H/PlayerHealth.h | 30 | if(m_currentHP < 0.0f){ |  |
+| Source/Scene/Common/Player/H/PlayerHealth.h | 44 | if(m_currentHP > m_maxHP){ |  |
+| Source/Scene/Common/Reward/H/RewardController.h | 196 | if(m_buttons[card_index].IsHovered()){ |  |
+| Source/Scene/Common/Reward/H/RewardController.h | 199 | if(is_clicked && chosen_index < 0){ |  |
+| Source/Scene/Common/Reward/H/RewardController.h | 209 | if(!m_wasLastChoiceCapped){ |  |
+| Source/Scene/Common/Reward/H/RewardController.h | 225 | for(UiButton& button : m_buttons){ |  |
+| Source/Scene/Common/Shop/H/ShopController.h | 171 | for(UiButton& button : m_buttons){ |  |
+| Source/Scene/Common/Shop/H/ShopController.h | 218 | if(m_buttons[button_index].IsHovered()){ |  |
 
-### C1 条件・繰り返しの直前に、コメントがない（93件）
+### C1 条件・繰り返しの直前に、コメントがない（51件）
 
-上位のファイル: `Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 23件、`Source/Scene/Common/Shop/H/ShopController.h` 22件、`Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 19件、`Source/Scene/Common/Weapon/H/WeaponInventory.h` 10件、`Source/Scene/Common/Reward/H/RewardController.h` 5件
+上位のファイル: `Source/Scene/Common/Shop/H/ShopController.h` 22件、`Source/Scene/Common/Weapon/H/WeaponInventory.h` 10件、`Source/Scene/Common/Reward/H/RewardController.h` 5件、`Source/Scene/GameScene/CPP/EconomyController.cpp` 3件、`Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp` 3件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
 | Source/Framework/2D/CPP/HudRenderer.cpp | 246 | if(!ShaderBinaryLoader::Load(ns_HUD_PIXEL_SHADER_PATH,pixel_ |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 77 | if(!animation_loader.Load(filePath,assets.clips[clipIndex])) |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 78 | if(!assets.players[clipIndex].Initialize(assets.model,assets |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 93 | for(std::size_t clip_index = 0; clip_index < ENEMY_MODEL::ns |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 98 | if(IsOptionalClip(clip_index) && !std::filesystem::exists(st |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 102 | if(!LoadClip(file_path,clip_index,assets))return false; |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 112 | for(const bool has_clip : assets.hasClip){ |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 113 | if(has_clip)++count; |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 128 | if(node_indices[0] < 0 \|\| node_indices[1] < 0 \|\| node_indice |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 137 | for(std::size_t sample_index = 0; sample_index < outSamples. |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 152 | for(std::size_t interval_index = 0; interval_index < speeds. |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 170 | for(int index = 0; index < count; ++index){ |  |
+| Source/Scene/Common/Player/H/Wallet.h | 35 | if(reward_index < 0 \|\| reward_index >= ns_KILL_REWARD_COUNT) |  |
+| Source/Scene/Common/Reward/H/RewardController.h | 194 | for(int card_index = 0; card_index < REWARD_TABLE::ns_CARD_C |  |
+| Source/Scene/Common/Reward/H/RewardController.h | 196 | if(m_buttons[card_index].IsHovered()){ |  |
+| Source/Scene/Common/Reward/H/RewardController.h | 199 | if(is_clicked && chosen_index < 0){ |  |
+| Source/Scene/Common/Reward/H/RewardController.h | 209 | if(!m_wasLastChoiceCapped){ |  |
+| Source/Scene/Common/Reward/H/RewardController.h | 225 | for(UiButton& button : m_buttons){ |  |
+| Source/Scene/Common/Shop/H/ShopController.h | 77 | if(buttonIndex >= ns_SWITCH_INDEX)return true; |  |
+| Source/Scene/Common/Shop/H/ShopController.h | 171 | for(UiButton& button : m_buttons){ |  |
+| Source/Scene/Common/Shop/H/ShopController.h | 211 | for(int button_index = 0; button_index < SHOP_TABLE::ns_BUTT |  |
+| Source/Scene/Common/Shop/H/ShopController.h | 212 | if(!SHOP_TABLE::IsButtonOnPage(button_index,m_page)){ |  |
+| Source/Scene/Common/Shop/H/ShopController.h | 218 | if(m_buttons[button_index].IsHovered()){ |  |
 
-### C2 case・defaultの直前に、コメントがない（8件）
+### C2 case・defaultの直前に、コメントがない（4件）
 
-上位のファイル: `Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 4件、`Source/Scene/GameScene/CPP/GameHudShop.cpp` 3件、`Source/Scene/GameScene/CPP/ShopFlow.cpp` 1件
+上位のファイル: `Source/Scene/GameScene/CPP/GameHudShop.cpp` 3件、`Source/Scene/GameScene/CPP/ShopFlow.cpp` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 70 | case ENEMY_CLIP::e_WALK: |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 73 | case ENEMY_CLIP::e_HIT: |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 76 | case ENEMY_CLIP::e_DOWN: |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 79 | case ENEMY_CLIP::e_GET_UP: |  |
 | Source/Scene/GameScene/CPP/GameHudShop.cpp | 64 | case SHOP_ROW_STATE::e_AVAILABLE: return L" " + std::to_wstr |  |
 | Source/Scene/GameScene/CPP/GameHudShop.cpp | 84 | case SHOP_AMMO_STATE::e_AVAILABLE: return L" " + std::to_wst |  |
 | Source/Scene/GameScene/CPP/GameHudShop.cpp | 102 | case SHOP_UPGRADE_STATE::e_AVAILABLE: return L" " + std::to_ |  |
@@ -210,24 +206,24 @@
 | Source/Scene/Common/Reward/H/RewardController.h | 100 | Reset |  |
 | Source/Scene/Common/Reward/H/RewardController.h | 117 | Update |  |
 
-### T1 暫定のコメント（仮値・調整する値・調整対象など）（57件）
+### T1 暫定のコメント（仮値・調整する値・調整対象など）（24件）
 
-上位のファイル: `Source/Scene/Common/Enemy/H/EnemyAnimationTable.h` 14件、`Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 10件、`Source/Scene/Common/Reward/H/RewardController.h` 7件、`Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp` 6件、`Source/Scene/Common/Enemy/H/EnemyRangedBehavior.h` 4件
+上位のファイル: `Source/Scene/Common/Reward/H/RewardController.h` 7件、`Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp` 6件、`Source/Scene/Common/Weapon/H/WeaponUpgrade.h` 3件、`Source/Scene/Common/Player/H/Wallet.h` 2件、`Source/Scene/GameScene/CPP/GameHud.cpp` 2件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 23 | 見た目ごとの読込元と補正値。添字は、ENEMY_APPEARANCEの値。数値は、見た目を確認して、 |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 45 | 速度の表を滑らかにする、移動平均の、片側の幅（サンプル数）。足を持ち替える瞬間の、速度の飛びをならす |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 3 | 敵1体のモデルの動きの選択（発覚しているかによる、待機と移動の切替を含む）・時刻の進行・動きの切替の |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 11 | 動きの切替と、発覚、移動速度、死亡時の高さの補正と、死体のフェードの数値をまとめる。見た目を確認して |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 15 | プレイヤーに発覚する距離。単位はワールド距離単位。この距離の内にいる間は、移動の動きを再生する。現在 |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 17 | 発覚が解除される距離。単位はワールド距離単位。発覚する距離より大きくし、境目で、待機と移動が入れ替わ |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 25 | 歩きの動きの、再生の速さの倍率。足の運びが速くなり、足の速度の表から求めた移動速度も、同じ倍率で速く |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 27 | 移動速度の下限。歩きの速度の平均に対する割合。足の動きの位相によって、速度が0に近づいても、敵が止ま |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 31 | 動きの切替を、前の動きから混ぜる時間。単位は秒。待機・移動・攻撃・起き上がりへの切替に使う。仮値。 |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 33 | 怯み・転倒・死亡へ切り替える時の、補間の時間。単位は秒。被弾への反応が遅れないよう、短くする。仮値。 |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 35 | 怯み・起き上がりから、別の動きへ戻る時の、補間の時間。単位は秒。反応の姿から、歩きへ、ゆっくり戻す。 |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 43 | 死亡後の保持の時間が過ぎてから、死体が消えるまでの時間。単位は秒。この間に、画素を市松状に徐々に抜い |  |
+| Source/Scene/Common/Player/H/Wallet.h | 4 | 通貨の増減だけを担当する。報酬を与える条件・購入の判断・表示は担当しない。数値は企画書で未確定の仮値 |  |
+| Source/Scene/Common/Player/H/Wallet.h | 22 | 敵を1体倒した時に得る通貨。ENEMY_KINDの並び（接近型・射撃型・範囲攻撃型）と同じ順。仮値。 |  |
+| Source/Scene/Common/Reward/H/RewardController.h | 18 | 報酬の表をまとめる。カードの見出しは、HUDのFontで描ける英字とし、説明は日本語にする。説明に使 |  |
+| Source/Scene/Common/Reward/H/RewardController.h | 33 | 各報酬のレベルの上限。企画書では上限は未確定のため、仮値。上限に達した報酬を選んだ場合は、強化の代わ |  |
+| Source/Scene/Common/Reward/H/RewardController.h | 35 | 上限に達した報酬を選んだ場合に得る通貨。企画書の「全種類最大なら通貨報酬に置換」に当たる仮値。 |  |
+| Source/Scene/Common/Reward/H/RewardController.h | 43 | 回避反撃のレベルごとの、ジャスト回避の後の射撃ダメージの倍率。添字はレベル（0が未取得）。企画書の「 |  |
+| Source/Scene/Common/Reward/H/RewardController.h | 45 | ジャスト回避の後に、射撃ダメージが増える時間。単位は秒。ジャスト回避のスローの影響を受けない、プレイ |  |
+| Source/Scene/Common/Reward/H/RewardController.h | 49 | 殴打追撃のレベルごとの、印が付いた敵が射撃で受けるダメージの倍率。添字はレベル（0が未取得）。企画書 |  |
+| Source/Scene/Common/Reward/H/RewardController.h | 51 | 殴打を当てた敵に、印が続く時間。単位は秒。敵の側の時間（スローの影響を受ける時間）で数える。企画書で |  |
+| Source/Scene/Common/Stage/H/ExitDoor.h | 19 | 出口の位置・大きさ・色・通過範囲をまとめる。値は、奥壁（中心Z=18、厚み0.2）の手前に収まるよう |  |
+| Source/Scene/Common/Weapon/H/WeaponTable.h | 71 | 反動の体感を調整する値を、ここへ集める。基準の値は、D1より前の固定値（1.0が基準）。武器の追加や |  |
+| Source/Scene/Common/Weapon/H/WeaponUpgrade.h | 4 | 強化の段階の保持・購入の判断・画面の表示は担当しない。数値は企画書で未確定の仮値で、プレイ確認後に調 |  |
 
 ### T2 既存維持・互換性のための維持を書くコメント（4件）
 
@@ -240,42 +236,21 @@
 | Source/Framework/2D/H/HudRenderer.h | 19 | 固定の単位Quadを、矩形・色の定数転送で配置するHUD Renderer。公開名HudRender |  |
 | Source/Scene/Common/UI/CPP/ButtonMenuView.cpp | 111 | 呼出前のPassへ戻す方式には変えず、既存どおりOPAQUEを明示的に設定する。 |  |
 
-### T5 工程名・タスクIDらしい記述のコメント（4件）
+### T5 工程名・タスクIDらしい記述のコメント（2件）
 
-上位のファイル: `Source/Scene/Common/Weapon/H/WeaponTable.h` 2件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 1件、`Source/Scene/Common/Enemy/H/EnemyAnimationTable.h` 1件
+上位のファイル: `Source/Scene/Common/Weapon/H/WeaponTable.h` 2件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 43 | モデル空間での、モデルの正面の向きのZ成分。モデルは-Zを向く（H8dの実測）。足が体に対して後ろへ |  |
-| Source/Scene/Common/Enemy/H/EnemyAnimationTable.h | 47 | 死亡の動きが終わった後に、倒れたままの最後のポーズを見せ続ける時間。単位は秒。過ぎたら、描画をやめる |  |
 | Source/Scene/Common/Weapon/H/WeaponTable.h | 71 | 反動の体感を調整する値を、ここへ集める。基準の値は、D1より前の固定値（1.0が基準）。武器の追加や |  |
 | Source/Scene/Common/Weapon/H/WeaponTable.h | 93 | 最後の発砲から待ち時間が過ぎると、元へ戻る。追従・待ち時間・復帰の速さは、D1より前の固定値と同じ。 |  |
 
-### T6 将来の予定のコメント（1件）
+### N8 略語（規約03の3節の一覧）が、大文字で維持されていない（7件）
 
-上位のファイル: `Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 1件
-
-| ファイル | 行 | 名前・該当の行 | 補足 |
-|---|---|---|---|
-| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 15 | プレイヤーに発覚する距離。単位はワールド距離単位。この距離の内にいる間は、移動の動きを再生する。現在 |  |
-
-### T8 別プロジェクトの具体物・メートルの断定のコメント（3件）
-
-上位のファイル: `Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 2件、`Source/Scene/Common/Enemy/H/EnemyModelLibrary.h` 1件
+上位のファイル: `Source/Scene/GameScene/H/GameHud.h` 2件、`Source/Scene/Common/Enemy/H/Enemy.h` 1件、`Source/Scene/Common/UI/H/UiButton.h` 1件、`Source/Scene/GameScene/CPP/WeaponView.cpp` 1件、`Source/Scene/GameScene/H/GameHudScreenEffect.h` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 24 | 倍率0.01は、Mixamoのセンチメートルを、メートルへ直し、高さ約2.0にする。足元の補正-1. |  |
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 51 | 左足の、腰から見た、モデルの正面方向の位置。単位はモデルの空間の単位（センチメートル）。 |  |
-| Source/Scene/Common/Enemy/H/EnemyModelLibrary.h | 65 | モデルの空間（Mixamoはセンチメートル）から、ワールドへの倍率。0.01で、1センチメートルが0 |  |
-
-### N8 略語（規約03の3節の一覧）が、大文字で維持されていない（8件）
-
-上位のファイル: `Source/Scene/GameScene/H/GameHud.h` 2件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 1件、`Source/Scene/Common/Enemy/H/Enemy.h` 1件、`Source/Scene/Common/UI/H/UiButton.h` 1件、`Source/Scene/GameScene/CPP/WeaponView.cpp` 1件
-
-| ファイル | 行 | 名前・該当の行 | 補足 |
-|---|---|---|---|
-| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 261 | enemyId | EnemyModelLibrary::TryGetAppearance |
 | Source/Scene/Common/Enemy/H/Enemy.h | 210 | m_enemyId |  |
 | Source/Scene/Common/UI/H/UiButton.h | 11 | UiButton |  |
 | Source/Scene/GameScene/CPP/WeaponView.cpp | 213 | DrawTuningUi |  |

@@ -119,7 +119,7 @@ bool Enemy::Initialize(ModelRegistry& registry,CollisionWorld& collisionWorld,co
   const ENEMY_PARAMS& params = ENEMY_TABLE::GetParams(initParams.kind);
   m_kind = initParams.kind;
   m_position = initParams.position;
-  m_enemyId = initParams.enemyID;
+  m_enemyID = initParams.enemyID;
   m_transform.SetPosition(initParams.position);
   m_transform.SetRotation(XMFLOAT3{});
   m_transform.SetScale(XMFLOAT3{params.cubeSize,params.cubeSize,params.cubeSize});
@@ -349,7 +349,7 @@ void Enemy::Respawn(CollisionWorld& collisionWorld)
 
   // 死亡中だった場合だけ、Colliderを同じ位置へ登録し直して生きている状態にする。生きている場合は二重登録しない。
   if(!m_isAlive){
-    m_colliderHandle = collisionWorld.AddSphere(COLLISION_SPHERE{m_position,params.colliderRadius},COLLISION_LAYER::ns_ENEMY,m_enemyId);
+    m_colliderHandle = collisionWorld.AddSphere(COLLISION_SPHERE{m_position,params.colliderRadius},COLLISION_LAYER::ns_ENEMY,m_enemyID);
     m_isAlive = true;
   }
 }
@@ -435,7 +435,7 @@ ENEMY_PLAYBACK_STATE Enemy::BuildPlaybackState(const XMFLOAT4& color) const
 {
   ENEMY_PLAYBACK_STATE state{};
   state.kind = m_kind;
-  state.enemyID = m_enemyId;
+  state.enemyID = m_enemyID;
   state.position = m_position;
   state.yawRadians = m_transform.GetRotation().y;
   state.playerDistance = m_animation.playerDistance;
