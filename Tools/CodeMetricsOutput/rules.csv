@@ -6,48 +6,7 @@ T2,error,Source/Framework/2D/CPP/HudRenderer.cpp,168,RGB1の白に前景Alphaを
 T2,error,Source/Framework/2D/H/HudRenderer.h,19,固定の単位Quadを、矩形・色の定数転送で配置するHUD Renderer。公開名HudRender,
 I1,error,Source/Framework/3D/CPP/AssimpModelSupport.cpp,10,windows.h,順位2が、順位3の後にある
 F2,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,128,[&channel_index_by_node](const SKINNED_BONE& bone){ return c,200文字
-C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,88,if(FAILED(texture_result)){,
-C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,94,if(FAILED(view_result)){,
-C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,111,if(device == nullptr)return false;,
-C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,112,if(model.vertices.empty() || model.indices.empty() || model.,
-C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,125,"if(!m_boneBuffer.Init(device,bone_buffer_result)){",
-C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,133,"if(!m_lightBuffer.Init(device,light_buffer_result)){",
-C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,167,if(context == nullptr)return;,
-C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,171,for(std::size_t bone_index = 0; bone_index < params.boneMatr,
-C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,190,if(!ShaderBinaryLoader::Load(ns_SKINNED_VERTEX_SHADER_CSO_PA,
-C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,192,if(FAILED(vertex_shader_result)){,
-C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,208,if(FAILED(input_layout_result)){,
-C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,215,if(!ShaderBinaryLoader::Load(ns_SKINNED_PIXEL_SHADER_CSO_PAT,
-C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,217,if(FAILED(pixel_shader_result)){,
-C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,248,for(std::size_t material_index = 0; material_index < model.m,
-C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,250,if(material.diffuseImageData.empty())continue;,
-C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,253,if(found != loaded_materials.end()){,
-C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,261,"if(!TextureLoader::LoadWicTextureFromMemory(device,image,m_m",
-C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,270,for(ComPtr<ID3D11ShaderResourceView>& view : m_materialViews,
-C1,error,Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,271,if(view)continue;,
 I1,error,Source/Framework/3D/CPP/StaticModelLoader.cpp,14,windows.h,順位2が、順位3の後にある
-I1,error,Source/Framework/3D/H/SkinnedModelRenderer.h,12,vector,順位3が、順位4の後にある
-T6,warn,Source/Framework/3D/H/StaticMeshData.h,4,値を持つだけで、生成・読込・GPU Buffer・描画は担当しない。PrimitiveMeshFac,
-T8,warn,Source/Framework/3D/H/StaticModelData.h,3,影のジオラマで使う、静的モデル（ボーンを持たないモデル）の、CPU側のデータを定義する。,
-C1,error,Source/Framework/Audio/CPP/AudioSystem.cpp,171,if(!m_impl->m_audioEngine->Update())m_impl->m_audioEngine->R,
-C1,error,Source/Framework/Audio/CPP/AudioSystem.cpp,224,if(!m_impl->m_BGMInstance)return;,
-C1,error,Source/Framework/Audio/CPP/AudioSystem.cpp,240,if(!m_impl->m_BGMInstance)return;,
-C1,error,Source/Framework/Audio/CPP/AudioSystem.cpp,256,if(!m_impl->m_BGMInstance)return;,
-C1,error,Source/Framework/Audio/CPP/AudioSystem.cpp,272,if(!m_impl->m_BGMInstance)return;,
-I3,error,Source/Framework/Audio/CPP/AudioSystem.cpp,7,windows.h,
-I3,error,Source/Framework/Audio/CPP/AudioSystem.cpp,10,exception,
-I3,error,Source/Framework/Audio/CPP/AudioSystem.cpp,11,memory,
-T2,error,Source/Framework/Audio/CPP/AudioSystem.cpp,4,公開再生名と、音量・パス・例外処理・解放順は既存のまま維持する。,
-T2,error,Source/Framework/Audio/CPP/AudioSystem.cpp,169,Engine更新がfalseなら既存どおりResetを試行し、戻り値による追加分岐は行わない。,
-I3,error,Source/Framework/Audio/H/AudioSystem.h,7,memory,
-T2,error,Source/Framework/Audio/H/AudioSystem.h,16,Uninitを呼び、保持している音声Resourceを既存順序で終了する。,
-T2,error,Source/Framework/Audio/H/AudioSystem.h,38,未初期化・部分初期化・終了済みでも呼出可能。終了順は既存実装を維持する。,
-B1,error,Source/Framework/Collision/CPP/CollisionMath.cpp,54,if(std::fabs(slab.direction) < ns_PARALLEL_EPSILON){,
-B1,error,Source/Framework/Collision/CPP/CollisionMath.cpp,78,if(slab_far < interval.farDistance){,
-B1,error,Source/Framework/Collision/CPP/CollisionMath.cpp,190,"if(!ClipSlab(slab_x,interval) || !ClipSlab(slab_y,interval) ",
-T1,error,Source/Framework/Collision/CPP/CollisionMath.cpp,40,最後に入口を更新した軸の番号。未確定は-1。入口を更新した場合だけ書き換える。,
-T1,error,Source/Framework/Collision/CPP/CollisionMath.cpp,179,重なる区間の初期値。入口は始点（距離0）、出口は最大距離。入口の面は未確定（軸番号-1、向き0）にす,
-B1,error,Source/Framework/Collision/CPP/CollisionWorld.cpp,178,for(std::size_t index = 0; index < m_colliders.size(); ++ind,
 C1,error,Source/Framework/DirectX/CPP/GraphicsSystem.cpp,119,if(SUCCEEDED(m_context.As(&context_1))){,
 C1,error,Source/Framework/DirectX/CPP/GraphicsSystem.cpp,124,else{,
 T3,warn,Source/Framework/DirectX/CPP/GraphicsSystem.cpp,62,要求は11_0の1要素。別Levelへの新しい分岐は追加しない。,
@@ -476,18 +435,18 @@ U1,warn,Source/Framework/3D/CPP/ShadowModel.cpp,175,ShadowModel::CalculateFootpr
 U1,warn,Source/Framework/3D/H/ShadowModel.h,56,GetBoundsMin,全体の出現数 1
 U1,warn,Source/Framework/3D/H/ShadowModel.h,58,GetBoundsMax,全体の出現数 1
 U1,warn,Source/Framework/3D/H/ShadowModel.h,60,GetTopPoint,全体の出現数 1
-U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,233,AudioSystem::PlayShopBGM,全体の出現数 2
-U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,265,AudioSystem::PlayResultBGM,全体の出現数 2
-U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,293,AudioSystem::PlayGunSE,全体の出現数 2
-U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,303,AudioSystem::PlayWarpSE,全体の出現数 2
-U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,313,AudioSystem::PlayLowHPSE,全体の出現数 2
-U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,323,AudioSystem::PlayPurchaseSE,全体の出現数 2
-U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,333,AudioSystem::PlayDamageSE,全体の出現数 2
-U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,343,AudioSystem::PlaySpecialSE,全体の出現数 2
-U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,353,AudioSystem::PlayEnemyDefeatSE,全体の出現数 2
-U1,warn,Source/Framework/Collision/CPP/CollisionMath.cpp,122,CollisionMath::IntersectAABBAABB,全体の出現数 2
-U1,warn,Source/Framework/Collision/CPP/CollisionWorld.cpp,79,CollisionWorld::UpdateAABB,全体の出現数 2
-U1,warn,Source/Framework/Collision/CPP/CollisionWorld.cpp,142,CollisionWorld::OverlapSphere,全体の出現数 2
+U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,237,AudioSystem::PlayShopBGM,全体の出現数 2
+U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,273,AudioSystem::PlayResultBGM,全体の出現数 2
+U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,303,AudioSystem::PlayGunSE,全体の出現数 2
+U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,313,AudioSystem::PlayWarpSE,全体の出現数 2
+U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,323,AudioSystem::PlayLowHPSE,全体の出現数 2
+U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,333,AudioSystem::PlayPurchaseSE,全体の出現数 2
+U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,343,AudioSystem::PlayDamageSE,全体の出現数 2
+U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,353,AudioSystem::PlaySpecialSE,全体の出現数 2
+U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,363,AudioSystem::PlayEnemyDefeatSE,全体の出現数 2
+U1,warn,Source/Framework/Collision/CPP/CollisionMath.cpp,118,CollisionMath::IntersectAABBAABB,全体の出現数 2
+U1,warn,Source/Framework/Collision/CPP/CollisionWorld.cpp,82,CollisionWorld::UpdateAABB,全体の出現数 2
+U1,warn,Source/Framework/Collision/CPP/CollisionWorld.cpp,145,CollisionWorld::OverlapSphere,全体の出現数 2
 U1,warn,Source/Framework/DirectX/CPP/ShadowLight.cpp,46,ShadowLight::SetSettings,全体の出現数 2
 U1,warn,Source/Framework/DirectX/CPP/ShadowLight.cpp,91,ShadowLight::MakeConstants,全体の出現数 2
 U1,warn,Source/Framework/DirectX/CPP/ShadowPass.cpp,126,ShadowPass::BindComparisonSampler,全体の出現数 2
