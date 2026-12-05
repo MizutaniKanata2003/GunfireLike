@@ -62,7 +62,7 @@ struct ENEMY_APPEARANCE_PARAMS
   const wchar_t* modelPath;
   // 動きのFBXを置くフォルダー。末尾は「/」。中のファイル名は、動きごとに決まっている（Idle.fbxなど）。終端付きの静的な文字列。
   const wchar_t* animationFolder;
-  // モデルの空間（Mixamoはセンチメートル）から、ワールドへの倍率。0.01で、1センチメートルが0.01になる。
+  // モデルの空間から、ワールドへの倍率。0.01で、モデルの空間の1が、ワールドの0.01になる。
   float modelScale;
   // 向きの補正。単位はラジアン。モデルの正面が-Zのため、敵の向き（+Zが正面）に合わせて、半回転を足す。
   float yawOffsetRadians;
@@ -125,10 +125,10 @@ public:
   //========= 取得関数=========
   // 敵の種類と識別値から、使う見た目を決める。接近型は、識別値が偶数ならA、奇数ならB。
   // kind: 敵の種類。
-  // enemyId: 敵の識別値。
+  // enemyID: 敵の識別値。
   // outAppearance: 見た目の出力先。戻り値がtrueの時だけ書き換える。
   // 戻り値: 種類に、モデルの見た目があればtrue。まだ見た目がない種類は、falseで、呼出側が、Cubeで描く。
-  [[nodiscard]] static bool TryGetAppearance(ENEMY_KIND kind,std::uint32_t enemyId,ENEMY_APPEARANCE& outAppearance);
+  [[nodiscard]] static bool TryGetAppearance(ENEMY_KIND kind,std::uint32_t enemyID,ENEMY_APPEARANCE& outAppearance);
   // 見た目の読込元と、描画の補正値を返す。範囲外の値は、先頭の見た目として扱う。
   // appearance: 見た目。
   // 戻り値: 静的な表への参照。寿命の制約はない。
