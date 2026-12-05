@@ -74,7 +74,8 @@ namespace
 void ShopController::Initialize()
 {
   // 配置表のボタンの位置と大きさを、ボタンへ設定する。
-  for(int button_index = 0; button_index < SHOP_TABLE::ns_BUTTON_COUNT; ++button_index)m_buttons[button_index].Initialize(SHOP_LAYOUT::ns_BUTTON_POSITIONS[button_index],SHOP_LAYOUT::ns_BUTTON_SIZE);
+  for(int button_index = 0; button_index < SHOP_TABLE::ns_BUTTON_COUNT; ++button_index)
+    m_buttons[button_index].Initialize(SHOP_LAYOUT::ns_BUTTON_POSITIONS[button_index],SHOP_LAYOUT::ns_BUTTON_SIZE);
   m_lastPurchaseIndex = -1;
   m_rowStates.fill(SHOP_ROW_STATE::e_AVAILABLE);
   m_sellPrices.fill(0);

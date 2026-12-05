@@ -11,7 +11,8 @@ void RewardController::Initialize()
   m_wasLastChoiceCapped = false;
 
   // 配置表のカードの位置と大きさを、ボタンへ設定する。
-  for(int card_index = 0; card_index < REWARD_TABLE::ns_CARD_COUNT; ++card_index)m_buttons[card_index].Initialize(REWARD_LAYOUT::ns_CARD_POSITIONS[card_index],REWARD_LAYOUT::ns_CARD_SIZE);
+  for(int card_index = 0; card_index < REWARD_TABLE::ns_CARD_COUNT; ++card_index)
+    m_buttons[card_index].Initialize(REWARD_LAYOUT::ns_CARD_POSITIONS[card_index],REWARD_LAYOUT::ns_CARD_SIZE);
   Reset();
 }
 
