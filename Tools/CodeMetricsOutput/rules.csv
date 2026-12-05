@@ -1,13 +1,4 @@
 ﻿rule,severity,file,line,name,detail
-B1,error,Source/Debug/CPP/CollisionDebugDrawer.cpp,194,for(LINE_BATCH& batch : m_batches){,
-C1,error,Source/Framework/2D/CPP/HudRenderer.cpp,246,"if(!ShaderBinaryLoader::Load(ns_HUD_PIXEL_SHADER_PATH,pixel_",
-T2,error,Source/Framework/2D/CPP/HudRenderer.cpp,57,照準・現在HPのAlpha0.95。既存外観を維持する。,
-T2,error,Source/Framework/2D/CPP/HudRenderer.cpp,168,RGB1の白に前景Alphaを適用する。線の交点で2Quadが重なる既存構成を維持する。,
-T2,error,Source/Framework/2D/H/HudRenderer.h,19,固定の単位Quadを、矩形・色の定数転送で配置するHUD Renderer。公開名HudRender,
-I1,error,Source/Framework/3D/CPP/AssimpModelSupport.cpp,10,windows.h,順位2が、順位3の後にある
-F2,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,128,[&channel_index_by_node](const SKINNED_BONE& bone){ return c,200文字
-I1,error,Source/Framework/3D/CPP/StaticModelLoader.cpp,14,windows.h,順位2が、順位3の後にある
-I1,error,Source/Framework/Etc/CPP/Logger.cpp,9,string,順位3が、順位4の後にある
 B1,error,Source/Scene/Common/Reward/H/RewardController.h,196,if(m_buttons[card_index].IsHovered()){,
 B1,error,Source/Scene/Common/Reward/H/RewardController.h,199,if(is_clicked && chosen_index < 0){,
 B1,error,Source/Scene/Common/Reward/H/RewardController.h,209,if(!m_wasLastChoiceCapped){,

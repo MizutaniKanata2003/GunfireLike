@@ -75,19 +75,19 @@
 | 規則 | 重要度 | 内容 | 根拠 | 件数 | 新規 |
 |---|---|---|---|---|---|
 | F1 | error | タブ文字がある | 規約02の2節 | 0 | - |
-| F2 | error | 1行が180文字を超える | 規約02の2節 | 1 | - |
+| F2 | error | 1行が180文字を超える | 規約02の2節 | 0 | - |
 | F3 | error | 関数の中に、連続した空行（2行以上）がある | 規約02の7節 | 0 | - |
-| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 29 | - |
-| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 50 | - |
+| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 28 | - |
+| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 49 | - |
 | C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 4 | - |
-| I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 3 | - |
+| I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 0 | - |
 | I2 | error | includeグループの見出しコメントがない | 規約02の3節 | 0 | - |
 | I3 | error | C++標準・Windows Headerの、用途コメントがない | 規約02の3節・9節 | 0 | - |
 | I4 | warn | 対応Header以外の、相対パスのinclude | 規約02の3節 | 0 | - |
 | H1 | warn | Getter・Setterに近い1文の関数を、cppに定義している | 規約02の8節 | 6 | - |
 | H2 | warn | Header内の関数に、制御構造または複数文がある | 規約02の8節 | 31 | - |
 | T1 | error | 暫定のコメント（仮値・調整する値・調整対象など） | 規約02の9節（2026-12-04に検査語を拡張） | 22 | - |
-| T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 4 | - |
+| T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 1 | - |
 | T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 0 | - |
 | T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 0 | - |
 | T5 | warn | 工程名・タスクIDらしい記述のコメント | 規約02の9節（2026-12-03） | 2 | - |
@@ -107,21 +107,12 @@
 | D1 | error | 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く） | 06の依存関係 | 1 | - |
 | D2 | info | Scene配下から、Debugへの依存（`#ifdef _DEBUG` の外） | 規約02の10節 | 0 | - |
 
-### F2 1行が180文字を超える（1件）
-
-上位のファイル: `Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp` 1件
-
-| ファイル | 行 | 名前・該当の行 | 補足 |
-|---|---|---|---|
-| Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp | 128 | [&channel_index_by_node](const SKINNED_BONE& bone){ return c | 200文字 |
-
-### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（29件）
+### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（28件）
 
 上位のファイル: `Source/Scene/GameScene/CPP/GameHudShop.cpp` 6件、`Source/Scene/Common/Shop/H/ShopController.h` 5件、`Source/Scene/Common/Reward/H/RewardController.h` 4件、`Source/Scene/Common/Weapon/H/WeaponInventory.h` 3件、`Source/Scene/GameScene/CPP/EconomyController.cpp` 2件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Debug/CPP/CollisionDebugDrawer.cpp | 194 | for(LINE_BATCH& batch : m_batches){ |  |
 | Source/Scene/Common/Reward/H/RewardController.h | 196 | if(m_buttons[card_index].IsHovered()){ |  |
 | Source/Scene/Common/Reward/H/RewardController.h | 199 | if(is_clicked && chosen_index < 0){ |  |
 | Source/Scene/Common/Reward/H/RewardController.h | 209 | if(!m_wasLastChoiceCapped){ |  |
@@ -133,14 +124,14 @@
 | Source/Scene/Common/Shop/H/ShopController.h | 285 | if(buttonIndex < SHOP_TABLE::ns_AMMO_BUTTON_OFFSET){ |  |
 | Source/Scene/Common/Stage/CPP/ExitDoor.cpp | 59 | if(m_colliderHandle != COLLIDER_HANDLE::ns_INVALID){ |  |
 | Source/Scene/Common/Stage/CPP/RoomController.cpp | 21 | if(m_phase == ROOM_PHASE::e_NEEDS_SPAWN){ |  |
+| Source/Scene/Common/Stage/CPP/StageController.cpp | 105 | for(const SceneObject& object : m_stageObjects){ |  |
 
-### C1 条件・繰り返しの直前に、コメントがない（50件）
+### C1 条件・繰り返しの直前に、コメントがない（49件）
 
 上位のファイル: `Source/Scene/Common/Shop/H/ShopController.h` 22件、`Source/Scene/Common/Weapon/H/WeaponInventory.h` 10件、`Source/Scene/Common/Reward/H/RewardController.h` 5件、`Source/Scene/GameScene/CPP/EconomyController.cpp` 3件、`Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp` 3件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Framework/2D/CPP/HudRenderer.cpp | 246 | if(!ShaderBinaryLoader::Load(ns_HUD_PIXEL_SHADER_PATH,pixel_ |  |
 | Source/Scene/Common/Reward/H/RewardController.h | 194 | for(int card_index = 0; card_index < REWARD_TABLE::ns_CARD_C |  |
 | Source/Scene/Common/Reward/H/RewardController.h | 196 | if(m_buttons[card_index].IsHovered()){ |  |
 | Source/Scene/Common/Reward/H/RewardController.h | 199 | if(is_clicked && chosen_index < 0){ |  |
@@ -152,6 +143,7 @@
 | Source/Scene/Common/Shop/H/ShopController.h | 212 | if(!SHOP_TABLE::IsButtonOnPage(button_index,m_page)){ |  |
 | Source/Scene/Common/Shop/H/ShopController.h | 218 | if(m_buttons[button_index].IsHovered()){ |  |
 | Source/Scene/Common/Shop/H/ShopController.h | 221 | if(is_clicked && chosen_index < 0){ |  |
+| Source/Scene/Common/Shop/H/ShopController.h | 278 | if(m_upgradeStates[item_index] != SHOP_UPGRADE_STATE::e_AVAI |  |
 
 ### C2 case・defaultの直前に、コメントがない（4件）
 
@@ -163,16 +155,6 @@
 | Source/Scene/GameScene/CPP/GameHudShop.cpp | 84 | case SHOP_AMMO_STATE::e_AVAILABLE: return L" " + std::to_wst |  |
 | Source/Scene/GameScene/CPP/GameHudShop.cpp | 102 | case SHOP_UPGRADE_STATE::e_AVAILABLE: return L" " + std::to_ |  |
 | Source/Scene/GameScene/CPP/ShopFlow.cpp | 71 | case SHOP_UPDATE_RESULT::e_PURCHASE_REQUESTED: ApplyPurchase |  |
-
-### I1 includeの並びが、規約の順でない（3件）
-
-上位のファイル: `Source/Framework/3D/CPP/AssimpModelSupport.cpp` 1件、`Source/Framework/3D/CPP/StaticModelLoader.cpp` 1件、`Source/Framework/Etc/CPP/Logger.cpp` 1件
-
-| ファイル | 行 | 名前・該当の行 | 補足 |
-|---|---|---|---|
-| Source/Framework/3D/CPP/AssimpModelSupport.cpp | 10 | windows.h | 順位2が、順位3の後にある |
-| Source/Framework/3D/CPP/StaticModelLoader.cpp | 14 | windows.h | 順位2が、順位3の後にある |
-| Source/Framework/Etc/CPP/Logger.cpp | 9 | string | 順位3が、順位4の後にある |
 
 ### H1 Getter・Setterに近い1文の関数を、cppに定義している（6件）
 
@@ -225,15 +207,12 @@
 | Source/Scene/Common/Weapon/H/WeaponUpgrade.h | 29 | 各項目の段階の上限。企画書では上限の数は未確定のため、仮値。 |  |
 | Source/Scene/Common/Weapon/H/WeaponUpgrade.h | 35 | 項目ごとの基本の価格。添字は、UPGRADE_ITEMの値と同じ。次の段階へ上げる価格は、基本の価格 |  |
 
-### T2 既存維持・互換性のための維持を書くコメント（4件）
+### T2 既存維持・互換性のための維持を書くコメント（1件）
 
-上位のファイル: `Source/Framework/2D/CPP/HudRenderer.cpp` 2件、`Source/Framework/2D/H/HudRenderer.h` 1件、`Source/Scene/Common/UI/CPP/ButtonMenuView.cpp` 1件
+上位のファイル: `Source/Scene/Common/UI/CPP/ButtonMenuView.cpp` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Framework/2D/CPP/HudRenderer.cpp | 57 | 照準・現在HPのAlpha0.95。既存外観を維持する。 |  |
-| Source/Framework/2D/CPP/HudRenderer.cpp | 168 | RGB1の白に前景Alphaを適用する。線の交点で2Quadが重なる既存構成を維持する。 |  |
-| Source/Framework/2D/H/HudRenderer.h | 19 | 固定の単位Quadを、矩形・色の定数転送で配置するHUD Renderer。公開名HudRender |  |
 | Source/Scene/Common/UI/CPP/ButtonMenuView.cpp | 111 | 呼出前のPassへ戻す方式には変えず、既存どおりOPAQUEを明示的に設定する。 |  |
 
 ### T5 工程名・タスクIDらしい記述のコメント（2件）
