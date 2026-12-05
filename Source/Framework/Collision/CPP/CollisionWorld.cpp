@@ -3,6 +3,9 @@
 // Colliderの登録・更新・解除と、Ray・球による問い合わせを実装する。
 // 全Colliderを順に調べるため、登録数が増えた場合の高速化（空間分割など）は行わない。
 
+//========= C++標準ライブラリ インクルード=========
+#include <algorithm> // std::find_ifで、識別値が一致するColliderの位置を探す。
+
 //========= Framework インクルード=========
 #include "Framework/Collision/H/CollisionMath.h"
 
@@ -174,12 +177,9 @@ void CollisionWorld::OverlapSphere(const COLLISION_SPHERE& sphere,std::uint32_t 
 // 登録順に先頭から調べ、識別値が一致する最初の位置を返す。
 std::size_t CollisionWorld::FindIndex(ColliderHandle handle) const
 {
-  // 先頭から末尾まで走査し、識別値が一致したColliderの位置を返す。識別値は一意のため、最初の一致で終える。
-  for(std::size_t index = 0; index < m_colliders.size(); ++index){
-    // 識別値が一致した位置が、探しているColliderの位置。
-    if(m_colliders[index].handle == handle)return index;
-  }
+  // 先頭から末尾まで調べ、識別値が一致した最初のColliderを探す。識別値は一意のため、最初の一致で足りる。
+  const auto found = std::find_if(m_colliders.begin(),m_colliders.end(),[handle](const COLLIDER_ENTRY& entry){ return entry.handle == handle; });
 
   // 一致するものがなければ、登録数と同じ値を「見つからない」の印として返す。
-  return m_colliders.size();
+  return static_cast<std::size_t>(found - m_colliders.begin());
 }

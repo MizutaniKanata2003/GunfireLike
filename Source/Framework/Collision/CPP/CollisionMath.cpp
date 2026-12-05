@@ -37,7 +37,7 @@ namespace
     float nearDistance{};
     // 全軸で重なる区間の出口の距離。出口が近くなる場合に更新する。
     float farDistance{};
-    // 最後に入口を更新した軸の番号。未確定は-1。入口を更新した場合だけ書き換える。
+    // 最後に入口を更新した軸の番号。入口を更新していない場合は-1。入口を更新した場合だけ書き換える。
     int hitAxis{-1};
     // 入口の面の法線の向き。最小側の面から入るなら-1、最大側の面から入るなら+1。入口を更新した場合だけ書き換える。
     float hitSign{};
@@ -51,9 +51,7 @@ namespace
   bool ClipSlab(const SLAB_AXIS& slab,SLAB_INTERVAL& interval)
   {
     // 方向成分が0に近い場合、この軸では距離が進んでも位置が変わらない。始点がslabの内側にあるかだけで判定する。
-    if(std::fabs(slab.direction) < ns_PARALLEL_EPSILON){
-      return slab.origin >= slab.slabMin && slab.origin <= slab.slabMax;
-    }
+    if(std::fabs(slab.direction) < ns_PARALLEL_EPSILON)return slab.origin >= slab.slabMin && slab.origin <= slab.slabMax;
 
     // slabの2つの面までの距離を求める。位置 = 始点 + 方向 * 距離 を解いた値で、符号は進行方向に依存する。
     const float inverse_direction = 1.0f / slab.direction;
@@ -75,9 +73,7 @@ namespace
     }
 
     // この軸の出口が、これまでの出口より近い場合だけ出口を更新する。
-    if(slab_far < interval.farDistance){
-      interval.farDistance = slab_far;
-    }
+    if(slab_far < interval.farDistance)interval.farDistance = slab_far;
 
     // 入口が出口を超えていれば、全軸で同時に重なる区間はなく、命中しない。
     return interval.nearDistance <= interval.farDistance;
@@ -176,7 +172,7 @@ bool CollisionMath::RaycastSphere(const COLLISION_RAY& ray,const COLLISION_SPHER
 // 3軸のslabそれぞれの重なる区間を順に絞り込み、最後に残った区間の入口を命中距離にする（slab法）。
 bool CollisionMath::RaycastAABB(const COLLISION_RAY& ray,const COLLISION_AABB& AABB,float maxDistance,COLLISION_RAY_HIT& hit)
 {
-  // 重なる区間の初期値。入口は始点（距離0）、出口は最大距離。入口の面は未確定（軸番号-1、向き0）にする。
+  // 重なる区間の初期値。入口は始点（距離0）、出口は最大距離。入口の面の軸番号は-1、向きは0にする。
   SLAB_INTERVAL interval{};
   interval.nearDistance = 0.0f;
   interval.farDistance = maxDistance;
@@ -187,9 +183,7 @@ bool CollisionMath::RaycastAABB(const COLLISION_RAY& ray,const COLLISION_AABB& A
   const SLAB_AXIS slab_z{ray.origin.z,ray.direction.z,AABB.minPoint.z,AABB.maxPoint.z,2};
 
   // X・Y・Zの順に区間を絞り込む。途中で区間が空になった軸があれば、以降の軸は調べずに命中なしとして戻る（短絡評価）。
-  if(!ClipSlab(slab_x,interval) || !ClipSlab(slab_y,interval) || !ClipSlab(slab_z,interval)){
-    return false;
-  }
+  if(!ClipSlab(slab_x,interval) || !ClipSlab(slab_y,interval) || !ClipSlab(slab_z,interval))return false;
 
   // 全軸が平行で始点が内側にあり、最大距離が負の場合は、区間の更新が行われないため、最後に入口と出口の関係を確認する。
   if(interval.nearDistance > interval.farDistance)return false;
