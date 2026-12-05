@@ -1,17 +1,17 @@
 ﻿#include "../H/AudioSystem.h"
 
 // AudioEngine、BGMとSEの読込・再生・更新・明示終了を実装する。
-// 公開再生名と、音量・パス・例外処理・解放順は既存のまま維持する。
+// 公開再生名と、音量・パス・例外処理・解放順は、変えない。
 
 //========= Windows インクルード=========
-#include <windows.h>
+#include <windows.h> // OutputDebugStringW・OutputDebugStringAで、読込の進捗と失敗をデバッグ出力へ記録する。
 
 //========= C++標準ライブラリ インクルード=========
-#include <exception>
-#include <memory>
+#include <exception> // std::exceptionで、AudioEngineと音声データの生成・更新の失敗を捕捉する。
+#include <memory> // std::unique_ptrで、AudioEngine・音声データ・再生Instanceを所有する。
 
 //========= 外部ライブラリ インクルード=========
-#include <Audio.h>
+#include <Audio.h> // DirectXTKのAudioEngine・SoundEffect・SoundEffectInstanceを使用する。
 
 //========= Framework インクルード=========
 #include "Framework/Etc/H/MathTypes.h"
@@ -108,10 +108,10 @@ AudioSystem::~AudioSystem()
 // AudioEngineと全BGM・SEを読み込み、再生可能な状態にする。
 bool AudioSystem::Initialize()
 {
-  // 二重初期化時に、既存の音声リソースを安全に終了する。
+  // 二重初期化時に、保持している音声Resourceを安全に終了する。
   Uninit();
 
-  // Engineと音声データの生成を既存のstd::exception捕捉範囲で実行する。
+  // Engineと音声データの生成を、std::exceptionの捕捉範囲で実行する。
   try{
     // 音声Resourceの所有先を生成する。途中失敗時はUninitで部分解放する。
     m_impl = std::make_unique<Impl>();
@@ -145,11 +145,12 @@ bool AudioSystem::Initialize()
     m_impl->m_specialSE = std::make_unique<SoundEffect>(m_impl->m_audioEngine.get(),ns_SPECIAL_SE_FILE_PATH);
     OutputDebugStringW(L"[Audio] Loading: Se_EnemyDefeat.wav\n");
     m_impl->m_enemyDefeatSE = std::make_unique<SoundEffect>(m_impl->m_audioEngine.get(),ns_ENEMY_DEFEAT_SE_FILE_PATH);
+
     // 全音声の生成成功を記録し、再生可能な状態を呼出側へ通知する。
     OutputDebugStringW(L"[Audio] All sound files loaded.\n");
     return true;
   } catch(const std::exception& exception){
-    // 例外内容をデバッグ出力へ記録する。捕捉する例外の種類は拡張しない。
+    // 例外内容をデバッグ出力へ記録する。std::exception以外は捕捉しない。
     OutputDebugStringA("[Audio] Failed to initialize audio.\n");
     OutputDebugStringA(exception.what());
     OutputDebugStringA("\n");
@@ -166,11 +167,12 @@ void AudioSystem::Update()
   // 未初期化や終了後は、Engineの更新・Resetを行わない。
   if(!m_impl || !m_impl->m_audioEngine)return;
 
-  // Engine更新がfalseなら既存どおりResetを試行し、戻り値による追加分岐は行わない。
+  // Engine更新がfalseならResetを試行し、戻り値による分岐は行わない。
   try{
+    // 更新に失敗した場合は、AudioEngineをResetする。
     if(!m_impl->m_audioEngine->Update())m_impl->m_audioEngine->Reset();
   } catch(const std::exception& exception){
-    // 例外内容をデバッグ出力へ記録する。捕捉する例外の種類は拡張しない。
+    // 例外内容をデバッグ出力へ記録する。std::exception以外は捕捉しない。
     OutputDebugStringA("[Audio] AudioEngine update/reset failed.\n");
     OutputDebugStringA(exception.what());
     OutputDebugStringA("\n");
@@ -221,6 +223,8 @@ void AudioSystem::PlayTitleBGM()
   // 現在のBGMを即時停止・解放してから、新しい再生Instanceを生成する。
   StopBGM();
   m_impl->m_BGMInstance = m_impl->m_titleBGM->CreateInstance();
+
+  // 再生Instanceを生成できなかった場合は、再生しない。
   if(!m_impl->m_BGMInstance)return;
 
   // 固定音量を設定し、ループ再生を開始する。
@@ -237,6 +241,8 @@ void AudioSystem::PlayShopBGM()
   // 現在のBGMを即時停止・解放してから、新しい再生Instanceを生成する。
   StopBGM();
   m_impl->m_BGMInstance = m_impl->m_shopBGM->CreateInstance();
+
+  // 再生Instanceを生成できなかった場合は、再生しない。
   if(!m_impl->m_BGMInstance)return;
 
   // 固定音量を設定し、ループ再生を開始する。
@@ -253,6 +259,8 @@ void AudioSystem::PlayGameBGM()
   // 現在のBGMを即時停止・解放してから、新しい再生Instanceを生成する。
   StopBGM();
   m_impl->m_BGMInstance = m_impl->m_gameBGM->CreateInstance();
+
+  // 再生Instanceを生成できなかった場合は、再生しない。
   if(!m_impl->m_BGMInstance)return;
 
   // 固定音量を設定し、ループ再生を開始する。
@@ -269,6 +277,8 @@ void AudioSystem::PlayResultBGM()
   // 現在のBGMを即時停止・解放してから、新しい再生Instanceを生成する。
   StopBGM();
   m_impl->m_BGMInstance = m_impl->m_resultBGM->CreateInstance();
+
+  // 再生Instanceを生成できなかった場合は、再生しない。
   if(!m_impl->m_BGMInstance)return;
 
   // 固定音量を設定し、ループ再生を開始する。
@@ -294,7 +304,7 @@ void AudioSystem::PlayGunSE()
   // 対象音声が未読込の場合は、再生を行わない。
   if(!m_impl || !m_impl->m_gunSE)return;
 
-  // 既存の音量・Pitch 0・Pan 0で単発再生を要求する。
+  // 固定の音量・Pitch 0・Pan 0で単発再生を要求する。
   m_impl->m_gunSE->Play(ns_GUN_SE_VOLUME,0.0f,0.0f);
 }
 
@@ -304,7 +314,7 @@ void AudioSystem::PlayWarpSE()
   // 対象音声が未読込の場合は、再生を行わない。
   if(!m_impl || !m_impl->m_warpSE)return;
 
-  // 既存の音量・Pitch 0・Pan 0で単発再生を要求する。
+  // 固定の音量・Pitch 0・Pan 0で単発再生を要求する。
   m_impl->m_warpSE->Play(ns_WARP_SE_VOLUME,0.0f,0.0f);
 }
 
@@ -314,7 +324,7 @@ void AudioSystem::PlayLowHPSE()
   // 対象音声が未読込の場合は、再生を行わない。
   if(!m_impl || !m_impl->m_lowHPSE)return;
 
-  // 既存の音量・Pitch 0・Pan 0で単発再生を要求する。
+  // 固定の音量・Pitch 0・Pan 0で単発再生を要求する。
   m_impl->m_lowHPSE->Play(ns_LOW_HP_SE_VOLUME,0.0f,0.0f);
 }
 
@@ -324,7 +334,7 @@ void AudioSystem::PlayPurchaseSE()
   // 対象音声が未読込の場合は、再生を行わない。
   if(!m_impl || !m_impl->m_purchaseSE)return;
 
-  // 既存の音量・Pitch 0・Pan 0で単発再生を要求する。
+  // 固定の音量・Pitch 0・Pan 0で単発再生を要求する。
   m_impl->m_purchaseSE->Play(ns_PURCHASE_SE_VOLUME,0.0f,0.0f);
 }
 
@@ -334,7 +344,7 @@ void AudioSystem::PlayDamageSE()
   // 対象音声が未読込の場合は、再生を行わない。
   if(!m_impl || !m_impl->m_damageSE)return;
 
-  // 既存の音量・Pitch 0・Pan 0で単発再生を要求する。
+  // 固定の音量・Pitch 0・Pan 0で単発再生を要求する。
   m_impl->m_damageSE->Play(ns_DAMAGE_SE_VOLUME,0.0f,0.0f);
 }
 
@@ -344,7 +354,7 @@ void AudioSystem::PlaySpecialSE()
   // 対象音声が未読込の場合は、再生を行わない。
   if(!m_impl || !m_impl->m_specialSE)return;
 
-  // 既存の音量・Pitch 0・Pan 0で単発再生を要求する。
+  // 固定の音量・Pitch 0・Pan 0で単発再生を要求する。
   m_impl->m_specialSE->Play(ns_SPECIAL_SE_VOLUME,0.0f,0.0f);
 }
 
@@ -354,6 +364,6 @@ void AudioSystem::PlayEnemyDefeatSE()
   // 対象音声が未読込の場合は、再生を行わない。
   if(!m_impl || !m_impl->m_enemyDefeatSE)return;
 
-  // 既存の音量・Pitch 0・Pan 0で単発再生を要求する。
+  // 固定の音量・Pitch 0・Pan 0で単発再生を要求する。
   m_impl->m_enemyDefeatSE->Play(ns_ENEMY_DEFEAT_SE_VOLUME,0.0f,0.0f);
 }
