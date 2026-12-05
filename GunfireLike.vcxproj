@@ -306,6 +306,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClCompile Include="Source\Scene\GameScene\CPP\GameScene.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\GameSession.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\HUDStateBuilder.cpp" />
+    <ClCompile Include="Source\Scene\GameScene\CPP\RunController.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\SessionDamageFlow.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\SessionEconomyFlow.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\SessionInitPlan.cpp" />

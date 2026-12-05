@@ -67,8 +67,8 @@ struct WEAPON_DATA
 // 武器の性能値の表をまとめる。
 namespace WEAPON_TABLE
 {
-  //========= 反動の調整値=========
-  // 反動の体感を調整する値を、ここへ集める。基準の値は、D1より前の固定値（1.0が基準）。武器の追加や、他の武器の調整では、この2つを使い回す。
+  //========= 反動の倍率=========
+  // 反動の体感を決める倍率を、ここへ集める。値は、1.0を基準にする。武器の追加や、他の武器の変更では、この2つを使い回す。
   // 1発ごとの反動量（上と左右）に掛ける倍率。大きいほど、撃った時の揺れが大きくなる。
   inline constexpr float ns_RECOIL_KICK_SCALE = 1.5f;
   // 反動のずれの上限（PitchとYaw）に掛ける倍率。大きいほど、連射で視線が上がり続ける範囲が広がる。
@@ -90,7 +90,7 @@ namespace WEAPON_TABLE
   inline constexpr RECOIL_PROFILE ns_RECOIL_PROFILE_SCAR{RECOIL_CONTROL::e_HOLD_UNTIL_RELEASE,16.0f,0.0f,6.0f,
     12.0f * ns_RECOIL_LIMIT_SCALE,6.0f * ns_RECOIL_LIMIT_SCALE};
   // 単発武器の反動の制御。1発ごとに、視線のずれの目標へ加え、実際の視線は目標へ滑らかに近づく。
-  // 最後の発砲から待ち時間が過ぎると、元へ戻る。追従・待ち時間・復帰の速さは、D1より前の固定値と同じ。上限は、上限の倍率を掛けた値。拳銃とMagnumが使う。
+  // 最後の発砲から待ち時間が過ぎると、元へ戻る。上限は、上限の倍率を掛けた値。拳銃とMagnumが使う。
   // 並び: 制御方式、追従の速さ(1/秒)、最後の反動から戻り始めるまでの時間(秒)、復帰の速さ(1/秒)、Pitchの上限(度)、Yawの上限(度)。
   inline constexpr RECOIL_PROFILE ns_RECOIL_PROFILE_SINGLE_SHOT{RECOIL_CONTROL::e_TIMED_RETURN,16.0f,0.15f,6.0f,
     12.0f * ns_RECOIL_LIMIT_SCALE,6.0f * ns_RECOIL_LIMIT_SCALE};

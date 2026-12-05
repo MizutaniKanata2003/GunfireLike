@@ -93,11 +93,7 @@ public:
   // 一定時間、射撃のダメージを増やす。特殊強化（回避反撃）の効果で、ジャスト回避の時に呼ぶ。すでに増えている最中なら、倍率と時間を、新しい値へ置き換える（時間の延長ではない）。
   // damageScale: 射撃のダメージの倍率。1.0より大きい値。
   // durationSeconds: ダメージが増える時間。単位は秒。プレイヤー側の時間（ヒットストップを反映した時間）で数える。
-  void ActivateDamageBoost(float damageScale,float durationSeconds)
-  {
-    m_damageBoostScale = damageScale;
-    m_damageBoostRemainingSeconds = durationSeconds;
-  }
+  void ActivateDamageBoost(float damageScale,float durationSeconds);
   // 発射した更新の結果（弾ごとの方向・命中点）を、1回だけ取り出す。取り出すと、保持している結果は捨てる。演出の生成に使う。
   // outResult: 取り出した結果の書込み先。発射していない場合は、変更しない。
   // 戻り値: 前回の取り出しの後に、発射があったらtrue。なければfalse。

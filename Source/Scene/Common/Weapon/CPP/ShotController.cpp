@@ -178,6 +178,13 @@ void ShotController::UpdateHitMarker(float deltaTime)
   m_hitMarkerRemainingSeconds = std::max(0.0f,m_hitMarkerRemainingSeconds - deltaTime);
 }
 
+// 一定時間、射撃のダメージを増やす。
+void ShotController::ActivateDamageBoost(float damageScale,float durationSeconds)
+{
+  m_damageBoostScale = damageScale;
+  m_damageBoostRemainingSeconds = durationSeconds;
+}
+
 // 発射した更新の結果を、1回だけ取り出す。
 bool ShotController::TryTakeShotResult(WEAPON_UPDATE_RESULT& outResult)
 {

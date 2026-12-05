@@ -4,18 +4,14 @@
 // 判定に使う値（プレイヤーの死亡・部屋の進行）は、呼出側から受け取る。終了した後の動作（やり直し・結果の表示・遷移）は担当せず、呼出側が状態を見て決める。
 // 終了の状態は、一度なったら、新しいプレイを始める（Initialize）まで変わらない。
 
-//========= Framework インクルード=========
-#include "Framework/Etc/H/Logger.h"
-
 //========= Scene インクルード=========
-#include "Scene/Common/Enemy/H/EnemyWaveTable.h" // 最終部屋の番号（部屋の数）を、編成表から読む。
-#include "Scene/Common/Stage/H/RoomController.h" // 部屋の進行状態（ROOM_PHASE）から、最終部屋のクリアを判定する。
+#include "Scene/Common/Stage/H/RoomController.h" // 部屋の進行状態（ROOM_PHASE）を、Updateの引数に使用する。
 
 // プレイの終わりに関する数値をまとめる。
 namespace RUN_TABLE
 {
   //========= 終了後の待ち時間=========
-  // プレイが終了（死亡・クリア）してから、呼出側が次へ進むまでの待ち時間。単位は実時間の秒。この間は、最後の画面のまま止まる。仮値。
+  // プレイが終了（死亡・クリア）してから、呼出側が次へ進むまでの待ち時間。単位は実時間の秒。この間は、最後の画面のまま止まる。
   inline constexpr float ns_END_DELAY_SECONDS = 2.0f;
 }
 
@@ -33,11 +29,7 @@ class RunController final
 public:
   //========= 初期化関数=========
   // 新しいプレイを始める。プレイ中の状態にし、終了後の待ち時間を0へ戻す。
-  void Initialize()
-  {
-    m_state = RUN_STATE::e_PLAYING;
-    m_endElapsedSeconds = 0.0f;
-  }
+  void Initialize();
 
   //========= 更新関数=========
   // プレイ中なら、死亡と最終部屋のクリアを判定し、終了した更新で状態を変える。終了した後は、待ち時間を進める。毎回の更新で、他の更新より先に呼ぶ。
@@ -46,29 +38,7 @@ public:
   // isPlayerDead: プレイヤーのHPが0か。
   // roomNumber: 現在の部屋番号。1始まり。
   // roomPhase: 現在の部屋の進行状態。
-  void Update(float deltaTime,bool isPlayerDead,int roomNumber,ROOM_PHASE roomPhase)
-  {
-    // 終了した後は、状態を変えず、待ち時間だけを進める。
-    if(m_state != RUN_STATE::e_PLAYING){
-      m_endElapsedSeconds += deltaTime;
-      return;
-    }
-
-    // プレイヤーが死亡した場合は、死亡で終了する。同じ更新でクリアの条件を満たしていても、死亡を優先する。
-    if(isPlayerDead){
-      m_state = RUN_STATE::e_DEAD;
-      Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_SCENE,L"プレイヤーが死亡しました。");
-      return;
-    }
-
-    // 最終部屋で、出口が開いた（ボスを倒した）か、通過済みの場合は、クリアで終了する。
-    const bool is_final_room = roomNumber == static_cast<int>(ENEMY_WAVE_TABLE::ns_ROOM_COUNT);
-    const bool is_room_cleared = roomPhase == ROOM_PHASE::e_EXIT_OPEN || roomPhase == ROOM_PHASE::e_COMPLETE;
-    if(is_final_room && is_room_cleared){
-      m_state = RUN_STATE::e_CLEARED;
-      Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_SCENE,L"最終部屋をクリアしました。");
-    }
-  }
+  void Update(float deltaTime,bool isPlayerDead,int roomNumber,ROOM_PHASE roomPhase);
 
   //========= Getter関数=========
   // 現在のプレイの状態を返す。

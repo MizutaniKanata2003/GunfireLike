@@ -7,7 +7,7 @@
 #include <windows.h> // VK_LBUTTONで射撃入力、'R'のキーコードでリロード入力を判定する。
 
 //========= C++標準ライブラリ インクルード=========
-#include <algorithm> // std::maxで連射間隔と覚えている入力の残り時間を0以上に保ち、std::minでリロードの補充数と進み具合の上限を制限し、std::clampで弾の数を範囲内に収める。
+#include <algorithm> // std::maxで連射間隔と覚えている入力の残り時間を0以上に保ち、std::minでリロードの補充数と進み具合の上限を制限し、std::clampで弾の数と装填弾数を範囲内に収める。
 #include <cmath> // std::tan・std::sqrt・std::cos・std::sinで、弾のばらつきの方向を円錐内から求める。
 #include <cstdint> // std::uint32_tで、命中判定の対象にするレイヤーのbitのマスクを保持する。
 
@@ -114,6 +114,41 @@ WEAPON_UPDATE_RESULT WeaponSystem::Update(const WEAPON_UPDATE_REQUEST& request,c
   camera.ApplyRecoil(XMConvertToRadians(yaw_distribution(m_randomEngine)),XMConvertToRadians(m_weaponData.recoilPitchDegrees));
 
   return result;
+}
+
+// リロードを途中でやめる。
+void WeaponSystem::CancelReload()
+{
+  m_isReloading = false;
+  m_reloadElapsedSeconds = 0.0f;
+}
+
+// 予備弾薬を増やす。上限を超える分は加えない。
+int WeaponSystem::AddReserveAmmo(int amount,int maxReserve)
+{
+  // 増やす数が正でない場合は、何も加えない。
+  if(amount <= 0)return 0;
+
+  // 上限までの空きと、増やす数の少ない方だけ加える。空きがなければ0になる。
+  const int addable_ammo = std::max(0,maxReserve - m_reserveAmmo);
+  const int added_ammo = std::min(amount,addable_ammo);
+  m_reserveAmmo += added_ammo;
+  return added_ammo;
+}
+
+// 装填弾数と予備弾薬を、指定した値へ設定する。
+void WeaponSystem::SetAmmo(int magazineAmmo,int reserveAmmo)
+{
+  m_magazineAmmo = std::clamp(magazineAmmo,0,m_weaponData.magazineSize);
+  m_reserveAmmo = std::max(0,reserveAmmo);
+  CancelReload();
+}
+
+// 性能値を、強化後の値へ差し替える。
+void WeaponSystem::ReplaceWeaponData(const WEAPON_DATA& weaponData)
+{
+  m_weaponData = weaponData;
+  m_magazineAmmo = std::min(m_magazineAmmo,m_weaponData.magazineSize);
 }
 
 //========= Getter関数=========
