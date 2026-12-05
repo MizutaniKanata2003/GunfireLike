@@ -24,7 +24,7 @@ public:
   // Capture中のマウス移動とホイール回転を蓄積し、フォーカス喪失で設定を解除する。解除中は全メッセージを無視する。
   // message: WindowProcedureから転送するWin32メッセージ番号。
   // wParam: WM_MOUSEWHEELで上位ワードの符号付きホイール回転量を抽出する値。他のメッセージでは使用しない。
-  // lParam: WM_MOUSEMOVEでクライアント座標のX・Yを抽出する値。ここでは他メッセージの追加情報に使わない。
+  // lParam: WM_MOUSEMOVEでクライアント座標のX・Yを抽出する値。他のメッセージでは使用しない。
   void OnWindowMessage(UINT message,WPARAM wParam,LPARAM lParam);
 
   //========= キー入力Getter関数=========
@@ -51,14 +51,7 @@ public:
   // 現在のマウスカーソルの位置を、登録したWindowのクライアント座標で返す。状態を消費しない。報酬の選択など、カーソルで操作するUIが使う。
   // 戻り値: クライアント領域の左上を原点にした位置。右向きX・下向きY、単位はpixel。領域の外では負の値や領域より大きい値になる。
   // Windowが未登録の場合や、Win32 APIが失敗した場合は、変換されていない値を返す。成否は検証しない。
-  [[nodiscard]] POINT GetCursorClientPosition() const
-  {
-    // スクリーン座標のカーソル位置を取得し、登録したWindowのクライアント座標へ変換する。
-    POINT cursor_position{};
-    GetCursorPos(&cursor_position);
-    ScreenToClient(m_windowHandle,&cursor_position);
-    return cursor_position;
-  }
+  [[nodiscard]] POINT GetCursorClientPosition() const;
 
   //========= マウス操作設定関数=========
   // 設定変更時だけ差分とホイール回転量を破棄し、カーソル表示・中央固定・領域制限を切り替える。

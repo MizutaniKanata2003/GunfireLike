@@ -1,7 +1,7 @@
 ﻿#include "../H/FPSCamera.h"
 
 // マウス差分を視線角度へ変換し、反動によるずれの補間と復帰、方向ベクトルと左手系View行列の計算を行う。
-// 感度・回転符号・Pitch制限・外積順・行列生成を維持し、条件・値・計算の意味を補完する。
+// 感度・回転符号・Pitch制限・外積順・行列生成は、各関数の説明に従う。
 
 //========= Windows インクルード=========
 #include <windows.h> // ConsumeMouseDeltaが返すPOINTのX・Yを受け取り、視線更新の入力に使用する。
@@ -18,8 +18,8 @@
 namespace
 {
   //========= Pitch制限定数=========
-  // 上下に許可する角度の絶対値。89度を維持し、Updateでは負値と正値を下限・上限に使う。
-  // ±90度を超える視線反転を避ける範囲。89という具体値の採用経緯は未確認。
+  // 上下に許可する角度の絶対値。Updateでは負値と正値を下限・上限に使う。
+  // ±90度を超える視線反転を避ける範囲。
   constexpr float ns_MAX_PITCH_DEGREES = 89.0f;
   // 三角関数と保持角度がラジアンを使うため、同じ上限を度から変換する。感度や時間を掛ける値ではない。
   constexpr float ns_MAX_PITCH_RADIANS = XMConvertToRadians(ns_MAX_PITCH_DEGREES);
@@ -112,7 +112,7 @@ XMFLOAT3 FPSCamera::GetForward() const
   {
     std::sin(yaw) * cos_pitch, // X: Yawの左右成分へ水平面への投影倍率を掛ける。
     std::sin(pitch), // Y: Pitchの正値は上向き、負値は下向きの成分になる。
-    std::cos(yaw) * cos_pitch // Z: Yaw=0かつPitch=0で+Zを向く。追加の正規化は行わない。
+    std::cos(yaw) * cos_pitch // Z: Yaw=0かつPitch=0で+Zを向く。正規化は行わない。
   };
 }
 
@@ -125,7 +125,7 @@ XMFLOAT3 FPSCamera::GetRight() const
   const XMVECTOR forward_vector = XMLoadFloat3(&forward); // 保存用float3をSIMD演算用ベクトルへ読み込む。
   const XMVECTOR right_vector = XMVector3Normalize(XMVector3Cross(up_vector,forward_vector)); // 外積の長さを1へ揃える。
 
-  // 外積は視線が上方向と平行な場合に長さ0になる。既存Pitch制限を維持し、特別な退避方向は追加しない。
+  // 外積は視線が上方向と平行な場合に長さ0になる。Pitchを±89度に制限しているため、この場合は起きず、特別な退避方向は使わない。
   // SIMDのXYZを保存用型へ書き戻す。ローカル変数への参照ではなく、値を返す。
   XMFLOAT3 right{};
   XMStoreFloat3(&right,right_vector);

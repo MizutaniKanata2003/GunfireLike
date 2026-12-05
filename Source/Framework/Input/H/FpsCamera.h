@@ -18,7 +18,6 @@ enum class RECOIL_CONTROL
 };
 
 // 反動による視線のずれの、制御方式・追従・復帰・上限の設定。武器ごとの表（WeaponTable）から、カメラへ渡す。
-// 既定値は、D1より前の固定値（企画書で未確定の仮値）と同じ。
 struct RECOIL_PROFILE
 {
   //========= 制御方式=========
@@ -43,7 +42,7 @@ struct RECOIL_PROFILE
   float maxYawDegrees{6.0f};
 };
 
-// マウス入力で視線方向を更新するカメラ。公開クラス名は既存参照との互換性のため維持する。
+// マウス入力で視線方向を更新するカメラ。
 class FPSCamera final
 {
 public:

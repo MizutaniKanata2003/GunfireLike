@@ -1,7 +1,7 @@
 ﻿#include "../H/InputSystem.h"
 
 // キー状態の保存、マウスメッセージの取込、表示カウンターとカーソル座標・領域制限を実装する。
-// Raw Inputへの切替、API失敗の復旧、差分計算法の変更は行わず、既存の処理順と副作用を説明する。
+// Raw Inputへの切替、API失敗の復旧、差分計算法の変更は行わない。処理順と副作用は、各関数の説明に従う。
 
 //========= C++標準ライブラリ インクルード=========
 #include <cstring> // std::memcpyで前回キーを保存し、std::memsetで終了時の両キー配列を0にする。
@@ -11,7 +11,7 @@
 void InputSystem::Initialize(HWND windowHandle)
 {
   // 現在値と前回値を一致させ、登録時点の押下を新規トリガーとしない。sizeofは要素数ではなく総バイト数。
-  // APIの戻り値は判定しない。再呼出時にCapture・差分を初期化する処理も追加しない。
+  // APIの戻り値は判定しない。再呼出時にCapture・差分を初期化する処理もない。
   m_windowHandle = windowHandle;
   GetKeyboardState(m_currentKeys);
   std::memcpy(m_previousKeys,m_currentKeys,sizeof(m_currentKeys));
@@ -71,7 +71,7 @@ void InputSystem::OnWindowMessage(UINT message,WPARAM wParam,LPARAM lParam)
     ClientToScreen(m_windowHandle,&mouse_position);
 
     // 中央からの差を各通知ごとに加算する。右向きX・下向きYで、直前通知との差分を取る方式ではない。
-    // 中央へ戻す操作に伴う通知も特別扱いせず、FPSCameraによる消費まで累積する既存方式を維持する。
+    // 中央へ戻す操作に伴う通知も特別扱いせず、FPSCameraによる消費まで累積する。
     m_mouseDelta.x += mouse_position.x - m_screenCenter.x;
     m_mouseDelta.y += mouse_position.y - m_screenCenter.y;
     break;
@@ -98,7 +98,7 @@ void InputSystem::OnWindowMessage(UINT message,WPARAM wParam,LPARAM lParam)
 // 累積した差分を一度取り出し、次の消費へ同じ値を持ち越さない。
 POINT InputSystem::ConsumeMouseDelta()
 {
-  // 返却用コピーを先に作る。先に0へ戻すと今回の入力を失うため、この順序を維持する。
+  // 返却用コピーを先に作る。先に0へ戻すと今回の入力を失うため、この順序にする。
   const POINT mouse_delta = m_mouseDelta;
   m_mouseDelta = {};
   return mouse_delta;
@@ -111,6 +111,16 @@ int InputSystem::ConsumeMouseWheelDelta()
   const int mouse_wheel_delta = m_mouseWheelDelta;
   m_mouseWheelDelta = 0;
   return mouse_wheel_delta;
+}
+
+// 現在のマウスカーソルの位置を、登録したWindowのクライアント座標で返す。
+POINT InputSystem::GetCursorClientPosition() const
+{
+  // スクリーン座標のカーソル位置を取得し、登録したWindowのクライアント座標へ変換する。
+  POINT cursor_position{};
+  GetCursorPos(&cursor_position);
+  ScreenToClient(m_windowHandle,&cursor_position);
+  return cursor_position;
 }
 
 //========= マウス操作設定関数=========
@@ -148,7 +158,7 @@ void InputSystem::SetMouseCaptureEnabled(bool isEnabled)
 // クライアント領域の中央をスクリーン座標へ変換して、移動と差分計算の共通基準にする。
 void InputSystem::UpdateMouseCenter()
 {
-  // 矩形の幅・高さを2で整数除算する。奇数サイズの端数は保持せず、既存の整数中央を使う。
+  // 矩形の幅・高さを2で整数除算する。奇数サイズの端数は保持せず、整数の中央を使う。
   RECT client_rect{};
   GetClientRect(m_windowHandle,&client_rect);
   POINT client_center{};
@@ -156,7 +166,7 @@ void InputSystem::UpdateMouseCenter()
   client_center.y = (client_rect.bottom - client_rect.top) / 2;
 
   // SetCursorPosと比較先のmouse_positionに合わせ、Window内の座標を画面全体の座標へ変換する。
-  // API失敗の判定は追加せず、結果をそのまま保持する。
+  // API失敗の判定は行わず、結果をそのまま保持する。
   ClientToScreen(m_windowHandle,&client_center);
   m_screenCenter = client_center;
 }

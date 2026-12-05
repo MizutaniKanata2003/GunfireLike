@@ -34,7 +34,7 @@ void GameTimer::Update()
 
   // 最初に実時間を上限制限してから倍率を掛ける。倍率適用後のDeltaTimeへ上限を掛け直す処理ではない。
   // 長い停止中の実時間すべてをゲーム時間へ加えず、制限後の値を進行倍率に応じて累積する。
-  m_deltaTime = std::min(real_delta_time,Config::MAX_DELTA_TIME) * m_timeScale;
+  m_deltaTime = std::min(real_delta_time,APP_CONFIG::ns_MAX_DELTA_TIME) * m_timeScale;
   m_totalTime += m_deltaTime;
 
   // FPSは上限やTimeScaleを適用しない実時間を累積し、今回のUpdateも1フレームとして数える。

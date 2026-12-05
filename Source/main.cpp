@@ -119,7 +119,7 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int showCommand)
   window_class.cbSize = sizeof(window_class);
   window_class.hInstance = instance;
   window_class.lpfnWndProc = WindowProcedure;
-  window_class.lpszClassName = Config::WINDOW_CLASS_NAME;
+  window_class.lpszClassName = APP_CONFIG::ns_WINDOW_CLASS_NAME;
   window_class.hCursor = LoadCursor(nullptr,IDC_ARROW);
 
   // Class登録に失敗した場合は、COMだけを終了する。
@@ -129,16 +129,16 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int showCommand)
   }
 
   // 指定したクライアント領域を得るため、Window枠を含めた外寸へ変換する。
-  RECT window_rect{0,0,static_cast<LONG>(Config::WINDOW_WIDTH),static_cast<LONG>(Config::WINDOW_HEIGHT)};
+  RECT window_rect{0,0,static_cast<LONG>(APP_CONFIG::ns_WINDOW_WIDTH),static_cast<LONG>(APP_CONFIG::ns_WINDOW_HEIGHT)};
   AdjustWindowRect(&window_rect,WS_OVERLAPPEDWINDOW,FALSE);
 
   // Windowを生成する。この時点ではGWLP_USERDATAへSystem参照を登録していない。
-  HWND window_handle = CreateWindowExW(0,Config::WINDOW_CLASS_NAME,Config::WINDOW_TITLE,WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,
+  HWND window_handle = CreateWindowExW(0,APP_CONFIG::ns_WINDOW_CLASS_NAME,APP_CONFIG::ns_WINDOW_TITLE,WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,
                                        window_rect.right - window_rect.left,window_rect.bottom - window_rect.top,nullptr,nullptr,instance,nullptr);
 
   // Window生成に失敗した場合は、登録したClassとCOMを終了する。
   if(window_handle == nullptr){
-    UnregisterClassW(Config::WINDOW_CLASS_NAME,instance);
+    UnregisterClassW(APP_CONFIG::ns_WINDOW_CLASS_NAME,instance);
     CoUninitialize();
     return -2;
   }
@@ -147,9 +147,9 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int showCommand)
   GraphicsSystem graphics_system;
 
   // 描画基盤の初期化に失敗した場合は、Window・Class・COMの順に終了する。
-  if(!graphics_system.Init(window_handle,Config::WINDOW_WIDTH,Config::WINDOW_HEIGHT)){
+  if(!graphics_system.Init(window_handle,APP_CONFIG::ns_WINDOW_WIDTH,APP_CONFIG::ns_WINDOW_HEIGHT)){
     DestroyWindow(window_handle);
-    UnregisterClassW(Config::WINDOW_CLASS_NAME,instance);
+    UnregisterClassW(APP_CONFIG::ns_WINDOW_CLASS_NAME,instance);
     CoUninitialize();
     return -3;
   }
@@ -165,7 +165,7 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int showCommand)
   if(!audio_system.Initialize()){
     graphics_system.Uninit();
     DestroyWindow(window_handle);
-    UnregisterClassW(Config::WINDOW_CLASS_NAME,instance);
+    UnregisterClassW(APP_CONFIG::ns_WINDOW_CLASS_NAME,instance);
     CoUninitialize();
     return -4;
   }
@@ -188,7 +188,7 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int showCommand)
     audio_system.Uninit();
     graphics_system.Uninit();
     DestroyWindow(window_handle);
-    UnregisterClassW(Config::WINDOW_CLASS_NAME,instance);
+    UnregisterClassW(APP_CONFIG::ns_WINDOW_CLASS_NAME,instance);
     CoUninitialize();
     return -5;
   }
@@ -199,7 +199,7 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int showCommand)
 
   // フレームの処理時間の測定を始める。FPSは、基準のタイトルの後ろへ表示する。
   FrameMonitor frame_monitor;
-  frame_monitor.Initialize(window_handle,Config::WINDOW_TITLE);
+  frame_monitor.Initialize(window_handle,APP_CONFIG::ns_WINDOW_TITLE);
 
   // 各Systemが生存している間にSceneを初期化し、TitleSceneの開始を試行する。
   SceneManager scene_manager;
@@ -271,7 +271,7 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int showCommand)
   if(IsWindow(window_handle))DestroyWindow(window_handle);
 
   // Window関連の登録を解除してからCOMを終了する。ローカル実体は、WinMainを抜ける時に、自動で破棄される。
-  UnregisterClassW(Config::WINDOW_CLASS_NAME,instance);
+  UnregisterClassW(APP_CONFIG::ns_WINDOW_CLASS_NAME,instance);
   CoUninitialize();
   return 0;
 }
