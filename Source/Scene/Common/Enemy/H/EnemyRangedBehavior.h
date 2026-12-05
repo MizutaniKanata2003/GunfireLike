@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 // 射撃型の距離維持の移動と、攻撃の数値を定義する。弾の生成・命中判定・予告の状態管理は担当しない。
-// 数値は企画書で未確定の試遊用の仮値。距離の単位はワールド距離単位、時間の単位は秒。
+// 距離の単位はワールド距離単位、時間の単位は秒。
 
 //========= C++標準ライブラリ インクルード=========
 #include <algorithm> // std::minで、1回の移動で使う距離を残りの距離と1ステップの上限の小さい方に制限する。
@@ -20,7 +20,7 @@ namespace ENEMY_RANGED
   inline constexpr float ns_NEAR_DISTANCE = 5.0f;
 
   //========= 移動の設定=========
-  // 移動速度。単位はワールド距離単位/秒。接近型の追従（2.4）より遅い仮値。
+  // 移動速度。単位はワールド距離単位/秒。接近型の追従（2.4）より遅い。
   inline constexpr float ns_SPEED = 2.0f;
   // 地形の押し戻しを1回行うまでの最大移動距離。単位はワールド距離単位。接近型の追従と同じ値。
   inline constexpr float ns_MAX_STEP_DISTANCE = 0.15f;
@@ -28,9 +28,9 @@ namespace ENEMY_RANGED
   inline constexpr float ns_MAX_UPDATE_SECONDS = 0.1f;
 
   //========= 攻撃の設定=========
-  // 攻撃の予告を始めてから、発射のタイミングに達するまでの時間。敵側の時間で0.9秒。仮値。
+  // 攻撃の予告を始めてから、発射のタイミングに達するまでの時間。敵側の時間で0.9秒。
   inline constexpr float ns_WINDUP_SECONDS = 0.9f;
-  // 発射のタイミング・予告の中断の後、次の予告を始められるまでの時間。敵側の時間で2.0秒。仮値。
+  // 発射のタイミング・予告の中断の後、次の予告を始められるまでの時間。敵側の時間で2.0秒。
   inline constexpr float ns_RECOVERY_SECONDS = 2.0f;
   // ジャスト回避の判定を使わない予告で、回避の開始からの経過時間として渡す値。単位は秒。判定の閾値より十分に大きい。
   inline constexpr float ns_UNUSED_DODGE_AGE_SECONDS = 1000.0f;
