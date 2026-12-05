@@ -11,54 +11,19 @@ public:
   // 所持数と上限を設定し、連続使用の待ち時間を解除する。
   // initialCount: 開始時の所持数。上限を超える場合は上限へ丸める。
   // maxCount: 所持できる上限。
-  void Initialize(int initialCount,int maxCount)
-  {
-    m_maxCount = maxCount;
-    m_count = initialCount < maxCount ? initialCount : maxCount;
-    m_cooldownRemainingSeconds = 0.0f;
-  }
+  void Initialize(int initialCount,int maxCount);
 
   //========= 更新関数=========
   // 連続使用の待ち時間を進める。
   // deltaTime: この更新で進める経過時間。単位は秒。
-  void Update(float deltaTime)
-  {
-    // 待ち時間が残っている場合だけ減らし、0未満にならないようにする。
-    if(m_cooldownRemainingSeconds > 0.0f){
-      m_cooldownRemainingSeconds -= deltaTime;
-      // 残り時間が0以下になったら、0にそろえる。
-      if(m_cooldownRemainingSeconds < 0.0f){
-        m_cooldownRemainingSeconds = 0.0f;
-      }
-    }
-  }
+  void Update(float deltaTime);
   // 1個使う。所持数がない、または連続使用の待ち時間が残っている場合は使えない。
   // cooldownSeconds: 使えた場合に設定する、次に使えるまでの待ち時間。単位は秒。
   // 戻り値: 使えたらtrue。使えなかった場合は、所持数も待ち時間も変えずfalse。
-  bool TryUse(float cooldownSeconds)
-  {
-    // 所持数がない、または待ち時間が残っている場合は、使えない。
-    if(m_count <= 0 || m_cooldownRemainingSeconds > 0.0f)return false;
-
-    // 1個減らし、次に使えるまでの待ち時間を設定する。
-    --m_count;
-    m_cooldownRemainingSeconds = cooldownSeconds;
-    return true;
-  }
+  bool TryUse(float cooldownSeconds);
   // 所持数を増やす。上限を超えない。
   // count: 増やす個数。正の値。負の値では何もしない。
-  void Add(int count)
-  {
-    // 負の個数は所持数を減らしてしまうため、何もしない。
-    if(count < 0)return;
-
-    // 個数を足す。
-    m_count += count;
-    // 足した結果が上限を超えたら、上限へ丸める。
-    if(m_count > m_maxCount){
-      m_count = m_maxCount;
-    }
-  }
+  void Add(int count);
 
   //========= Getter関数=========
   // 現在の所持数を返す。

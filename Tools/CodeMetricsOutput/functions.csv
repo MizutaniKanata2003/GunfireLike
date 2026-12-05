@@ -540,9 +540,9 @@ Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp,EnemyProjectileManager::Initia
 Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp,EnemyProjectileManager::Uninit,36,2,0,0,0
 Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp,EnemyProjectileManager::Clear,43,1,0,0,0
 Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp,EnemyProjectileManager::Spawn,50,11,0,2,0
-Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp,EnemyProjectileManager::Update,72,7,1,3,0
-Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp,EnemyProjectileManager::Draw,89,10,1,3,0
-Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp,EnemyProjectileManager::AdvanceProjectile,113,24,2,4,0
+Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp,EnemyProjectileManager::Update,72,5,0,3,0
+Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp,EnemyProjectileManager::Draw,87,10,1,3,0
+Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp,EnemyProjectileManager::AdvanceProjectile,111,24,2,4,0
 Source/Scene/Common/Enemy/H/BossController.h,IsTelegraphing,127,1,0,0,0
 Source/Scene/Common/Enemy/H/Enemy.h,SetModelLibrary,81,1,0,1,0
 Source/Scene/Common/Enemy/H/Enemy.h,SetTelegraphing,123,1,0,1,0

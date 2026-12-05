@@ -77,7 +77,7 @@
 | F1 | error | タブ文字がある | 規約02の2節 | 0 | - |
 | F2 | error | 1行が180文字を超える | 規約02の2節 | 1 | - |
 | F3 | error | 関数の中に、連続した空行（2行以上）がある | 規約02の7節 | 0 | - |
-| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 34 | - |
+| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 33 | - |
 | C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 51 | - |
 | C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 4 | - |
 | I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 3 | - |
@@ -101,7 +101,7 @@
 | N5 | error | 関数・メソッド名が、アッパーキャメルケースでない | 規約03の2節 | 0 | - |
 | N6 | error | 名前付きnamespaceが、アッパースネークケースでない | 規約03の2節 | 0 | - |
 | N7 | error | namespace内の定数に、ns_ がない（または形が違う） | 規約03の2節 | 0 | - |
-| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 7 | - |
+| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 6 | - |
 | N9 | warn | 関数の引数名が、ローワーキャメルケースでない | 規約03の2節 | 0 | - |
 | U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 68 | - |
 | D1 | error | 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く） | 06の依存関係 | 1 | - |
@@ -115,14 +115,13 @@
 |---|---|---|---|
 | Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp | 128 | [&channel_index_by_node](const SKINNED_BONE& bone){ return c | 200文字 |
 
-### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（34件）
+### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（33件）
 
 上位のファイル: `Source/Scene/GameScene/CPP/GameHudShop.cpp` 6件、`Source/Scene/Common/Shop/H/ShopController.h` 5件、`Source/Scene/Common/Reward/H/RewardController.h` 4件、`Source/Scene/Common/Weapon/H/WeaponInventory.h` 3件、`Source/Scene/Common/Player/H/HealItems.h` 2件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
 | Source/Debug/CPP/CollisionDebugDrawer.cpp | 194 | for(LINE_BATCH& batch : m_batches){ |  |
-| Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp | 80 | for(PROJECTILE_STATE& projectile : m_projectiles){ |  |
 | Source/Scene/Common/Player/H/HealItems.h | 30 | if(m_cooldownRemainingSeconds < 0.0f){ |  |
 | Source/Scene/Common/Player/H/HealItems.h | 58 | if(m_count > m_maxCount){ |  |
 | Source/Scene/Common/Player/H/PlayerHealth.h | 30 | if(m_currentHP < 0.0f){ |  |
@@ -133,6 +132,7 @@
 | Source/Scene/Common/Reward/H/RewardController.h | 225 | for(UiButton& button : m_buttons){ |  |
 | Source/Scene/Common/Shop/H/ShopController.h | 171 | for(UiButton& button : m_buttons){ |  |
 | Source/Scene/Common/Shop/H/ShopController.h | 218 | if(m_buttons[button_index].IsHovered()){ |  |
+| Source/Scene/Common/Shop/H/ShopController.h | 221 | if(is_clicked && chosen_index < 0){ |  |
 
 ### C1 条件・繰り返しの直前に、コメントがない（51件）
 
@@ -245,13 +245,12 @@
 | Source/Scene/Common/Weapon/H/WeaponTable.h | 71 | 反動の体感を調整する値を、ここへ集める。基準の値は、D1より前の固定値（1.0が基準）。武器の追加や |  |
 | Source/Scene/Common/Weapon/H/WeaponTable.h | 93 | 最後の発砲から待ち時間が過ぎると、元へ戻る。追従・待ち時間・復帰の速さは、D1より前の固定値と同じ。 |  |
 
-### N8 略語（規約03の3節の一覧）が、大文字で維持されていない（7件）
+### N8 略語（規約03の3節の一覧）が、大文字で維持されていない（6件）
 
-上位のファイル: `Source/Scene/GameScene/H/GameHud.h` 2件、`Source/Scene/Common/Enemy/H/Enemy.h` 1件、`Source/Scene/Common/UI/H/UiButton.h` 1件、`Source/Scene/GameScene/CPP/WeaponView.cpp` 1件、`Source/Scene/GameScene/H/GameHudScreenEffect.h` 1件
+上位のファイル: `Source/Scene/GameScene/H/GameHud.h` 2件、`Source/Scene/Common/UI/H/UiButton.h` 1件、`Source/Scene/GameScene/CPP/WeaponView.cpp` 1件、`Source/Scene/GameScene/H/GameHudScreenEffect.h` 1件、`Source/Scene/GameScene/H/WeaponView.h` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Scene/Common/Enemy/H/Enemy.h | 210 | m_enemyId |  |
 | Source/Scene/Common/UI/H/UiButton.h | 11 | UiButton |  |
 | Source/Scene/GameScene/CPP/WeaponView.cpp | 213 | DrawTuningUi |  |
 | Source/Scene/GameScene/H/GameHud.h | 215 | m_hpFrameTexture |  |
