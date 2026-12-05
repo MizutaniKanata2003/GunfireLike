@@ -157,7 +157,7 @@ void EnemyModelPlayback::Update(const ENEMY_PLAYBACK_STATE& state,float deltaTim
 
   // この敵がモデルで描かれる場合だけ、動きを選ぶ。
   ENEMY_APPEARANCE appearance{};
-  if(!EnemyModelLibrary::TryGetAppearance(state.kind,state.enemyId,appearance) || !m_library->IsLoaded(appearance))return;
+  if(!EnemyModelLibrary::TryGetAppearance(state.kind,state.enemyID,appearance) || !m_library->IsLoaded(appearance))return;
 
   // 発覚しているかを更新し、予告が始まった更新を検出する。
   UpdateAlertState(state.playerDistance);
@@ -183,7 +183,7 @@ bool EnemyModelPlayback::Draw(GraphicsSystem& graphicsSystem,const CAMERA_MATRIC
 {
   // 共有の読込がない、この種類にモデルの見た目がない、または読込済みでない場合は、Cubeで描く必要がある。
   ENEMY_APPEARANCE appearance{};
-  if(m_library == nullptr || !EnemyModelLibrary::TryGetAppearance(state.kind,state.enemyId,appearance) || !m_library->IsLoaded(appearance))return false;
+  if(m_library == nullptr || !EnemyModelLibrary::TryGetAppearance(state.kind,state.enemyID,appearance) || !m_library->IsLoaded(appearance))return false;
 
   // 再生中の動きの再生部と、描画部を取り出す。どちらかがなければ、Cubeで描く必要がある。
   SkinnedAnimationPlayer* player = m_library->FindPlayer(appearance,m_clip);
@@ -217,7 +217,7 @@ float EnemyModelPlayback::GetMoveSpeed(const ENEMY_PLAYBACK_STATE& state,float f
   // 歩きの速度の表がない（共有の読込がない・見た目がない・読込済みでない・足のノードが見つからなかった）場合は、既定の速度を使う。
   ENEMY_APPEARANCE appearance{};
   float average_speed = 0.0f;
-  if(m_library == nullptr || !EnemyModelLibrary::TryGetAppearance(state.kind,state.enemyId,appearance) || !m_library->IsLoaded(appearance)
+  if(m_library == nullptr || !EnemyModelLibrary::TryGetAppearance(state.kind,state.enemyID,appearance) || !m_library->IsLoaded(appearance)
      || !m_library->TryGetWalkSpeedAverage(appearance,average_speed))return fallbackSpeed;
 
   // 歩きの動きの再生中は、動きの位相に対応する速度、それ以外（怯みの後など）は、平均の速度を使う。
@@ -240,7 +240,7 @@ bool EnemyModelPlayback::IsCorpseGone(const ENEMY_PLAYBACK_STATE& state) const
 
   // モデルで描けない場合（読込がない・見た目がない・動きがない）は、預かっても描けないため、消えたものとして扱う。
   ENEMY_APPEARANCE appearance{};
-  if(m_library == nullptr || !EnemyModelLibrary::TryGetAppearance(state.kind,state.enemyId,appearance) || !m_library->IsLoaded(appearance))return true;
+  if(m_library == nullptr || !EnemyModelLibrary::TryGetAppearance(state.kind,state.enemyID,appearance) || !m_library->IsLoaded(appearance))return true;
   const SkinnedAnimationPlayer* player = m_library->FindPlayer(appearance,m_clip);
   if(player == nullptr)return true;
 

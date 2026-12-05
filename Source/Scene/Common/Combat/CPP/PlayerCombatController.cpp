@@ -144,7 +144,7 @@ void PlayerCombatController::UpdateContact(float gameplayDeltaTime)
 
     // スライディング中は、この敵をまだ転倒させていない場合だけ転倒させる。接触の反応は与えず、他の敵の判定を続ける。範囲攻撃型とボスは、転倒しない。
     if(action_state == PLAYER_ACTION_STATE::e_SLIDE){
-      const std::uint32_t enemy_bit = 1u << enemy.GetEnemyId();
+      const std::uint32_t enemy_bit = 1u << enemy.GetEnemyID();
       // 未記録で、実際に転倒させられた場合だけ、この敵への記録を付ける。すでに転倒中や、転倒しない種類なら何もしない。
       if((m_slideKnockedDownEnemyMask & enemy_bit) == 0 && enemy.ApplyKnockdown())m_slideKnockedDownEnemyMask |= enemy_bit;
       continue;

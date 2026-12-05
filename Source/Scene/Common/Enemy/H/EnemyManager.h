@@ -167,7 +167,7 @@ public:
     // 全枠を先頭から調べ、IDが一致する生存枠だけを返す。
     for(Enemy& enemy : m_enemies){
       // 死亡枠には以前のIDが残りうるため、生存とID一致の両方を確認する。
-      if(enemy.IsAlive() && enemy.GetEnemyId() == enemyID)return &enemy;
+      if(enemy.IsAlive() && enemy.GetEnemyID() == enemyID)return &enemy;
     }
     return nullptr;
   }

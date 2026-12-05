@@ -24,7 +24,7 @@ struct ENEMY_PLAYBACK_STATE
   // 敵の種類。見た目（モデル）を選ぶために使う。
   ENEMY_KIND kind{ENEMY_KIND::e_MELEE};
   // 敵の識別値。見た目（AかB）を選ぶために使う。
-  std::uint32_t enemyId{};
+  std::uint32_t enemyID{};
   // 球の中心のワールド座標。描画の位置に使う。
   XMFLOAT3 position{};
   // 向き。単位はラジアン。0が+Z、πが-Z。Enemy::SetFacingと同じ定義。描画だけに使う。

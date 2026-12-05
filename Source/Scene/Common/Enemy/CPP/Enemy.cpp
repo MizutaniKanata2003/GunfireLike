@@ -435,7 +435,7 @@ ENEMY_PLAYBACK_STATE Enemy::BuildPlaybackState(const XMFLOAT4& color) const
 {
   ENEMY_PLAYBACK_STATE state{};
   state.kind = m_kind;
-  state.enemyId = m_enemyId;
+  state.enemyID = m_enemyId;
   state.position = m_position;
   state.yawRadians = m_transform.GetRotation().y;
   state.playerDistance = m_animation.playerDistance;
