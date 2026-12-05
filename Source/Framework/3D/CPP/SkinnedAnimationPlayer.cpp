@@ -124,8 +124,10 @@ bool SkinnedAnimationPlayer::Initialize(const SKINNED_MODEL_DATA& model,const SK
   }
 
   // 動かされるボーンの数を数えて、対応の状況を出す。ボーンのノードがチャンネルに対応していれば、動くボーンとする。
-  const std::size_t animated_bone_count = static_cast<std::size_t>(std::count_if(model.bones.begin(),model.bones.end(),
-                                                                   [&channel_index_by_node](const SKINNED_BONE& bone){ return channel_index_by_node[static_cast<std::size_t>(bone.nodeIndex)] >= 0; }));
+  const auto is_animated_bone = [&channel_index_by_node](const SKINNED_BONE& bone){
+    return channel_index_by_node[static_cast<std::size_t>(bone.nodeIndex)] >= 0;
+  };
+  const std::size_t animated_bone_count = static_cast<std::size_t>(std::count_if(model.bones.begin(),model.bones.end(),is_animated_bone));
   Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_ASSET,
                 L"アニメーションを対応づけました: チャンネル " + std::to_wstring(clip.channels.size())
                 + L" 中 " + std::to_wstring(matched_node_count) + L" がノードに対応 / ボーン " + std::to_wstring(model.bones.size())
