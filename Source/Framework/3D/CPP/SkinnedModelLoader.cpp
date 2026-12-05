@@ -228,7 +228,7 @@ namespace
 
       // 同一メッシュで補正を統一できない場合は、不正な姿勢を生成せず停止する。
       if(!UpdateMeshCorrection(bone,model.bones[static_cast<std::size_t>(bone_index)],correction,has_correction)){
-        Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_ASSET,
+        Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_ASSET,
                       L"メッシュの座標補正を統一できません: " + ASSIMP_SUPPORT::ToWide(mesh.mName.C_Str()) + L" / " + ASSIMP_SUPPORT::ToWide(bone.mName.C_Str()));
         return false;
       }
@@ -240,7 +240,7 @@ namespace
 
     // 全ボーンの確認後に頂点を補正し、途中の失敗で一部だけ変形しないようにする。
     CorrectMeshCoordinates(mesh,baseVertex,correction,model);
-    Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,L"メッシュの座標補正を適用しました: " + ASSIMP_SUPPORT::ToWide(mesh.mName.C_Str()));
+    Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_ASSET,L"メッシュの座標補正を適用しました: " + ASSIMP_SUPPORT::ToWide(mesh.mName.C_Str()));
     return true;
   }
 
@@ -322,7 +322,7 @@ namespace
   // 読み込んだデータの概要を、Infoのログへ出す。画像のパスも、材質ごとに出す。
   void LogSummary(const std::wstring& filePath,const SKINNED_MODEL_DATA& model)
   {
-    Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,
+    Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_ASSET,
                   L"FBXを読み込みました: " + filePath
                   + L" | 頂点 " + std::to_wstring(model.vertices.size())
                   + L" / Index " + std::to_wstring(model.indices.size())
@@ -335,7 +335,7 @@ namespace
 
     // 材質ごとに、画像のパスと、取り出した画像の大きさを出す。
     for(std::size_t material_index = 0; material_index < model.materials.size(); ++material_index){
-      Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,
+      Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_ASSET,
                     L"  材質 " + std::to_wstring(material_index) + L" の画像: " + ASSIMP_SUPPORT::ToWide(model.materials[material_index].diffuseTexturePath)
                     + L" | 取り出した画像 " + std::to_wstring(model.materials[material_index].diffuseImageData.size()) + L" バイト");
     }
@@ -347,7 +347,7 @@ namespace
     // 埋め込まれた画像を、順に出す。
     for(unsigned int texture_index = 0; texture_index < scene.mNumTextures; ++texture_index){
       const aiTexture& texture = *scene.mTextures[texture_index];
-      Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,
+      Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_ASSET,
                     L"  埋込画像 " + std::to_wstring(texture_index) + L": " + ASSIMP_SUPPORT::ToWide(texture.mFilename.C_Str())
                     + L" | 形式 " + ASSIMP_SUPPORT::ToWide(texture.achFormatHint) + L" | 幅 " + std::to_wstring(texture.mWidth) + L" / 高さ " + std::to_wstring(texture.mHeight));
     }
@@ -356,7 +356,7 @@ namespace
   // 読込の失敗を、Errorのログへ出す。
   void LogFailure(const std::wstring& filePath,const std::wstring& reason)
   {
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_ASSET,ns_FAILURE_MESSAGE + filePath + L" | " + reason);
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_ASSET,ns_FAILURE_MESSAGE + filePath + L" | " + reason);
   }
 }
 

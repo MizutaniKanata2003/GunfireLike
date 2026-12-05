@@ -39,7 +39,7 @@ bool ShadowModelRenderer::Initialize(ID3D11Device* device,const STATIC_MESH_DATA
 
   // メッシュが、Bufferへ変換できない形なら、ログへ記録して失敗とする。
   if(!IsMeshValid(mesh)){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_GRAPHICS,L"ShadowModelRendererの初期化に失敗しました。メッシュの頂点またはIndexが不正です。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_GRAPHICS,L"ShadowModelRendererの初期化に失敗しました。メッシュの頂点またはIndexが不正です。");
     return false;
   }
 

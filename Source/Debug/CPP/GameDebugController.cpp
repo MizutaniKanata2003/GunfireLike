@@ -47,7 +47,7 @@ bool GameDebugController::Initialize(const GAME_DEBUG_CONTROLLER_LINKS& links)
 {
   // 参照先が1つでも欠けている場合は、何も登録せず失敗を返す。
   if(!HasAllLinks(links)){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"GameDebugControllerの参照先の登録に失敗しました。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_SCENE,L"GameDebugControllerの参照先の登録に失敗しました。");
     return false;
   }
 
@@ -88,7 +88,7 @@ bool GameDebugController::UpdateCommands()
   // F10はWindowsのメニュー操作、F12はデバッガーの中断に使われるため、割り当てない。
   if(m_links.inputSystem->IsKeyTriggered(VK_INSERT)){
     m_links.shotController->ToggleInfiniteAmmo();
-    Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_SCENE,
+    Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_SCENE,
                   m_links.shotController->IsInfiniteAmmoEnabled() ? L"弾薬を消費しない設定を有効にしました。" : L"弾薬を消費しない設定を無効にしました。");
   }
 

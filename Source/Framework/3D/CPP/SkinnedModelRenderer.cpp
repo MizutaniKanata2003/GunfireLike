@@ -118,7 +118,7 @@ bool SkinnedModelRenderer::Initialize(GraphicsSystem& graphicsSystem,const SKINN
 
   // 頂点・Index・描画範囲が空の場合は、生成できない。
   if(model.vertices.empty() || model.indices.empty() || model.submeshes.empty()){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_GRAPHICS,L"SkinnedModelRendererの初期化に失敗しました。頂点・Index・描画範囲のどれかが空です。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_GRAPHICS,L"SkinnedModelRendererの初期化に失敗しました。頂点・Index・描画範囲のどれかが空です。");
     return false;
   }
 

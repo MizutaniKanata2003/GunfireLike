@@ -93,7 +93,7 @@ bool SkinnedAnimationPlayer::Initialize(const SKINNED_MODEL_DATA& model,const SK
 
   // ノードがないモデルは、対応づけできないため、警告を記録して失敗を返す。
   if(model.nodes.empty()){
-    Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_ASSET,L"SkinnedAnimationPlayerの初期化に失敗しました。モデルにノードがありません。");
+    Logger::Write(LOG_LEVEL::e_WARNING,LOG_CATEGORY::e_ASSET,L"SkinnedAnimationPlayerの初期化に失敗しました。モデルにノードがありません。");
     return false;
   }
 
@@ -119,14 +119,14 @@ bool SkinnedAnimationPlayer::Initialize(const SKINNED_MODEL_DATA& model,const SK
 
   // 1つもノードに対応しない場合は、動かせないため、警告を記録して失敗を返す。
   if(matched_node_count == 0){
-    Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_ASSET,L"SkinnedAnimationPlayerの初期化に失敗しました。ノードに対応するチャンネルがありません。");
+    Logger::Write(LOG_LEVEL::e_WARNING,LOG_CATEGORY::e_ASSET,L"SkinnedAnimationPlayerの初期化に失敗しました。ノードに対応するチャンネルがありません。");
     return false;
   }
 
   // 動かされるボーンの数を数えて、対応の状況を出す。ボーンのノードがチャンネルに対応していれば、動くボーンとする。
   const std::size_t animated_bone_count = static_cast<std::size_t>(std::count_if(model.bones.begin(),model.bones.end(),
                                                                    [&channel_index_by_node](const SKINNED_BONE& bone){ return channel_index_by_node[static_cast<std::size_t>(bone.nodeIndex)] >= 0; }));
-  Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,
+  Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_ASSET,
                 L"アニメーションを対応づけました: チャンネル " + std::to_wstring(clip.channels.size())
                 + L" 中 " + std::to_wstring(matched_node_count) + L" がノードに対応 / ボーン " + std::to_wstring(model.bones.size())
                 + L" 中 " + std::to_wstring(animated_bone_count) + L" が動く");

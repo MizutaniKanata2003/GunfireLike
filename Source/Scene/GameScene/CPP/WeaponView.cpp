@@ -108,7 +108,7 @@ namespace
       maximum = XMFLOAT3{std::max(maximum.x,position.x),std::max(maximum.y,position.y),std::max(maximum.z,position.z)};
     }
 
-    Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,
+    Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_ASSET,
                   L"銃の表示範囲（待機の姿勢） 武器 " + std::to_wstring(weaponIndex)
                   + L" | 最小 X " + std::to_wstring(minimum.x) + L" Y " + std::to_wstring(minimum.y) + L" Z " + std::to_wstring(minimum.z)
                   + L" | 最大 X " + std::to_wstring(maximum.x) + L" Y " + std::to_wstring(maximum.y) + L" Z " + std::to_wstring(maximum.z));
@@ -126,7 +126,7 @@ namespace
     const int target_node_index = player.FindNodeIndexBySuffix(ns_EYE_TARGET_NODE_NAME);
     // どちらかのノードが見つからない場合は、警告を記録し、視点を使わない単位行列を返す。
     if(eye_node_index < 0 || target_node_index < 0){
-      Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_ASSET,L"銃の視点のノードが見つかりません。視点を使わずに置きます: 武器 " + std::to_wstring(weaponIndex));
+      Logger::Write(LOG_LEVEL::e_WARNING,LOG_CATEGORY::e_ASSET,L"銃の視点のノードが見つかりません。視点を使わずに置きます: 武器 " + std::to_wstring(weaponIndex));
       return XMMatrixIdentity();
     }
 
@@ -135,7 +135,7 @@ namespace
     player.EvaluateNodePositions(poseSeconds,std::vector<int>{eye_node_index,target_node_index},positions);
     const XMVECTOR eye_position = XMLoadFloat3(&positions[0]);
     const XMVECTOR forward = XMVectorSubtract(XMLoadFloat3(&positions[1]),eye_position);
-    Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,
+    Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_ASSET,
                   L"銃の視点（待機の姿勢） 武器 " + std::to_wstring(weaponIndex)
                   + L" | 視点 X " + std::to_wstring(positions[0].x) + L" Y " + std::to_wstring(positions[0].y) + L" Z " + std::to_wstring(positions[0].z)
                   + L" | 注視点 X " + std::to_wstring(positions[1].x) + L" Y " + std::to_wstring(positions[1].y) + L" Z " + std::to_wstring(positions[1].z)
@@ -144,7 +144,7 @@ namespace
     const XMVECTOR up_direction = XMLoadFloat3(&ns_MODEL_UP_DIRECTION);
     // 見る向きが長さ0、または、上の向きと平行に近いと、画面の向きが決まらないため、視点を使わない。
     if(XMVectorGetX(XMVector3LengthSq(XMVector3Cross(forward,up_direction))) <= ns_MIN_EYE_CROSS_LENGTH_SQ){
-      Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_ASSET,L"銃の視点の向きが決まりません。視点を使わずに置きます: 武器 " + std::to_wstring(weaponIndex));
+      Logger::Write(LOG_LEVEL::e_WARNING,LOG_CATEGORY::e_ASSET,L"銃の視点の向きが決まりません。視点を使わずに置きます: 武器 " + std::to_wstring(weaponIndex));
       return XMMatrixIdentity();
     }
     return XMMatrixLookToLH(eye_position,forward,up_direction);
@@ -256,7 +256,7 @@ bool WeaponView::LoadWeapon(GraphicsSystem& graphicsSystem,int weaponIndex)
 {
   // 範囲外の武器の値では、配列の外を読み書きするため、何も読み込まず失敗を返す。
   if(weaponIndex < 0 || weaponIndex >= WEAPON_TABLE::ns_WEAPON_COUNT){
-    Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_ASSET,L"銃の武器の値が範囲外のため、読み込めません: " + std::to_wstring(weaponIndex));
+    Logger::Write(LOG_LEVEL::e_WARNING,LOG_CATEGORY::e_ASSET,L"銃の武器の値が範囲外のため、読み込めません: " + std::to_wstring(weaponIndex));
     return false;
   }
 
@@ -285,7 +285,7 @@ bool WeaponView::LoadWeapon(GraphicsSystem& graphicsSystem,int weaponIndex)
   // 再生部と描画部を初期化する。
   if(pose_clip_index < 0 || !assets.idlePlayer.Initialize(assets.model,assets.clips[static_cast<std::size_t>(pose_clip_index)])
      || !assets.renderer.Initialize(graphicsSystem,assets.model)){
-    Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_ASSET,std::wstring{L"銃の待機の姿勢の動きまたは描画部を用意できませんでした: "} + model_path);
+    Logger::Write(LOG_LEVEL::e_WARNING,LOG_CATEGORY::e_ASSET,std::wstring{L"銃の待機の姿勢の動きまたは描画部を用意できませんでした: "} + model_path);
     assets.renderer.Uninit();
     assets.idlePlayer.Uninit();
     assets = WEAPON_VIEW_ASSETS{};

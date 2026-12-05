@@ -36,10 +36,10 @@ REWARD_UPDATE_RESULT EconomyController::UpdateReward(ROOM_PHASE currentPhase,con
   // 上限に達した報酬を選んだ場合は、強化の代わりに通貨を与える。そうでなければ、選ばれた報酬を、ログへ記録する。
   if(m_reward.WasLastChoiceCapped()){
     m_wallet.Add(REWARD_TABLE::ns_CAPPED_CURRENCY_REWARD);
-    Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_SCENE,L"報酬が上限のため、通貨へ置き換えました。");
+    Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_SCENE,L"報酬が上限のため、通貨へ置き換えました。");
   }
   else{
-    Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_SCENE,
+    Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_SCENE,
                   std::wstring{L"報酬を選びました: "} + REWARD_TABLE::ns_REWARDS[m_reward.GetLastChosenIndex()].title);
   }
   return reward_result;

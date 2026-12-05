@@ -29,13 +29,13 @@ bool StageController::Init(GraphicsSystem& graphicsSystem)
 {
   // 3つの初期化を、この順に実行する。最初に失敗した対象のメッセージだけをログへ記録し、後続は実行せずfalseを返す。後始末は、呼出側がUninitで行う。
   // 床と壁と出口は、共有Rendererを借用するため、Rendererの初期化を最初に行う。共有Rendererの初期化失敗を検出する。
-  return InitCheck::Succeeded(m_modelRegistry.Initialize(graphicsSystem),e_LogCategory::e_SCENE,L"StageControllerの基本Mesh初期化に失敗しました。")
+  return InitCheck::Succeeded(m_modelRegistry.Initialize(graphicsSystem),LOG_CATEGORY::e_SCENE,L"StageControllerの基本Mesh初期化に失敗しました。")
     // 設定表（配列の先頭と要素数を1つにまとめたもの）から床と4面の壁を、表の順に生成し、壁のAABB ColliderをCollisionWorldへ登録する。全件成功しなければ失敗する。
     && InitCheck::Succeeded(SceneObjectFactory::Build(OBJECT_CONFIG_LIST{STAGE_LAYOUT::ns_OBJECTS,STAGE_LAYOUT::ns_OBJECT_COUNT},m_modelRegistry,
                             &m_collisionWorld,m_stageObjects),
-                            e_LogCategory::e_SCENE,L"StageControllerのステージObject生成に失敗しました。")
+                            LOG_CATEGORY::e_SCENE,L"StageControllerのステージObject生成に失敗しました。")
     // 閉じた状態の出口を登録する。Cube Rendererを借用できなければ失敗する。
-    && InitCheck::Succeeded(m_exitDoor.Initialize(m_modelRegistry,m_collisionWorld),e_LogCategory::e_SCENE,L"StageControllerの出口の初期化に失敗しました。");
+    && InitCheck::Succeeded(m_exitDoor.Initialize(m_modelRegistry,m_collisionWorld),LOG_CATEGORY::e_SCENE,L"StageControllerの出口の初期化に失敗しました。");
 }
 
 // 出口・Object・共有Renderer・Colliderを解放する。

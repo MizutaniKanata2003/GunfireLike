@@ -105,7 +105,7 @@ namespace ASSIMP_SUPPORT
 
     // 読み込めない場合、または根のノードがない場合は、失敗をログへ記録して、nullptrを返す。
     if(scene == nullptr || scene->mRootNode == nullptr){
-      Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_ASSET,std::wstring{failureMessage} + filePath + L" | " + ToWide(importer.GetErrorString()));
+      Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_ASSET,std::wstring{failureMessage} + filePath + L" | " + ToWide(importer.GetErrorString()));
       return nullptr;
     }
     return scene;

@@ -42,7 +42,7 @@ bool PlayerCombatController::Initialize(const PLAYER_COMBAT_LINKS& links)
 {
   // 参照先または通知先が1つでも欠けている場合は、何も登録せず失敗を返す。
   if(!HasAllLinks(links)){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"PlayerCombatControllerの参照先の登録に失敗しました。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_SCENE,L"PlayerCombatControllerの参照先の登録に失敗しました。");
     return false;
   }
 

@@ -20,7 +20,7 @@ bool GameRenderer::Initialize(GraphicsSystem& graphicsSystem,const GAME_RENDERER
 {
   // 参照先が1つでも欠けている場合は、以後の描画で空の参照を使ってしまうため、何も登録せず失敗を返す。
   if(links.stage == nullptr || links.enemyController == nullptr || links.camera == nullptr || links.shotController == nullptr){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"GameRendererの参照先の登録に失敗しました。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_SCENE,L"GameRendererの参照先の登録に失敗しました。");
     return false;
   }
 
@@ -37,13 +37,13 @@ bool GameRenderer::Initialize(GraphicsSystem& graphicsSystem,const GAME_RENDERER
   bool is_initialized = true;
 #ifdef _DEBUG // Debug構成だけで行う、Collision可視化の初期化。
   // Collision可視化の初期化失敗を検出する。
-  is_initialized = InitCheck::Succeeded(m_collisionDebugView.Initialize(graphicsSystem),e_LogCategory::e_SCENE,L"GameRendererの線描画Renderer初期化に失敗しました。");
+  is_initialized = InitCheck::Succeeded(m_collisionDebugView.Initialize(graphicsSystem),LOG_CATEGORY::e_SCENE,L"GameRendererの線描画Renderer初期化に失敗しました。");
 #endif // _DEBUG
   return is_initialized
     // 画像のHUDの初期化失敗を検出する。個々の画像の読込失敗はここでは失敗にならない。
-    && InitCheck::Succeeded(m_gameHUD.Initialize(graphicsSystem),e_LogCategory::e_SCENE,L"GameRendererのHUD初期化に失敗しました。")
+    && InitCheck::Succeeded(m_gameHUD.Initialize(graphicsSystem),LOG_CATEGORY::e_SCENE,L"GameRendererのHUD初期化に失敗しました。")
     // 演出のCube Renderer借用の失敗を検出する。ステージの初期化の後に呼ぶため、共有Registryは初期化済み。
-    && InitCheck::Succeeded(m_effectController.Initialize(m_stage->GetModelRegistry()),e_LogCategory::e_SCENE,L"GameRendererの演出の初期化に失敗しました。");
+    && InitCheck::Succeeded(m_effectController.Initialize(m_stage->GetModelRegistry()),LOG_CATEGORY::e_SCENE,L"GameRendererの演出の初期化に失敗しました。");
 }
 
 // HUDとCollision可視化と演出と一人称の銃を解放し、参照先を手放す。

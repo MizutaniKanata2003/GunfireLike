@@ -96,7 +96,7 @@ namespace
       // 任意の動きは、ファイルがなければ、読み飛ばす。呼出側が、別の動きで代用する。
       std::error_code error{};
       if(IsOptionalClip(clip_index) && !std::filesystem::exists(std::filesystem::path{file_path},error)){
-        Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,L"任意のアニメーションがないため、読み飛ばします: " + file_path);
+        Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_ASSET,L"任意のアニメーションがないため、読み飛ばします: " + file_path);
         continue;
       }
       if(!LoadClip(file_path,clip_index,assets))return false;
@@ -126,7 +126,7 @@ namespace
     const std::vector<int> node_indices{player.FindNodeIndexBySuffix(ns_HIPS_NODE_SUFFIX),
       player.FindNodeIndexBySuffix(ns_LEFT_FOOT_NODE_SUFFIX),player.FindNodeIndexBySuffix(ns_RIGHT_FOOT_NODE_SUFFIX)};
     if(node_indices[0] < 0 || node_indices[1] < 0 || node_indices[2] < 0){
-      Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_ASSET,L"歩きの速度の表を作れません。腰・左足・右足のノード（末尾が Hips・LeftFoot・RightFoot）が見つかりません。");
+      Logger::Write(LOG_LEVEL::e_WARNING,LOG_CATEGORY::e_ASSET,L"歩きの速度の表を作れません。腰・左足・右足のノード（末尾が Hips・LeftFoot・RightFoot）が見つかりません。");
       return false;
     }
 
@@ -202,7 +202,7 @@ namespace
     assets.walkSpeedAverage = std::accumulate(assets.walkSpeeds.begin(),assets.walkSpeeds.end(),0.0f) / static_cast<float>(assets.walkSpeeds.size());
     assets.hasWalkSpeeds = true;
     const auto min_max = std::minmax_element(assets.walkSpeeds.begin(),assets.walkSpeeds.end());
-    Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,
+    Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_ASSET,
                   L"歩きの速度の表を作りました: 平均 " + std::to_wstring(assets.walkSpeedAverage) + L" / 最小 " + std::to_wstring(*min_max.first)
                   + L" / 最大 " + std::to_wstring(*min_max.second) + L"（ワールド距離単位/秒）");
     return true;
@@ -360,7 +360,7 @@ bool EnemyModelLibrary::LoadAppearance(GraphicsSystem& graphicsSystem,std::size_
   static_cast<void>(BuildWalkSpeedTable(params.modelScale,assets));
 
   assets.isLoaded = true;
-  Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,
+  Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_ASSET,
                 L"敵の見た目を読み込みました: " + std::wstring{params.modelPath}
   + L" | 動き " + std::to_wstring(CountLoadedClips(assets)) + L" / " + std::to_wstring(ENEMY_MODEL::ns_CLIP_COUNT));
   return true;

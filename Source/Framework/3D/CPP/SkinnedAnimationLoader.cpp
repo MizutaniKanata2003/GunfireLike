@@ -79,7 +79,7 @@ namespace
       if(!channel.rotationKeys.empty())last_key_seconds = std::max(last_key_seconds,channel.rotationKeys.back().timeSeconds);
     }
 
-    Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,
+    Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_ASSET,
                   L"アニメーションを読み込みました: " + filePath
                   + L" | 名前 " + ASSIMP_SUPPORT::ToWide(clip.name)
                   + L" / 長さ(秒) " + std::to_wstring(clip.durationSeconds)
@@ -92,7 +92,7 @@ namespace
   // 読込の失敗を、Errorのログへ出す。
   void LogFailure(const std::wstring& filePath,const std::wstring& reason)
   {
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_ASSET,ns_FAILURE_MESSAGE + filePath + L" | " + reason);
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_ASSET,ns_FAILURE_MESSAGE + filePath + L" | " + reason);
   }
 
   //========= 読込の補助関数=========
@@ -142,7 +142,7 @@ bool SkinnedAnimationLoader::LoadAll(const std::wstring& filePath,std::vector<SK
   const aiScene* scene = ReadSceneWithAnimations(importer,filePath);
   // 読み込めなかった場合は、falseを返す。
   if(scene == nullptr)return false;
-  Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,L"アニメーションの数: " + std::to_wstring(scene->mNumAnimations) + L" | " + filePath);
+  Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_ASSET,L"アニメーションの数: " + std::to_wstring(scene->mNumAnimations) + L" | " + filePath);
 
   outClips.resize(scene->mNumAnimations);
   // 全てのアニメーションを、ファイルの中の並びのまま変換し、1つずつ概要を出す。

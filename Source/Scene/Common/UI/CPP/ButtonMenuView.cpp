@@ -45,8 +45,8 @@ bool ButtonMenuView::Initialize(GraphicsSystem& graphicsSystem,const BUTTON_MENU
   // 画像・文字の描画の初期化がfalseを返した場合は、部分Resourceを解放して失敗を返す。最初に失敗した対象のメッセージだけを記録する。
   // メッセージは、Sceneの名前と、失敗した対象を連結して作る。&&の短絡評価により、画像の初期化が失敗した場合は、文字の初期化を実行しない。
   const std::wstring scene_name{config.sceneName};
-  if(!InitCheck::Succeeded(m_spriteRenderer.Initialize(graphicsSystem),e_LogCategory::e_SCENE,scene_name + L"の画像描画初期化に失敗しました。")
-     || !InitCheck::Succeeded(m_textRenderer.Initialize(graphicsSystem),e_LogCategory::e_SCENE,scene_name + L"の文字描画初期化に失敗しました。")){
+  if(!InitCheck::Succeeded(m_spriteRenderer.Initialize(graphicsSystem),LOG_CATEGORY::e_SCENE,scene_name + L"の画像描画初期化に失敗しました。")
+     || !InitCheck::Succeeded(m_textRenderer.Initialize(graphicsSystem),LOG_CATEGORY::e_SCENE,scene_name + L"の文字描画初期化に失敗しました。")){
     Uninit();
     return false;
   }

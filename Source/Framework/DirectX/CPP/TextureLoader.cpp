@@ -96,7 +96,7 @@ namespace
     message += GetHRESULTText(result);
 
     // ログ生成の例外は捕捉しない。Resource解放や出力SRVのResetは、この関数では行わない。
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_ASSET,message);
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_ASSET,message);
   }
 
   // GPU Texture・SRV生成失敗をGraphics分類へ出力する。
@@ -113,7 +113,7 @@ namespace
     message += GetHRESULTText(result);
 
     // Graphics分類で記録する。メモリ確保等の例外捕捉やResource復旧は行わない。
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_GRAPHICS,message);
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_GRAPHICS,message);
   }
 
   //========= 読込・変換・生成の補助関数=========
@@ -213,7 +213,7 @@ namespace
     }
     // どちらかの寸法が0なら画像として処理せず、失敗を返す。
     if(image.width == 0 || image.height == 0){
-      Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_ASSET,L"Textureの幅または高さが0です。");
+      Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_ASSET,L"Textureの幅または高さが0です。");
       return false;
     }
 
@@ -361,13 +361,13 @@ bool TextureLoader::LoadWicTexture(ID3D11Device* device,std::wstring_view filePa
 
   // Device未指定なら画像処理へ進まず、Graphics分類へ記録して空の出力先のままfalseを返す。
   if(device == nullptr){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_GRAPHICS,L"TextureLoaderにDeviceが渡されていません。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_GRAPHICS,L"TextureLoaderにDeviceが渡されていません。");
     return false;
   }
 
   // パスが空ならAsset分類へ記録して失敗にする。空パスを正常な単色指定へ読み替える処理は行わない。
   if(filePath.empty()){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_ASSET,L"Textureファイルパスが空です。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_ASSET,L"Textureファイルパスが空です。");
     return false;
   }
 
@@ -392,12 +392,12 @@ bool TextureLoader::LoadWicTextureFromMemory(ID3D11Device* device,const ENCODED_
 
   // Device未指定なら画像処理へ進まず、Graphics分類へ記録してfalseを返す。
   if(device == nullptr){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_GRAPHICS,L"TextureLoaderにDeviceが渡されていません。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_GRAPHICS,L"TextureLoaderにDeviceが渡されていません。");
     return false;
   }
   // 画像の中身が空（先頭がnullptrまたはサイズ0）なら、Asset分類へ記録してfalseを返す。
   if(image.data == nullptr || image.size == 0){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_ASSET,L"Textureの画像データが空です。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_ASSET,L"Textureの画像データが空です。");
     return false;
   }
 
@@ -408,7 +408,7 @@ bool TextureLoader::LoadWicTextureFromMemory(ID3D11Device* device,const ENCODED_
   if(!OpenFirstFrameFromMemory(image,source))return false;
   // BGRAへの変換に失敗したら、GPU生成へ進まずfalseを返す。
   if(!ConvertToBGRA(source,image.name,decoded))return false;
-  Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,
+  Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_ASSET,
                 L"画像を展開しました: " + std::wstring{image.name} + L" | " + std::to_wstring(decoded.width) + L" x " + std::to_wstring(decoded.height));
   // Mipの指定がある場合だけ、Mip付きのTextureを作る。ない場合は、1段のTextureにする。
   return image.generateMips ? CreateMippedShaderResource(device,decoded,image.name,textureView) : CreateShaderResource(device,decoded,image.name,textureView);

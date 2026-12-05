@@ -57,7 +57,7 @@ public:
     // プレイヤーが死亡した場合は、死亡で終了する。同じ更新でクリアの条件を満たしていても、死亡を優先する。
     if(isPlayerDead){
       m_state = RUN_STATE::e_DEAD;
-      Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_SCENE,L"プレイヤーが死亡しました。");
+      Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_SCENE,L"プレイヤーが死亡しました。");
       return;
     }
 
@@ -66,7 +66,7 @@ public:
     const bool is_room_cleared = roomPhase == ROOM_PHASE::e_EXIT_OPEN || roomPhase == ROOM_PHASE::e_COMPLETE;
     if(is_final_room && is_room_cleared){
       m_state = RUN_STATE::e_CLEARED;
-      Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_SCENE,L"最終部屋をクリアしました。");
+      Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_SCENE,L"最終部屋をクリアしました。");
     }
   }
 

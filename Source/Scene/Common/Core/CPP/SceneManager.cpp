@@ -44,7 +44,7 @@ void SceneManager::Initialize(InputSystem& inputSystem,GraphicsSystem& graphicsS
   m_audioSystem = &audioSystem;
 
   // フェードの描画基盤と黒い画像を用意する。黒い画像の読込の失敗は、FadeOverlayが記録し、ここではtrueが返る。基盤の生成に失敗しても起動は続け、フェードの進行と切替は動作する。黒い画像は描画されない。
-  if(!m_fadeOverlay.Initialize(graphicsSystem))Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_SCENE,L"フェードの描画基盤の初期化に失敗しました。フェードの画像は描画されません。");
+  if(!m_fadeOverlay.Initialize(graphicsSystem))Logger::Write(LOG_LEVEL::e_WARNING,LOG_CATEGORY::e_SCENE,L"フェードの描画基盤の初期化に失敗しました。フェードの画像は描画されません。");
 
   // 起動時は黒への待機を挟まずTitleSceneの初期化を試行し、フェードインへ進む。
   RequestSceneChange<TitleScene>();
@@ -113,7 +113,7 @@ void SceneManager::ApplySceneChange()
   const bool is_next_scene_initialized = next_scene->Init();
   if(!is_next_scene_initialized){
     // 候補の部分Resourceを終了し、保持した現在Sceneへフェードインで戻す。
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"次Scene初期化失敗。現在Sceneを維持します。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_SCENE,L"次Scene初期化失敗。現在Sceneを維持します。");
     next_scene->Finalize();
     m_fadeOverlay.StartFadeIn(ns_SCENE_FADE_DURATION_SECONDS);
     return;

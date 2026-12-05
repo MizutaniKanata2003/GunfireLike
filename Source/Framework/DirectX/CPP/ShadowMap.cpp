@@ -31,7 +31,7 @@ bool ShadowMap::Initialize(ID3D11Device& device,unsigned int resolution)
 
   // 解像度が0、またはD3D11のTexture寸法の上限を超える場合は、生成できない。ログへ記録して失敗とする。
   if(resolution == 0 || resolution > D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_GRAPHICS,L"ShadowMapの初期化に失敗しました。解像度が範囲外です。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_GRAPHICS,L"ShadowMapの初期化に失敗しました。解像度が範囲外です。");
     return false;
   }
 

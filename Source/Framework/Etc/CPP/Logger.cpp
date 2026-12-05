@@ -14,20 +14,20 @@ namespace
   //========= 表示文字列変換関数=========
   // 重要度の固定表示名を返す。文字列の生成やメモリ所有権の移動は行わない。
   // logLevel: 表示する重要度。列挙にない値はUnknownへ対応させる。
-  const wchar_t* GetLogLevelText(e_LogLevel logLevel)
+  const wchar_t* GetLogLevelText(LOG_LEVEL logLevel)
   {
     // 定義済みの重要度を既存の英字表記へ分類し、未定義値でも表示用ポインターを返す。
     switch(logLevel){
       // 通常情報はInfoとして出力する。ここでは重要度による抑制や状態変更を行わない。
-    case e_LogLevel::e_INFO:
+    case LOG_LEVEL::e_INFO:
     return L"Info";
 
     // 警告はWarningとして出力する。処理を継続するかはこの変換関数では決めない。
-    case e_LogLevel::e_WARNING:
+    case LOG_LEVEL::e_WARNING:
     return L"Warning";
 
     // 異常報告はErrorとして出力する。名前の変換だけで終了や例外を要求しない。
-    case e_LogLevel::e_ERROR:
+    case LOG_LEVEL::e_ERROR:
     return L"Error";
 
     // 定義されていない値でもnullptrを返さず、既存のUnknown表記を使用する。
@@ -38,32 +38,32 @@ namespace
 
   // 機能分類の固定表示名を返す。返却文字列への書込や解放は行わない。
   // logCategory: 表示する出力元分類。列挙にない値はUnknownへ対応させる。
-  const wchar_t* GetLogCategoryText(e_LogCategory logCategory)
+  const wchar_t* GetLogCategoryText(LOG_CATEGORY logCategory)
   {
     // 出力元の分類に対応する既存表記を選ぶ。分類による出力先の切替は行わない。
     switch(logCategory){
       // 読込対象やAsset処理のログをAssetと表示する。
-    case e_LogCategory::e_ASSET:
+    case LOG_CATEGORY::e_ASSET:
     return L"Asset";
 
     // 描画基盤・GPU Resource関連のログをGraphicsと表示する。
-    case e_LogCategory::e_GRAPHICS:
+    case LOG_CATEGORY::e_GRAPHICS:
     return L"Graphics";
 
     // Scene管理・遷移関連のログをSceneと表示する。
-    case e_LogCategory::e_SCENE:
+    case LOG_CATEGORY::e_SCENE:
     return L"Scene";
 
     // 音声関連のログをAudioと表示する。
-    case e_LogCategory::e_AUDIO:
+    case LOG_CATEGORY::e_AUDIO:
     return L"Audio";
 
     // 入力関連のログをInputと表示する。
-    case e_LogCategory::e_INPUT:
+    case LOG_CATEGORY::e_INPUT:
     return L"Input";
 
     // ゲーム処理のログをGameと表示する。
-    case e_LogCategory::e_GAME:
+    case LOG_CATEGORY::e_GAME:
     return L"Game";
 
     // 定義されていない分類もUnknownとして表示し、メッセージ自体は出力対象とする。
@@ -75,7 +75,7 @@ namespace
 
 //========= ログ出力関数=========
 // 分類付きのローカル文字列を完成させてから、Windowsのデバッグ出力APIへ渡す。
-void Logger::Write(e_LogLevel logLevel,e_LogCategory logCategory,std::wstring_view message)
+void Logger::Write(LOG_LEVEL logLevel,LOG_CATEGORY logCategory,std::wstring_view message)
 {
   // [Level][Category] と半角空白、本文、改行の順で連結する。messageはviewの長さを使ってコピーする。
   // 元のviewは保持せず、終端を持つローカルwstringへまとめる。末尾の改行は、本文の末尾に改行があるかを確認せず、常に1つ付ける。

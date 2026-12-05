@@ -123,7 +123,7 @@ namespace
 
     // Y方向の厚みがない部品は、床と同じ高さで重なり、ちらつくため、除く。除いた部品は、境界の箱へ含めない。
     if(part_maximum.y - part_minimum.y <= ns_FLAT_PART_THICKNESS){
-      Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,
+      Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_ASSET,
                     L"  厚みのない水平な部品を、描かずに除きました: " + ASSIMP_SUPPORT::ToWide(mesh.mName.C_Str()) + L" | 頂点 " + std::to_wstring(part.mesh.vertices.size()));
       return;
     }
@@ -146,7 +146,7 @@ namespace
     }
 
     const XMFLOAT3 size{model.boundsMax.x - model.boundsMin.x,model.boundsMax.y - model.boundsMin.y,model.boundsMax.z - model.boundsMin.z};
-    Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,
+    Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_ASSET,
                   L"静的モデルを読み込みました: " + filePath + L" | 頂点 " + std::to_wstring(vertex_count) + L" / Index " + std::to_wstring(index_count)
                   + L" / 部品 " + std::to_wstring(model.parts.size()) + L" / 材質 " + std::to_wstring(model.materials.size())
                   + L" | 大きさ " + std::to_wstring(size.x) + L" x " + std::to_wstring(size.y) + L" x " + std::to_wstring(size.z)
@@ -155,7 +155,7 @@ namespace
     // 材質ごとに、拡散色と、画像の有無を出す。
     for(std::size_t material_index = 0; material_index < model.materials.size(); ++material_index){
       const STATIC_MODEL_MATERIAL& material = model.materials[material_index];
-      Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_ASSET,
+      Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_ASSET,
                     L"  材質 " + std::to_wstring(material_index) + L" | 色 " + std::to_wstring(material.diffuseColor.x) + L", "
                     + std::to_wstring(material.diffuseColor.y) + L", " + std::to_wstring(material.diffuseColor.z)
                     + L" | 画像 " + ASSIMP_SUPPORT::ToWide(material.diffuseTexturePath) + L" | 取り出した画像 " + std::to_wstring(material.diffuseImageData.size()) + L" バイト");
@@ -165,7 +165,7 @@ namespace
   // 読込の失敗を、Errorのログへ出す。
   void LogFailure(const std::wstring& filePath,const std::wstring& reason)
   {
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_ASSET,ns_FAILURE_MESSAGE + filePath + L" | " + reason);
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_ASSET,ns_FAILURE_MESSAGE + filePath + L" | " + reason);
   }
 }
 

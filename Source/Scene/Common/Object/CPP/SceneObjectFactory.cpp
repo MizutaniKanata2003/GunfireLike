@@ -50,7 +50,7 @@ bool SceneObjectFactory::Build(const OBJECT_CONFIG_LIST& configList,ModelRegistr
     SceneObject object{};
     // 初期化失敗を検出したら、行番号(0始まり)をログへ記録し、登録済みのColliderを解除して全体を失敗とする。objectsは変更されない。
     if(!object.Initialize(configs[index],registry)){
-      Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"SceneObjectの生成に失敗しました。表の行番号: " + std::to_wstring(index));
+      Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_SCENE,L"SceneObjectの生成に失敗しました。表の行番号: " + std::to_wstring(index));
       RemoveColliders(collisionWorld,added_handles);
       return false;
     }

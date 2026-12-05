@@ -31,7 +31,7 @@ namespace
     }
 
     // Asset分類のErrorとして記録する。ログ用のメモリ確保や出力に独自の例外捕捉は行わない。
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_ASSET,message);
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_ASSET,message);
   }
 }
 
@@ -43,7 +43,7 @@ bool ShaderBinaryLoader::Load(const char* filePath,std::vector<char>& binaryData
   binaryData.clear();
   // nullptrを先に判定する短絡評価により、未指定パスの先頭を参照しない。空文字列も失敗として戻る。
   if(filePath == nullptr || filePath[0] == '\0'){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_ASSET,L"Shaderファイルパスが空です。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_ASSET,L"Shaderファイルパスが空です。");
     return false;
   }
 

@@ -241,7 +241,7 @@ bool GraphicsSystem::CreateDevice(HWND windowHandle,unsigned int width,unsigned 
   // Debug生成が失敗した場合は原因を限定せず通常生成へ再試行する。SDK Layers不足だけを判別する条件ではない。
   if(FAILED(result)){
     // 警告を記録して、同じ設定のまま、Debug Layerなしで再試行する。
-    Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_GRAPHICS,L"D3D11 Debug Layerの有効化に失敗しました。通常Device作成へ再試行します。");
+    Logger::Write(LOG_LEVEL::e_WARNING,LOG_CATEGORY::e_GRAPHICS,L"D3D11 Debug Layerの有効化に失敗しました。通常Device作成へ再試行します。");
     result = CreateDeviceAndSwapChain(swap_chain_desc,ns_NO_DEVICE_FLAGS,device_outputs);
   }
 #else
@@ -257,7 +257,7 @@ bool GraphicsSystem::CreateDevice(HWND windowHandle,unsigned int width,unsigned 
 
   // Debug構成では成功を記録する。通常生成への再試行で成功した場合も同じ文言を使う。
 #if defined(_DEBUG)
-  Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_GRAPHICS,L"Direct3D 11 Deviceを初期化しました。");
+  Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_GRAPHICS,L"Direct3D 11 Deviceを初期化しました。");
 #endif
   return true;
 }

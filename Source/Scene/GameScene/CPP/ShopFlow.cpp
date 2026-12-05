@@ -25,7 +25,7 @@ bool ShopFlow::Link(const SHOP_FLOW_LINKS& links)
 {
   // 参照先が1つでも欠けている場合は、以後の更新で空の参照を使ってしまうため、何も登録せず失敗を返す。
   if(links.wallet == nullptr || links.shotController == nullptr){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"ShopFlowの参照先の登録に失敗しました。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_SCENE,L"ShopFlowの参照先の登録に失敗しました。");
     return false;
   }
 
@@ -91,7 +91,7 @@ void ShopFlow::UpdateWeaponSwitch(int numberKeyIndex)
   if(FindEquippedWeaponIndex() == numberKeyIndex)return;
 
   SwitchToWeapon(numberKeyIndex);
-  Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_SCENE,std::wstring{L"武器を持ち替えました: "} + SHOP_TABLE::ns_WEAPON_NAMES[numberKeyIndex]);
+  Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_SCENE,std::wstring{L"武器を持ち替えました: "} + SHOP_TABLE::ns_WEAPON_NAMES[numberKeyIndex]);
 }
 
 //========= HUD=========
@@ -154,7 +154,7 @@ void ShopFlow::ApplyPurchase()
 
   // 購入した武器へ持ち替える。持ち替える前の武器の弾薬は、保存される。購入した武器の弾薬は、その武器の初期値になる。
   SwitchToWeapon(row_index);
-  Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_SCENE,std::wstring{L"武器を購入しました: "} + SHOP_TABLE::ns_WEAPON_NAMES[row_index]);
+  Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_SCENE,std::wstring{L"武器を購入しました: "} + SHOP_TABLE::ns_WEAPON_NAMES[row_index]);
 }
 
 // 武器の売却を反映する。
@@ -182,7 +182,7 @@ void ShopFlow::ApplySale()
     // 代わりの武器が見つかった場合だけ、装備する。
     if(next_weapon_index >= 0)EquipOwnedWeapon(next_weapon_index);
   }
-  Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_SCENE,std::wstring{L"武器を売却しました: "} + SHOP_TABLE::ns_WEAPON_NAMES[row_index]);
+  Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_SCENE,std::wstring{L"武器を売却しました: "} + SHOP_TABLE::ns_WEAPON_NAMES[row_index]);
 }
 
 // 弾薬の購入を反映する。
@@ -207,7 +207,7 @@ void ShopFlow::ApplyAmmoPurchase()
     m_wallet->Add(price);
     return;
   }
-  Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_SCENE,
+  Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_SCENE,
                 std::wstring{L"弾薬を購入しました: "} + SHOP_TABLE::ns_WEAPON_NAMES[row_index] + L" +" + std::to_wstring(added_ammo));
 }
 
@@ -233,7 +233,7 @@ void ShopFlow::ApplyUpgrade()
 
   // 使用中の武器の性能値を、強化後の値へ差し替える。弾薬とリロードの進行は、引き継ぐ。
   m_shotController->ApplyUpgradedData(BuildUpgradedWeaponData(WEAPON_TABLE::ns_WEAPONS[weapon_index],m_inventory.GetUpgradeLevels(weapon_index)));
-  Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_SCENE,
+  Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_SCENE,
                 std::wstring{L"武器を強化しました: "} + SHOP_TABLE::ns_WEAPON_NAMES[weapon_index] + L" " + WEAPON_UPGRADE_TABLE::ns_ITEM_NAMES[item_index]);
 }
 

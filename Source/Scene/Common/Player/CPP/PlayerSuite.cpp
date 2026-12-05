@@ -77,11 +77,11 @@ bool PlayerSuite::Init(const PLAYER_SUITE_LINKS& links)
 #endif // _DEBUG
 
   // 参照先の確認、プレイヤーの戦闘、射撃の順に登録する。最初に失敗した対象のメッセージだけをログへ記録し、後続は実行せずfalseを返す。
-  return InitCheck::Succeeded(has_all_links,e_LogCategory::e_SCENE,L"PlayerSuiteの参照先の登録に失敗しました。")
+  return InitCheck::Succeeded(has_all_links,LOG_CATEGORY::e_SCENE,L"PlayerSuiteの参照先の登録に失敗しました。")
     // 参照先の登録に失敗した場合は、プレイヤーの戦闘の登録が失敗する。
-    && InitCheck::Succeeded(m_playerCombat.Initialize(player_combat_links),e_LogCategory::e_SCENE,L"PlayerSuiteのプレイヤー戦闘の初期化に失敗しました。")
+    && InitCheck::Succeeded(m_playerCombat.Initialize(player_combat_links),LOG_CATEGORY::e_SCENE,L"PlayerSuiteのプレイヤー戦闘の初期化に失敗しました。")
     // 参照先の登録に失敗した場合は、射撃の登録が失敗する。
-    && InitCheck::Succeeded(m_shotController.Initialize(shot_links),e_LogCategory::e_SCENE,L"PlayerSuiteの射撃の初期化に失敗しました。");
+    && InitCheck::Succeeded(m_shotController.Initialize(shot_links),LOG_CATEGORY::e_SCENE,L"PlayerSuiteの射撃の初期化に失敗しました。");
 }
 
 // 射撃とプレイヤーの戦闘の参照先を手放し、このクラスの参照先を空にする。

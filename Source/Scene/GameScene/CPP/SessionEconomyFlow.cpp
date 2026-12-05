@@ -37,7 +37,7 @@ bool SessionEconomyFlow::Link(const SESSION_ECONOMY_FLOW_LINKS& links)
 {
   // 参照先が1つでも欠けている場合は、以後の更新で空の参照を使ってしまうため、何も登録せず失敗を返す。
   if(!HasAllLinks(links)){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"SessionEconomyFlowの参照先の登録に失敗しました。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_SCENE,L"SessionEconomyFlowの参照先の登録に失敗しました。");
     return false;
   }
 
@@ -66,7 +66,7 @@ void SessionEconomyFlow::UpdateReward(ROOM_PHASE currentPhase)
   // 入った更新では、Captureを解除して、マウスをカードの操作へ渡す。ゲームの操作と時間は、GameSessionが止める。
   if(reward_result == REWARD_UPDATE_RESULT::e_STARTED){
     m_links.inputSystem->SetMouseCaptureEnabled(false);
-    Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_SCENE,L"部屋のクリアで、報酬選択へ入りました。");
+    Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_SCENE,L"部屋のクリアで、報酬選択へ入りました。");
   }
   // 抜けた更新では、続けてショップを開く。Captureは、ショップを閉じるまで解除したままにする。出口は、すでに開いている。
   else if(reward_result == REWARD_UPDATE_RESULT::e_FINISHED){
@@ -100,6 +100,6 @@ void SessionEconomyFlow::UpdateShop()
   // 閉じた場合は、Captureを戻して、ゲームの操作へ戻る。選んだクリックが射撃にならないよう、入力の保護が、続けて働く。
   if(m_links.shopFlow->Update(shop_input)){
     m_links.inputSystem->SetMouseCaptureEnabled(true);
-    Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_SCENE,L"ショップを閉じました。");
+    Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_SCENE,L"ショップを閉じました。");
   }
 }

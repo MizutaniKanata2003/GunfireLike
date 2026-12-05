@@ -8,7 +8,7 @@
 
 //========= 列挙型=========
 // ログ重要度。公開型名e_LogLevelは既存参照との互換性のため維持し、列挙順・暗黙値も変更しない。
-enum class e_LogLevel
+enum class LOG_LEVEL
 {
   e_INFO,    // 通常の情報。表示文字列はInfo。重要度による出力抑制は行わない。
   e_WARNING, // 警告。表示文字列はWarning。処理を継続・停止するかは呼出側が決める。
@@ -16,7 +16,7 @@ enum class e_LogLevel
 };
 
 // ログ出力元の機能分類。公開型名e_LogCategoryと既存の列挙順・暗黙値を維持する。
-enum class e_LogCategory
+enum class LOG_CATEGORY
 {
   e_ASSET,    // Assetの読込。表示文字列はAsset。
   e_GRAPHICS, // 描画基盤・GPU Resource。表示文字列はGraphics。
@@ -37,7 +37,7 @@ public:
   // message: 呼出中に有効なワイド文字列view。元の文字列を所有せず、参照を保持しない。終端は不要。
   // 空文字列でも接頭辞と改行を出力する。渡された内容の改行除去や埋込NULLの検査は行わない。
   // 戻り値はなく、出力の到達を通知しない。ローカル文字列のメモリ確保などの例外は捕捉せず伝播する。
-  static void Write(e_LogLevel logLevel,e_LogCategory logCategory,std::wstring_view message);
+  static void Write(LOG_LEVEL logLevel,LOG_CATEGORY logCategory,std::wstring_view message);
 
 private:
   //========= 生成禁止関数=========

@@ -240,7 +240,7 @@ void GameSession::LoadEnemyModelStep(int appearanceIndex)
   const bool is_loaded = model_library.LoadAppearanceStep(m_graphicsSystem,static_cast<std::size_t>(appearanceIndex));
   // 読み込めなかった場合は、警告を記録し、読み込み済みのモデルも全て解放する。敵の更新の初期化（InitModelLibrary）が、もう一度、読み込みを試みる。
   if(!is_loaded){
-    Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_SCENE,L"GameSessionの敵のモデルの読込に失敗しました。Cubeで描画します。工程の番号: " + std::to_wstring(appearanceIndex + 1));
+    Logger::Write(LOG_LEVEL::e_WARNING,LOG_CATEGORY::e_SCENE,L"GameSessionの敵のモデルの読込に失敗しました。Cubeで描画します。工程の番号: " + std::to_wstring(appearanceIndex + 1));
     model_library.Uninit();
   }
 }
@@ -273,7 +273,7 @@ bool GameSession::InitEnemyController()
   enemy_links.onAttackEvent = [this](const ENEMY_ATTACK_EVENT& attackEvent){m_sessionDamage.ApplyEnemyAttackEvent(attackEvent); };
 
   // 敵の弾と範囲の予告のCube Rendererを借用する。借用できなければ、敵の更新の登録は失敗する。
-  return InitCheck::Succeeded(m_enemyController.Initialize(enemy_links),e_LogCategory::e_SCENE,L"GameSessionの敵の更新の初期化に失敗しました。");
+  return InitCheck::Succeeded(m_enemyController.Initialize(enemy_links),LOG_CATEGORY::e_SCENE,L"GameSessionの敵の更新の初期化に失敗しました。");
 }
 
 // プレイヤー側一式・ショップ・報酬とショップの入力の受渡し・被弾の反映・デバッグ操作へ、使用する参照と通知先を渡す。
@@ -322,7 +322,7 @@ bool GameSession::InitPlayerAndDebug()
   debug_links.timeScale = &m_timeScale;
 
   // 参照先の登録に失敗した場合は、デバッグ操作の登録が失敗する。
-  is_initialized = is_initialized && InitCheck::Succeeded(m_debugController.Initialize(debug_links),e_LogCategory::e_SCENE,L"GameSessionのデバッグ操作の初期化に失敗しました。");
+  is_initialized = is_initialized && InitCheck::Succeeded(m_debugController.Initialize(debug_links),LOG_CATEGORY::e_SCENE,L"GameSessionのデバッグ操作の初期化に失敗しました。");
 #endif // _DEBUG
   return is_initialized;
 }

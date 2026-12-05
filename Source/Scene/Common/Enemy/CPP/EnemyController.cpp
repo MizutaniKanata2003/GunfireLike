@@ -45,7 +45,7 @@ bool EnemyController::Initialize(const ENEMY_CONTROLLER_LINKS& links)
   // 参照先または通知先が1つでも欠けている場合は、以後の更新で空の参照を使ってしまうため、何も登録せず失敗を返す。
   if(links.modelRegistry == nullptr || links.collisionWorld == nullptr || links.playerController == nullptr ||
      links.playerHealth == nullptr || links.graphicsSystem == nullptr || !links.onAttackEvent){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"EnemyControllerの参照先の登録に失敗しました。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_SCENE,L"EnemyControllerの参照先の登録に失敗しました。");
     return false;
   }
 
@@ -61,13 +61,13 @@ bool EnemyController::Initialize(const ENEMY_CONTROLLER_LINKS& links)
 
   // 敵の弾の描画に使うCube Rendererを借用する。借用できなければ、失敗を返す。生成済みの部分は、呼出側のUninitで解放する。
   if(!m_enemyProjectiles.Initialize(*m_modelRegistry)){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"EnemyControllerの敵の弾の初期化に失敗しました。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_SCENE,L"EnemyControllerの敵の弾の初期化に失敗しました。");
     return false;
   }
 
   // 範囲の予告の描画に使うCube Rendererを借用する。借用できなければ、失敗を返す。生成済みの部分は、呼出側のUninitで解放する。
   if(!m_areaTelegraph.Initialize(*m_modelRegistry)){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"EnemyControllerの範囲の予告の初期化に失敗しました。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_SCENE,L"EnemyControllerの範囲の予告の初期化に失敗しました。");
     return false;
   }
 
@@ -138,7 +138,7 @@ bool EnemyController::TrySpawnWave(int roomNumber,int waveNumber)
 
   // 登録に失敗した場合は、EnemyManagerが生成済みの枠を解除して空にする。攻撃状態は変えず、失敗を返す。
   if(!m_enemyManager.SpawnWave(roomNumber,waveNumber,*m_modelRegistry,*m_collisionWorld)){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"EnemyControllerの部屋ウェーブの生成に失敗しました。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_SCENE,L"EnemyControllerの部屋ウェーブの生成に失敗しました。");
     return false;
   }
 
@@ -184,7 +184,7 @@ void EnemyController::InitModelLibrary(GraphicsSystem& graphicsSystem)
 
   // 読込画面が、見た目ごとに、先に全て読み込んでいた場合は、読込を省く。
   if(m_modelLibrary.IsAllLoaded()){
-    Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_SCENE,L"敵のモデルは読み込み済みのため、読込を省きます。");
+    Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_SCENE,L"敵のモデルは読み込み済みのため、読込を省きます。");
     return;
   }
 
@@ -195,10 +195,10 @@ void EnemyController::InitModelLibrary(GraphicsSystem& graphicsSystem)
 
   // 読み込めなかった場合は、警告だけを出し、Cubeで描画する。失敗の理由は、各Loaderが記録している。
   if(!is_loaded){
-    Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_SCENE,L"EnemyControllerの敵のモデルの読込に失敗しました。Cubeで描画します。");
+    Logger::Write(LOG_LEVEL::e_WARNING,LOG_CATEGORY::e_SCENE,L"EnemyControllerの敵のモデルの読込に失敗しました。Cubeで描画します。");
     return;
   }
-  Logger::Write(e_LogLevel::e_INFO,e_LogCategory::e_SCENE,L"敵のモデルの読込時間: " + std::to_wstring(elapsed_milliseconds) + L" ms");
+  Logger::Write(LOG_LEVEL::e_INFO,LOG_CATEGORY::e_SCENE,L"敵のモデルの読込時間: " + std::to_wstring(elapsed_milliseconds) + L" ms");
 }
 
 //========= 更新の補助関数=========

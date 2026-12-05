@@ -150,7 +150,7 @@ private:
                FRAME_MONITOR_TABLE::ns_PHASE_NAMES[0],m_phaseMilliseconds[0],FRAME_MONITOR_TABLE::ns_PHASE_NAMES[1],m_phaseMilliseconds[1],
                FRAME_MONITOR_TABLE::ns_PHASE_NAMES[2],m_phaseMilliseconds[2],FRAME_MONITOR_TABLE::ns_PHASE_NAMES[3],m_phaseMilliseconds[3],
                FRAME_MONITOR_TABLE::ns_PHASE_NAMES[4],m_phaseMilliseconds[4],FRAME_MONITOR_TABLE::ns_PHASE_NAMES[longest_index],m_suppressedCount);
-    Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_GAME,buffer);
+    Logger::Write(LOG_LEVEL::e_WARNING,LOG_CATEGORY::e_GAME,buffer);
     m_secondsSinceLastLog = 0.0f;
     m_suppressedCount = 0;
   }

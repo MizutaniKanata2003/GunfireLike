@@ -44,12 +44,12 @@ bool GameScene::Init()
 {
   // 読込画面の描画基盤と画像を用意する。失敗した場合は、この読込を始めずに、falseを返す。
   if(!m_loadingScreen.Initialize(m_graphicsSystem)){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"GameSceneの読込画面の初期化に失敗しました。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_SCENE,L"GameSceneの読込画面の初期化に失敗しました。");
     return false;
   }
 
   // 暗転の描画基盤と画像を用意する。画像の読込の失敗は、FadeOverlayが記録し、ここではtrueが返る。基盤の生成に失敗しても、暗転の進行と完了の判定は動作し、画像が描かれないだけなので、読込は続ける。
-  if(!m_fadeOverlay.Initialize(m_graphicsSystem))Logger::Write(e_LogLevel::e_WARNING,e_LogCategory::e_SCENE,L"GameSceneの暗転の描画基盤の初期化に失敗しました。暗転の画像は描画されません。");
+  if(!m_fadeOverlay.Initialize(m_graphicsSystem))Logger::Write(LOG_LEVEL::e_WARNING,LOG_CATEGORY::e_SCENE,L"GameSceneの暗転の描画基盤の初期化に失敗しました。暗転の画像は描画されません。");
 
   // 工程を登録する。実行は、Updateの中で、1フレームに1工程ずつ行う。
   m_loadingScreen.Begin(BuildLoadingSteps());
@@ -160,7 +160,7 @@ void GameScene::UpdateLoading(float deltaTime)
 
   // 工程が失敗した場合は、作りかけのResourceを解放し、タイトルへ戻る遷移を予約する。
   if(m_loadingScreen.HasFailed()){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"GameSceneの読込に失敗しました。タイトルへ戻ります。");
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_SCENE,L"GameSceneの読込に失敗しました。タイトルへ戻ります。");
     m_session.Finalize();
     m_sceneManager.RequestSceneChange<TitleScene>();
     m_hasRequestedExit = true;

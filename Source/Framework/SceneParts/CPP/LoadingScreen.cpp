@@ -203,7 +203,7 @@ void LoadingScreen::RunNextStep()
   const LOADING_STEP& step = m_steps[m_nextStepIndex];
   const bool is_succeeded = !step.run || step.run();
   if(!is_succeeded){
-    Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_SCENE,L"読込の工程が失敗しました。工程の番号: " + std::to_wstring(m_nextStepIndex));
+    Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_SCENE,L"読込の工程が失敗しました。工程の番号: " + std::to_wstring(m_nextStepIndex));
     m_state = LOADING_STATE::e_FAILED;
     return;
   }

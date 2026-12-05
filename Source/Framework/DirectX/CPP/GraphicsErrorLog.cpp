@@ -32,7 +32,7 @@ void GraphicsErrorLog::Write(const wchar_t* functionName,HRESULT result)
   std::wstring message{functionName};
   message += L" に失敗しました。HRESULT: ";
   message += GetHRESULTText(result);
-  Logger::Write(e_LogLevel::e_ERROR,e_LogCategory::e_GRAPHICS,message);
+  Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_GRAPHICS,message);
 }
 
 // APIの結果を調べ、失敗していれば記録してfalseを返す。
