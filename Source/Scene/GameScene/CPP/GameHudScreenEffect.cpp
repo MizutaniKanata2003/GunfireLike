@@ -6,7 +6,7 @@
 #include <algorithm> // std::clampで濃さを0〜1へ制限し、std::minで1回に進める時間を上限までに抑える。
 
 //========= Scene インクルード=========
-#include "Scene/Common/UI/H/UiLayout.h"
+#include "Scene/Common/UI/H/UILayout.h"
 #include "Scene/GameScene/H/GameHUDStyle.h"
 
 // 画面全体の画像の見た目に使う固定設定をまとめる。企画書で未確定の見た目の数値は、仮値。

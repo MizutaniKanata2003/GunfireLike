@@ -4,7 +4,7 @@
 
 //========= Scene インクルード=========
 #include "Scene/Common/Core/H/SceneManager.h"
-#include "Scene/Common/UI/H/UiLayout.h"
+#include "Scene/Common/UI/H/UILayout.h"
 #include "Scene/GameScene/H/GameScene.h"
 
 // タイトルのメニュー画面の構成をまとめる。画像の配置は、TITLE_LAYOUTの表から読む。

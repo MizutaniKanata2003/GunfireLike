@@ -93,7 +93,7 @@ void ShopController::Close()
   m_armedSellIndex = -1;
 
   // 全てのボタンのホバーを解除する。
-  for(UiButton& button : m_buttons)button.ClearHover();
+  for(UIButton& button : m_buttons)button.ClearHover();
 }
 
 // ショップを開く。売買のページから始める。

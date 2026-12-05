@@ -391,7 +391,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClInclude Include="Source\Scene\Common\UI\H\ButtonMenuFlow.h" />
     <ClInclude Include="Source\Scene\Common\UI\H\ButtonMenuScene.h" />
     <ClInclude Include="Source\Scene\Common\UI\H\ButtonMenuView.h" />
-    <ClInclude Include="Source\Scene\Common\UI\H\UiButton.h" />
+    <ClInclude Include="Source\Scene\Common\UI\H\UIButton.h" />
     <ClInclude Include="Source\Scene\Common\Stage\H\ExitDoor.h" />
     <ClInclude Include="Source\Scene\Common\Object\H\ObjectConfig.h" />
     <ClInclude Include="Source\Scene\Common\Camera\H\CameraFOVController.h" />
@@ -424,7 +424,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClInclude Include="Source\Scene\Common\Object\H\SceneObject.h" />
     <ClInclude Include="Source\Scene\Common\Object\H\SceneObjectFactory.h" />
     <ClInclude Include="Source\Scene\Common\Stage\H\StageLayout.h" />
-    <ClInclude Include="Source\Scene\Common\UI\H\UiLayout.h" />
+    <ClInclude Include="Source\Scene\Common\UI\H\UILayout.h" />
     <ClInclude Include="Source\Scene\Common\Weapon\H\WeaponInventory.h" />
     <ClInclude Include="Source\Scene\Common\Weapon\H\WeaponSystem.h" />
     <ClInclude Include="Source\Scene\Common\Weapon\H\WeaponTable.h" />

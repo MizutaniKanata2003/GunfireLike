@@ -7,7 +7,7 @@
 #include "Framework/Etc/H/MathTypes.h"
 
 // 矩形のボタン。カーソルの位置から、ホバーとクリックを判定する。
-class UiButton final
+class UIButton final
 {
 public:
   //========= 初期化関数=========

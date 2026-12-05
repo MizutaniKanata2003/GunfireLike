@@ -8,8 +8,8 @@
 #include "Framework/2D/H/HUDTextRenderer.h"
 
 //========= Scene インクルード=========
-#include "Scene/Common/UI/H/UiButton.h"
-#include "Scene/Common/UI/H/UiLayout.h"
+#include "Scene/Common/UI/H/UIButton.h"
+#include "Scene/Common/UI/H/UILayout.h"
 
 //========= 前方宣言=========
 class GraphicsSystem;
@@ -83,5 +83,5 @@ private:
 
   //========= ボタン=========
   // ボタンの当たりとホバーの判定。
-  UiButton m_button{};
+  UIButton m_button{};
 };

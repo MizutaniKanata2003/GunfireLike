@@ -12,8 +12,8 @@
 
 //========= Scene インクルード=========
 #include "Scene/Common/Stage/H/RoomController.h" // 部屋の進行状態（ROOM_PHASE）から、部屋のクリアの瞬間を検出するために使用する。
-#include "Scene/Common/UI/H/UiButton.h"
-#include "Scene/Common/UI/H/UiLayout.h"
+#include "Scene/Common/UI/H/UIButton.h"
+#include "Scene/Common/UI/H/UILayout.h"
 
 // 報酬の表をまとめる。カードの見出しは、HUDのFontで描ける英字とし、説明は日本語にする。説明に使う文字は、Fontへ含めること（Tools/MakeGunfireFont.bat）。
 namespace REWARD_TABLE
@@ -154,7 +154,7 @@ private:
 
   //========= カード=========
   // カードごとのボタン。並びは、報酬の表の並びと同じ。
-  std::array<UiButton,REWARD_TABLE::ns_CARD_COUNT> m_buttons{};
+  std::array<UIButton,REWARD_TABLE::ns_CARD_COUNT> m_buttons{};
   // カーソルが乗っているカードの添字。乗っていなければ-1。
   int m_hoveredIndex{-1};
   // 直近に選ばれたカードの添字。まだなければ-1。

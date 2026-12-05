@@ -108,5 +108,5 @@ void RewardController::ClearHover()
   m_hoveredIndex = -1;
 
   // 全てのボタンのホバーを解除する。
-  for(UiButton& button : m_buttons)button.ClearHover();
+  for(UIButton& button : m_buttons)button.ClearHover();
 }

@@ -7,7 +7,7 @@
 #include <string> // std::to_wstringで価格・弾数・所持数・段階の数字を文字列へ変換し、結合する。
 
 //========= Scene インクルード=========
-#include "Scene/Common/UI/H/UiLayout.h"
+#include "Scene/Common/UI/H/UILayout.h"
 #include "Scene/Common/Weapon/H/WeaponInventory.h"
 
 // ショップの表示ルールに使う固定設定と、ボタンの補助関数をまとめる。

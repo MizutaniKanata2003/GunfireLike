@@ -11,8 +11,8 @@
 #include "Framework/Etc/H/MathTypes.h"
 
 //========= Scene インクルード=========
-#include "Scene/Common/UI/H/UiButton.h"
-#include "Scene/Common/UI/H/UiLayout.h"
+#include "Scene/Common/UI/H/UIButton.h"
+#include "Scene/Common/UI/H/UILayout.h"
 #include "Scene/Common/Weapon/H/WeaponInventory.h"
 #include "Scene/Common/Weapon/H/WeaponTable.h"
 #include "Scene/Common/Weapon/H/WeaponUpgrade.h"
@@ -212,7 +212,7 @@ private:
 
   //========= ボタンと行=========
   // ボタンごとの当たり。並びは、武器、弾薬の購入、強化、ページ切替、閉じるボタンの順。
-  std::array<UiButton,SHOP_TABLE::ns_BUTTON_COUNT> m_buttons{};
+  std::array<UIButton,SHOP_TABLE::ns_BUTTON_COUNT> m_buttons{};
   // 武器の行ごとの状態。
   std::array<SHOP_ROW_STATE,SHOP_TABLE::ns_ROW_COUNT> m_rowStates{};
   // 武器の行ごとの、売却した時に得る通貨。
