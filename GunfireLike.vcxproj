@@ -363,7 +363,6 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClInclude Include="Source\Framework\DirectX\H\SamplerFactory.h" />
     <ClInclude Include="Source\Framework\DirectX\H\ShaderBinaryLoader.h" />
     <ClInclude Include="Source\Framework\DirectX\H\TextureLoader.h" />
-    <ClInclude Include="Source\Framework\DirectX\H\VertexFormat.h" />
     <ClInclude Include="Source\Framework\DirectX\H\ViewportArea.h" />
     <ClInclude Include="Source\Framework\Etc\H\FrameMonitor.h" />
     <ClInclude Include="Source\Framework\Etc\H\InitCheck.h" />

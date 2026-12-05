@@ -10,7 +10,6 @@
 //========= Framework インクルード=========
 #include "Framework/3D/H/BasicColorPipeline.h"
 #include "Framework/3D/H/CameraMatrices.h"
-#include "Framework/DirectX/H/VertexFormat.h"
 #include "Framework/Etc/H/MathTypes.h"
 
 //========= 前方宣言=========
