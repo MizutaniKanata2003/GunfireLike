@@ -52,10 +52,9 @@ namespace GAME_INPUT_HELPER
     int triggered_index = -1;
 
     // 先頭のキーから順に調べ、押されたキーの添字を記録する。複数あれば、後のキーが残る。
-    for(int item_index = 0; item_index < count; ++item_index){
+    for(int item_index = 0; item_index < count; ++item_index)
       // この項目のキーが、この更新で押されていれば、添字を記録する。
       if(inputSystem.IsKeyTriggered(static_cast<unsigned char>(ns_UI_FIRST_KEY + item_index)))triggered_index = item_index;
-    }
     return triggered_index;
   }
 }

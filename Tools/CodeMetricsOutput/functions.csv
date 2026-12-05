@@ -733,10 +733,12 @@ Source/Scene/Common/UI/CPP/ButtonMenuView.cpp,ButtonMenuView::Uninit,67,7,0,0,0
 Source/Scene/Common/UI/CPP/ButtonMenuView.cpp,ButtonMenuView::UpdateButton,81,2,0,2,0
 Source/Scene/Common/UI/CPP/ButtonMenuView.cpp,ButtonMenuView::Draw,89,14,0,1,0
 Source/Scene/Common/UI/H/ButtonMenuScene.h,GetSceneManager,49,1,0,0,0
-Source/Scene/Common/UI/H/UiButton.h,Initialize,18,3,0,2,0
-Source/Scene/Common/UI/H/UiButton.h,Update,30,3,0,2,0
-Source/Scene/Common/UI/H/UiButton.h,ClearHover,37,1,0,0,0
-Source/Scene/Common/UI/H/UiButton.h,IsHovered,41,1,0,0,0
+Source/Scene/Common/UI/H/GameInputHelper.h,ConvertCursorToCanvas,31,7,1,2,0
+Source/Scene/Common/UI/H/GameInputHelper.h,FindTriggeredNumberKey,51,5,1,2,0
+Source/Scene/Common/UI/H/UIButton.h,Initialize,18,3,0,2,0
+Source/Scene/Common/UI/H/UIButton.h,Update,30,3,0,2,0
+Source/Scene/Common/UI/H/UIButton.h,ClearHover,37,1,0,0,0
+Source/Scene/Common/UI/H/UIButton.h,IsHovered,41,1,0,0,0
 Source/Scene/Common/Weapon/CPP/ShotController.cpp,HasAllLinks,49,4,0,1,0
 Source/Scene/Common/Weapon/CPP/ShotController.cpp,GetShotTraceEnd,64,5,0,1,0
 Source/Scene/Common/Weapon/CPP/ShotController.cpp,DecideShotFlinch,83,3,0,3,0
@@ -797,8 +799,8 @@ Source/Scene/Common/Weapon/H/WeaponUpgrade.h,GetPrice,56,1,0,2,0
 Source/Scene/Common/Weapon/H/WeaponUpgrade.h,BuildUpgradedWeaponData,69,14,0,2,0
 Source/Scene/GameScene/CPP/EconomyController.cpp,EconomyController::Initialize,18,3,0,0,0
 Source/Scene/GameScene/CPP/EconomyController.cpp,EconomyController::UpdateReward,30,11,1,4,0
-Source/Scene/GameScene/CPP/EconomyController.cpp,EconomyController::UpdateKillRewards,50,9,2,1,0
-Source/Scene/GameScene/CPP/EconomyController.cpp,EconomyController::SyncEnemyAliveFlags,68,4,1,1,0
+Source/Scene/GameScene/CPP/EconomyController.cpp,EconomyController::UpdateKillRewards,51,7,1,1,0
+Source/Scene/GameScene/CPP/EconomyController.cpp,EconomyController::SyncEnemyAliveFlags,69,2,0,1,0
 Source/Scene/GameScene/CPP/EffectController.cpp,EffectController::Initialize,98,3,0,1,0
 Source/Scene/GameScene/CPP/EffectController.cpp,EffectController::Uninit,109,2,0,0,0
 Source/Scene/GameScene/CPP/EffectController.cpp,EffectController::Clear,116,3,1,0,0
@@ -924,8 +926,6 @@ Source/Scene/GameScene/H/EconomyController.h,GetWallet,55,1,0,0,0
 Source/Scene/GameScene/H/EconomyController.h,GetReward,57,1,0,0,0
 Source/Scene/GameScene/H/EconomyController.h,GetReward,59,1,0,0,0
 Source/Scene/GameScene/H/GameHUDStyle.h,ShiftTextArea,42,1,0,2,0
-Source/Scene/GameScene/H/GameInputHelper.h,ConvertCursorToCanvas,31,7,1,2,0
-Source/Scene/GameScene/H/GameInputHelper.h,FindTriggeredNumberKey,49,7,2,2,0
 Source/Scene/GameScene/H/GameRenderer.h,GetCollisionDebugView,75,1,0,0,0
 Source/Scene/GameScene/H/GameRenderer.h,GetEffectController,79,1,0,0,0
 Source/Scene/GameScene/H/GameRenderer.h,GetMuzzleOffset,82,1,0,0,0

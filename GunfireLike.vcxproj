@@ -279,6 +279,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClCompile Include="Source\Scene\Common\UI\CPP\ButtonMenuFlow.cpp" />
     <ClCompile Include="Source\Scene\Common\UI\CPP\ButtonMenuScene.cpp" />
     <ClCompile Include="Source\Scene\Common\UI\CPP\ButtonMenuView.cpp" />
+    <ClCompile Include="Source\Scene\Common\UI\CPP\UIButton.cpp" />
     <ClCompile Include="Source\Scene\Common\Weapon\CPP\ShotController.cpp" />
     <ClCompile Include="Source\Framework\DirectX\CPP\GraphicsSystem.cpp" />
     <ClCompile Include="Source\main.cpp" />
@@ -293,6 +294,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClCompile Include="Source\Scene\Common\Core\CPP\SceneManager.cpp" />
     <ClCompile Include="Source\Scene\Common\Object\CPP\SceneObject.cpp" />
     <ClCompile Include="Source\Scene\Common\Object\CPP\SceneObjectFactory.cpp" />
+    <ClCompile Include="Source\Scene\Common\Weapon\CPP\WeaponInventory.cpp" />
     <ClCompile Include="Source\Scene\Common\Weapon\CPP\WeaponSystem.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\EconomyController.cpp" />
     <ClCompile Include="Source\Scene\GameScene\CPP\EffectController.cpp" />

@@ -180,8 +180,8 @@ Source/Scene/Common/UI/H/ButtonMenuFlow.h,ButtonMenuFlow,17,7,1,0
 Source/Scene/Common/UI/H/ButtonMenuScene.h,ButtonMenuScene,19,20,5,0
 Source/Scene/Common/UI/H/ButtonMenuView.h,BUTTON_MENU_CONFIG,20,6,6,0
 Source/Scene/Common/UI/H/ButtonMenuView.h,ButtonMenuView,42,14,8,0
-Source/Scene/Common/UI/H/UiButton.h,UiButton,11,19,3,0
-Source/Scene/Common/UI/H/UiLayout.h,UI_IMAGE_LAYOUT,11,3,3,0
+Source/Scene/Common/UI/H/UIButton.h,UIButton,11,19,3,0
+Source/Scene/Common/UI/H/UILayout.h,UI_IMAGE_LAYOUT,11,3,3,0
 Source/Scene/Common/Weapon/H/ShotController.h,SHOT_CONTROLLER_LINKS,26,7,7,0
 Source/Scene/Common/Weapon/H/ShotController.h,ShotController,47,34,8,0
 Source/Scene/Common/Weapon/H/WeaponInventory.h,WEAPON_AMMO_RECORD,25,2,2,0
