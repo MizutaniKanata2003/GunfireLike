@@ -42,10 +42,6 @@ public:
     TEXTURE_TYPE textureType{TEXTURE_TYPE::e_COLOR};
   };
 
-  //========= Getter関数=========
-  // 位置とUVを持つ形式の識別値。実際のfloat3/float2とOffset・Strideは専用Layoutで定義する。
-  [[nodiscard]] VERTEX_FORMAT GetVertexFormat() const { return VERTEX_FORMAT::e_POSITION_TEXTURE; }
-
   //========= ライフサイクル・描画関数=========
   // 旧ResourceをUninit後、Cube・BasicColorPipeline・画像・Samplerを生成する。
   // graphicsSystem: 有効な生成Deviceの取得元。生成Resourceと対応する描画基盤を渡す。

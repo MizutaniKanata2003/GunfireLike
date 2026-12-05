@@ -53,7 +53,7 @@ struct ENEMY_ANIMATION_STATE
   float flinchImmuneRemainingSeconds{};
   // 向きの目標を、すでに設定したか。最初の1回は、旋回の途中の姿を見せず、そのまま向ける。
   bool hasFacingTarget{};
-  // 倒された時の演出を、まだ出していないか。ApplyDamageで死亡した時にtrueになり、TakeDefeatEffectNoticeで取り出すとfalseへ戻る。Respawnでも、falseへ戻る。
+  // 倒された時の演出を、まだ出していないか。ApplyDamageで死亡した時にtrueになり、TakeDefeatEffectNoticeで取り出すとfalseへ戻る。
   bool hasPendingDefeatEffect{};
 };
 
@@ -76,7 +76,7 @@ public:
   // 怯み・転倒・射撃のダメージの印の残り時間と、待機の揺れの位相・予告の経過時間・攻撃の突進の残り時間を進め、向きを目標へ近づけ、モデルの動きを選んで時刻を進める。
   // deltaTime: この更新で進める経過時間。単位は秒。
   void Update(float deltaTime);
-  // 全ての敵が共有する、モデルと動きの読込を設定する。EnemyControllerが、Initialize時に、全ての枠へ渡し、Uninit時にnullptrを渡す。Enemy::Uninit・Respawnでは変えない。
+  // 全ての敵が共有する、モデルと動きの読込を設定する。EnemyControllerが、Initialize時に、全ての枠へ渡し、Uninit時にnullptrを渡す。Enemy::Uninitでは変えない。
   // modelLibrary: 共有の読込。非所有で、このEnemyが使い終わるまで生存させる。nullptrなら、Cubeで描く。
   void SetModelLibrary(EnemyModelLibrary* modelLibrary) { m_playback.SetLibrary(modelLibrary); }
   // 地形との重なりを補正し、登録済みの球Colliderと描画位置を更新する。
@@ -115,9 +115,6 @@ public:
   // damageScale: 射撃で受けるダメージの倍率。1.0より大きい値。
   // durationSeconds: 印が続く時間。単位は秒。この敵の側の時間（スローの影響を受ける時間）で数える。
   void ApplyShotDamageMark(float damageScale,float durationSeconds);
-  // HPを満タンへ戻して怯みと転倒と射撃のダメージの印を解除する。死亡していた場合はColliderを登録し直して生き返らせる。攻撃の予告の表示と、攻撃の突進も解除する。
-  // collisionWorld: Initializeで渡したのと同じCollisionWorld。
-  void Respawn(CollisionWorld& collisionWorld);
   // 攻撃の予告中の表示を切り替える。予告の状態そのものは、呼出側が管理し、毎回の更新で現在の状態を渡す。
   // isTelegraphing: trueなら、通常時の色の代わりに予告の色で描き、前へ傾ける。転倒の表示の方が優先される。
   void SetTelegraphing(bool isTelegraphing) { m_isTelegraphing = isTelegraphing; }
@@ -194,7 +191,7 @@ private:
   //========= アニメーション=========
   // 待機の揺れの位相・怯みの傾きの向き・予告の経過時間・突進の残り時間・向きの目標・怯みの耐性。簡易アニメーションと、向きと、怯みの耐性の状態をまとめて保持する。
   ENEMY_ANIMATION_STATE m_animation{};
-  // モデルの動きの選択・時刻の進行・描画を担当する。共有の読込への参照は、SetModelLibraryで設定し、Uninit・Respawnでは変えない。
+  // モデルの動きの選択・時刻の進行・描画を担当する。共有の読込への参照は、SetModelLibraryで設定し、Uninitでは変えない。
   EnemyModelPlayback m_playback{};
 
   //========= 種類=========

@@ -327,33 +327,6 @@ void Enemy::ApplyShotDamageMark(float damageScale,float durationSeconds)
   m_shotDamageMarkRemainingSeconds = durationSeconds;
 }
 
-// HPと怯み・転倒・印を戻し、死亡中ならColliderを登録し直す。
-void Enemy::Respawn(CollisionWorld& collisionWorld)
-{
-  // 未初期化（Rendererを借用していない）の場合は、生き返らせる対象がないため戻る。
-  if(m_cubeRenderer == nullptr)return;
-
-  // HPを満タンにして、怯みと怯みの耐性と転倒と射撃のダメージの印と、攻撃の予告の表示と、予告の前傾・攻撃の突進を解除する。
-  const ENEMY_PARAMS& params = ENEMY_TABLE::GetParams(m_kind);
-  m_currentHP = params.maxHP;
-  m_flinchRemainingSeconds = 0.0f;
-  m_knockdownRemainingSeconds = 0.0f;
-  m_shotDamageMarkRemainingSeconds = 0.0f;
-  m_shotDamageScale = 1.0f;
-  m_isTelegraphing = false;
-  m_animation.telegraphSeconds = 0.0f;
-  m_animation.lungeRemainingSeconds = 0.0f;
-  m_animation.flinchImmuneRemainingSeconds = 0.0f;
-  m_animation.hasPendingDefeatEffect = false;
-  m_playback.Reset(0.0f);
-
-  // 死亡中だった場合だけ、Colliderを同じ位置へ登録し直して生きている状態にする。生きている場合は二重登録しない。
-  if(!m_isAlive){
-    m_colliderHandle = collisionWorld.AddSphere(COLLISION_SPHERE{m_position,params.colliderRadius},COLLISION_LAYER::ns_ENEMY,m_enemyID);
-    m_isAlive = true;
-  }
-}
-
 //========= Getter関数=========
 // 最大HPを返す。
 float Enemy::GetMaxHP() const

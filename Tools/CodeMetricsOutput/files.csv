@@ -34,7 +34,7 @@ Source/Framework/3D/CPP/SkinnedModelRenderer.cpp,349,205,0
 Source/Framework/3D/CPP/StaticModelLoader.cpp,207,110,0
 Source/Framework/3D/H/AssimpModelSupport.h,54,8,0
 Source/Framework/3D/H/BasicColorPipeline.h,98,33,0
-Source/Framework/3D/H/BasicMeshRenderer.h,110,35,0
+Source/Framework/3D/H/BasicMeshRenderer.h,106,34,0
 Source/Framework/3D/H/CameraMatrices.h,16,5,0
 Source/Framework/3D/H/PrimitiveMeshFactory.h,33,9,0
 Source/Framework/3D/H/ShadowLitPipeline.h,130,44,0
@@ -49,8 +49,8 @@ Source/Framework/3D/H/SkinnedModelRenderer.h,112,35,0
 Source/Framework/3D/H/StaticMeshData.h,31,11,0
 Source/Framework/3D/H/StaticModelData.h,49,19,0
 Source/Framework/3D/H/StaticModelLoader.h,23,5,0
-Source/Framework/Audio/CPP/AudioSystem.cpp,369,195,0
-Source/Framework/Audio/H/AudioSystem.h,78,28,0
+Source/Framework/Audio/CPP/AudioSystem.cpp,186,88,0
+Source/Framework/Audio/H/AudioSystem.h,58,19,0
 Source/Framework/Collision/CPP/CollisionMath.cpp,220,117,0
 Source/Framework/Collision/CPP/CollisionResolver.cpp,128,68,0
 Source/Framework/Collision/CPP/CollisionWorld.cpp,185,103,0
@@ -122,7 +122,7 @@ Source/Scene/Common/Core/H/IScene.h,30,10,0
 Source/Scene/Common/Core/H/SceneManager.h,79,22,0
 Source/Scene/Common/Enemy/CPP/AreaTelegraph.cpp,104,52,0
 Source/Scene/Common/Enemy/CPP/BossController.cpp,205,111,0
-Source/Scene/Common/Enemy/CPP/Enemy.cpp,483,267,0
+Source/Scene/Common/Enemy/CPP/Enemy.cpp,456,247,0
 Source/Scene/Common/Enemy/CPP/EnemyController.cpp,485,274,0
 Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp,74,36,0
 Source/Scene/Common/Enemy/CPP/EnemyManager.cpp,152,82,0
@@ -131,7 +131,7 @@ Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp,372,186,0
 Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp,148,79,0
 Source/Scene/Common/Enemy/H/AreaTelegraph.h,90,29,0
 Source/Scene/Common/Enemy/H/BossController.h,166,64,0
-Source/Scene/Common/Enemy/H/Enemy.h,225,78,0
+Source/Scene/Common/Enemy/H/Enemy.h,222,77,0
 Source/Scene/Common/Enemy/H/EnemyAnimationTable.h,57,20,0
 Source/Scene/Common/Enemy/H/EnemyApproach.h,87,35,0
 Source/Scene/Common/Enemy/H/EnemyAreaBehavior.h,71,28,0
@@ -160,7 +160,7 @@ Source/Scene/Common/Player/CPP/PlayerController.cpp,431,263,0
 Source/Scene/Common/Player/CPP/PlayerHealth.cpp,35,15,0
 Source/Scene/Common/Player/CPP/PlayerSuite.cpp,143,79,0
 Source/Scene/Common/Player/CPP/Wallet.cpp,27,11,0
-Source/Scene/Common/Player/H/HealItems.h,42,14,0
+Source/Scene/Common/Player/H/HealItems.h,40,13,0
 Source/Scene/Common/Player/H/PlayerActionTable.h,75,29,0
 Source/Scene/Common/Player/H/PlayerController.h,175,68,0
 Source/Scene/Common/Player/H/PlayerHealth.h,41,15,0

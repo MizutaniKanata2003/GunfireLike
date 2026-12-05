@@ -25,7 +25,7 @@ Source/Framework/3D/H/BasicColorPipeline.h,BASIC_COLOR_VERTEX,18,2,2,0
 Source/Framework/3D/H/BasicColorPipeline.h,BASIC_COLOR_APPEARANCE,27,3,3,0
 Source/Framework/3D/H/BasicColorPipeline.h,BasicColorPipeline,38,19,6,0
 Source/Framework/3D/H/BasicMeshRenderer.h,CUBE_APPEARANCE,36,3,3,0
-Source/Framework/3D/H/BasicMeshRenderer.h,BasicMeshRenderer,21,31,8,0
+Source/Framework/3D/H/BasicMeshRenderer.h,BasicMeshRenderer,21,30,8,0
 Source/Framework/3D/H/CameraMatrices.h,CAMERA_MATRICES,11,2,2,0
 Source/Framework/3D/H/PrimitiveMeshFactory.h,PrimitiveMeshFactory,13,6,0,0
 Source/Framework/3D/H/ShadowLitPipeline.h,SHADOW_MATERIAL_CONSTANTS,23,2,2,0
@@ -58,8 +58,8 @@ Source/Framework/3D/H/StaticModelData.h,STATIC_MODEL_MATERIAL,18,4,4,0
 Source/Framework/3D/H/StaticModelData.h,STATIC_MODEL_PART,31,2,2,0
 Source/Framework/3D/H/StaticModelData.h,STATIC_MODEL_DATA,40,4,4,0
 Source/Framework/3D/H/StaticModelLoader.h,StaticModelLoader,15,2,0,0
-Source/Framework/Audio/CPP/AudioSystem.cpp,AudioSystem,59,14,13,0
-Source/Framework/Audio/H/AudioSystem.h,AudioSystem,11,25,1,0
+Source/Framework/Audio/CPP/AudioSystem.cpp,AudioSystem,34,5,4,0
+Source/Framework/Audio/H/AudioSystem.h,AudioSystem,11,16,1,0
 Source/Framework/Collision/CPP/CollisionMath.cpp,SLAB_AXIS,20,5,5,0
 Source/Framework/Collision/CPP/CollisionMath.cpp,SLAB_INTERVAL,35,4,4,0
 Source/Framework/Collision/H/CollisionMath.h,CollisionMath,11,8,0,0
@@ -128,7 +128,7 @@ Source/Scene/Common/Enemy/H/BossController.h,BOSS_UPDATE_RESULT,89,4,4,0
 Source/Scene/Common/Enemy/H/BossController.h,BossController,102,19,5,0
 Source/Scene/Common/Enemy/H/Enemy.h,ENEMY_INIT_PARAMS,28,3,3,0
 Source/Scene/Common/Enemy/H/Enemy.h,ENEMY_ANIMATION_STATE,39,9,9,0
-Source/Scene/Common/Enemy/H/Enemy.h,Enemy,62,53,15,0
+Source/Scene/Common/Enemy/H/Enemy.h,Enemy,62,52,15,0
 Source/Scene/Common/Enemy/H/EnemyApproach.h,ENEMY_MOVE_ORDER,31,3,3,0
 Source/Scene/Common/Enemy/H/EnemyController.h,ENEMY_ATTACK_EVENT,34,4,4,0
 Source/Scene/Common/Enemy/H/EnemyController.h,ENEMY_CONTROLLER_LINKS,47,6,6,0
@@ -156,7 +156,7 @@ Source/Scene/Common/Object/H/SceneObject.h,SceneObject,20,11,5,0
 Source/Scene/Common/Object/H/SceneObjectFactory.h,OBJECT_CONFIG_LIST,22,2,2,0
 Source/Scene/Common/Object/H/SceneObjectFactory.h,SceneObjectFactory,31,4,0,0
 Source/Scene/Common/Object/H/Transform.h,Transform,11,12,3,0
-Source/Scene/Common/Player/H/HealItems.h,HealItems,8,11,3,0
+Source/Scene/Common/Player/H/HealItems.h,HealItems,8,10,3,0
 Source/Scene/Common/Player/H/PlayerController.h,PLAYER_MOVE_INPUT,29,5,5,0
 Source/Scene/Common/Player/H/PlayerController.h,PLAYER_MOTION,44,4,4,0
 Source/Scene/Common/Player/H/PlayerController.h,PlayerController,57,38,13,0

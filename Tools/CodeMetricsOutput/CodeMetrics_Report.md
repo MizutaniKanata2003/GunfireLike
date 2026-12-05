@@ -1,6 +1,6 @@
 # コード指標レポート（I1。M19で、例外の自動分類を追加。M22で、規約チェックを追加）
 
-対象: ファイル 230 個、関数 933 個、クラス・構造体 219 個
+対象: ファイル 230 個、関数 921 個、クラス・構造体 219 個
 
 例外のパス（規約02の13.10）: `Source/main.cpp`、`Source/Debug/`
 
@@ -103,28 +103,9 @@
 | N7 | error | namespace内の定数に、ns_ がない（または形が違う） | 規約03の2節 | 0 | - |
 | N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 0 | - |
 | N9 | warn | 関数の引数名が、ローワーキャメルケースでない | 規約03の2節 | 0 | - |
-| U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 39 | - |
+| U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 0 | - |
 | D1 | error | 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く） | 06の依存関係 | 0 | - |
 | D2 | info | Scene配下から、Debugへの依存（`#ifdef _DEBUG` の外） | 規約02の10節 | 0 | - |
-
-### U1 使用箇所のない可能性（要確認。全検索で確かめる）（39件）
-
-上位のファイル: `Source/Framework/Audio/CPP/AudioSystem.cpp` 9件、`Source/Scene/GameScene/H/GameHud.h` 3件、`Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp` 3件、`Source/Framework/3D/CPP/ShadowLitPipeline.cpp` 3件、`Source/Framework/3D/H/ShadowModel.h` 3件
-
-| ファイル | 行 | 名前・該当の行 | 補足 |
-|---|---|---|---|
-| Source/Scene/GameScene/H/GameHud.h | 26 | HUD_VITALS_STATE | 他のファイルに、名前の出現がない |
-| Source/Scene/GameScene/H/GameHud.h | 40 | HUD_AMMO_STATE | 他のファイルに、名前の出現がない |
-| Source/Scene/GameScene/H/GameHud.h | 58 | HUD_REWARD_STATE | 他のファイルに、名前の出現がない |
-| Source/Debug/H/FreeCamera.h | 49 | SetMoveSpeed | 全体の出現数 1 |
-| Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp | 179 | PrimitiveMeshFactory::CreateBox | 全体の出現数 2 |
-| Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp | 207 | PrimitiveMeshFactory::CreatePlane | 全体の出現数 2 |
-| Source/Framework/3D/CPP/PrimitiveMeshFactory.cpp | 222 | PrimitiveMeshFactory::CreateCylinder | 全体の出現数 2 |
-| Source/Framework/3D/CPP/ShadowLitPipeline.cpp | 153 | ShadowLitPipeline::BeginDepthPass | 全体の出現数 2 |
-| Source/Framework/3D/CPP/ShadowLitPipeline.cpp | 175 | ShadowLitPipeline::BeginLitPass | 全体の出現数 2 |
-| Source/Framework/3D/CPP/ShadowLitPipeline.cpp | 212 | ShadowLitPipeline::BindShadowMaps | 全体の出現数 2 |
-| Source/Framework/3D/CPP/ShadowModel.cpp | 175 | ShadowModel::CalculateFootprintShift | 全体の出現数 2 |
-| Source/Framework/3D/H/BasicMeshRenderer.h | 47 | GetVertexFormat | 全体の出現数 1 |
 
 ## 11. 規約チェックの限界
 
@@ -135,5 +116,5 @@
 - H1: cppの、`クラス::関数` の形で、本体が `return 値;`（値は、メンバー・`==`・`!=`・論理積・論理和程度。計算・大小の比較・関数の呼出しを含まない）または `メンバー = 値;` の1文のものを挙げる。H2: Headerのクラス内の関数のうち、制御構造・2文以上のものを挙げる。テンプレートを含むHeaderは、除く。
 - T1〜T8: コメントの本文の、語句の一致。誤検出を含む。T1は、「仮値」「未確定」「暫定」「後で調整」「調整する値」「調整対象」「調整予定」「確認して調整」「プレイ確認後」に限る（2026-12-04に拡張。「調整画面」は、対象外）。T3は、「今回は〜しない」「新しい〜は追加しない」「機能・修正・変更を混ぜない」に限る（動作の契約の説明は、対象外）。T4は、採用経緯・復元元・撤回・前回の変更・工程名の適用前・以前や従来の実装へ戻す・元の実装や処理へ戻す、に限る（「初期状態へ戻す」「元の視線へ戻す」「前回との差分」は、動作の説明のため、対象外）。T5は、1〜2文字の英大文字と数字の語（F・VKなどの、技術用語を除く）を挙げる。T7は、13.10の範囲にあるファイルで、本文に13.10がある場合は、除く。
 - N1〜N9: 宣言された名前だけを検査する（型・列挙子・メンバー・関数・namespace・namespace内の定数・関数の引数）。ローカル変数は、対象外。`operator` の宣言は、除く。N8の略語の一覧は、規約03の3節の一覧と同じ（`RuleChecks.py` の `ABBREVIATIONS`。一覧を変えたときは、両方を更新する）。クラスの定数メンバーは、`constexpr`、または `static` かつ `const` のものを、定数と見なす。
-- U1: 全ファイルの識別子の出現数による。同じ名前の別の関数・変数があると、使用箇所を見逃す。名前が、コメントや文字列の中だけにある場合は、数えない。クラス・構造体は、他のファイルに名前がないものを挙げる（自分のファイルの中だけで使うものを含む）。ただし、構造体は、同じ名前のファイルの中で、定義の他にも使われ、そのHeaderが他のファイルからincludeされている場合は、親の型の部品として使われていると見なし、挙げない。使う予定のために残すと判断した型は、`RuleChecks.py` の `UNUSED_ACCEPTED` に載せ、挙げない。仮想関数のoverrideの呼出しは、基底クラスの宣言の出現で、使われているものと見なされる。結果は、全検索で確かめる。
+- U1: 全ファイルの識別子の出現数による。同じ名前の別の関数・変数があると、使用箇所を見逃す。名前が、コメントや文字列の中だけにある場合は、数えない。クラス・構造体は、他のファイルに名前がないものを挙げる（自分のファイルの中だけで使うものを含む）。ただし、構造体は、同じ名前のファイルの中で、定義の他にも使われ、そのHeaderが他のファイルからincludeされている場合（includeの名前は、大文字小文字を区別せず比べる）は、親の型の部品として使われていると見なし、挙げない。使う予定のために残すと判断した型と関数は、`RuleChecks.py` の `UNUSED_ACCEPTED`・`UNUSED_ACCEPTED_STEMS`・`UNUSED_ACCEPTED_FUNCTIONS` に載せ、挙げない。仮想関数のoverrideの呼出しは、基底クラスの宣言の出現で、使われているものと見なされる。結果は、全検索で確かめる。
 - D1・D2: `Framework`→`Debug`・`Scene` と、`Scene/<名前>` どうし（`Scene/Common` への依存を除く）を、D1（error）、`Scene/<名前>`→`Debug` を、D2（info）とする。ただし、cppが、遷移先のSceneのHeader（`Scene/<名前>/H/<名前>.h`。Headerの名前が、Sceneの名前と同じもの）をincludeする場合は、Sceneの遷移（`RequestSceneChange<T>()` が、テンプレートで、遷移先の完全な型を必要とする）のため、D1から除く（M24の案A）。`SceneManager.cpp` が、最初のSceneをincludeする場合も、同じ。`GameInputHelper.h` のように、Headerの名前が、Sceneの名前と違うものは、D1に残す（置き場所を直して、解消する。2026-12-04の決定）。`#ifdef _DEBUG` から、次の `#endif`・`#else`・`#elif` までの、Debugのincludeは、D2に数えない（規約02の10節。入れ子にしない前提）。層の判断は、includeの文字列による。

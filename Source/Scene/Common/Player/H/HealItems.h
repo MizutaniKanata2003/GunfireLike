@@ -28,8 +28,6 @@ public:
   //========= Getter関数=========
   // 現在の所持数を返す。
   [[nodiscard]] int GetCount() const { return m_count; }
-  // 所持できる上限を返す。
-  [[nodiscard]] int GetMaxCount() const { return m_maxCount; }
 
 private:
   //========= 所持状態=========
