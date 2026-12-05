@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 // GameHudの複数のcppで共有する、文字を置く領域の型と、複数の画面で共通の色をまとめる。
-// 描画の処理は持たない。色は、企画書で未確定の見た目の仮値。
+// 描画の処理は持たない。
 
 //========= Framework インクルード=========
 #include "Framework/2D/H/HUDTextRenderer.h" // XMFLOAT2・XMFLOAT4・XMVECTORF32を使用する。
