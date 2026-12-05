@@ -210,6 +210,8 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     </ClCompile>
     <ClCompile Include="Source\Framework\3D\CPP\AssimpModelSupport.cpp" />
     <ClCompile Include="Source\Framework\DirectX\CPP\ViewportArea.cpp" />
+    <ClCompile Include="Source\Framework\Etc\CPP\FrameMonitor.cpp" />
+    <ClCompile Include="Source\Framework\Etc\CPP\InitCheck.cpp" />
     <ClCompile Include="Source\pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>

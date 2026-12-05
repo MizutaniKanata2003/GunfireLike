@@ -18,7 +18,7 @@ public:
   // Win32 APIの成否は判定しない。有効な周波数と基準値を取得できることをUpdateの前提とする。
   void Initialize();
   // 基準値からの差分を取得し、ゲーム時間とFPS集計値を更新する。先にInitializeを呼ぶこと。
-  // 周波数0の検証、取得失敗の復旧、負の実時間や非有限値の追加検証は行わない。
+  // 周波数0の検証、取得失敗の復旧、負の実時間や非有限値の検証は行わない。
   void Update();
 
   //========= Getter関数=========
@@ -27,12 +27,12 @@ public:
   [[nodiscard]] float GetDeltaTime() const { return m_deltaTime; }
   // Updateで加算したゲーム時間の累積秒数。TimeScaleと上限制限を含み、実時間の経過とは一致しない場合がある。
   [[nodiscard]] float GetTotalTime() const { return m_totalTime; }
-  // 実時間が1秒以上となった直近集計区間の平均FPS。最初の集計前は0で、次の集計までは前の値を維持する。
+  // 実時間が1秒以上となった直近集計区間の平均FPS。最初の集計前は0で、次の集計までは前の値のまま。
   [[nodiscard]] float GetFrameRate() const { return m_frameRate; }
 
   //========= Setter関数=========
   // 次回Update以降のゲーム時間へ掛ける倍率を設定する。過去の時間や実時間基準FPSには適用しない。
-  // timeScale: 単位なしの進行倍率。負値は0へ制限する。上限の設定や追加の有限値検証は行わない。
+  // timeScale: 単位なしの進行倍率。負値は0へ制限する。上限の設定や有限値の検証は行わない。
   void SetTimeScale(float timeScale) { m_timeScale = std::max(0.0f,timeScale); }
 
 private:

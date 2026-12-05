@@ -16,7 +16,7 @@ namespace
   // logLevel: 表示する重要度。列挙にない値はUnknownへ対応させる。
   const wchar_t* GetLogLevelText(LOG_LEVEL logLevel)
   {
-    // 定義済みの重要度を既存の英字表記へ分類し、未定義値でも表示用ポインターを返す。
+    // 定義済みの重要度を英字表記へ分類し、未定義値でも表示用ポインターを返す。
     switch(logLevel){
       // 通常情報はInfoとして出力する。ここでは重要度による抑制や状態変更を行わない。
     case LOG_LEVEL::e_INFO:
@@ -30,7 +30,7 @@ namespace
     case LOG_LEVEL::e_ERROR:
     return L"Error";
 
-    // 定義されていない値でもnullptrを返さず、既存のUnknown表記を使用する。
+    // 定義されていない値でもnullptrを返さず、Unknown表記を使用する。
     default:
     return L"Unknown";
     }
@@ -40,7 +40,7 @@ namespace
   // logCategory: 表示する出力元分類。列挙にない値はUnknownへ対応させる。
   const wchar_t* GetLogCategoryText(LOG_CATEGORY logCategory)
   {
-    // 出力元の分類に対応する既存表記を選ぶ。分類による出力先の切替は行わない。
+    // 出力元の分類に対応する表記を選ぶ。分類による出力先の切替は行わない。
     switch(logCategory){
       // 読込対象やAsset処理のログをAssetと表示する。
     case LOG_CATEGORY::e_ASSET:
@@ -88,7 +88,7 @@ void Logger::Write(LOG_LEVEL logLevel,LOG_CATEGORY logCategory,std::wstring_view
   log_message += message;
   log_message += L"\n";
 
-  // 生成したwstringの終端付きポインターを呼出中に渡す。メモリ確保などの例外を捕捉する処理は追加しない。
+  // 生成したwstringの終端付きポインターを呼出中に渡す。メモリ確保などの例外を捕捉する処理は行わない。
   // APIには長さを渡さないため、本文に埋込NULLがあればその位置までの文字列が渡る。保存先や到達の保証はしない。
   OutputDebugStringW(log_message.c_str());
 }

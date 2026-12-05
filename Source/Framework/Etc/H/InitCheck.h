@@ -21,14 +21,7 @@ public:
   // logCategory: ログへ記録する機能分類。
   // failureMessage: 失敗した対象を示すメッセージ。呼出側が、所属名と失敗内容を含めて指定する。ログへ書き込む間だけ有効であればよい。
   // 戻り値: isSuccessをそのまま返す。
-  [[nodiscard]] static bool Succeeded(bool isSuccess,LOG_CATEGORY logCategory,std::wstring_view failureMessage)
-  {
-    // 初期化に失敗していた場合だけ、失敗した対象のメッセージをエラーとして記録する。成功時は記録しない。
-    if(!isSuccess){
-      Logger::Write(LOG_LEVEL::e_ERROR,logCategory,failureMessage);
-    }
-    return isSuccess;
-  }
+  [[nodiscard]] static bool Succeeded(bool isSuccess,LOG_CATEGORY logCategory,std::wstring_view failureMessage);
 
 private:
   //========= 生成禁止関数=========
