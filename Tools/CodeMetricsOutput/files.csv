@@ -127,10 +127,11 @@ Source/Scene/Common/Enemy/CPP/AreaTelegraph.cpp,104,52,0
 Source/Scene/Common/Enemy/CPP/BossController.cpp,205,111,0
 Source/Scene/Common/Enemy/CPP/Enemy.cpp,483,267,0
 Source/Scene/Common/Enemy/CPP/EnemyController.cpp,485,274,0
-Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp,70,44,0
+Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp,74,36,0
+Source/Scene/Common/Enemy/CPP/EnemyManager.cpp,152,82,0
 Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp,367,228,0
 Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp,336,190,0
-Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp,152,83,0
+Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp,150,81,0
 Source/Scene/Common/Enemy/H/AreaTelegraph.h,90,29,0
 Source/Scene/Common/Enemy/H/BossController.h,166,64,0
 Source/Scene/Common/Enemy/H/Enemy.h,225,78,0
@@ -139,7 +140,7 @@ Source/Scene/Common/Enemy/H/EnemyApproach.h,87,35,0
 Source/Scene/Common/Enemy/H/EnemyAreaBehavior.h,71,28,0
 Source/Scene/Common/Enemy/H/EnemyController.h,179,60,0
 Source/Scene/Common/Enemy/H/EnemyCorpseFader.h,69,22,0
-Source/Scene/Common/Enemy/H/EnemyManager.h,217,115,0
+Source/Scene/Common/Enemy/H/EnemyManager.h,98,32,0
 Source/Scene/Common/Enemy/H/EnemyModelLibrary.h,178,65,0
 Source/Scene/Common/Enemy/H/EnemyModelPlayback.h,144,48,0
 Source/Scene/Common/Enemy/H/EnemyProjectile.h,137,47,0

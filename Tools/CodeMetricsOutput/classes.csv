@@ -139,7 +139,7 @@ Source/Scene/Common/Enemy/H/EnemyController.h,ENEMY_CONTROLLER_LINKS,47,6,6,0
 Source/Scene/Common/Enemy/H/EnemyController.h,EnemyController,64,36,13,0
 Source/Scene/Common/Enemy/H/EnemyCorpseFader.h,CORPSE,57,3,3,0
 Source/Scene/Common/Enemy/H/EnemyCorpseFader.h,EnemyCorpseFader,30,14,1,0
-Source/Scene/Common/Enemy/H/EnemyManager.h,EnemyManager,27,108,1,0
+Source/Scene/Common/Enemy/H/EnemyManager.h,EnemyManager,27,23,1,0
 Source/Scene/Common/Enemy/H/EnemyModelLibrary.h,ENEMY_APPEARANCE_PARAMS,60,5,5,0
 Source/Scene/Common/Enemy/H/EnemyModelLibrary.h,ENEMY_APPEARANCE_ASSETS,75,9,9,0
 Source/Scene/Common/Enemy/H/EnemyModelLibrary.h,EnemyModelLibrary,98,19,1,0

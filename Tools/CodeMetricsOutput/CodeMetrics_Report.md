@@ -1,6 +1,6 @@
 # コード指標レポート（I1。M19で、例外の自動分類を追加。M22で、規約チェックを追加）
 
-対象: ファイル 224 個、関数 944 個、クラス・構造体 223 個
+対象: ファイル 225 個、関数 944 個、クラス・構造体 223 個
 
 例外のパス（規約02の13.10）: `Source/main.cpp`、`Source/Debug/`
 
@@ -69,7 +69,7 @@
 
 ## 10. 規約チェック（形式・コメント・命名・include・依存）
 
-対象ファイル 224 個。全件は `rules.csv`。重要度: error＝規約の明文の検出、warn＝目安（要確認）、info＝判断の材料。
+対象ファイル 225 個。全件は `rules.csv`。重要度: error＝規約の明文の検出、warn＝目安（要確認）、info＝判断の材料。
 「新規」は、`--baseline` で渡した以前の `rules.csv` にない件数（基準なしは「-」）。
 
 | 規則 | 重要度 | 内容 | 根拠 | 件数 | 新規 |
@@ -77,16 +77,16 @@
 | F1 | error | タブ文字がある | 規約02の2節 | 0 | - |
 | F2 | error | 1行が180文字を超える | 規約02の2節 | 1 | - |
 | F3 | error | 関数の中に、連続した空行（2行以上）がある | 規約02の7節 | 0 | - |
-| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 47 | - |
-| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 104 | - |
+| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 41 | - |
+| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 93 | - |
 | C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 8 | - |
 | I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 3 | - |
 | I2 | error | includeグループの見出しコメントがない | 規約02の3節 | 0 | - |
 | I3 | error | C++標準・Windows Headerの、用途コメントがない | 規約02の3節・9節 | 0 | - |
 | I4 | warn | 対応Header以外の、相対パスのinclude | 規約02の3節 | 0 | - |
 | H1 | warn | Getter・Setterに近い1文の関数を、cppに定義している | 規約02の8節 | 6 | - |
-| H2 | warn | Header内の関数に、制御構造または複数文がある | 規約02の8節 | 48 | - |
-| T1 | error | 暫定のコメント（仮値・調整する値・調整対象など） | 規約02の9節（2026-12-04に検査語を拡張） | 58 | - |
+| H2 | warn | Header内の関数に、制御構造または複数文がある | 規約02の8節 | 40 | - |
+| T1 | error | 暫定のコメント（仮値・調整する値・調整対象など） | 規約02の9節（2026-12-04に検査語を拡張） | 57 | - |
 | T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 4 | - |
 | T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 0 | - |
 | T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 0 | - |
@@ -101,7 +101,7 @@
 | N5 | error | 関数・メソッド名が、アッパーキャメルケースでない | 規約03の2節 | 0 | - |
 | N6 | error | 名前付きnamespaceが、アッパースネークケースでない | 規約03の2節 | 0 | - |
 | N7 | error | namespace内の定数に、ns_ がない（または形が違う） | 規約03の2節 | 0 | - |
-| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 10 | - |
+| N8 | warn | 略語（規約03の3節の一覧）が、大文字で維持されていない | 規約03の3節 | 8 | - |
 | N9 | warn | 関数の引数名が、ローワーキャメルケースでない | 規約03の2節 | 0 | - |
 | U1 | warn | 使用箇所のない可能性（要確認。全検索で確かめる） | 規約02の13.4 | 68 | - |
 | D1 | error | 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く） | 06の依存関係 | 1 | - |
@@ -115,14 +115,13 @@
 |---|---|---|---|
 | Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp | 128 | [&channel_index_by_node](const SKINNED_BONE& bone){ return c | 200文字 |
 
-### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（47件）
+### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（41件）
 
-上位のファイル: `Source/Scene/GameScene/CPP/GameHudShop.cpp` 6件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 5件、`Source/Scene/Common/Enemy/H/EnemyManager.h` 5件、`Source/Scene/Common/Shop/H/ShopController.h` 5件、`Source/Scene/Common/Reward/H/RewardController.h` 4件
+上位のファイル: `Source/Scene/GameScene/CPP/GameHudShop.cpp` 6件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 5件、`Source/Scene/Common/Shop/H/ShopController.h` 5件、`Source/Scene/Common/Reward/H/RewardController.h` 4件、`Source/Scene/Common/Weapon/H/WeaponInventory.h` 3件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
 | Source/Debug/CPP/CollisionDebugDrawer.cpp | 194 | for(LINE_BATCH& batch : m_batches){ |  |
-| Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 66 | for(const CORPSE& corpse : m_corpses){ |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 112 | for(const bool has_clip : assets.hasClip){ |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 172 | for(int offset = -ns_SMOOTH_HALF_WIDTH; offset <= ns_SMOOTH_ |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 193 | for(float& speed : speeds){ |  |
@@ -130,28 +129,29 @@
 | Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 235 | for(SkinnedAnimationPlayer& player : assets.players){ |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 173 | if(next_clip != m_clip \|\| (is_telegraph_start && next_clip = |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 314 | if(m_blend.elapsedSeconds >= m_blend.durationSeconds){ |  |
-| Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp | 82 | if(AdvanceProjectile(projectile,input,collisionWorld,results |  |
-| Source/Scene/Common/Enemy/H/EnemyManager.h | 72 | for(Enemy& enemy : m_enemies){ |  |
-| Source/Scene/Common/Enemy/H/EnemyManager.h | 82 | for(Enemy& enemy : m_enemies){ |  |
+| Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp | 80 | for(PROJECTILE_STATE& projectile : m_projectiles){ |  |
+| Source/Scene/Common/Player/H/HealItems.h | 30 | if(m_cooldownRemainingSeconds < 0.0f){ |  |
+| Source/Scene/Common/Player/H/HealItems.h | 58 | if(m_count > m_maxCount){ |  |
+| Source/Scene/Common/Player/H/PlayerHealth.h | 30 | if(m_currentHP < 0.0f){ |  |
 
-### C1 条件・繰り返しの直前に、コメントがない（104件）
+### C1 条件・繰り返しの直前に、コメントがない（93件）
 
-上位のファイル: `Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 23件、`Source/Scene/Common/Shop/H/ShopController.h` 22件、`Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 19件、`Source/Scene/Common/Weapon/H/WeaponInventory.h` 10件、`Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp` 9件
+上位のファイル: `Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 23件、`Source/Scene/Common/Shop/H/ShopController.h` 22件、`Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 19件、`Source/Scene/Common/Weapon/H/WeaponInventory.h` 10件、`Source/Scene/Common/Reward/H/RewardController.h` 5件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
 | Source/Framework/2D/CPP/HudRenderer.cpp | 246 | if(!ShaderBinaryLoader::Load(ns_HUD_PIXEL_SHADER_PATH,pixel_ |  |
-| Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 14 | if(corpse.isActive)continue; |  |
-| Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 27 | for(CORPSE& corpse : m_corpses){ |  |
-| Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 39 | for(CORPSE& corpse : m_corpses){ |  |
-| Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 40 | if(!corpse.isActive)continue; |  |
-| Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 44 | if(corpse.playback.IsCorpseGone(corpse.state)){ |  |
-| Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 53 | for(const CORPSE& corpse : m_corpses){ |  |
-| Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 54 | if(!corpse.isActive)continue; |  |
-| Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 66 | for(const CORPSE& corpse : m_corpses){ |  |
-| Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 67 | if(corpse.isActive)++count; |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 77 | if(!animation_loader.Load(filePath,assets.clips[clipIndex])) |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 78 | if(!assets.players[clipIndex].Initialize(assets.model,assets |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 93 | for(std::size_t clip_index = 0; clip_index < ENEMY_MODEL::ns |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 98 | if(IsOptionalClip(clip_index) && !std::filesystem::exists(st |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 102 | if(!LoadClip(file_path,clip_index,assets))return false; |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 112 | for(const bool has_clip : assets.hasClip){ |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 113 | if(has_clip)++count; |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 128 | if(node_indices[0] < 0 \|\| node_indices[1] < 0 \|\| node_indice |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 137 | for(std::size_t sample_index = 0; sample_index < outSamples. |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 152 | for(std::size_t interval_index = 0; interval_index < speeds. |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 170 | for(int index = 0; index < count; ++index){ |  |
 
 ### C2 case・defaultの直前に、コメントがない（8件）
 
@@ -191,26 +191,26 @@
 | Source/Scene/ResultScene/CPP/ResultScene.cpp | 23 | ResultScene::GetMenuConfig |  |
 | Source/Scene/TitleScene/CPP/TitleScene.cpp | 22 | TitleScene::GetMenuConfig |  |
 
-### H2 Header内の関数に、制御構造または複数文がある（48件）
+### H2 Header内の関数に、制御構造または複数文がある（40件）
 
-上位のファイル: `Source/Scene/Common/Weapon/H/WeaponInventory.h` 9件、`Source/Scene/Common/Enemy/H/EnemyManager.h` 8件、`Source/Scene/Common/Shop/H/ShopController.h` 7件、`Source/Scene/Common/Reward/H/RewardController.h` 6件、`Source/Scene/Common/Player/H/HealItems.h` 4件
+上位のファイル: `Source/Scene/Common/Weapon/H/WeaponInventory.h` 9件、`Source/Scene/Common/Shop/H/ShopController.h` 7件、`Source/Scene/Common/Reward/H/RewardController.h` 6件、`Source/Scene/Common/Player/H/HealItems.h` 4件、`Source/Scene/Common/Weapon/H/WeaponSystem.h` 4件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Scene/Common/Enemy/H/EnemyManager.h | 37 | SpawnWave |  |
-| Source/Scene/Common/Enemy/H/EnemyManager.h | 70 | Clear |  |
-| Source/Scene/Common/Enemy/H/EnemyManager.h | 80 | Update |  |
-| Source/Scene/Common/Enemy/H/EnemyManager.h | 91 | SeparateEnemies |  |
-| Source/Scene/Common/Enemy/H/EnemyManager.h | 112 | FindMeleeTarget |  |
-| Source/Scene/Common/Enemy/H/EnemyManager.h | 139 | HasLivingEnemies |  |
-| Source/Scene/Common/Enemy/H/EnemyManager.h | 166 | FindLivingEnemy |  |
-| Source/Scene/Common/Enemy/H/EnemyManager.h | 182 | SeparatePair |  |
 | Source/Scene/Common/Player/H/HealItems.h | 15 | Initialize |  |
 | Source/Scene/Common/Player/H/HealItems.h | 25 | Update |  |
 | Source/Scene/Common/Player/H/HealItems.h | 39 | TryUse |  |
 | Source/Scene/Common/Player/H/HealItems.h | 51 | Add |  |
+| Source/Scene/Common/Player/H/PlayerHealth.h | 14 | Initialize |  |
+| Source/Scene/Common/Player/H/PlayerHealth.h | 23 | ApplyDamage |  |
+| Source/Scene/Common/Player/H/PlayerHealth.h | 37 | Heal |  |
+| Source/Scene/Common/Player/H/Wallet.h | 56 | Add |  |
+| Source/Scene/Common/Player/H/Wallet.h | 67 | TrySpend |  |
+| Source/Scene/Common/Reward/H/RewardController.h | 87 | Initialize |  |
+| Source/Scene/Common/Reward/H/RewardController.h | 100 | Reset |  |
+| Source/Scene/Common/Reward/H/RewardController.h | 117 | Update |  |
 
-### T1 暫定のコメント（仮値・調整する値・調整対象など）（58件）
+### T1 暫定のコメント（仮値・調整する値・調整対象など）（57件）
 
 上位のファイル: `Source/Scene/Common/Enemy/H/EnemyAnimationTable.h` 14件、`Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 10件、`Source/Scene/Common/Reward/H/RewardController.h` 7件、`Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp` 6件、`Source/Scene/Common/Enemy/H/EnemyRangedBehavior.h` 4件
 
@@ -269,16 +269,14 @@
 | Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 51 | 左足の、腰から見た、モデルの正面方向の位置。単位はモデルの空間の単位（センチメートル）。 |  |
 | Source/Scene/Common/Enemy/H/EnemyModelLibrary.h | 65 | モデルの空間（Mixamoはセンチメートル）から、ワールドへの倍率。0.01で、1センチメートルが0 |  |
 
-### N8 略語（規約03の3節の一覧）が、大文字で維持されていない（10件）
+### N8 略語（規約03の3節の一覧）が、大文字で維持されていない（8件）
 
-上位のファイル: `Source/Scene/Common/Enemy/H/Enemy.h` 2件、`Source/Scene/GameScene/H/GameHud.h` 2件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 1件、`Source/Scene/Common/Enemy/H/EnemyModelPlayback.h` 1件、`Source/Scene/Common/UI/H/UiButton.h` 1件
+上位のファイル: `Source/Scene/GameScene/H/GameHud.h` 2件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 1件、`Source/Scene/Common/Enemy/H/Enemy.h` 1件、`Source/Scene/Common/UI/H/UiButton.h` 1件、`Source/Scene/GameScene/CPP/WeaponView.cpp` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
 | Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 261 | enemyId | EnemyModelLibrary::TryGetAppearance |
 | Source/Scene/Common/Enemy/H/Enemy.h | 210 | m_enemyId |  |
-| Source/Scene/Common/Enemy/H/Enemy.h | 147 | GetEnemyId |  |
-| Source/Scene/Common/Enemy/H/EnemyModelPlayback.h | 27 | enemyId |  |
 | Source/Scene/Common/UI/H/UiButton.h | 11 | UiButton |  |
 | Source/Scene/GameScene/CPP/WeaponView.cpp | 213 | DrawTuningUi |  |
 | Source/Scene/GameScene/H/GameHud.h | 215 | m_hpFrameTexture |  |
