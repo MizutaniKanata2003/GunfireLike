@@ -29,11 +29,11 @@ public:
 
   //========= Getter関数=========
   // 現在の部屋番号を1始まりで返す。攻略完了後は最終部屋番号を保持する。
-  [[nodiscard]] int GetRoomNumber() const;
+  [[nodiscard]] int GetRoomNumber() const { return m_roomNumber; }
   // 現在のウェーブ番号を1始まりで返す。出口開放後は最終ウェーブ番号を保持する。
-  [[nodiscard]] int GetWaveNumber() const;
+  [[nodiscard]] int GetWaveNumber() const { return m_waveNumber; }
   // 現在の進行状態を返す。
-  [[nodiscard]] ROOM_PHASE GetPhase() const;
+  [[nodiscard]] ROOM_PHASE GetPhase() const { return m_phase; }
 
 private:
   //========= 進行状態=========

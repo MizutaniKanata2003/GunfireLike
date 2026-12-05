@@ -64,12 +64,6 @@ bool StageController::ShouldSpawnWave() const
   return m_roomController.GetPhase() == ROOM_PHASE::e_NEEDS_SPAWN && !m_hasWaveSpawnFailed;
 }
 
-// 現在のウェーブの生成結果を記録する。
-void StageController::RecordSpawnResult(bool isSuccess)
-{
-  m_hasWaveSpawnFailed = !isSuccess;
-}
-
 // 敵の生成が成功したことを、進行管理へ通知する。
 void StageController::NotifyWaveSpawned()
 {
@@ -102,9 +96,7 @@ bool StageController::TryPassExit(const XMFLOAT3& position)
 void StageController::DrawObjects(GraphicsSystem& graphicsSystem,const XMMATRIX& viewMatrix,const XMMATRIX& projectionMatrix) const
 {
   // 生成済みの全Objectを、表の順（床→左壁→右壁→手前壁→奥壁）に描画する。
-  for(const SceneObject& object : m_stageObjects){
-    object.Draw(graphicsSystem,viewMatrix,projectionMatrix);
-  }
+  for(const SceneObject& object : m_stageObjects)object.Draw(graphicsSystem,viewMatrix,projectionMatrix);
 }
 
 // 出口を描画する。

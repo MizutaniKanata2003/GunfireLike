@@ -56,9 +56,7 @@ bool ExitDoor::Initialize(ModelRegistry& registry,CollisionWorld& collisionWorld
 void ExitDoor::Uninit(CollisionWorld& collisionWorld)
 {
   // 登録中のColliderがある場合だけ解除する。開放中や未登録の場合は、解除済みのため何もしない。
-  if(m_colliderHandle != COLLIDER_HANDLE::ns_INVALID){
-    collisionWorld.Remove(m_colliderHandle);
-  }
+  if(m_colliderHandle != COLLIDER_HANDLE::ns_INVALID)collisionWorld.Remove(m_colliderHandle);
 
   // 借用した参照と状態を手放す。
   m_colliderHandle = COLLIDER_HANDLE::ns_INVALID;

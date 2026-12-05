@@ -16,7 +16,7 @@ class CollisionWorld;
 class GraphicsSystem;
 class ModelRegistry;
 
-// 出口の位置・大きさ・色・通過範囲をまとめる。値は、奥壁（中心Z=18、厚み0.2）の手前に収まるよう決めた試遊用の仮値。
+// 出口の位置・大きさ・色・通過範囲をまとめる。値は、奥壁（中心Z=18、厚み0.2）の手前に収まるよう決める。
 namespace EXIT_DOOR
 {
   //========= 扉の形状=========

@@ -40,7 +40,7 @@ public:
   [[nodiscard]] bool ShouldSpawnWave() const;
   // 現在のウェーブの生成結果を記録する。失敗した場合は、Restartまで再試行を止める。
   // isSuccess: 敵の生成に成功したか。
-  void RecordSpawnResult(bool isSuccess);
+  void RecordSpawnResult(bool isSuccess) { m_hasWaveSpawnFailed = !isSuccess; }
   // 敵の生成が成功したことを、進行管理へ通知する。戦闘中へ移り、全滅の判定が始まる。
   void NotifyWaveSpawned();
   // 敵の全滅の結果から、ウェーブまたは部屋を進め、進行状態に合わせて出口を開閉する。

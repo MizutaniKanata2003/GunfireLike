@@ -18,9 +18,7 @@ void RoomController::Initialize()
 void RoomController::NotifyWaveSpawned()
 {
   // 生成待ちの通知だけを受理し、戦闘中や出口開放中の重複通知は無視する。
-  if(m_phase == ROOM_PHASE::e_NEEDS_SPAWN){
-    m_phase = ROOM_PHASE::e_FIGHTING;
-  }
+  if(m_phase == ROOM_PHASE::e_NEEDS_SPAWN)m_phase = ROOM_PHASE::e_FIGHTING;
 }
 
 // 生存中の敵がいなくなったら、次の進行状態へ切り替える。
@@ -55,23 +53,4 @@ bool RoomController::TryAdvanceRoom()
   m_waveNumber = 1;
   m_phase = ROOM_PHASE::e_NEEDS_SPAWN;
   return true;
-}
-
-//========= Getter関数=========
-// 1始まりの部屋番号を返す。
-int RoomController::GetRoomNumber() const
-{
-  return m_roomNumber;
-}
-
-// 1始まりのウェーブ番号を返す。
-int RoomController::GetWaveNumber() const
-{
-  return m_waveNumber;
-}
-
-// 生成・戦闘・出口・完了の状態を返す。
-ROOM_PHASE RoomController::GetPhase() const
-{
-  return m_phase;
 }
