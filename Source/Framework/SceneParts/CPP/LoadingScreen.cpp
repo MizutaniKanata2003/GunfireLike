@@ -1,6 +1,6 @@
 ﻿#include "../H/LoadingScreen.h"
 
-// 読込の工程の順次の実行、表示の進み具合の更新、確認待ちの完了判定、右下のバーと文字の描画を実装する。数値と画像の配置は、このファイルの定数にまとめた仮値。
+// 読込の工程の順次の実行、表示の進み具合の更新、確認待ちの完了判定、右下のバーと文字の描画を実装する。数値と画像の配置は、このファイルの定数にまとめる。
 
 //========= C++標準ライブラリ インクルード=========
 #include <algorithm> // std::minで、表示の進み具合を実際の進み具合より先へ進めず、std::maxで重みを0以上にし、std::clampで、進み具合を0〜1へ制限する。
@@ -12,7 +12,7 @@
 #include "Framework/DirectX/H/GraphicsSystem.h"
 #include "Framework/Etc/H/Logger.h"
 
-// 読込の画面の画像・配置・動きの数値をまとめる。見た目を確認して調整する仮値。
+// 読込の画面の画像・配置・動きの数値をまとめる。
 namespace
 {
   //========= 画像=========
@@ -98,9 +98,9 @@ void LoadingScreen::Begin(std::vector<LOADING_STEP> steps)
 
   // 全工程の重みの合計を数える。0以下の重みは、0として数える。
   m_totalWeight = 0.0f;
-  for(const LOADING_STEP& step : m_steps){
-    m_totalWeight += std::max(0.0f,step.weight);
-  }
+
+  // 全ての工程の重みを、順に加える。
+  for(const LOADING_STEP& step : m_steps)m_totalWeight += std::max(0.0f,step.weight);
 
   // 進み具合と、確認待ちの時間を、最初へ戻す。最初の工程の前に、0%のバーを、1回描く。
   m_nextStepIndex = 0;
@@ -116,9 +116,11 @@ void LoadingScreen::Update(float deltaTime,bool isConfirmPressed)
 {
   m_blinkSeconds += deltaTime;
 
+  // 読込中なら、工程の実行と、表示のバーの更新を行う。
   if(m_state == LOADING_STATE::e_LOADING){
     UpdateLoading(deltaTime);
   }
+  // 確認待ちなら、確認の入力と、自動の時間を調べる。
   else if(m_state == LOADING_STATE::e_READY){
     UpdateReady(deltaTime,isConfirmPressed);
   }
@@ -129,6 +131,8 @@ void LoadingScreen::Draw(GraphicsSystem& graphicsSystem)
 {
   // 読込中・確認待ち・完了の間だけ描く。完了した後も、最後の見た目を保つ。それ以外は、何も描かず、次の工程の実行も許可しない。
   const bool is_visible = m_state == LOADING_STATE::e_LOADING || m_state == LOADING_STATE::e_READY || m_state == LOADING_STATE::e_FINISHED;
+
+  // 描く状態でなければ、何も描かずに戻る。
   if(!is_visible)return;
 
   // 描いたことを記録する。次の更新で、次の工程を実行してよい。
@@ -171,6 +175,7 @@ void LoadingScreen::UpdateLoading(float deltaTime)
 
   // 工程が残っている間は、前回の工程の後に描画していれば、次の工程を1つ実行する。描画していなければ、このフレームは、何もしない。
   if(m_nextStepIndex < m_steps.size()){
+    // 前回の工程の後に描画していれば、次の工程を実行する。
     if(m_hasDrawnSinceStep)RunNextStep();
     return;
   }
@@ -190,6 +195,8 @@ void LoadingScreen::UpdateReady(float deltaTime,bool isConfirmPressed)
 
   // 確認の入力があるか、自動の時間（0以下なら、自動では完了しない）が過ぎたら、完了にする。
   const bool is_auto_proceed = m_autoProceedSeconds > 0.0f && m_readyElapsedSeconds >= m_autoProceedSeconds;
+
+  // どちらかの条件を満たしたら、完了にする。
   if(isConfirmPressed || is_auto_proceed)m_state = LOADING_STATE::e_FINISHED;
 }
 
@@ -202,6 +209,8 @@ void LoadingScreen::RunNextStep()
   // 関数が空の工程は、何もせず成功として扱う。失敗したら、以後の工程を実行せず、状態を失敗にする。
   const LOADING_STEP& step = m_steps[m_nextStepIndex];
   const bool is_succeeded = !step.run || step.run();
+
+  // 工程が失敗したら、ログを記録して、状態を失敗にする。
   if(!is_succeeded){
     Logger::Write(LOG_LEVEL::e_ERROR,LOG_CATEGORY::e_SCENE,L"読込の工程が失敗しました。工程の番号: " + std::to_wstring(m_nextStepIndex));
     m_state = LOADING_STATE::e_FAILED;

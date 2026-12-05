@@ -7,72 +7,7 @@ T2,error,Source/Framework/2D/H/HudRenderer.h,19,固定の単位Quadを、矩形�
 I1,error,Source/Framework/3D/CPP/AssimpModelSupport.cpp,10,windows.h,順位2が、順位3の後にある
 F2,error,Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp,128,[&channel_index_by_node](const SKINNED_BONE& bone){ return c,200文字
 I1,error,Source/Framework/3D/CPP/StaticModelLoader.cpp,14,windows.h,順位2が、順位3の後にある
-C1,error,Source/Framework/DirectX/CPP/GraphicsSystem.cpp,119,if(SUCCEEDED(m_context.As(&context_1))){,
-C1,error,Source/Framework/DirectX/CPP/GraphicsSystem.cpp,124,else{,
-T3,warn,Source/Framework/DirectX/CPP/GraphicsSystem.cpp,62,要求は11_0の1要素。別Levelへの新しい分岐は追加しない。,
-T2,error,Source/Framework/DirectX/CPP/GraphicsSystem.cpp,160,Buffer数0で既存数を維持し、Format UNKNOWNで既存形式を維持する。Flag 0も既,
-T3,warn,Source/Framework/DirectX/CPP/GraphicsSystem.cpp,231,警告を記録して同じ設定で再試行する。ここに新しいResetやAdapter選択は追加しない。,
-T3,warn,Source/Framework/DirectX/CPP/MeshBuffers.cpp,4,既存のBuffer記述（ByteWidth・Usage・BindFlags以外は0）を維持し、新しい,
-T2,error,Source/Framework/DirectX/CPP/ShaderBinaryLoader.cpp,27,終端NULLに達するまで1文字ずつ進める。マルチバイト列のデコードではなく、既存の単純キャストを維持,
-C1,error,Source/Framework/DirectX/CPP/ShadowLight.cpp,36,"if(length <= ns_MIN_DIRECTION_LENGTH)return XMFLOAT3{0.0f,-1",
-T4,error,Source/Framework/DirectX/H/GraphicsConstants.h,59,環境光の強さの既存パラメーター。既定0.1を維持する。具体値の採用経緯や適用式は断定しない。,
-C1,error,Source/Framework/DirectX/H/GraphicsSystem.h,70,if(m_context.Get() == nullptr || m_depthStencilView.Get() ==,
-H2,warn,Source/Framework/DirectX/H/GraphicsSystem.h,69,ClearDepth,
-I1,error,Source/Framework/DirectX/H/MeshBuffers.h,11,cstddef,順位3が、順位4の後にある
-N1,error,Source/Framework/DirectX/H/RenderStateSet.h,19,e_RenderPass,
-T2,error,Source/Framework/DirectX/H/ShaderBinaryLoader.h,19,ログのパス表示はcharを1文字ずつwchar_tへキャストする既存方式。UTF-8等のデコードは行,
-T3,warn,Source/Framework/DirectX/H/ShaderBinaryLoader.h,21,巨大ファイルの型変換上限や、サイズ取得後のファイル変化に対する追加の整合検証・再試行は行わない。,
-T8,warn,Source/Framework/DirectX/H/ShadowConstants.h,17,1つの場面で、同時に扱える影付きの光の最大数。デスクライト1灯とモニター2灯と、部屋の光1灯の、計4,
-C1,error,Source/Framework/DirectX/H/ViewportArea.h,44,if(height_by_width <= targetHeight){,
-C1,error,Source/Framework/DirectX/H/ViewportArea.h,48,else{,
-H2,warn,Source/Framework/DirectX/H/ViewportArea.h,38,Calculate,
-I4,warn,Source/Framework/Etc/CPP/GameTimer.cpp,10,../H/AppConfig.h,
-T2,error,Source/Framework/Etc/CPP/GameTimer.cpp,37,長い停止中の実時間すべてをゲーム時間へ加えず、制限後の値を進行倍率に応じて累積する既存方式を維持する,
 I1,error,Source/Framework/Etc/CPP/Logger.cpp,9,string,順位3が、順位4の後にある
-T2,error,Source/Framework/Etc/H/AppConfig.h,10,Configと各定数名はmain.cpp・GameTimer.cppの既存参照を維持するための命名例,
-T6,warn,Source/Framework/Etc/H/AppConfig.h,11,今回は改名せず、namespaceのアッパースネークケース化と定数のns_追加は参照更新を伴う別工程,
-T2,error,Source/Framework/Etc/H/AppConfig.h,15,起動時のクライアント領域とGraphicsSystemの初期描画先へ指定する幅。1280pixelと,
-T2,error,Source/Framework/Etc/H/AppConfig.h,18,同じ初期領域の高さ。720pixelという既存設定で、幅と合わせた初期比率は16:9。,
-T4,error,Source/Framework/Etc/H/AppConfig.h,19,1280×720を採用した経緯は未確認。ここで値を変えてもHudCanvasの基準サイズは自動では変,
-T2,error,Source/Framework/Etc/H/AppConfig.h,22,画面上のタイトルとは別の用途。識別文字列は既存値を維持し、このHeader内に固定データとして定義す,
-T2,error,Source/Framework/Etc/H/AppConfig.h,28,GameTimerが実測フレーム秒数に適用する上限。0.1秒=100ミリ秒という既存値を維持する。,
-T4,error,Source/Framework/Etc/H/AppConfig.h,31,具体値0.1の採用経緯は未確認。処理の用途と単位を示し、性能・安全性の保証は追加しない。,
-N6,error,Source/Framework/Etc/H/AppConfig.h,13,Config,
-N7,error,Source/Framework/Etc/H/AppConfig.h,17,WINDOW_WIDTH,Config
-N7,error,Source/Framework/Etc/H/AppConfig.h,20,WINDOW_HEIGHT,Config
-N7,error,Source/Framework/Etc/H/AppConfig.h,23,WINDOW_CLASS_NAME,Config
-N7,error,Source/Framework/Etc/H/AppConfig.h,25,WINDOW_TITLE,Config
-N7,error,Source/Framework/Etc/H/AppConfig.h,32,MAX_DELTA_TIME,Config
-B1,error,Source/Framework/Etc/H/FrameMonitor.h,96,if(m_windowSeconds >= FRAME_MONITOR_TABLE::ns_TITLE_UPDATE_S,
-B1,error,Source/Framework/Etc/H/FrameMonitor.h,102,if(frame_milliseconds > 1000.0f / FRAME_MONITOR_TABLE::ns_LO,
-B1,error,Source/Framework/Etc/H/FrameMonitor.h,142,if(m_phaseMilliseconds[phase_index] > m_phaseMilliseconds[lo,
-C1,error,Source/Framework/Etc/H/FrameMonitor.h,96,if(m_windowSeconds >= FRAME_MONITOR_TABLE::ns_TITLE_UPDATE_S,
-C1,error,Source/Framework/Etc/H/FrameMonitor.h,102,if(frame_milliseconds > 1000.0f / FRAME_MONITOR_TABLE::ns_LO,
-C1,error,Source/Framework/Etc/H/FrameMonitor.h,141,for(std::size_t phase_index = 1; phase_index < m_phaseMillis,
-C1,error,Source/Framework/Etc/H/FrameMonitor.h,142,if(m_phaseMilliseconds[phase_index] > m_phaseMilliseconds[lo,
-H2,warn,Source/Framework/Etc/H/FrameMonitor.h,59,Initialize,
-H2,warn,Source/Framework/Etc/H/FrameMonitor.h,72,BeginFrame,
-H2,warn,Source/Framework/Etc/H/FrameMonitor.h,80,EndPhase,
-H2,warn,Source/Framework/Etc/H/FrameMonitor.h,87,EndFrame,
-H2,warn,Source/Framework/Etc/H/FrameMonitor.h,118,UpdateTitle,
-H2,warn,Source/Framework/Etc/H/FrameMonitor.h,132,WriteSlowFrameLog,
-T1,error,Source/Framework/Etc/H/FrameMonitor.h,40,この値より低いFPSに相当する長いフレーム（1000 / この値 ミリ秒より長いフレーム）を、低FP,
-T3,warn,Source/Framework/Etc/H/GameTimer.h,35,timeScale: 単位なしの進行倍率。負値は0へ制限する。上限の設定や追加の有限値検証は行わない,
-B1,error,Source/Framework/Etc/H/InitCheck.h,27,if(!isSuccess){,
-H2,warn,Source/Framework/Etc/H/InitCheck.h,25,Succeeded,
-T2,error,Source/Framework/Etc/H/Logger.h,10,ログ重要度。公開型名e_LogLevelは既存参照との互換性のため維持し、列挙順・暗黙値も変更しない,
-T2,error,Source/Framework/Etc/H/Logger.h,18,ログ出力元の機能分類。公開型名e_LogCategoryと既存の列挙順・暗黙値を維持する。,
-N1,error,Source/Framework/Etc/H/Logger.h,12,e_LogLevel,
-N1,error,Source/Framework/Etc/H/Logger.h,20,e_LogCategory,
-T4,error,Source/Framework/Input/CPP/FpsCamera.cpp,22,±90度を超える視線反転を避ける範囲。89という具体値の採用経緯は未確認。,
-T3,warn,Source/Framework/Input/CPP/FpsCamera.cpp,115,Z: Yaw=0かつPitch=0で+Zを向く。追加の正規化は行わない。,
-T2,error,Source/Framework/Input/CPP/FpsCamera.cpp,128,外積は視線が上方向と平行な場合に長さ0になる。既存Pitch制限を維持し、特別な退避方向は追加しない,
-T2,error,Source/Framework/Input/CPP/InputSystem.cpp,4,Raw Inputへの切替、API失敗の復旧、差分計算法の変更は行わず、既存の処理順と副作用を説明す,
-T2,error,Source/Framework/Input/CPP/InputSystem.cpp,74,中央へ戻す操作に伴う通知も特別扱いせず、FPSCameraによる消費まで累積する既存方式を維持する。,
-T1,error,Source/Framework/Input/H/FpsCamera.h,21,既定値は、D1より前の固定値（企画書で未確定の仮値）と同じ。,
-T5,warn,Source/Framework/Input/H/FpsCamera.h,21,既定値は、D1より前の固定値（企画書で未確定の仮値）と同じ。,
-T2,error,Source/Framework/Input/H/FpsCamera.h,46,マウス入力で視線方向を更新するカメラ。公開クラス名は既存参照との互換性のため維持する。,
-H2,warn,Source/Framework/Input/H/InputSystem.h,55,GetCursorClientPosition,
 T2,error,Source/Framework/SceneParts/CPP/FadeOverlay.cpp,4,既存の数値・計算式を維持し、Scene切替や入力制御は追加しない。,
 T3,warn,Source/Framework/SceneParts/CPP/FadeOverlay.cpp,94,比率0で透明、1で黒となる線形の変化。イージング等の新しい式は追加しない。,
 B1,error,Source/Framework/SceneParts/CPP/LoadingScreen.cpp,101,for(const LOADING_STEP& step : m_steps){,
@@ -447,8 +382,8 @@ U1,warn,Source/Framework/Audio/CPP/AudioSystem.cpp,363,AudioSystem::PlayEnemyDef
 U1,warn,Source/Framework/Collision/CPP/CollisionMath.cpp,118,CollisionMath::IntersectAABBAABB,全体の出現数 2
 U1,warn,Source/Framework/Collision/CPP/CollisionWorld.cpp,82,CollisionWorld::UpdateAABB,全体の出現数 2
 U1,warn,Source/Framework/Collision/CPP/CollisionWorld.cpp,145,CollisionWorld::OverlapSphere,全体の出現数 2
-U1,warn,Source/Framework/DirectX/CPP/ShadowLight.cpp,46,ShadowLight::SetSettings,全体の出現数 2
-U1,warn,Source/Framework/DirectX/CPP/ShadowLight.cpp,91,ShadowLight::MakeConstants,全体の出現数 2
+U1,warn,Source/Framework/DirectX/CPP/ShadowLight.cpp,48,ShadowLight::SetSettings,全体の出現数 2
+U1,warn,Source/Framework/DirectX/CPP/ShadowLight.cpp,93,ShadowLight::MakeConstants,全体の出現数 2
 U1,warn,Source/Framework/DirectX/CPP/ShadowPass.cpp,126,ShadowPass::BindComparisonSampler,全体の出現数 2
 U1,warn,Source/Framework/DirectX/H/ShadowLight.h,51,GetSettings,全体の出現数 1
 U1,warn,Source/Framework/DirectX/H/ShadowMap.h,36,GetShaderResourceView,全体の出現数 1

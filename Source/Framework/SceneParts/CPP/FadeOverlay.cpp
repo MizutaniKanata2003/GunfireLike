@@ -1,7 +1,7 @@
 ﻿#include "../H/FadeOverlay.h"
 
 // 画像の読込、開始時の端点設定、秒数からのAlpha計算、黒い画像のCanvas全体への描画を実装する。
-// 既存の数値・計算式を維持し、Scene切替や入力制御は追加しない。
+// Scene切替や入力制御は担当しない。
 
 //========= C++標準ライブラリ インクルード=========
 #include <algorithm> // std::maxで所要時間の最小値を適用し、std::clampでフェード進行率を0〜1へ制限する。
@@ -13,7 +13,7 @@
 namespace
 {
   //========= フェード時間・進行率定数=========
-  // 最小所要時間0.01秒=10ミリ秒。正の分母を準備するための既存制限で、入力全般の妥当性検証ではない。
+  // 最小所要時間0.01秒=10ミリ秒。正の分母を準備するための制限で、入力全般の妥当性検証ではない。
   constexpr float ns_MIN_FADE_DURATION_SECONDS = 0.01f;
   // 進行率の下限0は開始点。負の経過時間で比率が下回ってもAlpha計算に使う進行率はここへ収める。
   constexpr float ns_FADE_PROGRESS_MIN = 0.0f;
@@ -21,7 +21,7 @@ namespace
   constexpr float ns_FADE_PROGRESS_MAX = 1.0f;
 
   //========= Alpha定数=========
-  // Alpha=0は透明。経過時間を0へ戻す代入にも既存コードで使うが、その場合の単位は秒。
+  // Alpha=0は透明。経過時間を0へ戻す代入にも使うが、その場合の単位は秒。
   constexpr float ns_FULLY_TRANSPARENT_ALPHA = 0.0f;
   // Alpha=1は不透明側の端点。フェードインでは1-進行率を計算する基準にも使う。
   constexpr float ns_FULLY_OPAQUE_ALPHA = 1.0f;
@@ -29,7 +29,7 @@ namespace
   //========= 黒い画像の定数=========
   // 黒い画像のパス。作業ディレクトリ基準。画像を差し替えると、フェードの見た目を変えられる。画像のAlphaは不透明（1）であること。
   constexpr wchar_t ns_FADE_TEXTURE_PATH[] = L"Assets/Textures/FadeBlack.png";
-  // 黒い画像を貼る矩形。Canvas全体（左上(0,0)・幅1280・高さ720）。HudCanvasの基準領域1280×720と対応する既存値で、実Render Targetのpixelではない。
+  // 黒い画像を貼る矩形。Canvas全体（左上(0,0)・幅1280・高さ720）。HudCanvasの基準領域1280×720と対応する値で、実Render Targetのpixelではない。
   constexpr HUD_RECT ns_FADE_RECT{0.0f,0.0f,1280.0f,720.0f};
   // 画像の全体を描く表示割合。1で左端から右端まで。
   constexpr float ns_FULL_VISIBLE_WIDTH_RATIO = 1.0f;
@@ -91,7 +91,7 @@ void FadeOverlay::Update(float deltaTime)
 
   // フェードアウト指定なら進行率をそのままAlphaにし、完了後も黒い端点を残す。
   if(m_mode == FADE_MODE::e_FADE_OUT){
-    // 比率0で透明、1で黒となる線形の変化。イージング等の新しい式は追加しない。
+    // 比率0で透明、1で黒となる線形の変化。
     m_alpha = progress;
 
     // 進行率が終端へ達したらAlpha1と停止を同時に確定し、利用側の切替判定が成立する状態にする。
@@ -102,7 +102,7 @@ void FadeOverlay::Update(float deltaTime)
     return;
   }
 
-  // 残るフェードイン経路では1-進行率で黒を減らす。方向に応じた条件の追加や列挙値検証は行わない。
+  // 残るフェードイン経路では1-進行率で黒を減らす。方向に応じた条件分けや列挙値の検証は行わない。
   m_alpha = ns_FULLY_OPAQUE_ALPHA - progress;
 
   // 完了したらAlpha0と停止を確定する。以後のDrawは透明判定で省略される。
