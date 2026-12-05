@@ -68,12 +68,33 @@ bool ShopFlow::Update(const SHOP_FLOW_INPUT& input)
 
   // 武器の購入・売却、弾薬の購入、強化が求められた場合は、反映する。閉じる操作は、戻り値で呼出側へ伝える。何も求められなかった場合は、何もしない。
   switch(shop_result){
-  case SHOP_UPDATE_RESULT::e_PURCHASE_REQUESTED:      ApplyPurchase();     break; // 武器の購入を反映する。
-  case SHOP_UPDATE_RESULT::e_SELL_REQUESTED:          ApplySale();         break; // 武器の売却を反映する。
-  case SHOP_UPDATE_RESULT::e_AMMO_PURCHASE_REQUESTED: ApplyAmmoPurchase(); break; // 弾薬の購入を反映する。
-  case SHOP_UPDATE_RESULT::e_UPGRADE_REQUESTED:       ApplyUpgrade();      break; // 強化の購入を反映する。
-  case SHOP_UPDATE_RESULT::e_CLOSED:                  return true; // 閉じる操作があったことを、呼出側へ伝える。
-  case SHOP_UPDATE_RESULT::e_NONE:                    break; // 何も求められていない。
+    // 武器の購入を反映する。
+  case SHOP_UPDATE_RESULT::e_PURCHASE_REQUESTED:
+  ApplyPurchase();
+  break;
+
+  // 武器の売却を反映する。
+  case SHOP_UPDATE_RESULT::e_SELL_REQUESTED:
+  ApplySale();
+  break;
+
+  // 弾薬の購入を反映する。
+  case SHOP_UPDATE_RESULT::e_AMMO_PURCHASE_REQUESTED:
+  ApplyAmmoPurchase();
+  break;
+
+  // 強化の購入を反映する。
+  case SHOP_UPDATE_RESULT::e_UPGRADE_REQUESTED:
+  ApplyUpgrade();
+  break;
+
+  // 閉じる操作があったことを、呼出側へ伝える。
+  case SHOP_UPDATE_RESULT::e_CLOSED:
+  return true;
+
+  // 何も求められていない。
+  case SHOP_UPDATE_RESULT::e_NONE:
+  break;
   }
   return false;
 }
@@ -217,11 +238,13 @@ void ShopFlow::ApplyUpgrade()
   // 強化する項目と、強化の対象（装備中の武器）を求める。
   const int item_index = m_shop.GetLastPurchaseIndex();
   const int weapon_index = FindEquippedWeaponIndex();
+
   // 装備中の武器が判別できない場合は、強化の対象がないため、何も変えずに戻る。
   if(weapon_index < 0)return;
 
   // 次の段階へ上げる価格を求める。
   const int price = WEAPON_UPGRADE_TABLE::GetPrice(item_index,m_inventory.GetUpgradeLevel(weapon_index,item_index));
+
   // 通貨を支払う。足りない場合は、何も変えずに戻る。
   if(!m_wallet->TrySpend(price))return;
 
@@ -242,6 +265,7 @@ void ShopFlow::SwitchToWeapon(int weaponIndex)
 {
   // 装備中の武器を求める。
   const int current_weapon_index = FindEquippedWeaponIndex();
+
   // 同じ武器への持ち替えは、弾薬の保存と復元が不要なため、何もしない。
   if(current_weapon_index == weaponIndex)return;
 

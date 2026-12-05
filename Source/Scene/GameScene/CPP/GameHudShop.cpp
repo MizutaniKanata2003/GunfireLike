@@ -61,12 +61,29 @@ namespace
   {
     // 状態ごとに、購入・所持・売却・確認・満杯・通貨不足を表す文字へ対応させる。購入と売却には、金額を添える。
     switch(rowState){
-    case SHOP_ROW_STATE::e_AVAILABLE:      return L"BUY " + std::to_wstring(price); // 購入できる。価格を添える。
-    case SHOP_ROW_STATE::e_OWNED:          return L"LAST GUN"; // 最後の1丁のため売却できない。
-    case SHOP_ROW_STATE::e_SELLABLE:       return L"SELL " + std::to_wstring(sellPrice); // 売却できる。得る通貨を添える。
-    case SHOP_ROW_STATE::e_SELL_CONFIRM:   return L"CONFIRM " + std::to_wstring(sellPrice); // 売却の確認中。押すと確定する。
-    case SHOP_ROW_STATE::e_INVENTORY_FULL: return L"FULL"; // 所持の枠が満杯で購入できない。
-    case SHOP_ROW_STATE::e_TOO_EXPENSIVE:  return L"NEED MORE"; // 通貨が足りない。
+      // 購入できる。価格を添える。
+    case SHOP_ROW_STATE::e_AVAILABLE:
+    return L"BUY " + std::to_wstring(price);
+
+    // 最後の1丁のため売却できない。
+    case SHOP_ROW_STATE::e_OWNED:
+    return L"LAST GUN";
+
+    // 売却できる。得る通貨を添える。
+    case SHOP_ROW_STATE::e_SELLABLE:
+    return L"SELL " + std::to_wstring(sellPrice);
+
+    // 売却の確認中。押すと確定する。
+    case SHOP_ROW_STATE::e_SELL_CONFIRM:
+    return L"CONFIRM " + std::to_wstring(sellPrice);
+
+    // 所持の枠が満杯で購入できない。
+    case SHOP_ROW_STATE::e_INVENTORY_FULL:
+    return L"FULL";
+
+    // 通貨が足りない。
+    case SHOP_ROW_STATE::e_TOO_EXPENSIVE:
+    return L"NEED MORE";
     }
 
     // 未定義の状態は、文字を描かない。
@@ -81,11 +98,25 @@ namespace
   {
     // 状態ごとに、購入・武器なし・未装備・満杯・通貨不足を表す文字へ対応させる。
     switch(ammoState){
-    case SHOP_AMMO_STATE::e_AVAILABLE:     return L"AMMO +" + std::to_wstring(packSize) + L" / " + std::to_wstring(price); // 購入できる。弾数と価格を添える。
-    case SHOP_AMMO_STATE::e_NOT_OWNED:     return L"NO WEAPON"; // その武器を所持していない。
-    case SHOP_AMMO_STATE::e_NOT_EQUIPPED:  return L"EQUIP FIRST"; // その武器を装備していない。
-    case SHOP_AMMO_STATE::e_AMMO_FULL:     return L"AMMO FULL"; // 予備弾薬が上限に達している。
-    case SHOP_AMMO_STATE::e_TOO_EXPENSIVE: return L"NEED MORE"; // 通貨が足りない。
+      // 購入できる。弾数と価格を添える。
+    case SHOP_AMMO_STATE::e_AVAILABLE:
+    return L"AMMO +" + std::to_wstring(packSize) + L" / " + std::to_wstring(price);
+
+    // その武器を所持していない。
+    case SHOP_AMMO_STATE::e_NOT_OWNED:
+    return L"NO WEAPON";
+
+    // その武器を装備していない。
+    case SHOP_AMMO_STATE::e_NOT_EQUIPPED:
+    return L"EQUIP FIRST";
+
+    // 予備弾薬が上限に達している。
+    case SHOP_AMMO_STATE::e_AMMO_FULL:
+    return L"AMMO FULL";
+
+    // 通貨が足りない。
+    case SHOP_AMMO_STATE::e_TOO_EXPENSIVE:
+    return L"NEED MORE";
     }
 
     // 未定義の状態は、文字を描かない。
@@ -99,10 +130,21 @@ namespace
   {
     // 状態ごとに、強化・最大段階・通貨不足・武器なしを表す文字へ対応させる。
     switch(upgradeState){
-    case SHOP_UPGRADE_STATE::e_AVAILABLE:     return L"UP " + std::to_wstring(price); // 強化できる。価格を添える。
-    case SHOP_UPGRADE_STATE::e_MAX_LEVEL:     return L"MAX LEVEL"; // 最大の段階に達している。
-    case SHOP_UPGRADE_STATE::e_TOO_EXPENSIVE: return L"NEED MORE"; // 通貨が足りない。
-    case SHOP_UPGRADE_STATE::e_NO_WEAPON:     return L"NO WEAPON"; // 強化の対象の武器がない。
+      // 強化できる。価格を添える。
+    case SHOP_UPGRADE_STATE::e_AVAILABLE:
+    return L"UP " + std::to_wstring(price);
+
+    // 最大の段階に達している。
+    case SHOP_UPGRADE_STATE::e_MAX_LEVEL:
+    return L"MAX LEVEL";
+
+    // 通貨が足りない。
+    case SHOP_UPGRADE_STATE::e_TOO_EXPENSIVE:
+    return L"NEED MORE";
+
+    // 強化の対象の武器がない。
+    case SHOP_UPGRADE_STATE::e_NO_WEAPON:
+    return L"NO WEAPON";
     }
 
     // 未定義の状態は、文字を描かない。
@@ -122,19 +164,13 @@ namespace
   bool IsShopButtonPressable(int buttonIndex,const HUD_SHOP_STATE& shop)
   {
     // 武器のボタンは、行の状態から押せるかを決める。
-    if(buttonIndex < SHOP_TABLE::ns_AMMO_BUTTON_OFFSET){
-      return IsWeaponButtonPressable(shop.rowStates[buttonIndex]);
-    }
+    if(buttonIndex < SHOP_TABLE::ns_AMMO_BUTTON_OFFSET)return IsWeaponButtonPressable(shop.rowStates[buttonIndex]);
 
     // 弾薬のボタンは、購入できる状態の時だけ押せる。
-    if(buttonIndex < SHOP_TABLE::ns_UPGRADE_BUTTON_OFFSET){
-      return shop.ammoStates[buttonIndex - SHOP_TABLE::ns_AMMO_BUTTON_OFFSET] == SHOP_AMMO_STATE::e_AVAILABLE;
-    }
+    if(buttonIndex < SHOP_TABLE::ns_UPGRADE_BUTTON_OFFSET)return shop.ammoStates[buttonIndex - SHOP_TABLE::ns_AMMO_BUTTON_OFFSET] == SHOP_AMMO_STATE::e_AVAILABLE;
 
     // 強化のボタンは、強化できる状態の時だけ押せる。
-    if(buttonIndex < SHOP_TABLE::ns_SWITCH_INDEX){
-      return shop.upgradeStates[buttonIndex - SHOP_TABLE::ns_UPGRADE_BUTTON_OFFSET] == SHOP_UPGRADE_STATE::e_AVAILABLE;
-    }
+    if(buttonIndex < SHOP_TABLE::ns_SWITCH_INDEX)return shop.upgradeStates[buttonIndex - SHOP_TABLE::ns_UPGRADE_BUTTON_OFFSET] == SHOP_UPGRADE_STATE::e_AVAILABLE;
 
     // ページ切替と閉じるボタンは、常に押せる。
     return true;
@@ -183,10 +219,9 @@ void GameHUD::DrawShopSprites(GraphicsSystem& graphicsSystem,const HUD_SHOP_STAT
     if(!SHOP_TABLE::IsButtonOnPage(button_index,shop.page))continue;
 
     HUDTextureHandle button_texture = m_shopButtonDisabledTexture;
+
     // 押せるボタンだけ、通常の画像か、カーソルが乗っている時の画像へ切り替える。
-    if(IsShopButtonPressable(button_index,shop)){
-      button_texture = (button_index == shop.hoveredIndex) ? m_shopButtonHoverTexture : m_shopButtonTexture;
-    }
+    if(IsShopButtonPressable(button_index,shop))button_texture = (button_index == shop.hoveredIndex) ? m_shopButtonHoverTexture : m_shopButtonTexture;
     const HUD_RECT button_rect = HUD_RECT::FromPositionAndSize(SHOP_LAYOUT::ns_BUTTON_POSITIONS[button_index],SHOP_LAYOUT::ns_BUTTON_SIZE);
     m_spriteRenderer.DrawSprite(graphicsSystem,button_texture,button_rect,white_appearance);
   }
@@ -219,9 +254,7 @@ void GameHUD::DrawShopTradeTexts(const GAME_HUD_STATE& state)
   DrawFittedText(BuildTradeGuideText(),ns_GUIDE_AREA,GAME_HUD_STYLE::ns_BODY_TEXT_COLOR);
 
   // 各行の武器名・予備弾薬・2つのボタンの文字を、行の順に描く。
-  for(int row_index = 0; row_index < SHOP_TABLE::ns_ROW_COUNT; ++row_index){
-    DrawShopTradeRowTexts(state,row_index);
-  }
+  for(int row_index = 0; row_index < SHOP_TABLE::ns_ROW_COUNT; ++row_index)DrawShopTradeRowTexts(state,row_index);
 }
 
 // 売買のページの1行の文字を描く。
@@ -254,15 +287,14 @@ void GameHUD::DrawShopUpgradeTexts(const HUD_SHOP_STATE& shop)
   // 見出しを描く。
   DrawFittedText(L"UPGRADE",ns_TITLE_AREA,GAME_HUD_STYLE::ns_TITLE_TEXT_COLOR);
 
+  // 装備中の武器が判別できるかを調べる。
+  const bool has_equipped_weapon = shop.equippedWeaponIndex >= 0 && shop.equippedWeaponIndex < SHOP_TABLE::ns_ROW_COUNT;
+
   // 強化の対象（装備中の武器）の名前を、右上へ描く。装備中の武器が判別できない場合は、名前を描かない。
-  if(shop.equippedWeaponIndex >= 0 && shop.equippedWeaponIndex < SHOP_TABLE::ns_ROW_COUNT){
-    DrawFittedText(SHOP_TABLE::ns_WEAPON_NAMES[shop.equippedWeaponIndex],ns_INFO_AREA,GAME_HUD_STYLE::ns_CURRENCY_TEXT_COLOR);
-  }
+  if(has_equipped_weapon)DrawFittedText(SHOP_TABLE::ns_WEAPON_NAMES[shop.equippedWeaponIndex],ns_INFO_AREA,GAME_HUD_STYLE::ns_CURRENCY_TEXT_COLOR);
 
   // 各項目の名前と段階、強化のボタンの文字を、項目の順に描く。
-  for(int item_index = 0; item_index < SHOP_TABLE::ns_UPGRADE_COUNT; ++item_index){
-    DrawShopUpgradeRowTexts(shop,item_index);
-  }
+  for(int item_index = 0; item_index < SHOP_TABLE::ns_UPGRADE_COUNT; ++item_index)DrawShopUpgradeRowTexts(shop,item_index);
 }
 
 // 強化のページの1項目の文字を描く。
