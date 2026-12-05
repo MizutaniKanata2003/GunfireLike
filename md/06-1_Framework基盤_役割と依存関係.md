@@ -2,7 +2,7 @@
 
 基準: GitHub `ShadowTask` ブランチ。各Headerの先頭コメントと、include・公開APIの宣言から記述する。
 範囲: `Source/Framework/DirectX`（影の4ファイルを除く）、`Etc`、`Input`、`Audio`、`Collision`、`Imgui`、`SceneParts`。影のファイルは、06-2の影の章に載せる。`2D`・`3D`・`Shaders` は、06-2に載せる。
-記述の根拠: Headerを読んだ範囲。cppは、`AudioSystem.cpp` だけを読んだ。cppだけが持つ依存は、06-5の依存の総括で、`rules.csv` のD1・D2と照合する。参照元の一覧も、06-5にまとめる。
+記述の根拠: Headerを読んだ範囲。cppは、`AudioSystem.cpp` だけを読んだ。cppだけが持つ依存は、06-9の依存の総括で、`rules.csv` のD1・D2と照合する。参照元の一覧は、06-9では作っていない（必要になった時に、検索で作る）。
 
 ## 1. 層と依存の向き
 
@@ -64,7 +64,7 @@
 ### 2.5 GraphicsConstants
 
 - **役割**: Shaderへ転送するCPU側の型を定義する。Resourceの生成・更新・Bind・行列の計算は、行わない。
-- **型と大きさ**: `CAMERA_CONSTANTS`（64バイト。VS b0）、`OBJECT_CONSTANTS`（80バイト。VS・PS b1）、`MATERIAL_CONSTANTS`（32バイト。VS・PS b2。`UVTiling`・`useTexture`・`padding` を持つ）、`LIGHT_CONSTANTS`（32バイト。Shaderに未接続）、`POST_PROCESS_CONSTANTS`（32バイト。Shaderに未接続）。サイズは、`static_assert` で検証する。
+- **型と大きさ**: `CAMERA_CONSTANTS`（64バイト。VS b0）、`OBJECT_CONSTANTS`（80バイト。VS・PS b1）、`MATERIAL_CONSTANTS`（32バイト。VS・PS b2。`UVTiling`・`useTexture`・`padding` を持つ）、`LIGHT_CONSTANTS`（32バイト。`SkinnedModelRenderer` がPS b3で使う）、`POST_PROCESS_CONSTANTS`（32バイト。Shaderに未接続）。サイズは、`static_assert` で検証する。
 - **別名**: `CameraConstants` などの旧名の型エイリアスが、末尾にある。
 - **依存**: `MathTypes.h` だけ。
 
@@ -221,7 +221,7 @@
 |---|---|---|
 | `VertexFormat.h` | 使用箇所がない（ユーザーが全検索で確認）。コメントが、削除済みの `HudRenderer`・`ObjModelRenderer` を指している | `VertexFormat.h` の削除と、`BasicMeshRenderer.h` のincludeの削除 |
 | `GameTimer.h` | `GetDeltaTime` のコメントが `Config::MAX_DELTA_TIME` と書いている。現行の名前は `APP_CONFIG::ns_MAX_DELTA_TIME` | コメントの修正 |
-| `GraphicsConstants.h` | `LIGHT_CONSTANTS`・`POST_PROCESS_CONSTANTS` は、Shaderに未接続。旧名の型エイリアスが残る | 使用箇所の確認の後に、判断 |
+| `GraphicsConstants.h` | `POST_PROCESS_CONSTANTS` は、Shaderに未接続（`LIGHT_CONSTANTS` は、`SkinnedModelRenderer` がPS b3で使う）。旧名の型エイリアスが残る。古いコメントの修正は、別の作業 | 使用箇所の確認の後に、判断 |
 | `GraphicsSystem::Init`・`ConstantBuffer::Init`・`ImGuiManager::Init` | Scene以外のクラスの、失敗しうる初期化の名前は、規約03の7節で `Initialize` | M39（改名） |
 | `FpsCamera.h` | クラス名が `FPSCamera` で、ファイル名が `FpsCamera.h`。規約03の3節では、略語 `FPS` は大文字 | M39（ファイル名の改名） |
-| `FadeOverlay.h`・`LoadingScreen.h` | `Framework/2D/H/HUDSpriteRenderer.h` をincludeしている。06の旧記述（`Framework/2D`）と、`SceneParts` の層の関係は、06-2で確認する | 06-2 |
+| `FadeOverlay.h`・`LoadingScreen.h` | `Framework/2D/H/HUDSpriteRenderer.h` をincludeしている。06-2の層の記述（`HUDSpriteRenderer` は3Dの `BasicColorPipeline` に依存し、`SceneParts` は、さらに上位）に従う | 対応なし（06-2で確認済み） |

@@ -1,8 +1,8 @@
 # 06-6 Weapon・Reward・Shop 役割と依存関係
 
 基準: GitHub `ShadowTask` ブランチ。各Headerの先頭コメントと、include・公開APIの宣言から記述する。
-範囲: `Source/Scene/Common/Weapon`（5ファイル）、`Reward`（1）、`Shop`（1）。`Enemy` は06-7に、各Scene・`main` と依存の総括は06-8に載せる。
-記述の根拠: Headerを全て読んだ。cppは読んでいない。cppだけが持つ依存は、06-8の総括で、`rules.csv` のD1・D2と照合する。
+範囲: `Source/Scene/Common/Weapon`（5ファイル）、`Reward`（1）、`Shop`（1）。`Enemy` は06-7に、`GameScene` は06-8に、`TitleScene`・`ResultScene`・`main` と依存の総括は06-9に載せる。
+記述の根拠: Headerを全て読んだ。cppは読んでいない。cppだけが持つ依存は、06-9の総括で、`rules.csv` のD1・D2と照合する。
 
 ## 1. 構成と依存の向き
 
@@ -16,7 +16,7 @@
 - Shopの依存: `ShopController` → `UIButton`・`UILayout`（06-3）、`WeaponInventory`・`WeaponTable`・`WeaponUpgrade`。`SHOP_LAYOUT` の数と、`SHOP_TABLE` の数は、`static_assert` で一致を検証する。
 - Rewardの依存: `RewardController` → `RoomController`（06-4。`ROOM_PHASE`）・`UIButton`・`UILayout`。`REWARD_LAYOUT::ns_CARD_COUNT` と `REWARD_TABLE::ns_CARD_COUNT` は、`static_assert` で一致を検証する。
 - `ShotController` は、`CollisionWorld`・`EnemyManager`・`FPSCamera`・`InputSystem`・`PlayerCombatController`・`PlayerController` を、前方宣言で参照する（所有しない）。`Debug` 構成では、`CollisionDebugView` も前方宣言する（`#ifdef _DEBUG`）。
-- 3つのController（`ShotController`・`RewardController`・`ShopController`）は、通貨の増減・武器の装備・画面の表示・時間の停止を担当しない。結果を、呼出側（`GameScene`。06-8）へ返す。
+- 3つのController（`ShotController`・`RewardController`・`ShopController`）は、通貨の増減・武器の装備・画面の表示・時間の停止を担当しない。結果を、呼出側（`GameSession`・`ShopFlow`・`SessionEconomyFlow`。06-8）へ返す。
 
 ## 2. Weapon
 
@@ -40,7 +40,7 @@
 - **役割**: 射撃の更新（弾薬・連射・リロードの進行と、命中判定の結果の反映）と、命中表示を担当する。`WeaponSystem` を所有する。敵レイヤーへ命中した場合に、敵へダメージと怯みを与える。弾道の終点を、Collisionの可視化へ伝える（`Debug` 構成だけ）。
 - **主なAPI**: `Initialize(links)`（`[[nodiscard]]`）、`Uninit`、`Reset`、`Update(gameplayDeltaTime)`、`UpdateHitMarker(deltaTime)`、`CancelReload`、`EquipWeapon(type)`・`EquipWeapon(type,data)`、`ApplyUpgradedData`、`SetAmmo`、`AddReserveAmmo`、`ToggleInfiniteAmmo`、`SetFlinchScale`、`ActivateDamageBoost(damageScale,durationSeconds)`、`TryTakeShotResult(outResult)`（`[[nodiscard]]`）、`GetWeaponSystem`・`GetEquippedWeaponType`・`IsHitMarkerActive`・`IsInfiniteAmmoEnabled`・`IsDamageBoostActive`。
 - **`SHOT_CONTROLLER_LINKS`**: `playerController`・`camera`・`inputSystem`・`collisionWorld`・`enemyManager`・`playerCombat`・`collisionDebugView`（`_DEBUG` のときだけ）。1つでも欠けていると、`Initialize` は何も登録せず `false`。
-- **契約**: 発射した更新の結果（弾ごとの方向・命中点）を、1回分だけ保持し、`TryTakeShotResult` で取り出させる（演出の生成に使う）。特殊強化の効果（怯み時間の倍率、ジャスト回避の後のダメージの増加）は、呼出側から受け取る。強化の取得数は管理しない。
+- **契約**: 発射した更新の結果（弾ごとの方向・命中点）を、1回分だけ保持し、`TryTakeShotResult` で取り出させる（演出の生成に使う）。特殊強化の効果（怯み時間の倍率、ジャスト回避の後のダメージの増加）は、呼出側から受け取る。強化の取得数は管理しない。武器の切替の入力・所持・購入・強化の段階の管理は、`ShopFlow`（06-8）が行う。
 - **依存**: `WeaponSystem.h` だけをincludeする。
 
 ### 2.4 WeaponInventory・WeaponUpgrade
@@ -68,8 +68,7 @@
 
 | 場所 | 内容 | 対応の工程 |
 |---|---|---|
-| `ShopController.h` | `SHOP_AMMO_STATE::e_NOT_EQUIPPED` が、「現在は発生しない。HUDの文字の整理（`GameHud.cpp`）で、この値の参照を外してから、削除する」という、削除待ちの値 | 参照を外した後に削除 |
-| `ShotController.h` | コメントが「購入・強化の段階の管理は、`ShopFlow` が行う」。現行の `Shop` には、`ShopFlow` がない（`ShopController` だけ） | コメントの確認と修正 |
+| `ShopController.h` | `SHOP_AMMO_STATE::e_NOT_EQUIPPED` が、「現在は発生しない。HUDの文字の整理（`GameHud.cpp`）で、この値の参照を外してから、削除する」という、削除待ちの値 | 参照を外した後に削除（参照の有無は、`GameHud.cpp`・`GameHudShop.cpp` を、検索して確認する。コメントの `GameHud.cpp` は、実際のcpp名と一致する） |
 | `WeaponTable.h`・`WeaponInventory.h`・`RewardController.h`・`ShopController.h` | コメントが、「企画書」の記述を根拠にしている箇所が複数ある（企画書の記述との照合は、Headerからは確認できない） | 確認（コメントの根拠の方針） |
 | `Reward`・`Shop` | `UIButton`・`UILayout` の大文字のincludeが、実際のファイル名（`UiButton.h`・`UiLayout.h`）と、大文字小文字が違う | M39（ファイル名の改名） |
 | `WeaponTable.h`・`PlayerSuite.h`（06-5） | `FPSCamera.h` の大文字のincludeが、実際のファイル名（06-1の `FpsCamera.h`）と、大文字小文字が違う | M39（ファイル名の改名） |

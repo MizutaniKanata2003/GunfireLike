@@ -1,8 +1,8 @@
 # 06-7 Enemy 役割と依存関係
 
 基準: GitHub `ShadowTask` ブランチ。各Headerの先頭コメントと、include・公開APIの宣言から記述する。
-範囲: `Source/Scene/Common/Enemy`（15ファイル）。各Scene・`main` と依存の総括は06-8に載せる。
-記述の根拠: Headerを全て読んだ。cppは読んでいない。cppだけが持つ依存は、06-8の総括で、`rules.csv` のD1・D2と照合する。
+範囲: `Source/Scene/Common/Enemy`（15ファイル）。`GameScene` は06-8に、`TitleScene`・`ResultScene`・`main` と依存の総括は06-9に載せる。
+記述の根拠: Headerを全て読んだ。cppは読んでいない。cppだけが持つ依存は、06-9の総括で、`rules.csv` のD1・D2と照合する。
 
 ## 1. 構成と依存の向き
 
@@ -71,16 +71,16 @@
 - **役割**: 敵の種類別の更新（接近型の追従と近接、射撃型の距離維持と発射、範囲攻撃型の接近と範囲の予告・判定、ボスの接近と2種類の攻撃）、敵の弾、範囲の予告、ウェーブの生成、倒された敵の死体、敵側の描画を担当する。
 - **主なAPI**: `Initialize(links)`（`[[nodiscard]]`）、`Uninit`、`ResetAttackState`、`ClearWave`、`TrySpawnWave(roomNumber,waveNumber)`（`[[nodiscard]]`）、`Update(worldDeltaTime)`、`DrawAreaTelegraph`、`DrawEnemies`、`GetEnemyManager`（const・非const）、`GetModelLibrary`。
 - **`ENEMY_CONTROLLER_LINKS`**: `modelRegistry`・`collisionWorld`・`graphicsSystem`・`playerController`・`playerHealth`・`onAttackEvent`。`onAttackEvent` が空のままでは、`Initialize` が失敗する。`graphicsSystem` は、`Initialize` 中だけ使い、保持しない。
-- **`ENEMY_ATTACK_EVENT`**: 攻撃の結果1件（`result`・`damage`・`shouldRecordResult`・`shouldStartSlowMotion`）。ダメージ・スロー・判定結果の記録は、呼出側（`GameScene`。06-8）が反映する。
+- **`ENEMY_ATTACK_EVENT`**: 攻撃の結果1件（`result`・`damage`・`shouldRecordResult`・`shouldStartSlowMotion`）。ダメージ・スロー・判定結果の記録は、呼出側（`GameSession` が借用する `SessionDamageFlow`。06-8）が反映する。
 - **契約**: プレイヤーの位置・状態とHPは、読み取るだけ。ダメージ・怯み・ヒットストップの反映、スローの開始、判定結果の記録、部屋の進行状態の更新、プレイヤーの攻撃による敵のダメージは担当しない。`Uninit` は、`CollisionWorld` と共有 `Registry` より先に呼ぶ。固定枠ごとの攻撃予告 `JustDodgeJudge` と、再攻撃待ちの時間を持つ。
 
 ## 8. 既知の差異（Headerの記述と現行コード）
 
 | 場所 | 内容 | 対応の工程 |
 |---|---|---|
-| `StageController.h`・`RoomController.h`（06-4） | 「3部屋×2ウェーブ」というコメントがある。`ENEMY_WAVE_TABLE` は、4部屋（ボスの部屋を含む）で、ウェーブの数は `{2,2,2,1}` | コメントの修正 |
+| `StageController.h`（06-4） | `m_roomController` のコメントが「3部屋×2ウェーブ」。`RoomController.h` 自身のコメントは「敵の編成表に従う」で、正しい。`ENEMY_WAVE_TABLE` は、4部屋（ボスの部屋を含む）で、ウェーブの数は `{2,2,2,1}`。`StageController.h` の別のコメントも、「Cube・OBJの共有Renderer」と書く（OBJのRendererは、削除済み） | コメントの修正 |
 | `EnemyWaveTable.h` | `ENEMY_KIND::e_BOSS` のコメントが「行動は、F4で追加するまで、立ったまま動かない」。現行には `BossController` があり、行動を持つ | コメントの修正 |
-| `EnemyWaveTable.h` | `ns_SLOT_COUNT` のコメントが `GameSession` を指す。現行の更新の構造（`GameScene` と、各Controller）に、`GameSession` があるかの確認が必要 | 06-8の総括で確認 |
+| `EnemyWaveTable.h` | `ns_SLOT_COUNT` のコメントが、「`GameSession` の攻撃状態の配列とIDの割り当ての上限」と書く。`GameSession` は存在するが、攻撃予告と再攻撃待ちの配列は、`EnemyController` が持つ | コメントの修正 |
 | `BossController.h`・`EnemyRangedBehavior.h`・`EnemyAreaBehavior.h` | 「接近型の追従（2.4）」と書いたコメントがある。現行の `ENEMY_APPROACH::ns_SPEED` は0.6（モデルの歩きの速度の表がある場合は、その速度を使う） | コメントの修正 |
 | `Wallet.h`（06-5） | 撃破報酬の表 `ns_KILL_REWARDS` は3つ（接近型・射撃型・範囲攻撃型）。`ENEMY_KIND` は4種類で、ボスの報酬は、表にない値として0になる | 意図の確認（ボスの報酬を0にするか） |
 | `EnemyApproach.h`・`EnemyRangedBehavior.h`・`EnemyAreaBehavior.h` | 関数の実装を、Header内に持つ。`ns_MAX_STEP_DISTANCE`・`ns_MAX_UPDATE_SECONDS` が、3つの名前空間に、同じ値で重複する | 確認の後、判断 |

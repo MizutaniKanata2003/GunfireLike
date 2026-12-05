@@ -2,7 +2,7 @@
 
 基準: GitHub `ShadowTask` ブランチ。各Headerの先頭コメントと、include・公開APIの宣言から記述する。
 範囲: `Source/Scene/GameScene/H` の15ファイル（`GameHudStyle.h` と `GameHUDStyle.h` は同じ内容の重複で、1つとして記述する）。`TitleScene`・`ResultScene`・`main`・`pch` と、依存の総括は06-9に載せる。
-記述の根拠: Headerを全て読んだ。cppは読んでいない。cppだけが持つ依存は、06-9の総括で、`rules.csv` のD1・D2と照合する。
+記述の根拠: Headerを全て読んだ。cppは読んでいない（cppのファイル名だけ、ディレクトリの一覧で確認した）。cppだけが持つ依存は、06-9の総括で、`rules.csv` のD1・D2と照合する。
 
 ## 1. 構成と依存の向き
 
@@ -82,7 +82,7 @@
 | `GameHudStyle.h`・`GameHUDStyle.h` | 同じ内容（同じSHA）のHeaderが、大文字小文字だけが違う名前で、2つある。includeは `GameHUDStyle.h`（`GameHud.h`）。Windowsでは、同じパスとして扱われるため、片方は不要。大文字小文字を区別する環境では、チェックアウトの時に衝突する | 一方を削除（includeと一致する名前を残す） |
 | `GameHud.h`・`GameHudScreenEffect.h` | クラス名は `GameHUD`・`GameHUDScreenEffect`（includeも `GameHUD.h` など）。ファイル名は `Hud`（includeと、大文字小文字が違う） | M39（ファイル名の改名） |
 | `GameHudScreenEffect.h` | コメントの `HudTextureHandle` が、現行の型名 `HUDTextureHandle` と違う | コメントの修正 |
-| `GameHud.h` | コメントが、実装を `GameHUD.cpp`・`GameHUDShop.cpp` に分けると書く。実際のcppの名前は、Headerからは確認できない | 06-9の総括で、cppの名前を確認 |
-| `ShopController.h`（06-6） | `SHOP_AMMO_STATE::e_NOT_EQUIPPED` のコメントが、「HUDの文字の整理（`GameHud.cpp`）で、参照を外してから削除する」と書く。`GameHud.h` の側の参照の有無は、Headerからは確認できない | 06-9の総括で、参照を確認 |
+| `GameHud.h` | コメントが、実装を `GameHUD.cpp`・`GameHUDShop.cpp` に分けると書く。実際のcppは、`GameHud.cpp`・`GameHudShop.cpp`（`GameHudScreenEffect.cpp` も同じ表記）で、コメントと、大文字小文字が違う | コメントの修正（または、cppの改名） |
+| `ShopController.h`（06-6） | `SHOP_AMMO_STATE::e_NOT_EQUIPPED` のコメントが、「HUDの文字の整理（`GameHud.cpp`）で、参照を外してから削除する」と書く。cpp名 `GameHud.cpp` は、実際と一致する。参照の有無は、Headerからは確認できない | 検索で確認する |
 | `EnemyWaveTable.h`（06-7） | `ns_SLOT_COUNT` のコメントが、「`GameSession` の攻撃状態の配列」と書く。現行では、攻撃予告と再攻撃待ちの配列は、`EnemyController` が持つ | コメントの修正 |
-| `WeaponView.h` | `DrawTuningUI` は、「調整の間だけ使い、値が決まったら、呼出しを削除する」という調整用の関数。呼出し元は、Headerからは確認できない | 06-9の総括で、呼出し元を確認 |
+| `WeaponView.h` | `DrawTuningUI` は、「調整の間だけ使い、値が決まったら、呼出しを削除する」という調整用の関数。呼出し元は、Headerからは確認できない | 検索で、呼出し元を確認する |

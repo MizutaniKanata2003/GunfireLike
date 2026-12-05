@@ -1,7 +1,7 @@
 # 06-9 Title・Result・main と依存の総括
 
 基準: GitHub `ShadowTask` ブランチ。各Header・`main.cpp` の先頭コメントと、include・公開APIの宣言から記述する。
-範囲: `Source/Scene/TitleScene`・`ResultScene`（各1 Header）、`Source/main.cpp`、`Source/pch.h`・`pch.cpp`。06-1〜06-8 の層の総括と、訂正の一覧を加える。
+範囲: `Source/Scene/TitleScene`・`ResultScene`（各1 Header）、`Source/main.cpp`、`Source/pch.h`・`pch.cpp`。06-1〜06-8 の層の総括と、反映した訂正の一覧を加える。
 記述の根拠: 上記のHeaderと `main.cpp` を全て読んだ。他のcppは読んでいない。`rules.csv` のD1・D2との照合は、CodeMetricsの実行結果が必要で、このアシスタントは実行していない。照合は、ユーザーが行う。
 
 ## 1. TitleScene・ResultScene
@@ -44,14 +44,14 @@ Headerの記述から確認できた、層の依存の向きは、次のとお�
 - `GameScene` の部品は、`Common` の各系統を、借用で結ぶ。`Common` の系統どうしの直接の依存は、上に挙げたもののほか、`Wallet.h`（`Player`）が `EnemyWaveTable.h`（`Enemy`）に依存する（06-5・06-7）。他の組合せの網羅的な確認は、未実施。
 - `Debug` への依存は、`#ifdef _DEBUG` の中だけにある（`GameSession`・`GameRenderer`・`SessionDamageFlow`・`ShotController` で確認）。
 
-## 4. 06-1〜06-8 の訂正
+## 4. 06-1〜06-8 に反映した訂正
 
-| 文書 | 訂正の内容 |
+| 文書 | 反映した内容 |
 |---|---|
-| 06-1 | 「`LIGHT_CONSTANTS` はShader未接続」は誤り。`SkinnedModelRenderer` が、PS b3 で使う |
-| 06-6 | 「`ShotController.h` が指す `ShopFlow` が、現行にない」は誤り。`ShopFlow` は `GameScene/H` にあり、コメントは正しい。この行を削除する |
-| 06-7 | 「`GameSession` の存在を、06-9で確認」を、「`ns_SLOT_COUNT` のコメントが、攻撃状態の配列を `GameSession` のものと書く。現行では `EnemyController` が持つ」へ直す |
-| 06-8 | 「`GameHud.h` が指すcpp名の確認が必要」を、次のとおりに確定する。実際のcppは、`GameHud.cpp`・`GameHudShop.cpp`・`GameHudScreenEffect.cpp`。Headerのコメントの `GameHUD.cpp`・`GameHUDShop.cpp` は、実際の名前と違う。`ShopController.h` の「`GameHud.cpp`」は、実際の名前と一致する |
+| 06-1 | 「`LIGHT_CONSTANTS` はShader未接続」は誤り。`SkinnedModelRenderer` が、PS b3で使う。旧い参照（06-5の総括）を、06-9へ直した。`FadeOverlay`・`LoadingScreen` の行は、06-2の層の記述に従う |
+| 06-6 | 「`ShotController.h` が指す `ShopFlow` が、現行にない」は誤り。`ShopFlow` は `GameScene/H` にあり、コメントは正しい。この行を削除し、契約に `ShopFlow`（06-8）を明記した。呼出側を、`GameSession`・`ShopFlow`・`SessionEconomyFlow` へ直した。`e_NOT_EQUIPPED` の参照の確認先を、`GameHud.cpp`・`GameHudShop.cpp` と明記した |
+| 06-7 | 「3部屋×2ウェーブ」のコメントは、`StageController.h` だけ（`RoomController.h` は正しい）。`ns_SLOT_COUNT` のコメントは、攻撃状態の配列を `GameSession` のものと書くが、現行では `EnemyController` が持つ。呼出側を、`SessionDamageFlow` へ直した |
+| 06-8 | 実際のcppは、`GameHud.cpp`・`GameHudShop.cpp`・`GameHudScreenEffect.cpp`。Headerのコメントの `GameHUD.cpp`・`GameHUDShop.cpp` は、大文字小文字が違う |
 
 ## 5. 未確認の項目
 
@@ -59,6 +59,7 @@ Headerの記述から確認できた、層の依存の向きは、次のとお�
 |---|---|
 | `rules.csv` のD1・D2との照合 | 未実施。CodeMetricsの実行結果が必要で、ユーザーが行う |
 | `WeaponView::DrawTuningUI` の呼出し元 | 未確認（cppを読んでいない）。`GameSession.cpp`・`GameRenderer.cpp` を、検索で確認する |
-| `e_NOT_EQUIPPED` の参照 | 未確認。`GameHud.cpp`・`GameHudShop.cpp` を、検索で確認する |
+| `e_NOT_EQUIPPED` の参照 | 未確認。実在する `GameHud.cpp`・`GameHudShop.cpp` を、検索で確認する |
 | `FreeCamera.h`・`ShadowDepthViewer.h` | 06-3で未読のまま。本文に、未読と記載済み |
+| 06-3・06-4・06-5 の旧い参照 | 「06-5の依存の総括」「06-8の総括」のような旧い参照が残っていないか、検索で確認する（今回、本文を再確認していない） |
 | cppの内容 | 06-1の `AudioSystem.cpp` を除き、未読。cppだけが持つ依存は、本文に反映されていない |
