@@ -78,11 +78,7 @@ public:
   // 殴打追撃の効果を設定する。殴打が敵に当たった時、その敵へ、射撃で受けるダメージの印を付ける。ResetやUninitでは引き継がないため、呼出側が毎回の更新で渡す。
   // damageScale: 印が付いた敵が、射撃で受けるダメージの倍率。1.0以下なら、殴打追撃が未取得として、印を付けない。
   // durationSeconds: 印が続く時間。単位は秒。
-  void SetFollowUpStrike(float damageScale,float durationSeconds)
-  {
-    m_followUpDamageScale = damageScale;
-    m_followUpSeconds = durationSeconds;
-  }
+  void SetFollowUpStrike(float damageScale,float durationSeconds);
 
 private:
   //========= 更新の補助関数=========

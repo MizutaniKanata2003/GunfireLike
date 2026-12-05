@@ -12,7 +12,7 @@ class CameraFOVController final
 public:
   //========= 初期化関数=========
   // 現在の視野角を、通常時の値へ戻す。
-  void Reset();
+  void Reset() { m_FOVDegrees = m_NORMAL_FOV_DEGREES; }
 
   //========= 更新関数=========
   // 動作の状態に応じた目標値へ、現在の視野角を滑らかに近づける。
@@ -26,6 +26,10 @@ public:
   [[nodiscard]] float GetFOVDegrees() const { return m_FOVDegrees; }
 
 private:
+  //========= 視野角の定数=========
+  // 通常時の垂直方向の視野角。単位は度。Resetで現在の視野角へ設定し、Updateで通常時の目標値に使う。
+  static constexpr float m_NORMAL_FOV_DEGREES = 60.0f;
+
   //========= 視野角の状態=========
   // 現在の視野角。単位は度。動作の状態に応じた目標値へ滑らかに近づく。
   float m_FOVDegrees{};

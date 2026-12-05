@@ -71,7 +71,7 @@ void PlayerCombatController::Reset()
 // 殴打の当たり・敵との接触・回復の入力を、この順に更新する。
 void PlayerCombatController::Update(float gameplayDeltaTime)
 {
-  // 殴打の当たりを先に反映し、続けて接触と回復を、元のGameSceneと同じ順に更新する。
+  // 殴打の当たりを先に反映し、続けて接触と回復を、この順に更新する。
   UpdateMelee();
   UpdateContact(gameplayDeltaTime);
   UpdateHeal();
@@ -93,6 +93,14 @@ void PlayerCombatController::ApplyHitReaction(float damage,float hitStopSeconds)
 float PlayerCombatController::GetAttackDamage(float baseDamage,const Enemy& target) const
 {
   return m_isOneHitKillEnabled ? target.GetCurrentHP() : baseDamage;
+}
+
+//========= 特殊強化の効果=========
+// 殴打追撃の効果として、印の倍率と続く時間を設定する。
+void PlayerCombatController::SetFollowUpStrike(float damageScale,float durationSeconds)
+{
+  m_followUpDamageScale = damageScale;
+  m_followUpSeconds = durationSeconds;
 }
 
 //========= 更新の補助関数=========

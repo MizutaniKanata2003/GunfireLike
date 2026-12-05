@@ -102,7 +102,7 @@ Source/Framework/Input/CPP/InputSystem.cpp,190,106,0
 Source/Framework/Input/H/FpsCamera.h,116,43,0
 Source/Framework/Input/H/InputSystem.h,90,29,0
 Source/Framework/SceneParts/CPP/FadeOverlay.cpp,127,63,0
-Source/Framework/SceneParts/CPP/LoadingScreen.cpp,214,123,0
+Source/Framework/SceneParts/CPP/LoadingScreen.cpp,223,121,0
 Source/Framework/SceneParts/H/FadeOverlay.h,76,26,0
 Source/Framework/SceneParts/H/LoadingScreen.h,134,51,0
 Source/main.cpp,277,134,1
@@ -120,7 +120,7 @@ Source/Scene/Common/Combat/H/FlinchJudge.h,45,17,0
 Source/Scene/Common/Combat/H/JustDodgeJudge.h,44,18,0
 Source/Scene/Common/Combat/H/PlayerCombatController.h,117,48,0
 Source/Scene/Common/Combat/H/TimeScaleController.h,49,18,0
-Source/Scene/Common/Core/CPP/SceneManager.cpp,131,61,0
+Source/Scene/Common/Core/CPP/SceneManager.cpp,133,61,0
 Source/Scene/Common/Core/H/IScene.h,30,10,0
 Source/Scene/Common/Core/H/SceneManager.h,79,22,0
 Source/Scene/Common/Enemy/CPP/AreaTelegraph.cpp,104,52,0

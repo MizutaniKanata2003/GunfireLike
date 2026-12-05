@@ -17,7 +17,7 @@ class JustDodgeJudge final
 {
 public:
   //========= 初期化・登録関数=========
-  // 予告中の攻撃を取り消す。
+  // 予告中の攻撃を解除する。
   void Initialize();
   // 攻撃の予告を登録する。予告中に再び呼ぶと、後の呼出で置き換える。
   // secondsUntilHit: 攻撃が当たるまでの時間。単位は秒。0以下では、次のUpdateで判定する。

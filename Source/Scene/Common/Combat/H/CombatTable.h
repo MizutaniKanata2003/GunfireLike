@@ -35,7 +35,7 @@ namespace COMBAT_TABLE
   inline constexpr float ns_DAMAGE_HIT_STOP_SECONDS = 0.08f;
   // 敵への接触の時の、ヒットストップの長さ。単位は秒。
   inline constexpr float ns_CONTACT_HIT_STOP_SECONDS = 0.05f;
-  // 被弾・接触の時の、プレイヤーの怯みの長さ。単位は秒。企画書では「短い怯み」とだけ定められている。
+  // 被弾・接触の時の、プレイヤーの怯みの長さ。単位は秒。短い怯み。
   inline constexpr float ns_PLAYER_FLINCH_SECONDS = 0.3f;
   // 敵への接触の反応が、連続して起きないようにする間隔。単位は秒。
   inline constexpr float ns_CONTACT_COOLDOWN_SECONDS = 0.6f;

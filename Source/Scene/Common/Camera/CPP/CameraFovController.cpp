@@ -5,12 +5,10 @@
 //========= C++標準ライブラリ インクルード=========
 #include <algorithm> // std::minで、視野角の補間割合を1以下に制限する。
 
-// 視野角の目標値と補間の速さをまとめる。
+// 視野角の目標値と補間の速さをまとめる。通常時の視野角は、CameraFOVControllerのm_NORMAL_FOV_DEGREESが持つ。
 namespace
 {
   //========= 視野角の設定=========
-  // 通常時の垂直方向の視野角。単位は度。行列生成時にラジアンへ変換する。
-  constexpr float ns_FOV_DEGREES = 60.0f;
   // 構えている時の垂直方向の視野角。単位は度。通常より狭くして、拡大して見える。
   constexpr float ns_AIM_FOV_DEGREES = 45.0f;
   // ダッシュ中の垂直方向の視野角。単位は度。通常より広くして、速さを出す。
@@ -23,20 +21,13 @@ namespace
   constexpr float ns_FOV_SMOOTHING_RATE = 12.0f;
 }
 
-//========= 初期化関数=========
-// 現在の視野角を、通常時の値へ戻す。
-void CameraFOVController::Reset()
-{
-  m_FOVDegrees = ns_FOV_DEGREES;
-}
-
 //========= 更新関数=========
 // 動作の状態に応じた視野角の目標値へ、滑らかに近づける。
 void CameraFOVController::Update(float deltaTime,PLAYER_ACTION_STATE actionState,bool isAiming)
 {
   // 動作の状態に応じた視野角の目標値へ、滑らかに近づける。スライディングが最も広く、次にダッシュ。構えは狭く、しゃがみは少し狭い。それ以外は通常。
   // 1回の更新で差を超えないよう、近づく割合は1以下に制限する。
-  float target_FOV_degrees = ns_FOV_DEGREES;
+  float target_FOV_degrees = m_NORMAL_FOV_DEGREES;
   // スライディング中は、視野角を最も広げる。
   if(actionState == PLAYER_ACTION_STATE::e_SLIDE){
     target_FOV_degrees = ns_SLIDE_FOV_DEGREES;

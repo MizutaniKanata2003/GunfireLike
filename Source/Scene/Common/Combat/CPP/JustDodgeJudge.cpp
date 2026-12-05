@@ -13,7 +13,7 @@ namespace
 }
 
 //========= 初期化・登録関数=========
-// 予告を取り消す。
+// 予告を解除する。
 void JustDodgeJudge::Initialize()
 {
   m_hasIncomingAttack = false;

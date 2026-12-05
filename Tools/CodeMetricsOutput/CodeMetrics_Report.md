@@ -77,19 +77,19 @@
 | F1 | error | タブ文字がある | 規約02の2節 | 0 | - |
 | F2 | error | 1行が180文字を超える | 規約02の2節 | 1 | - |
 | F3 | error | 関数の中に、連続した空行（2行以上）がある | 規約02の7節 | 0 | - |
-| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 48 | - |
-| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 112 | - |
+| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 47 | - |
+| C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 104 | - |
 | C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 8 | - |
 | I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 3 | - |
 | I2 | error | includeグループの見出しコメントがない | 規約02の3節 | 0 | - |
-| I3 | error | C++標準・Windows Headerの、用途コメントがない | 規約02の3節・9節 | 3 | - |
-| I4 | warn | 対応Header以外の、相対パスのinclude | 規約02の3節 | 1 | - |
+| I3 | error | C++標準・Windows Headerの、用途コメントがない | 規約02の3節・9節 | 0 | - |
+| I4 | warn | 対応Header以外の、相対パスのinclude | 規約02の3節 | 0 | - |
 | H1 | warn | Getter・Setterに近い1文の関数を、cppに定義している | 規約02の8節 | 7 | - |
 | H2 | warn | Header内の関数に、制御構造または複数文がある | 規約02の8節 | 49 | - |
-| T1 | error | 暫定のコメント（仮値・調整する値・調整対象など） | 規約02の9節（2026-12-04に検査語を拡張） | 66 | - |
-| T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 7 | - |
-| T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 2 | - |
-| T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 3 | - |
+| T1 | error | 暫定のコメント（仮値・調整する値・調整対象など） | 規約02の9節（2026-12-04に検査語を拡張） | 58 | - |
+| T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 4 | - |
+| T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 0 | - |
+| T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 2 | - |
 | T5 | warn | 工程名・タスクIDらしい記述のコメント | 規約02の9節（2026-12-03） | 4 | - |
 | T6 | warn | 将来の予定のコメント | 規約02の9節（2026-12-03） | 1 | - |
 | T7 | error | 13.10の範囲外で、例外を主張するコメント | 規約02の13.10 | 0 | - |
@@ -115,14 +115,13 @@
 |---|---|---|---|
 | Source/Framework/3D/CPP/SkinnedAnimationPlayer.cpp | 128 | [&channel_index_by_node](const SKINNED_BONE& bone){ return c | 200文字 |
 
-### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（48件）
+### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（47件）
 
 上位のファイル: `Source/Scene/GameScene/CPP/GameHudShop.cpp` 6件、`Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 5件、`Source/Scene/Common/Enemy/H/EnemyManager.h` 5件、`Source/Scene/Common/Shop/H/ShopController.h` 5件、`Source/Scene/Common/Reward/H/RewardController.h` 4件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
 | Source/Debug/CPP/CollisionDebugDrawer.cpp | 194 | for(LINE_BATCH& batch : m_batches){ |  |
-| Source/Framework/SceneParts/CPP/LoadingScreen.cpp | 101 | for(const LOADING_STEP& step : m_steps){ |  |
 | Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 66 | for(const CORPSE& corpse : m_corpses){ |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 112 | for(const bool has_clip : assets.hasClip){ |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 172 | for(int offset = -ns_SMOOTH_HALF_WIDTH; offset <= ns_SMOOTH_ |  |
@@ -133,25 +132,26 @@
 | Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 314 | if(m_blend.elapsedSeconds >= m_blend.durationSeconds){ |  |
 | Source/Scene/Common/Enemy/CPP/EnemyProjectile.cpp | 82 | if(AdvanceProjectile(projectile,input,collisionWorld,results |  |
 | Source/Scene/Common/Enemy/H/EnemyManager.h | 72 | for(Enemy& enemy : m_enemies){ |  |
+| Source/Scene/Common/Enemy/H/EnemyManager.h | 82 | for(Enemy& enemy : m_enemies){ |  |
 
-### C1 条件・繰り返しの直前に、コメントがない（112件）
+### C1 条件・繰り返しの直前に、コメントがない（104件）
 
 上位のファイル: `Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp` 23件、`Source/Scene/Common/Shop/H/ShopController.h` 22件、`Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 19件、`Source/Scene/Common/Weapon/H/WeaponInventory.h` 10件、`Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp` 9件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
 | Source/Framework/2D/CPP/HudRenderer.cpp | 246 | if(!ShaderBinaryLoader::Load(ns_HUD_PIXEL_SHADER_PATH,pixel_ |  |
-| Source/Framework/SceneParts/CPP/LoadingScreen.cpp | 101 | for(const LOADING_STEP& step : m_steps){ |  |
-| Source/Framework/SceneParts/CPP/LoadingScreen.cpp | 119 | if(m_state == LOADING_STATE::e_LOADING){ |  |
-| Source/Framework/SceneParts/CPP/LoadingScreen.cpp | 122 | else if(m_state == LOADING_STATE::e_READY){ |  |
-| Source/Framework/SceneParts/CPP/LoadingScreen.cpp | 132 | if(!is_visible)return; |  |
-| Source/Framework/SceneParts/CPP/LoadingScreen.cpp | 174 | if(m_hasDrawnSinceStep)RunNextStep(); |  |
-| Source/Framework/SceneParts/CPP/LoadingScreen.cpp | 193 | if(isConfirmPressed \|\| is_auto_proceed)m_state = LOADING_STA |  |
-| Source/Framework/SceneParts/CPP/LoadingScreen.cpp | 205 | if(!is_succeeded){ |  |
-| Source/Scene/Common/Core/CPP/SceneManager.cpp | 114 | if(!is_next_scene_initialized){ |  |
 | Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 14 | if(corpse.isActive)continue; |  |
 | Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 27 | for(CORPSE& corpse : m_corpses){ |  |
 | Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 39 | for(CORPSE& corpse : m_corpses){ |  |
+| Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 40 | if(!corpse.isActive)continue; |  |
+| Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 44 | if(corpse.playback.IsCorpseGone(corpse.state)){ |  |
+| Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 53 | for(const CORPSE& corpse : m_corpses){ |  |
+| Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 54 | if(!corpse.isActive)continue; |  |
+| Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 66 | for(const CORPSE& corpse : m_corpses){ |  |
+| Source/Scene/Common/Enemy/CPP/EnemyCorpseFader.cpp | 67 | if(corpse.isActive)++count; |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 77 | if(!animation_loader.Load(filePath,assets.clips[clipIndex])) |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 78 | if(!assets.players[clipIndex].Initialize(assets.model,assets |  |
 
 ### C2 case・defaultの直前に、コメントがない（8件）
 
@@ -177,24 +177,6 @@
 | Source/Framework/3D/CPP/AssimpModelSupport.cpp | 10 | windows.h | 順位2が、順位3の後にある |
 | Source/Framework/3D/CPP/StaticModelLoader.cpp | 14 | windows.h | 順位2が、順位3の後にある |
 | Source/Framework/Etc/CPP/Logger.cpp | 9 | string | 順位3が、順位4の後にある |
-
-### I3 C++標準・Windows Headerの、用途コメントがない（3件）
-
-上位のファイル: `Source/Scene/Common/Core/CPP/SceneManager.cpp` 2件、`Source/Scene/Common/Core/H/SceneManager.h` 1件
-
-| ファイル | 行 | 名前・該当の行 | 補足 |
-|---|---|---|---|
-| Source/Scene/Common/Core/CPP/SceneManager.cpp | 6 | memory |  |
-| Source/Scene/Common/Core/CPP/SceneManager.cpp | 7 | utility |  |
-| Source/Scene/Common/Core/H/SceneManager.h | 7 | memory |  |
-
-### I4 対応Header以外の、相対パスのinclude（1件）
-
-上位のファイル: `Source/Scene/Common/Core/H/SceneManager.h` 1件
-
-| ファイル | 行 | 名前・該当の行 | 補足 |
-|---|---|---|---|
-| Source/Scene/Common/Core/H/SceneManager.h | 13 | IScene.h |  |
 
 ### H1 Getter・Setterに近い1文の関数を、cppに定義している（7件）
 
@@ -229,55 +211,42 @@
 | Source/Scene/Common/Player/H/HealItems.h | 25 | Update |  |
 | Source/Scene/Common/Player/H/HealItems.h | 39 | TryUse |  |
 
-### T1 暫定のコメント（仮値・調整する値・調整対象など）（66件）
+### T1 暫定のコメント（仮値・調整する値・調整対象など）（58件）
 
-上位のファイル: `Source/Scene/Common/Enemy/H/EnemyAnimationTable.h` 14件、`Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 10件、`Source/Scene/Common/Reward/H/RewardController.h` 7件、`Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp` 6件、`Source/Scene/Common/Camera/CPP/CameraFovController.cpp` 5件
+上位のファイル: `Source/Scene/Common/Enemy/H/EnemyAnimationTable.h` 14件、`Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp` 10件、`Source/Scene/Common/Reward/H/RewardController.h` 7件、`Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp` 6件、`Source/Scene/Common/Enemy/H/EnemyRangedBehavior.h` 4件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Framework/SceneParts/CPP/LoadingScreen.cpp | 3 | 読込の工程の順次の実行、表示の進み具合の更新、確認待ちの完了判定、右下のバーと文字の描画を実装する。 |  |
-| Source/Framework/SceneParts/CPP/LoadingScreen.cpp | 15 | 読込の画面の画像・配置・動きの数値をまとめる。見た目を確認して調整する仮値。 |  |
-| Source/Scene/Common/Camera/CPP/CameraFovController.cpp | 14 | 構えている時の垂直方向の視野角。単位は度。通常より狭くして、拡大して見える。企画書で未確定の仮値。 |  |
-| Source/Scene/Common/Camera/CPP/CameraFovController.cpp | 16 | ダッシュ中の垂直方向の視野角。単位は度。通常より広くして、速さを出す。仮値。 |  |
-| Source/Scene/Common/Camera/CPP/CameraFovController.cpp | 18 | スライディング中の垂直方向の視野角。単位は度。ダッシュよりさらに広くして、滑る速さと低さを出し、しゃ |  |
-| Source/Scene/Common/Camera/CPP/CameraFovController.cpp | 20 | しゃがみ中の垂直方向の視野角。単位は度。通常より少し狭くして、慎重な状態を示し、スライディングとの違 |  |
-| Source/Scene/Common/Camera/CPP/CameraFovController.cpp | 22 | 視野角が目標値へ近づく速さ。1秒あたりに差の何倍を縮めるかを表し、大きいほど速い。仮値。 |  |
-| Source/Scene/Common/Camera/H/CameraFovController.h | 4 | 視野角の値を保持するだけで、投影行列の生成・Clip面の距離・描画は担当しない。数値は企画書で未確定 |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 23 | 見た目ごとの読込元と補正値。添字は、ENEMY_APPEARANCEの値。数値は、見た目を確認して、 |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelLibrary.cpp | 45 | 速度の表を滑らかにする、移動平均の、片側の幅（サンプル数）。足を持ち替える瞬間の、速度の飛びをならす |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 3 | 敵1体のモデルの動きの選択（発覚しているかによる、待機と移動の切替を含む）・時刻の進行・動きの切替の |  |
 | Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 11 | 動きの切替と、発覚、移動速度、死亡時の高さの補正と、死体のフェードの数値をまとめる。見た目を確認して |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 15 | プレイヤーに発覚する距離。単位はワールド距離単位。この距離の内にいる間は、移動の動きを再生する。現在 |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 17 | 発覚が解除される距離。単位はワールド距離単位。発覚する距離より大きくし、境目で、待機と移動が入れ替わ |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 25 | 歩きの動きの、再生の速さの倍率。足の運びが速くなり、足の速度の表から求めた移動速度も、同じ倍率で速く |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 27 | 移動速度の下限。歩きの速度の平均に対する割合。足の動きの位相によって、速度が0に近づいても、敵が止ま |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 31 | 動きの切替を、前の動きから混ぜる時間。単位は秒。待機・移動・攻撃・起き上がりへの切替に使う。仮値。 |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 33 | 怯み・転倒・死亡へ切り替える時の、補間の時間。単位は秒。被弾への反応が遅れないよう、短くする。仮値。 |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 35 | 怯み・起き上がりから、別の動きへ戻る時の、補間の時間。単位は秒。反応の姿から、歩きへ、ゆっくり戻す。 |  |
+| Source/Scene/Common/Enemy/CPP/EnemyModelPlayback.cpp | 43 | 死亡後の保持の時間が過ぎてから、死体が消えるまでの時間。単位は秒。この間に、画素を市松状に徐々に抜い |  |
 
-### T2 既存維持・互換性のための維持を書くコメント（7件）
+### T2 既存維持・互換性のための維持を書くコメント（4件）
 
-上位のファイル: `Source/Framework/2D/CPP/HudRenderer.cpp` 2件、`Source/Framework/2D/H/HudRenderer.h` 1件、`Source/Framework/SceneParts/CPP/FadeOverlay.cpp` 1件、`Source/Scene/Common/Core/CPP/SceneManager.cpp` 1件、`Source/Scene/Common/Core/H/SceneManager.h` 1件
+上位のファイル: `Source/Framework/2D/CPP/HudRenderer.cpp` 2件、`Source/Framework/2D/H/HudRenderer.h` 1件、`Source/Scene/Common/UI/CPP/ButtonMenuView.cpp` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
 | Source/Framework/2D/CPP/HudRenderer.cpp | 57 | 照準・現在HPのAlpha0.95。既存外観を維持する。 |  |
 | Source/Framework/2D/CPP/HudRenderer.cpp | 168 | RGB1の白に前景Alphaを適用する。線の交点で2Quadが重なる既存構成を維持する。 |  |
 | Source/Framework/2D/H/HudRenderer.h | 19 | 固定の単位Quadを、矩形・色の定数転送で配置するHUD Renderer。公開名HudRender |  |
-| Source/Framework/SceneParts/CPP/FadeOverlay.cpp | 4 | 既存の数値・計算式を維持し、Scene切替や入力制御は追加しない。 |  |
-| Source/Scene/Common/Core/CPP/SceneManager.cpp | 70 | 現在Sceneとフェードを既存順序で描画する。 |  |
-| Source/Scene/Common/Core/H/SceneManager.h | 36 | Scene更新、遷移開始、フェード更新、黒画面での切替を既存順序で行う。 |  |
 | Source/Scene/Common/UI/CPP/ButtonMenuView.cpp | 111 | 呼出前のPassへ戻す方式には変えず、既存どおりOPAQUEを明示的に設定する。 |  |
 
-### T3 今回は行わない・新しい処理は追加しない旨の宣言のコメント（2件）
+### T4 経緯・作成過程のコメント（2件）
 
-上位のファイル: `Source/Framework/SceneParts/CPP/FadeOverlay.cpp` 1件、`Source/Framework/SceneParts/H/FadeOverlay.h` 1件
-
-| ファイル | 行 | 名前・該当の行 | 補足 |
-|---|---|---|---|
-| Source/Framework/SceneParts/CPP/FadeOverlay.cpp | 94 | 比率0で透明、1で黒となる線形の変化。イージング等の新しい式は追加しない。 |  |
-| Source/Framework/SceneParts/H/FadeOverlay.h | 31 | duration: 指定する秒数。std::maxで最小0.01秒を適用する。値の追加の有限性検証は |  |
-
-### T4 経緯・作成過程のコメント（3件）
-
-上位のファイル: `Source/Framework/SceneParts/H/FadeOverlay.h` 1件、`Source/Scene/Common/Combat/CPP/JustDodgeJudge.cpp` 1件、`Source/Scene/Common/Combat/H/JustDodgeJudge.h` 1件
+上位のファイル: `Source/Scene/Common/Combat/CPP/JustDodgeJudge.cpp` 1件、`Source/Scene/Common/Combat/H/JustDodgeJudge.h` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Framework/SceneParts/H/FadeOverlay.h | 72 | 0.35という具体値の採用経緯は未確認。初期停止状態なので、値があるだけで自動再生は始まらない。 |  |
 | Source/Scene/Common/Combat/CPP/JustDodgeJudge.cpp | 16 | 予告を取り消す。 |  |
 | Source/Scene/Common/Combat/H/JustDodgeJudge.h | 20 | 予告中の攻撃を取り消す。 |  |
 
