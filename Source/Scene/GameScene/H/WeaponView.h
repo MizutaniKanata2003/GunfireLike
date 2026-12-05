@@ -56,7 +56,7 @@ public:
   // projectionMatrix: View空間からClip空間への変換行列。ワールドの描画と同じ値。
   void Draw(GraphicsSystem& graphicsSystem,const XMMATRIX& projectionMatrix);
   // 選んだ武器の、位置・大きさ・向き・銃口の位置を変える調整の画面を、ImGuiに出す。ImGuiのフレームの中で呼ぶ。調整の間だけ使い、値が決まったら、呼出しを削除する。
-  void DrawTuningUi();
+  void DrawTuningUI();
 
   //========= 読込関数=========
   // 武器1種類の、モデル・全てのアニメーション・待機の姿勢・描画部を読み込む。Prepareの後に、読み込む武器ごとに呼ぶ。

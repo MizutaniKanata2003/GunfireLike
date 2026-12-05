@@ -209,7 +209,7 @@ void WeaponView::Draw(GraphicsSystem& graphicsSystem,const XMMATRIX& projectionM
 }
 
 // 配置を、範囲制限のない数値入力と、細かいドラッグ操作で調整する。
-void WeaponView::DrawTuningUi()
+void WeaponView::DrawTuningUI()
 {
   // 移動量はカメラ空間の値。ドラッグは1pixelあたり0.001、直接入力は小数点以下6桁で扱う。
   constexpr float OFFSET_DRAG_SPEED = 0.001f;

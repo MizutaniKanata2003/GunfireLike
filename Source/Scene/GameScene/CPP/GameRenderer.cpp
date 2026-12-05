@@ -123,6 +123,6 @@ void GameRenderer::DrawWeaponView(GraphicsSystem& graphicsSystem,const XMMATRIX&
 
 #ifdef _DEBUG // Debug構成だけで出す、調整の画面。
   // 調整の画面を出す。表示の位置が決まったら、この呼出しを削除する。
-  m_weaponView.DrawTuningUi();
+  m_weaponView.DrawTuningUI();
 #endif // _DEBUG
 }
