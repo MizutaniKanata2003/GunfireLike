@@ -20,7 +20,7 @@
 //========= Scene インクルード=========
 #include "Scene/Common/Combat/H/CombatResolver.h"
 #include "Scene/Common/Combat/H/CombatTable.h"
-#include "Scene/GameScene/H/GameInputHelper.h"
+#include "Scene/Common/UI/H/GameInputHelper.h"
 #include "Scene/GameScene/H/HUDStateBuilder.h"
 
 // 投影面（Clip面）の距離をまとめる。戦闘の数値はCombatTableに、入力の補助はGameInputHelperにある。

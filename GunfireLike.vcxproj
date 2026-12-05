@@ -435,7 +435,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClInclude Include="Source\Scene\GameScene\H\GameHUD.h" />
     <ClInclude Include="Source\Scene\GameScene\H\GameHUDScreenEffect.h" />
     <ClInclude Include="Source\Scene\GameScene\H\GameHUDStyle.h" />
-    <ClInclude Include="Source\Scene\GameScene\H\GameInputHelper.h" />
+    <ClInclude Include="Source\Scene\Common\UI\H\GameInputHelper.h" />
     <ClInclude Include="Source\Scene\GameScene\H\GameRenderer.h" />
     <ClInclude Include="Source\Scene\GameScene\H\GameScene.h" />
     <ClInclude Include="Source\Scene\GameScene\H\GameSession.h" />

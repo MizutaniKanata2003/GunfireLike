@@ -75,18 +75,18 @@
 | 規則 | 重要度 | 内容 | 根拠 | 件数 | 新規 |
 |---|---|---|---|---|---|
 | F1 | error | タブ文字がある | 規約02の2節 | 0 | - |
-| F2 | error | 1行が180文字を超える | 規約02の2節 | 2 | - |
+| F2 | error | 1行が180文字を超える | 規約02の2節 | 0 | - |
 | F3 | error | 関数の中に、連続した空行（2行以上）がある | 規約02の7節 | 0 | - |
-| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 19 | - |
+| B1 | error | 本体が1文で1行に収まる条件・繰り返しに、{}を付けている | 規約02の4節 | 16 | - |
 | C1 | error | 条件・繰り返しの直前に、コメントがない | 規約02の9節 | 22 | - |
 | C2 | warn | case・defaultの直前に、コメントがない | 規約02の9節 | 4 | - |
 | I1 | error | includeの並びが、規約の順でない | 規約02の3節 | 0 | - |
 | I2 | error | includeグループの見出しコメントがない | 規約02の3節 | 0 | - |
 | I3 | error | C++標準・Windows Headerの、用途コメントがない | 規約02の3節・9節 | 0 | - |
 | I4 | warn | 対応Header以外の、相対パスのinclude | 規約02の3節 | 0 | - |
-| H1 | warn | Getter・Setterに近い1文の関数を、cppに定義している | 規約02の8節 | 6 | - |
+| H1 | warn | Getter・Setterに近い1文の関数を、cppに定義している | 規約02の8節 | 2 | - |
 | H2 | warn | Header内の関数に、制御構造または複数文がある | 規約02の8節 | 18 | - |
-| T1 | error | 暫定のコメント（仮値・調整する値・調整対象など） | 規約02の9節（2026-12-04に検査語を拡張） | 15 | - |
+| T1 | error | 暫定のコメント（仮値・調整する値・調整対象など） | 規約02の9節（2026-12-04に検査語を拡張） | 14 | - |
 | T2 | error | 既存維持・互換性のための維持を書くコメント | 規約02の9節（2026-12-03） | 1 | - |
 | T3 | warn | 今回は行わない・新しい処理は追加しない旨の宣言のコメント | 規約02の9節（2026-12-03） | 0 | - |
 | T4 | error | 経緯・作成過程のコメント | 規約02の9節（2026-12-03） | 0 | - |
@@ -107,24 +107,12 @@
 | D1 | error | 依存の向きが逆（下位から上位へのinclude。Sceneの遷移先のincludeを除く） | 06の依存関係 | 1 | - |
 | D2 | info | Scene配下から、Debugへの依存（`#ifdef _DEBUG` の外） | 規約02の10節 | 0 | - |
 
-### F2 1行が180文字を超える（2件）
-
-上位のファイル: `Source/Scene/Common/Reward/CPP/RewardController.cpp` 1件、`Source/Scene/Common/Shop/CPP/ShopController.cpp` 1件
-
-| ファイル | 行 | 名前・該当の行 | 補足 |
-|---|---|---|---|
-| Source/Scene/Common/Reward/CPP/RewardController.cpp | 14 | for(int card_index = 0; card_index < REWARD_TABLE::ns_CARD_C | 188文字 |
-| Source/Scene/Common/Shop/CPP/ShopController.cpp | 77 | for(int button_index = 0; button_index < SHOP_TABLE::ns_BUTT | 198文字 |
-
-### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（19件）
+### B1 本体が1文で1行に収まる条件・繰り返しに、{}を付けている（16件）
 
 上位のファイル: `Source/Scene/GameScene/CPP/GameHudShop.cpp` 6件、`Source/Scene/Common/Weapon/H/WeaponInventory.h` 3件、`Source/Scene/GameScene/CPP/EconomyController.cpp` 2件、`Source/Scene/GameScene/CPP/GameHud.cpp` 2件、`Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp` 2件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Scene/Common/Stage/CPP/ExitDoor.cpp | 59 | if(m_colliderHandle != COLLIDER_HANDLE::ns_INVALID){ |  |
-| Source/Scene/Common/Stage/CPP/RoomController.cpp | 21 | if(m_phase == ROOM_PHASE::e_NEEDS_SPAWN){ |  |
-| Source/Scene/Common/Stage/CPP/StageController.cpp | 105 | for(const SceneObject& object : m_stageObjects){ |  |
 | Source/Scene/Common/Weapon/H/WeaponInventory.h | 42 | for(WEAPON_UPGRADE_LEVELS& levels : m_upgradeLevels){ |  |
 | Source/Scene/Common/Weapon/H/WeaponInventory.h | 144 | for(int weapon_index = 0; weapon_index < WEAPON_TABLE::ns_WE |  |
 | Source/Scene/Common/Weapon/H/WeaponInventory.h | 185 | if(is_owned){ |  |
@@ -134,6 +122,9 @@
 | Source/Scene/GameScene/CPP/GameHud.cpp | 138 | if(state.shop.isOpen){ |  |
 | Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp | 105 | if(m_hasLastMeasureTime){ |  |
 | Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp | 133 | if(m_hasPreviousHP && currentHP < m_previousHP - ns_HP_DECRE |  |
+| Source/Scene/GameScene/CPP/GameHudShop.cpp | 125 | if(buttonIndex < SHOP_TABLE::ns_AMMO_BUTTON_OFFSET){ |  |
+| Source/Scene/GameScene/CPP/GameHudShop.cpp | 130 | if(buttonIndex < SHOP_TABLE::ns_UPGRADE_BUTTON_OFFSET){ |  |
+| Source/Scene/GameScene/CPP/GameHudShop.cpp | 135 | if(buttonIndex < SHOP_TABLE::ns_SWITCH_INDEX){ |  |
 
 ### C1 条件・繰り返しの直前に、コメントがない（22件）
 
@@ -165,16 +156,12 @@
 | Source/Scene/GameScene/CPP/GameHudShop.cpp | 102 | case SHOP_UPGRADE_STATE::e_AVAILABLE: return L" " + std::to_ |  |
 | Source/Scene/GameScene/CPP/ShopFlow.cpp | 71 | case SHOP_UPDATE_RESULT::e_PURCHASE_REQUESTED: ApplyPurchase |  |
 
-### H1 Getter・Setterに近い1文の関数を、cppに定義している（6件）
+### H1 Getter・Setterに近い1文の関数を、cppに定義している（2件）
 
-上位のファイル: `Source/Scene/Common/Stage/CPP/RoomController.cpp` 3件、`Source/Scene/Common/Stage/CPP/StageController.cpp` 1件、`Source/Scene/ResultScene/CPP/ResultScene.cpp` 1件、`Source/Scene/TitleScene/CPP/TitleScene.cpp` 1件
+上位のファイル: `Source/Scene/ResultScene/CPP/ResultScene.cpp` 1件、`Source/Scene/TitleScene/CPP/TitleScene.cpp` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Scene/Common/Stage/CPP/RoomController.cpp | 63 | RoomController::GetRoomNumber |  |
-| Source/Scene/Common/Stage/CPP/RoomController.cpp | 69 | RoomController::GetWaveNumber |  |
-| Source/Scene/Common/Stage/CPP/RoomController.cpp | 75 | RoomController::GetPhase |  |
-| Source/Scene/Common/Stage/CPP/StageController.cpp | 69 | StageController::RecordSpawnResult |  |
 | Source/Scene/ResultScene/CPP/ResultScene.cpp | 23 | ResultScene::GetMenuConfig |  |
 | Source/Scene/TitleScene/CPP/TitleScene.cpp | 22 | TitleScene::GetMenuConfig |  |
 
@@ -197,13 +184,12 @@
 | Source/Scene/Common/Weapon/H/WeaponInventory.h | 143 | FindFirstOwnedIndex |  |
 | Source/Scene/Common/Weapon/H/WeaponInventory.h | 182 | GetCount |  |
 
-### T1 暫定のコメント（仮値・調整する値・調整対象など）（15件）
+### T1 暫定のコメント（仮値・調整する値・調整対象など）（14件）
 
-上位のファイル: `Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp` 6件、`Source/Scene/Common/Weapon/H/WeaponUpgrade.h` 3件、`Source/Scene/GameScene/CPP/GameHud.cpp` 2件、`Source/Scene/Common/Stage/H/ExitDoor.h` 1件、`Source/Scene/Common/Weapon/H/WeaponTable.h` 1件
+上位のファイル: `Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp` 6件、`Source/Scene/Common/Weapon/H/WeaponUpgrade.h` 3件、`Source/Scene/GameScene/CPP/GameHud.cpp` 2件、`Source/Scene/Common/Weapon/H/WeaponTable.h` 1件、`Source/Scene/GameScene/H/GameHUDStyle.h` 1件
 
 | ファイル | 行 | 名前・該当の行 | 補足 |
 |---|---|---|---|
-| Source/Scene/Common/Stage/H/ExitDoor.h | 19 | 出口の位置・大きさ・色・通過範囲をまとめる。値は、奥壁（中心Z=18、厚み0.2）の手前に収まるよう |  |
 | Source/Scene/Common/Weapon/H/WeaponTable.h | 71 | 反動の体感を調整する値を、ここへ集める。基準の値は、D1より前の固定値（1.0が基準）。武器の追加や |  |
 | Source/Scene/Common/Weapon/H/WeaponUpgrade.h | 4 | 強化の段階の保持・購入の判断・画面の表示は担当しない。数値は企画書で未確定の仮値で、プレイ確認後に調 |  |
 | Source/Scene/Common/Weapon/H/WeaponUpgrade.h | 29 | 各項目の段階の上限。企画書では上限の数は未確定のため、仮値。 |  |
@@ -215,6 +201,7 @@
 | Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp | 22 | 速度線が、見えない状態から最も濃くなるまでの時間。単位は秒。短すぎると、一瞬で出たように見える。仮値 |  |
 | Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp | 24 | 速度線が、最も濃い状態から見えなくなるまでの時間。単位は秒。出る時より、ゆっくり消す。仮値。 |  |
 | Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp | 28 | 被弾のフラッシュの最大の濃さ。画像の透明度へ掛ける。仮値。 |  |
+| Source/Scene/GameScene/CPP/GameHudScreenEffect.cpp | 30 | 被弾のフラッシュが、最も濃い状態から見えなくなるまでの時間。単位は秒。仮値。 |  |
 
 ### T2 既存維持・互換性のための維持を書くコメント（1件）
 

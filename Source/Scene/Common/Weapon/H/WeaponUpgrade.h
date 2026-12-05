@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 // 武器の強化（威力・連射速度・反動抑制・リロード速度・装弾数の5項目）の、段階ごとの効果と価格の表を定義し、強化後の性能値を求める。
-// 強化の段階の保持・購入の判断・画面の表示は担当しない。数値は企画書で未確定の仮値で、プレイ確認後に調整する。
+// 強化の段階の保持・購入の判断・画面の表示は担当しない。
 
 //========= C++標準ライブラリ インクルード=========
 #include <algorithm> // std::clampで、強化の段階を0〜上限へ収める。
@@ -26,13 +26,13 @@ namespace WEAPON_UPGRADE_TABLE
   };
   // 強化の項目の数。
   inline constexpr int ns_ITEM_COUNT = 5;
-  // 各項目の段階の上限。企画書では上限の数は未確定のため、仮値。
+  // 各項目の段階の上限。
   inline constexpr int ns_MAX_LEVEL = 3;
 
   //========= 名前と価格=========
   // 項目ごとの表示名。添字は、UPGRADE_ITEMの値と同じ。静的な文字列定数を指し、所有しない。
   inline constexpr const wchar_t* ns_ITEM_NAMES[ns_ITEM_COUNT]{L"DAMAGE",L"FIRE RATE",L"RECOIL",L"RELOAD",L"MAGAZINE"};
-  // 項目ごとの基本の価格。添字は、UPGRADE_ITEMの値と同じ。次の段階へ上げる価格は、基本の価格に、(現在の段階 + 1)を掛けた値。仮値。
+  // 項目ごとの基本の価格。添字は、UPGRADE_ITEMの値と同じ。次の段階へ上げる価格は、基本の価格に、(現在の段階 + 1)を掛けた値。
   inline constexpr int ns_BASE_PRICES[ns_ITEM_COUNT]{60,60,50,40,50};
 
   //========= 段階あたりの効果=========

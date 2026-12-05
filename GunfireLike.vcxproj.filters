@@ -587,7 +587,7 @@
     <ClInclude Include="Source\Scene\GameScene\H\ShopFlow.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Scene\GameScene\H\GameInputHelper.h">
+    <ClInclude Include="Source\Scene\Common\UI\H\GameInputHelper.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Source\Scene\Common\Enemy\H\BossController.h">

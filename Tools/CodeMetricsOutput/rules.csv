@@ -1,14 +1,4 @@
 ﻿rule,severity,file,line,name,detail
-F2,error,Source/Scene/Common/Reward/CPP/RewardController.cpp,14,for(int card_index = 0; card_index < REWARD_TABLE::ns_CARD_C,188文字
-F2,error,Source/Scene/Common/Shop/CPP/ShopController.cpp,77,for(int button_index = 0; button_index < SHOP_TABLE::ns_BUTT,198文字
-B1,error,Source/Scene/Common/Stage/CPP/ExitDoor.cpp,59,if(m_colliderHandle != COLLIDER_HANDLE::ns_INVALID){,
-B1,error,Source/Scene/Common/Stage/CPP/RoomController.cpp,21,if(m_phase == ROOM_PHASE::e_NEEDS_SPAWN){,
-H1,warn,Source/Scene/Common/Stage/CPP/RoomController.cpp,63,RoomController::GetRoomNumber,
-H1,warn,Source/Scene/Common/Stage/CPP/RoomController.cpp,69,RoomController::GetWaveNumber,
-H1,warn,Source/Scene/Common/Stage/CPP/RoomController.cpp,75,RoomController::GetPhase,
-B1,error,Source/Scene/Common/Stage/CPP/StageController.cpp,105,for(const SceneObject& object : m_stageObjects){,
-H1,warn,Source/Scene/Common/Stage/CPP/StageController.cpp,69,StageController::RecordSpawnResult,
-T1,error,Source/Scene/Common/Stage/H/ExitDoor.h,19,出口の位置・大きさ・色・通過範囲をまとめる。値は、奥壁（中心Z=18、厚み0.2）の手前に収まるよう,
 C1,error,Source/Scene/Common/UI/CPP/ButtonMenuView.cpp,48,if(!InitCheck::Succeeded(m_spriteRenderer.Initialize(graphic,
 T2,error,Source/Scene/Common/UI/CPP/ButtonMenuView.cpp,111,呼出前のPassへ戻す方式には変えず、既存どおりOPAQUEを明示的に設定する。,
 D1,error,Source/Scene/Common/UI/CPP/ButtonMenuView.cpp,23,Scene/GameScene/H/GameInputHelper.h,Scene/Common→Scene/GameScene

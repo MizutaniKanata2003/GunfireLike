@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-// ゲーム中の報酬選択・ショップ・武器の持ち替えが共有する、入力の補助関数（カーソルの座標変換と、数字キーの判定）をまとめる。
+// ゲーム中の報酬選択・ショップ・武器の持ち替え・メニュー画面が共有する、入力の補助関数（カーソルの座標変換と、数字キーの判定）をまとめる。
 // 状態は持たず、入力の取得元と描画先の大きさを引数で受け取る。入力の意味づけ（どのキーが何に対応するか）は、呼出側が行う。
 
 //========= Framework インクルード=========
@@ -29,9 +29,11 @@ namespace GAME_INPUT_HELPER
   // 戻り値: 基準Canvas上のカーソルの位置。描画先の大きさが無効な場合は、どのカードやボタンにも乗らない位置。
   [[nodiscard]] inline XMFLOAT2 ConvertCursorToCanvas(const InputSystem& inputSystem,const GraphicsSystem& graphicsSystem)
   {
-    // HUDの描画と同じ、描画先の大きさから決まる倍率と余白を求める。倍率が0以下なら、変換できない。
+    // HUDの描画と同じ、描画先の大きさから決まる倍率と余白を求める。
     const HUDCanvas HUD_canvas{graphicsSystem.GetRenderWidth(),graphicsSystem.GetRenderHeight()};
     const float canvas_scale = HUD_canvas.GetScale();
+
+    // 倍率が0以下なら、変換できないため、どのカードやボタンにも乗らない位置を返す。
     if(canvas_scale <= 0.0f)return XMFLOAT2{ns_CURSOR_OUTSIDE_CANVAS,ns_CURSOR_OUTSIDE_CANVAS};
 
     // 描画先の座標から余白を引き、倍率で割って、基準Canvas上の座標へ戻す。
@@ -47,12 +49,12 @@ namespace GAME_INPUT_HELPER
   // 戻り値: 押されたキーに対応する添字。どれも押されていなければ-1。
   [[nodiscard]] inline int FindTriggeredNumberKey(const InputSystem& inputSystem,int count)
   {
-    // 先頭のキーから順に調べ、押されたキーの添字を記録する。複数あれば、後のキーが残る。
     int triggered_index = -1;
+
+    // 先頭のキーから順に調べ、押されたキーの添字を記録する。複数あれば、後のキーが残る。
     for(int item_index = 0; item_index < count; ++item_index){
-      if(inputSystem.IsKeyTriggered(static_cast<unsigned char>(ns_UI_FIRST_KEY + item_index))){
-        triggered_index = item_index;
-      }
+      // この項目のキーが、この更新で押されていれば、添字を記録する。
+      if(inputSystem.IsKeyTriggered(static_cast<unsigned char>(ns_UI_FIRST_KEY + item_index)))triggered_index = item_index;
     }
     return triggered_index;
   }

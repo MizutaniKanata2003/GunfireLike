@@ -20,7 +20,7 @@
 #include "Framework/Input/H/InputSystem.h"
 
 //========= Scene インクルード=========
-#include "Scene/GameScene/H/GameInputHelper.h"
+#include "Scene/Common/UI/H/GameInputHelper.h"
 
 // 操作の案内と色の設定をまとめる。位置は、基準Canvas（幅1280・高さ720）上の値。
 namespace
@@ -41,10 +41,10 @@ namespace
 bool ButtonMenuView::Initialize(GraphicsSystem& graphicsSystem,const BUTTON_MENU_CONFIG& config)
 {
   m_config = config;
+  const std::wstring scene_name{config.sceneName};
 
   // 画像・文字の描画の初期化がfalseを返した場合は、部分Resourceを解放して失敗を返す。最初に失敗した対象のメッセージだけを記録する。
   // メッセージは、Sceneの名前と、失敗した対象を連結して作る。&&の短絡評価により、画像の初期化が失敗した場合は、文字の初期化を実行しない。
-  const std::wstring scene_name{config.sceneName};
   if(!InitCheck::Succeeded(m_spriteRenderer.Initialize(graphicsSystem),LOG_CATEGORY::e_SCENE,scene_name + L"の画像描画初期化に失敗しました。")
      || !InitCheck::Succeeded(m_textRenderer.Initialize(graphicsSystem),LOG_CATEGORY::e_SCENE,scene_name + L"の文字描画初期化に失敗しました。")){
     Uninit();
@@ -108,6 +108,6 @@ void ButtonMenuView::Draw(GraphicsSystem& graphicsSystem)
   m_textRenderer.DrawText(m_config.guideText,guide_position,DirectX::Colors::White,ns_GUIDE_SCALE);
   m_textRenderer.End();
 
-  // 呼出前のPassへ戻す方式には変えず、既存どおりOPAQUEを明示的に設定する。
+  // 描画の最後に、Passを不透明（OPAQUE）へ明示的に設定する。
   graphicsSystem.SetRenderPass(RENDER_PASS::e_OPAQUE);
 }

@@ -13,8 +13,8 @@
 
 //========= Scene インクルード=========
 #include "Scene/Common/Combat/H/PlayerCombatController.h"
+#include "Scene/Common/UI/H/GameInputHelper.h"
 #include "Scene/Common/Weapon/H/ShotController.h"
-#include "Scene/GameScene/H/GameInputHelper.h"
 #include "Scene/GameScene/H/ShopFlow.h"
 
 // 参照先の検査に使う補助関数をまとめる。
