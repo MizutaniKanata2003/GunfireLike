@@ -261,6 +261,7 @@ xcopy /Y /D "$(ProjectDir)Shaders\*.cso" "$(OutDir)Shaders\"</Command>
     <ClCompile Include="Source\Scene\Common\Enemy\CPP\AreaTelegraph.cpp" />
     <ClCompile Include="Source\Scene\Common\Enemy\CPP\BossController.cpp" />
     <ClCompile Include="Source\Scene\Common\Enemy\CPP\EnemyCorpseFader.cpp" />
+    <ClCompile Include="Source\Scene\Common\Enemy\CPP\EnemyManager.cpp" />
     <ClCompile Include="Source\Scene\Common\Enemy\CPP\EnemyModelLibrary.cpp" />
     <ClCompile Include="Source\Scene\Common\Object\CPP\CubeRendererRef.cpp" />
     <ClCompile Include="Source\Scene\Common\Player\CPP\PlayerSuite.cpp" />
