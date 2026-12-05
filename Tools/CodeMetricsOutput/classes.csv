@@ -160,14 +160,14 @@ Source/Scene/Common/Object/H/SceneObject.h,SceneObject,20,11,5,0
 Source/Scene/Common/Object/H/SceneObjectFactory.h,OBJECT_CONFIG_LIST,22,2,2,0
 Source/Scene/Common/Object/H/SceneObjectFactory.h,SceneObjectFactory,31,4,0,0
 Source/Scene/Common/Object/H/Transform.h,Transform,11,12,3,0
-Source/Scene/Common/Player/H/HealItems.h,HealItems,8,37,3,0
+Source/Scene/Common/Player/H/HealItems.h,HealItems,8,11,3,0
 Source/Scene/Common/Player/H/PlayerController.h,PLAYER_MOVE_INPUT,29,5,5,0
 Source/Scene/Common/Player/H/PlayerController.h,PLAYER_MOTION,44,4,4,0
 Source/Scene/Common/Player/H/PlayerController.h,PlayerController,57,38,13,0
-Source/Scene/Common/Player/H/PlayerHealth.h,PlayerHealth,8,30,2,0
+Source/Scene/Common/Player/H/PlayerHealth.h,PlayerHealth,8,12,2,0
 Source/Scene/Common/Player/H/PlayerSuite.h,PLAYER_SUITE_LINKS,31,5,5,0
 Source/Scene/Common/Player/H/PlayerSuite.h,PlayerSuite,48,27,10,0
-Source/Scene/Common/Player/H/Wallet.h,Wallet,42,19,1,0
+Source/Scene/Common/Player/H/Wallet.h,Wallet,44,10,1,0
 Source/Scene/Common/Reward/H/RewardController.h,REWARD_DEFINITION,57,2,2,0
 Source/Scene/Common/Reward/H/RewardController.h,RewardController,82,101,9,0
 Source/Scene/Common/Shop/H/ShopController.h,SHOP_INPUT,125,3,3,0

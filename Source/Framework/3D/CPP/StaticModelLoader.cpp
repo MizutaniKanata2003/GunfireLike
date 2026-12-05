@@ -4,14 +4,14 @@
 // 厚みのない水平な部品（モデルの底面に置かれた、足元の板や床の目印）は、床と同じ高さで重なって、ちらつくため、描かずに除く。
 // 材質の自発光色は、OBJ（mtlのKe）だけ読む。FBXは、書き出しの既定値（白など）が入りやすく、モデル全体が光ってしまうため、読まない。
 
+//========= Windows インクルード=========
+#include <windows.h> // _wcsicmpで、拡張子を比べる。
+
 //========= C++標準ライブラリ インクルード=========
 #include <algorithm> // std::min・std::maxで、境界の箱を更新する。
 #include <filesystem> // std::filesystem::pathで、モデルの拡張子を調べる。
 #include <limits> // std::numeric_limitsで、境界の箱の初期値を作る。
 #include <utility> // std::moveで、部品を、出力へ移す。
-
-//========= Windows インクルード=========
-#include <windows.h> // _wcsicmpで、拡張子を比べる。
 
 //========= 外部ライブラリ インクルード=========
 #include <assimp/Importer.hpp> // Assimp::Importerで、モデルのファイルを読み込む。

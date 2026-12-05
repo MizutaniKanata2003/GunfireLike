@@ -3,7 +3,7 @@
 // 列挙値を固定の表示名へ変換し、長さ付きviewから組み立てた終端付き文字列をWin32へ渡す。
 
 //========= Windows インクルード=========
-#include <Windows.h> // OutputDebugStringWで、組み立てたワイド文字列をデバッグ出力へ渡す。
+#include <windows.h> // OutputDebugStringWで、組み立てたワイド文字列をデバッグ出力へ渡す。
 
 //========= C++標準ライブラリ インクルード=========
 #include <string> // std::wstringで接頭辞・メッセージ・改行を連結し、c_str()から終端付き文字列を取得する。

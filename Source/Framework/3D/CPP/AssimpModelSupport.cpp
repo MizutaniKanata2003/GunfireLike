@@ -2,12 +2,12 @@
 
 // Assimpでモデルを読み込むローダーの、共通の補助関数を実装する。文字列の変換、Assimpによるファイルの読込、材質の画像の取り出しを行う。
 
+//========= Windows インクルード=========
+#include <windows.h> // WideCharToMultiByte・MultiByteToWideCharで、パスとログの文字列を、UTF-8とワイド文字の間で変換する。
+
 //========= C++標準ライブラリ インクルード=========
 #include <fstream> // std::ifstreamで、モデルの外にある画像のファイルを、バイト列として読む。
 #include <iterator> // std::istreambuf_iteratorで、ファイルの中身を、バイト列へ読み込む。
-
-//========= Windows インクルード=========
-#include <windows.h> // WideCharToMultiByte・MultiByteToWideCharで、パスとログの文字列を、UTF-8とワイド文字の間で変換する。
 
 //========= 外部ライブラリ インクルード=========
 #include <assimp/config.h> // AI_CONFIG_IMPORT_FBX_PRESERVE_PIVOTSで、FBXの軸の補助ノードを保持しない設定にする。
